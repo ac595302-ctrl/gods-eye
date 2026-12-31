@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {isPublisherChromeText,readerDuration} from '../src/features/article-reader/contracts/readerTextQuality';
+const footer='Got a confidential news tip? We want to hear from you. Sign up for free newsletters and get more CNBC delivered to your inbox. Get this delivered to your inbox, and more info about our products and services. All Rights Reserved. Data is a real-time snapshot. Stock Quotes and Market Data.';
+assert.equal(isPublisherChromeText(footer),true);
+assert.equal(isPublisherChromeText('The market story reports actual company earnings, with dated evidence and independent sources. '.repeat(20)+footer),false);
+assert.equal(isPublisherChromeText('Investigators asked for confidential news tips after the event.'),false);
+assert.equal(isPublisherChromeText('Short source preview.'),false);
+assert.equal(readerDuration('PT0H0M30S'),'0:30');
+assert.equal(readerDuration('PT1H2M3S'),'1:02:03');
+assert.equal(readerDuration('2 min'),'2 min');
+assert.equal(readerDuration('PT'),'PT');
+console.log('Historical footer-only text is refused; real article bodies and short publisher previews remain intact.');

@@ -1,0 +1,1 @@
+import React from 'react';import{createRoot}from'react-dom/client';import './appStyles';import Files from '../../../src/features/unified-files/ui';import{useAppStore}from '../../../src/store/useAppStore';(window as any).__libraryWindowState=()=>useAppStore.getState().windows;createRoot(document.getElementById('root')!).render(<Files/>);

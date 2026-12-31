@@ -1,0 +1,104 @@
+.sidebar-navigation{min-height:0}
+/* A drag that begins on the sidebar must not mark its names like page text; the panels beside it hold text to copy. */
+.sidebar-shell{user-select:none}
+.sidebar-flyout{user-select:text}
+/* The closed rail's taller footer leaves the last rows below the edge (no row moves when the sidebar closes), and the list
+   has no scrollbar: its lower edge fades while there is more, and is whole at the end. A list that fits has no fade. */
+@property --sidebar-rail-fade{syntax:"<length>";inherits:false;initial-value:0px}
+@keyframes sidebar-rail-fade{from,80%{--sidebar-rail-fade:34px}to{--sidebar-rail-fade:0px}}
+.sidebar-navigation[data-rail]{mask-image:linear-gradient(#000 calc(100% - var(--sidebar-rail-fade)),transparent);animation:sidebar-rail-fade linear both;animation-timeline:scroll(self)}
+/* The rows are as tall in the closed rail as in the open panel: the list fills the open panel's free height (the panel
+   less its header 80 px, open footer 64 px, list padding 16 px and border 2 px), so no row moves when the footer changes.
+   The window's title strip takes its own height off the panel, so it comes off the list too. */
+/* In a shorter window (the app in a macOS window, not full screen) the rows give way down to 28 px, so every
+   destination shows without scrolling (owner, 14 Dec 2026). Below about 690 px of window height the list scrolls. */
+.sidebar-navigation-list{--sidebar-list-fit:calc(100vh - var(--ge-strip,0px) - 1rem - 162px);--sidebar-row-min:clamp(28px,calc((var(--sidebar-list-fit) - (var(--sidebar-items) - 1)*4px)/var(--sidebar-items)),44px);min-height:max(calc(var(--sidebar-items)*var(--sidebar-row-min) + (var(--sidebar-items) - 1)*4px),var(--sidebar-list-fit));display:grid;grid-template-rows:repeat(var(--sidebar-items),minmax(var(--sidebar-row-min),1fr));grid-template-columns:minmax(0,1fr);gap:4px}
+@media (min-width:640px){.sidebar-navigation-list{--sidebar-list-fit:calc(100vh - var(--ge-strip,0px) - 1.5rem - 162px)}}
+.sidebar-navigation-list>.sidebar-nav-row{display:flex;align-items:center;min-height:var(--sidebar-row-min)}
+.sidebar-navigation-list .sidebar-nav-item{height:100%;max-height:56px;min-height:var(--sidebar-row-min);flex:1;min-width:0}
+/* The 32 px icon box (and the row's 1 px borders) set the row's content height, so it gives way with the row. */
+.sidebar-navigation-list .sidebar-nav-icon-box{width:min(2rem,calc(var(--sidebar-row-min) - 2px));height:min(2rem,calc(var(--sidebar-row-min) - 2px))}
+
+.sidebar-investigation-active{position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:#96cee8;pointer-events:none}
+
+
+/* Expanding and collapsing (sidebarMotion.ts). At rest the panel draws its own border and shadow. While it moves, the
+   glass is laid out at the open width and clipped to the moving edge; these pieces draw what the clip removes.
+   Owner, 19 Dec 2026: "it closes and then flickers with another visual layer". The closed rail painted the same gradients
+   again at its own width, and the stand-in pieces had colours of their own, so the sidebar changed when the motion ended.
+   Now the glass and the selected row are painted at their open size at every width, and each piece reads the same tokens
+   as what it stands in for. */
+.sidebar-glass,.sidebar-glass::after{background-size:calc(13.5rem - 2px) 100%;background-repeat:no-repeat}
+.sidebar-glass::before{background-size:calc(13.5rem - 6px) 100%;background-repeat:no-repeat}
+.sidebar-nav-item.liquid-active{background-origin:border-box;background-size:198px 100%;background-repeat:no-repeat}
+.sidebar-logo{left:37px}
+/* A breakpoint switches the header immediately. Only deliberate folds animate the mark. */
+.sidebar-glass:not([data-moving]) .sidebar-head>:is(.sidebar-logo,span){transition:none}
+/* The mark answers the pointer itself. The header's hover panel drew a lighter box with a line around it, and the round
+   clip cut the mark's light into a visible disc (owner, 19 Dec 2026: "this weird outline that I don't like"). */
+.sidebar-head,.sidebar-head:hover{border-color:rgba(165,243,252,.1);background:none;box-shadow:none}
+.sidebar-logo img{transition:opacity 150ms ease,filter 150ms ease}
+.sidebar-head:hover .sidebar-logo img{opacity:1;filter:brightness(1.14)}
+.sidebar-head:hover>span{color:var(--ge-ink)}
+.sidebar-glass{border-color:var(--ge-sidebar-border)}
+/* While it moves the glass draws no line: its top line lay under the right end's own, so that part of the arch was brighter
+   and went out when the motion ended (owner, 24 Dec 2026: "a weird artifact layer appears at the top"). */
+.sidebar-glass[data-moving],.sidebar-glass[data-moving]::before{border-color:transparent}
+.sidebar-glass[data-moving]{box-shadow:none}
+.sidebar-cut{position:absolute;inset:0;pointer-events:none}
+.sidebar-cut>*{pointer-events:auto}
+/* While it moves the box is the open panel's size with a rounded right end and slides with the edge (sidebarMotion.ts). */
+.sidebar-cut[data-moving]{right:auto;width:13.5rem;overflow:hidden;border-radius:0 36px 36px 0}
+.sidebar-shade-cut{position:absolute;top:-80px;bottom:-80px;left:-80px;width:calc(13.5rem + 44px);overflow:hidden;pointer-events:none}
+.sidebar-shade{position:absolute;top:80px;bottom:80px;left:80px;width:13.5rem;border:1px solid var(--ge-sidebar-border);border-radius:36px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(89,217,255,.055),0 0 0 1px rgba(89,217,255,.07)}
+.sidebar-shade::before{content:"";position:absolute;inset:1px;border:1px solid var(--ge-sidebar-rim);border-radius:inherit;opacity:var(--ge-sidebar-edge-opacity)}
+/* The selected row while it moves: the row draws nothing; a fill in a sliding box and a cap draw its highlight. The row
+   never fades its highlight in or out, so it shows at once when the motion ends. */
+.sidebar-nav-item.liquid-active{transition-property:transform,color,filter}
+.sidebar-glass[data-moving] .sidebar-nav-item.liquid-active{overflow:visible;background:transparent;border-color:transparent;box-shadow:none}
+.sidebar-glass[data-moving] .sidebar-nav-item.liquid-active::before,.sidebar-glass[data-moving] .sidebar-nav-item.liquid-active::after{opacity:0}
+.sidebar-nav-item>.sidebar-row-cut,.sidebar-nav-item>.sidebar-row-cap{position:absolute;top:-1px;bottom:-1px;left:-1px;z-index:0;pointer-events:none}
+.sidebar-nav-item>.sidebar-row-cut{width:198px;overflow:hidden;border-radius:0 1.25rem 1.25rem 0}
+.sidebar-row-fill{position:absolute;inset:0;border-radius:1.25rem;border:1px solid transparent;background:var(--ge-sidebar-selection);background-origin:border-box;background-repeat:no-repeat}
+.sidebar-row-fill::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(214,243,255,.09),rgba(125,211,252,.025) 55%,rgba(5,20,42,.06))}
+/* The light line along the row's top: a box that ends where the cap begins, and the cap for the round end. No light lies
+   around the row: at rest it has none. */
+.sidebar-nav-item>.sidebar-row-line-cut{position:absolute;top:-1px;bottom:-1px;left:-1px;width:178px;z-index:0;overflow:hidden;pointer-events:none}
+.sidebar-row-line{position:absolute;top:0;bottom:0;left:0;width:198px;border:1px solid transparent;border-radius:1.25rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.sidebar-nav-item>.sidebar-row-cap{width:3.5rem;border:1px solid transparent;border-radius:0 1.25rem 1.25rem 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);clip-path:inset(0 0 0 2.25rem)}
+.sidebar-edge{position:absolute;top:0;bottom:0;left:0;z-index:1;width:72px;pointer-events:none;border:1px solid var(--ge-sidebar-border);border-left:0;border-radius:0 36px 36px 0;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(89,217,255,.055),0 0 0 1px rgba(89,217,255,.07);clip-path:inset(-80px -80px -80px 36px)}
+.sidebar-edge::before{content:"";position:absolute;inset:1px 1px 1px 0;border:1px solid var(--ge-sidebar-rim);border-left:0;border-radius:0 36px 36px 0;opacity:var(--ge-sidebar-edge-opacity)}
+/* The footer's top rule is its own piece so it can travel with the footer's ground. */
+/* A stable icon center, including when the unread count changes width. */
+.sidebar-foot .sidebar-action-button svg { width: 16px; height: 16px; }
+.sidebar-foot [data-sidebar-foot-body].grid .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible) {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+.sidebar-foot [data-sidebar-foot-body].grid .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible)::before,
+.sidebar-foot [data-sidebar-foot-body].grid .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible)::after { opacity: 0; }
+.sidebar-foot .sidebar-bell { display: grid; position: relative; place-items: center; width: 100%; height: 100%; pointer-events: none; }
+.sidebar-unread {
+  position: absolute; top: -1px; right: max(1px, calc(50% - 16px));
+  display: grid; place-items: center; min-width: 12px; height: 12px;
+  padding-inline: 2px; border-radius: 8px;
+  background: var(--ge-accent); color: #06111d;
+  font-size: 9px; line-height: 1; font-weight: 680; font-variant-numeric: tabular-nums;
+}
+.sidebar-bell[data-rail] .sidebar-unread { top: -5px; right: -4px; }
+.sidebar-foot-rule{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(103,203,249,.1);pointer-events:none}
+.sidebar-action-swap>svg{transition:transform 320ms cubic-bezier(.22,1,.36,1),opacity 200ms ease}
+.sidebar-foot[data-moving]{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end}
+.sidebar-foot-ground{position:absolute;left:0;right:0;top:0;height:100%;overflow:hidden;pointer-events:none}
+/* The panel's own glass behind the footer: as tall as the panel and held still while its box slides. */
+.sidebar-foot-glass{position:absolute;left:0;bottom:0;width:calc(13.5rem - 2px);height:calc(100vh - var(--ge-strip,0px) - 1.5rem - 2px);border-radius:35px;background:var(--ge-sidebar-surface);box-shadow:inset 0 -1px 0 rgba(89,217,255,.055)}
+.sidebar-foot-glass::before{content:"";position:absolute;inset:1px;border-radius:inherit;border:1px solid var(--ge-sidebar-rim);background:var(--ge-sidebar-edge-reflection);opacity:var(--ge-sidebar-edge-opacity)}
+.sidebar-foot-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ge-sidebar-reflection);opacity:var(--ge-sidebar-reflection-opacity)}
+.sidebar-foot[data-moving]>[data-sidebar-foot-body]{position:relative;z-index:1}
+
+/* How many windows are open, on the button that shows them all. */
+/* The number of open windows, inside a window with another behind it: it takes the mark's place, so nothing lies on the mark. */
+.sidebar-window-count{position:relative;display:block;min-width:17px;margin-top:3px;padding:0 3px;border:1.4px solid currentColor;border-radius:5px;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;line-height:12.5px;text-align:center}
+.sidebar-window-count::before{content:'';position:absolute;left:2px;right:2px;top:-4px;height:1.4px;border-radius:1px;background:currentColor;opacity:.7}

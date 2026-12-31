@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {mapRecordsScene} from '../src/components/nodeEngine/translators/routeRequest';
+import {mapRecordConstruct} from '../src/features/neural-map/ui/mapRecordConstruct';
+import {readNodeConstruct} from '../src/shared/nodeConstruct';
+const nodes=Array.from({length:200},(_,i)=>({id:'display-'+i,name:'Record '+i,type:'person',metadata:{canonicalObjectId:'canonical-'+i}}));
+const scene=mapRecordsScene(nodes,[{source:'display-0',target:'display-199'}])!;
+const saved=mapRecordConstruct(scene),read=readNodeConstruct({content:{...saved,evidenceIds:[],memoryRecordIds:[]}})!;
+assert.ok(read);assert.equal(read.layoutRecordIds?.length,200);assert.equal(read.spec.points[199].evidenceId,'canonical-199');assert.deepEqual(read.spec.links,[['record-0','record-199']]);assert.equal(read.spec.arrangements.length,3);
+for(let i=0;i<200;i++)assert.deepEqual(read.spec.arrangements[0].positions!['record-'+i],Array.from(scene.formations[0].positions.slice(i*3,i*3+3)));
+assert.throws(()=>mapRecordConstruct(mapRecordsScene([...nodes,{...nodes[0],id:'extra'}],[])!),/1–200/);
+assert.throws(()=>mapRecordConstruct(mapRecordsScene([{id:'unretained',name:'Legacy mention'}],[])!),/canonical Memory ID/);
+assert.equal(readNodeConstruct({content:{...saved,layoutRecordIds:saved.layoutRecordIds.slice(0,199)}}),null,'never silently omit a parent');
+assert.equal(readNodeConstruct({content:{...saved,layoutRecordIds:Array(200).fill('canonical-0')}}),null,'duplicate IDs cannot disguise missing records');
+console.log('Canonical map layout: complete200-record references, all3 arrangements, supported links, no sampling or invented legacy identity.');

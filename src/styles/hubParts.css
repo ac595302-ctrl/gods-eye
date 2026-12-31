@@ -1,0 +1,89 @@
+/* The parts of the approved hub drawings (src/shared/ui/hubParts.tsx). Widths follow the feature's own box, so the
+   same parts serve a full page, a floating window and a narrow dock. */
+.ge-hub { container: ge-hub / inline-size; position: relative; }
+/* One reading column for a hub view: wide enough for a row with an action, never a stretched form. */
+.ge-hub-page { width: min(100%, 860px); margin: 0 auto; padding: 0 22px 34px; }
+.ge-hub-page[data-wide] { width: min(100%, 1240px); }
+
+.ge-picture-head { position: relative; isolation: isolate; display: flex; align-items: flex-start; gap: 24px; min-height: 206px; margin: 0 -22px; padding: 34px 34px 40px; overflow: hidden; }
+.ge-picture-head-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+/* The picture fades into the page at the foot and behind the words, so the words keep their contrast. */
+.ge-picture-head::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(4, 10, 22, 0.90), rgba(4, 10, 22, 0.58) 44%, rgba(4, 10, 22, 0.08) 82%); }
+.ge-picture-head-art { mask-image: linear-gradient(180deg, #000 52%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 91%, transparent); mask-composite: intersect; }
+/* The shade ends where the picture ends, at the sides too: on a lighter page it showed as a hard edge at the left. */
+.ge-picture-head::after { mask-image: linear-gradient(180deg, #000 40%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 91%, transparent); mask-composite: intersect; }
+/* These three pictures lean to teal; the app's blue has no green in it (Dark takes the colour out of every picture). */
+html:not(.theme-dark) .ge-picture-head-art:is([src*="/ripple."], [src*="/water."], [src*="/archive."]) { filter: hue-rotate(14deg) saturate(.9); }
+html.theme-dark .ge-picture-head-art { filter: grayscale(1) contrast(1.04); }
+html.theme-dark .ge-picture-head::after { background: linear-gradient(90deg, rgba(3, 3, 4, 0.90), rgba(3, 3, 4, 0.58) 44%, rgba(3, 3, 4, 0.08) 82%); }
+.ge-picture-head-text { min-width: 0; max-width: 560px; flex: 1; }
+.ge-picture-head :is(h1, h2) { margin: 0; color: var(--ge-ink); font-size: 31px; font-weight: 640; line-height: 1.06; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -0.022em); text-wrap: balance; }
+.ge-picture-head-text > p { max-width: 430px; margin: 11px 0 0; color: #d3dfef; font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+html.theme-dark .ge-picture-head-text > p { color: #d9d9d7; }
+.ge-picture-head-aside { flex: none; margin-left: auto; }
+
+.ge-section-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 24px 12px 10px; }
+.ge-section-head h3 { margin: 0; color: var(--ge-ink); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+.ge-section-head > span { margin-left: auto; color: var(--ge-ink-3); font-size: 13px; }
+
+.ge-rows { margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.ge-row { position: relative; display: flex; align-items: center; gap: 15px; padding: 13px 18px 13px 16px; }
+.ge-row + .ge-row::before { content: ""; position: absolute; top: 0; left: 77px; right: 18px; height: 1px; background: var(--ge-hair); }
+.ge-row[data-plain] + .ge-row::before, .ge-row + .ge-row[data-plain]::before { left: 18px; }
+.ge-row[data-plain] { padding-left: 20px; }
+.ge-row-tile { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border: 1px solid rgba(173, 208, 255, 0.16); border-radius: 14px; background: linear-gradient(150deg, #16294a, #0a1528); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 8px 18px rgba(0, 0, 0, 0.34); }
+.ge-row-tile :is(svg, img) { display: block; width: 25px; height: 25px; object-fit: contain; }
+.ge-row-tile:has(> [data-bare]) { border: 0; background: none; box-shadow: none; }
+.ge-row-tile [data-bare] { width: 46px; height: 46px; border-radius: 12px; }
+.ge-row-text { min-width: 0; flex: 1; }
+.ge-row-text > strong { display: block; color: var(--ge-ink); font-size: 15px; font-weight: 600; line-height: 1.25; letter-spacing: -0.006em; }
+.ge-row-text > p { margin: 3px 0 0; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.42; text-wrap: pretty; }
+.ge-row-text > small { display: block; margin-top: 3px; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.4; }
+.ge-row-text > small[data-tone="warm"] { color: #f2b877; }
+.ge-row-end { display: flex; align-items: center; justify-content: flex-end; flex: none; gap: 10px; color: var(--ge-ink-3); font-size: 13.5px; }
+.ge-row[data-muted] :is(.ge-row-tile, .ge-row-text) { opacity: 0.56; }
+.ge-on { display: inline-flex; align-items: center; gap: 6px; color: #8fe0bd; font-size: 13.5px; font-weight: 500; }
+.ge-on svg { width: 14px; height: 14px; }
+
+html body .ge-switch { position: relative; flex: none; width: 42px; height: 26px; min-height: 0; padding: 0; border: 0; border-radius: 13px; background: var(--ge-track); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4); cursor: pointer; transition: background 160ms ease; }
+html body .ge-switch > span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #b9c6d8; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4); transition: transform 160ms cubic-bezier(0.3, 0.7, 0.2, 1), background 160ms ease; }
+html body .ge-switch[aria-checked="true"] { background: linear-gradient(180deg, #2f86dc, #1f69bd); }
+html body .ge-switch[aria-checked="true"] > span { transform: translateX(16px); background: #fff; }
+html.theme-dark body .ge-switch[aria-checked="true"] { background: linear-gradient(180deg, #fff, #d9d9d5); }
+html.theme-dark body .ge-switch[aria-checked="true"] > span { background: #0b0b0c; }
+html body .ge-switch:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+html body .ge-switch:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.ge-step-bar { display: flex; gap: 6px; }
+.ge-step-bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--ge-track); }
+.ge-step-bar i[data-done] { background: var(--ge-accent-line); }
+.ge-step-bar i[data-now] { background: var(--ge-ink-3); }
+.ge-steps { margin: 0; padding: 0; overflow: hidden; list-style: none; }
+.ge-steps > :first-child { padding-top: 20px; }
+.ge-steps > :last-child { padding-bottom: 20px; }
+.ge-step { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 14px 20px; }
+.ge-step + .ge-step::before { content: ""; position: absolute; top: 0; left: 62px; right: 20px; height: 1px; background: var(--ge-hair); }
+.ge-step > div { min-width: 0; flex: 1; }
+.ge-step-mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 50%; background: var(--ge-sidebar-control); color: var(--ge-ink-2); font-size: 13.5px; font-weight: 600; }
+.ge-step[data-state="now"] .ge-step-mark { border-color: var(--ge-go-border); background: var(--ge-go); color: var(--ge-go-ink); }
+.ge-step-mark svg { width: 13px; height: 13px; fill: none; stroke: #8fe0bd; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html body .ge-step-title { display: block; min-height: 0; margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--ge-ink); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; }
+.ge-step:not([data-state="now"]) .ge-step-title { color: var(--ge-ink-2); font-weight: 500; }
+html body button.ge-step-title { cursor: pointer; }
+html body button.ge-step-title:hover { color: var(--ge-ink); }
+.ge-step p { margin: 6px 0 0; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.48; text-wrap: pretty; }
+.ge-step-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+
+@container ge-hub (max-width: 520px) {
+  .ge-hub-page { padding: 0 12px 24px; }
+  .ge-picture-head { min-height: 160px; margin: 0 -12px; padding: 24px 22px 32px; }
+  .ge-picture-head :is(h1, h2) { font-size: 25px; }
+  .ge-row { flex-wrap: wrap; gap: 12px; padding: 13px 14px; }
+  .ge-row-text { flex: 1 1 180px; }
+  .ge-row-end { margin-left: auto; }
+}
+/* A list that could not be read: the words, and one press to ask again (shared/ui/ReadProblem.tsx). */
+.ge-read-problem { margin: 0; color: var(--ge-ink-2); font-size: 12.5px; line-height: 1.5; }
+html body .ge-read-again { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 0; border: 0; background: none; color: var(--ge-ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ge-read-again:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; border-radius: 5px; }
+@media (prefers-reduced-motion: reduce) { html body .ge-switch, html body .ge-switch > span { transition: none; } }

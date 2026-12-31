@@ -1,0 +1,4596 @@
+{
+  "version": 1,
+  "baseCommit": "445bebc",
+  "moved": 77,
+  "files": [
+    {
+      "from": "scripts/auditNewsSourceContracts.ts",
+      "to": "scripts/auditNewsSourceContracts.ts",
+      "sha256": "488cee107de0307492852280be4b99f7dad1ec04ffd34be01daaf3081468544a",
+      "afterSha256": "1f00b8bcd81f18987b03630c6507112024ed752068b38fe681035384795dbe41",
+      "edits": [
+        {
+          "start": 318,
+          "end": 357,
+          "before": "'../src/server/newsSourceContractAudit'",
+          "after": "'../src/features/global-feed/server/ingestion/sources/newsSourceContractAudit'"
+        }
+      ]
+    },
+    {
+      "from": "scripts/auditUnifiedIntelligenceRelease.ts",
+      "to": "scripts/auditUnifiedIntelligenceRelease.ts",
+      "sha256": "4f176d0ba1d5f193eb26bee05b652c7f2866de1905deb6795a12dfd57ec09086",
+      "afterSha256": "c1adf406a26552010b1f2e283eb0b78901a6cb294f3889ddf1a1368479e49c09",
+      "edits": [
+        {
+          "start": 163,
+          "end": 210,
+          "before": "'../src/server/unifiedIntelligenceReleaseAudit'",
+          "after": "'../src/platform/memory/server/unifiedIntelligenceReleaseAudit'"
+        }
+      ]
+    },
+    {
+      "from": "scripts/benchmarkNewsResponseBody.mjs",
+      "to": "scripts/benchmarkNewsResponseBody.mjs",
+      "sha256": "955470df5d7cddf81f023c4d1234157143a0c2192c7554d64bca56aedc6207ef",
+      "afterSha256": "277ee95648203c62b489beb2ead4f23bd11f4a9a0964e7d18612d9586be53cab",
+      "edits": [
+        {
+          "start": 314,
+          "end": 349,
+          "before": "'../src/server/newsResponseBody.ts'",
+          "after": "'../src/features/global-feed/server/ingestion/network/newsResponseBody.ts'"
+        }
+      ]
+    },
+    {
+      "from": "scripts/comparePublisherFidelity.ts",
+      "to": "scripts/comparePublisherFidelity.ts",
+      "sha256": "ed507bbcf83dc745161f2b11ee77c5b7f57c2c1e084d5fd4112c75563995a2a2",
+      "afterSha256": "d654128244f43de2f1d55d7f0673bf30d63a13eb1a196d167f7ec6466e8fb3f0",
+      "edits": [
+        {
+          "start": 173,
+          "end": 205,
+          "before": "'../src/server/newsResponseBody'",
+          "after": "'../src/features/global-feed/server/ingestion/network/newsResponseBody'"
+        },
+        {
+          "start": 102,
+          "end": 135,
+          "before": "'../src/server/safeExternalFetch'",
+          "after": "'../src/platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "scripts/qualifyExpandedResearch.ts",
+      "to": "scripts/qualifyExpandedResearch.ts",
+      "sha256": "a5430e884598b41c3d350c415f3b5ec3a43e9eae2e777404cba263dcf7612712",
+      "afterSha256": "ce9d5cf07d092c1203fa5104ab76022f5a4731cdad0cc4330c1f8360e56a1d2a",
+      "edits": [
+        {
+          "start": 397,
+          "end": 430,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "scripts/qualifyPublisherExtraction.ts",
+      "to": "scripts/qualifyPublisherExtraction.ts",
+      "sha256": "af8d9ccbbc90df7b89803e422b52e62b0cb431dddb8a32b7ab4886085ca422bf",
+      "afterSha256": "32d46149d6cc347408897190665f9f358dda106a14fd2feecd2d0271319d29e1",
+      "edits": [
+        {
+          "start": 591,
+          "end": 632,
+          "before": "'../src/server/externalTransportDeadline'",
+          "after": "'../src/platform/network/server/externalTransportDeadline'"
+        },
+        {
+          "start": 407,
+          "end": 446,
+          "before": "'../src/server/newsSourceContractAudit'",
+          "after": "'../src/features/global-feed/server/ingestion/sources/newsSourceContractAudit'"
+        },
+        {
+          "start": 335,
+          "end": 367,
+          "before": "'../src/server/newsResponseBody'",
+          "after": "'../src/features/global-feed/server/ingestion/network/newsResponseBody'"
+        },
+        {
+          "start": 264,
+          "end": 297,
+          "before": "'../src/server/safeExternalFetch'",
+          "after": "'../src/platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "scripts/qualifyReaderBundles.ts",
+      "to": "scripts/qualifyReaderBundles.ts",
+      "sha256": "9ce6215e01eacce58b60ebb832f00e7b56237ef8131d2af96f6854b2a9a119ec",
+      "afterSha256": "56086c476ddde2c36feb64bffddfcabec44bc86edb66e45b26e66cb10015ce44",
+      "edits": [
+        {
+          "start": 1216,
+          "end": 1253,
+          "before": "'../src/server/boundedRetentionCache'",
+          "after": "'../src/platform/cache/server/boundedRetentionCache'"
+        },
+        {
+          "start": 570,
+          "end": 605,
+          "before": "'../src/server/boundedResponseBody'",
+          "after": "'../src/platform/network/server/boundedResponseBody'"
+        },
+        {
+          "start": 495,
+          "end": 528,
+          "before": "'../src/server/safeExternalFetch'",
+          "after": "'../src/platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "scripts/validateRegionalNewsSources.ts",
+      "to": "scripts/validateRegionalNewsSources.ts",
+      "sha256": "bcf7b805ef0571f62c5b7ccf38e26e872a10ae7f4853594a00326049c10e6b92",
+      "afterSha256": "4d9a86e73fee71747d65fd65939e394ba1274242c72e1c96e347bf43788396fa",
+      "edits": [
+        {
+          "start": 85,
+          "end": 132,
+          "before": "\"../src/server/regionalNorthAmericaNewsSources\"",
+          "after": "\"../src/features/global-feed/server/ingestion/sources/regionalNorthAmericaNewsSources\""
+        }
+      ]
+    },
+    {
+      "from": "src/alco/memory/InvestigationMemoryPromoter.ts",
+      "to": "src/alco/memory/InvestigationMemoryPromoter.ts",
+      "sha256": "783492085181c19f2908bbfe3c240e1d11693e63ebcadb1b351bd1330e4c2f1c",
+      "afterSha256": "2d2f3aec11e6b1f1c25a67bc1b6bc76307e1cb3510e45203461f130313277c91",
+      "edits": [
+        {
+          "start": 149,
+          "end": 185,
+          "before": "'../../server/alcoMemoryFileService'",
+          "after": "'../../features/sentinel/server/memory/alcoMemoryFileService'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/article-reader/server/browserRuntime.ts",
+      "to": "src/features/article-reader/server/browserRuntime.ts",
+      "sha256": "71b5734437d0b055b31b5d6fe546399642642652b25000ac32317671646f7470",
+      "afterSha256": "d1f3139c9ed6045b2262a1a1448efe53e75e1cba9192ea99fe8f780f40ae6b26",
+      "edits": [
+        {
+          "start": 59,
+          "end": 93,
+          "before": "'../../../server/browserLeasePool'",
+          "after": "'../../../platform/browser/server/browserLeasePool'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/article-reader/server/bundleRoute.ts",
+      "to": "src/features/article-reader/server/bundleRoute.ts",
+      "sha256": "25eb67354a5f1b9ca859e81303438178a2aba7812abfa2fda4493369e571ac99",
+      "afterSha256": "bc24b8e13980fe66d97627099a9030efb2dcdfa017e6cdbc473bc122776fa0c1",
+      "edits": [
+        {
+          "start": 185,
+          "end": 228,
+          "before": "'../../../server/externalTransportDeadline'",
+          "after": "'../../../platform/network/server/externalTransportDeadline'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/article-reader/server/googleNewsResolver.ts",
+      "to": "src/features/article-reader/server/googleNewsResolver.ts",
+      "sha256": "63eb81b05e73b23cc03ab59cf583933f610a90fdf83ba88ddf4eafd6c8ebd33d",
+      "afterSha256": "4a65930e68511f82d40c90435b9175bc9541df20b5a4499008a89a97d913b9bf",
+      "edits": [
+        {
+          "start": 341,
+          "end": 384,
+          "before": "'../../../server/externalTransportDeadline'",
+          "after": "'../../../platform/network/server/externalTransportDeadline'"
+        },
+        {
+          "start": 180,
+          "end": 215,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/article-reader/server/legacyRoutes.ts",
+      "to": "src/features/article-reader/server/legacyRoutes.ts",
+      "sha256": "cd66d8febe3afa8978c0c04d3647a5e74ff23196b5911207407429782b24dff1",
+      "afterSha256": "c99da61a08349ac1b81de90ea338792b2cb836e6162f3a5874a495835dfda2f3",
+      "edits": [
+        {
+          "start": 893,
+          "end": 928,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/article-reader/server/mediaRoutes.ts",
+      "to": "src/features/article-reader/server/mediaRoutes.ts",
+      "sha256": "c18018e6ae9723b8b32221cf733b503291198cac1bb033fe8b0982a9f03a3538",
+      "afterSha256": "f801cffce049ee36eb70462298599313b2d0fffe90b2fc9dfd5c93bf9f72cf6f",
+      "edits": [
+        {
+          "start": 280,
+          "end": 315,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/article-reader/server/networkHelpers.ts",
+      "to": "src/features/article-reader/server/networkHelpers.ts",
+      "sha256": "1f53f53febcd66ec59a6aa087800724711ee0f14b1ff5b70ce884127abf06685",
+      "afterSha256": "3d19e40a97cbfa0e931f312bd1ea808af3cc3cfe98f562bfc964be9c4ad0b264",
+      "edits": [
+        {
+          "start": 111,
+          "end": 148,
+          "before": "'../../../server/boundedResponseBody'",
+          "after": "'../../../platform/network/server/boundedResponseBody'"
+        },
+        {
+          "start": 34,
+          "end": 69,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/ask-ai/server/providerRoutes.ts",
+      "to": "src/features/ask-ai/server/providerRoutes.ts",
+      "sha256": "16e01392058776c495dd4a012d06d7b738231fd0c4a82a1a57a6a10095389f8c",
+      "afterSha256": "56436a41b54c3afa12ce05959d5f27b620c1fd75a01ec7aab100eae0dd74805c",
+      "edits": [
+        {
+          "start": 342,
+          "end": 377,
+          "before": "'../../../server/geminiStreamParts'",
+          "after": "'./providers/stream/geminiStreamParts'"
+        },
+        {
+          "start": 196,
+          "end": 231,
+          "before": "'../../../server/aiStreamReasoning'",
+          "after": "'./providers/stream/aiStreamReasoning'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/ask-ai/server/research/automationStore.ts",
+      "to": "src/features/ask-ai/server/research/automationStore.ts",
+      "sha256": "fba7b48655e9131975ed7de8164128549f24ffa54dd19312e05cd5833c53de59",
+      "afterSha256": "87e2246beda179d6bea68efa5bd84a6befa8a624a62b8a7c920b222045b20453",
+      "edits": [
+        {
+          "start": 350,
+          "end": 385,
+          "before": "'../../../../server/workspaceStore'",
+          "after": "'../../../../platform/workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/ask-ai/server/research/conversationStore.ts",
+      "to": "src/features/ask-ai/server/research/conversationStore.ts",
+      "sha256": "4f68800c00b1c73442ae1882ffc834e497bfef248dc9737f49cf4791717cc6b3",
+      "afterSha256": "0d5183992e3c187b8c681d29850ae7b8b252665aceae0b44de48c944ef69b39b",
+      "edits": [
+        {
+          "start": 758,
+          "end": 793,
+          "before": "'../../../../server/workspaceStore'",
+          "after": "'../../../../platform/workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/ask-ai/server/research/feedSources.ts",
+      "to": "src/features/ask-ai/server/research/feedSources.ts",
+      "sha256": "28ae2b75dddfe5a35bb78fefb3103b19fd19c098967653155be681770e520ae5",
+      "afterSha256": "332733b471418a77b2b3aa9a0abe539609adbf7705f2c9fc7ff88d6fa108ddfc",
+      "edits": [
+        {
+          "start": 402,
+          "end": 440,
+          "before": "'../../../../server/safeExternalFetch'",
+          "after": "'../../../../platform/network/server/safeExternalFetch'"
+        },
+        {
+          "start": 328,
+          "end": 366,
+          "before": "'../../../../server/intelRuntimeStore'",
+          "after": "'../../../../platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/ask-ai/server/research/generatedImages.ts",
+      "to": "src/features/ask-ai/server/research/generatedImages.ts",
+      "sha256": "2dacfaec61a864b50d6d2584d346c7bc56d10e98c7c5d7d4ef99c1c6454207c5",
+      "afterSha256": "79b56e43345b27a4d0c51f4206a836ffdf1cb92005e6456dc2e2c329bc207eea",
+      "edits": [
+        {
+          "start": 486,
+          "end": 533,
+          "before": "'../../../../server/externalTransportScheduler'",
+          "after": "'../../../../platform/network/server/externalTransportScheduler'"
+        },
+        {
+          "start": 265,
+          "end": 300,
+          "before": "'../../../../server/workspaceStore'",
+          "after": "'../../../../platform/workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/ask-ai/server/research/inlineImages.ts",
+      "to": "src/features/ask-ai/server/research/inlineImages.ts",
+      "sha256": "3256e0c3b3feaf88893a197c73d53f04a01b577c95a3db71765ddb48f14a27ba",
+      "afterSha256": "43cf899791c59e3c318d8bbfd681ace2c84187a7a4ce5c247deca60021b70065",
+      "edits": [
+        {
+          "start": 318,
+          "end": 365,
+          "before": "'../../../../server/externalTransportScheduler'",
+          "after": "'../../../../platform/network/server/externalTransportScheduler'"
+        },
+        {
+          "start": 153,
+          "end": 199,
+          "before": "'../../../../server/externalTransportDeadline'",
+          "after": "'../../../../platform/network/server/externalTransportDeadline'"
+        },
+        {
+          "start": 65,
+          "end": 103,
+          "before": "'../../../../server/safeExternalFetch'",
+          "after": "'../../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/ask-ai/server/research/neuralSources.ts",
+      "to": "src/features/ask-ai/server/research/neuralSources.ts",
+      "sha256": "9b32d5971db297caa9acdbecc8dc28562e066db0ecc7c67edf71f6ac868178b8",
+      "afterSha256": "501cfd8389ba0d69de748657289562a78c9899fc0be5750864ecad647371a70d",
+      "edits": [
+        {
+          "start": 64,
+          "end": 102,
+          "before": "\"../../../../server/intelRuntimeStore\"",
+          "after": "\"../../../../platform/memory/server/intelRuntimeStore\""
+        }
+      ]
+    },
+    {
+      "from": "src/features/ask-ai/server/research/preferencesStore.ts",
+      "to": "src/features/ask-ai/server/research/preferencesStore.ts",
+      "sha256": "ba3efadf42d399772c5ae50fc24044ceb04879b168ad441ea91bb27ac6a0d3cb",
+      "afterSha256": "812194c140b15b4115c367f03cd8e01290e59f19b39bb4acbc8811a359660a09",
+      "edits": [
+        {
+          "start": 170,
+          "end": 205,
+          "before": "'../../../../server/workspaceStore'",
+          "after": "'../../../../platform/workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/browserReadRoute.ts",
+      "to": "src/features/external-apps/server/browserReadRoute.ts",
+      "sha256": "7cf07dac1ac968e792948b04364458251dd9312f13b22aad2be408f190df74e3",
+      "afterSha256": "2b64309e1f4cca819edd85c67280f672fce895c3af8bdeda44766b527b378471",
+      "edits": [
+        {
+          "start": 308,
+          "end": 343,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        },
+        {
+          "start": 137,
+          "end": 171,
+          "before": "'../../../server/browserLeasePool'",
+          "after": "'../../../platform/browser/server/browserLeasePool'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/connectorStore.ts",
+      "to": "src/features/external-apps/server/connectors/connectorStore.ts",
+      "sha256": "4c23eba48dbfa3d607dc0d1e7d84ce2aae3d67375f08a42d2e94540fc6db2d0f",
+      "afterSha256": "7112cb1d4a03400b9a67baf99f73933ef10bc938349b5af822d2be9c6832492d",
+      "edits": [
+        {
+          "start": 184,
+          "end": 219,
+          "before": "'../../../../server/workspaceStore'",
+          "after": "'../../../../platform/workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/drivers/gmail/gmailAction.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailAction.ts",
+      "sha256": "1c63359ab0aa611446a6cdddd4605c85da904e00a9e062617f614b4ea42b2776",
+      "afterSha256": "50fd4c93ea3cbcb2684bce5bbdda6d973c15597caedf53a5093e6094f527c970",
+      "edits": [
+        {
+          "start": 102,
+          "end": 143,
+          "before": "'../../../../../../server/gmailTemplates'",
+          "after": "'../../../../../sentinel/server/missions/gmailTemplates'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/drivers/gmail/gmailConnection.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailConnection.ts",
+      "sha256": "860e5e5e91e13e615126e7c68ca2c49859cbdeb0e2c7e271c91bec27dbac3450",
+      "afterSha256": "df69b0072176ba3f2c4f1695560fd5e4d399afa5efb602d414f3479b378fbac7",
+      "edits": [
+        {
+          "start": 38,
+          "end": 80,
+          "before": "'../../../../../../server/oauthTokenStore'",
+          "after": "'../../../oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/drivers/gmail/gmailHost.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailHost.ts",
+      "sha256": "f4ad1f3892dbd8c9cd33f660bbec7a4e0ab63c0bf11670770ec32aae63bda18f",
+      "afterSha256": "62bf30d41a6ba3afa289d51c6ac85716f00ee17e663559ec3b5f2bf5f613866a",
+      "edits": [
+        {
+          "start": 38,
+          "end": 80,
+          "before": "'../../../../../../server/oauthTokenStore'",
+          "after": "'../../../oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/drivers/reddit/redditConnection.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/reddit/redditConnection.ts",
+      "sha256": "ec263432d41c8cfde2e554d79a291394bf52019493b56a3b0b48e86ac82b9c18",
+      "afterSha256": "eb62f110aa194476c24528c7fb556a24045095d23908a33c029dc99c569baf85",
+      "edits": [
+        {
+          "start": 38,
+          "end": 80,
+          "before": "'../../../../../../server/oauthTokenStore'",
+          "after": "'../../../oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/drivers/x/xConnection.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/x/xConnection.ts",
+      "sha256": "6824a0cb6874e0b744ae5b39114f7717eb54d6cad901835ac81fde466a1706dc",
+      "afterSha256": "be6da0c64f8dbb5dc0d2ba2ad0003979d0c6d2a193590d88540bc5f71481df60",
+      "edits": [
+        {
+          "start": 38,
+          "end": 80,
+          "before": "'../../../../../../server/oauthTokenStore'",
+          "after": "'../../../oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/drivers/x/xHost.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/x/xHost.ts",
+      "sha256": "52d5282bfdf82e5a335dbb526c9c59a1104ba549fceffd392878609eb641d40f",
+      "afterSha256": "6ee8cf3e1955ed177b02652797e2345a824ed308f4e254275b5128cdbaec1167",
+      "edits": [
+        {
+          "start": 38,
+          "end": 80,
+          "before": "'../../../../../../server/oauthTokenStore'",
+          "after": "'../../../oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/redditHost.ts",
+      "to": "src/features/external-apps/server/connectors/redditHost.ts",
+      "sha256": "4cb857022762024d14cbefdc680e6d8edcccfc3e52d94bcc5f0039a1ab8a6258",
+      "afterSha256": "79944b944f3e56ecc9b3d2116691101f0303e5bd4ab8e075482fdc76e9c31974",
+      "edits": [
+        {
+          "start": 806,
+          "end": 840,
+          "before": "'../../../../server/oauthSecurity'",
+          "after": "'../oauth/oauthSecurity'"
+        },
+        {
+          "start": 736,
+          "end": 772,
+          "before": "'../../../../server/oauthTokenStore'",
+          "after": "'../oauth/oauthTokenStore'"
+        },
+        {
+          "start": 639,
+          "end": 679,
+          "before": "'../../../../server/oauthRefreshFlights'",
+          "after": "'../oauth/oauthRefreshFlights'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/xReadCutoverRoutes.test.ts",
+      "to": "src/features/external-apps/server/connectors/xReadCutoverRoutes.test.ts",
+      "sha256": "97a05ec9c5c60baa36287ccd1fefe350bafddb8414a6b4bd5f4bfd438c6bf2ed",
+      "afterSha256": "5f572e8d0b7df6d36de70594596e7a49960378807433c0cb931a48bbe05ba3ae",
+      "edits": [
+        {
+          "start": 308,
+          "end": 344,
+          "before": "'../../../../server/oauthTokenStore'",
+          "after": "'../oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/xReadHost.test.ts",
+      "to": "src/features/external-apps/server/connectors/xReadHost.test.ts",
+      "sha256": "bcf1ca49a9152db39ac17c38a5366f3b0e4593f0fa5b3a6f2397c691f4bfb96d",
+      "afterSha256": "9adef342f99da92c049650aa75a74f7aa26996ec150f73bdfcc7ac68eaaf08f6",
+      "edits": [
+        {
+          "start": 234,
+          "end": 270,
+          "before": "'../../../../server/oauthTokenStore'",
+          "after": "'../oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/connectors/xReadHost.ts",
+      "to": "src/features/external-apps/server/connectors/xReadHost.ts",
+      "sha256": "7f6eaee83102be8a347e1e8bc9a1521edadfbf16812faf4facf2016a56225d72",
+      "afterSha256": "2a0a46a348e6f0881e58e996c08b20b55d321f3cd7f9db792e297f937d708a9d",
+      "edits": [
+        {
+          "start": 38,
+          "end": 74,
+          "before": "'../../../../server/oauthTokenStore'",
+          "after": "'../oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/gmailLegacyRoutes.ts",
+      "to": "src/features/external-apps/server/gmailLegacyRoutes.ts",
+      "sha256": "3d8afcc0dda53f33b3e9e312f3eac93a04d654fec97ceddca63aa4c1110581bc",
+      "afterSha256": "7648389a4203925f4629c854442f8ca9465a3e09da7b97278d9b4f2859d12b08",
+      "edits": [
+        {
+          "start": 729,
+          "end": 768,
+          "before": "'../../../server/boundedRetentionCache'",
+          "after": "'../../../platform/cache/server/boundedRetentionCache'"
+        },
+        {
+          "start": 498,
+          "end": 531,
+          "before": "'../../../server/googleOAuthFlow'",
+          "after": "'./oauth/googleOAuthFlow'"
+        },
+        {
+          "start": 421,
+          "end": 454,
+          "before": "'../../../server/oauthTokenStore'",
+          "after": "'./oauth/oauthTokenStore'"
+        },
+        {
+          "start": 334,
+          "end": 366,
+          "before": "'../../../server/gmailTemplates'",
+          "after": "'../../sentinel/server/missions/gmailTemplates'"
+        },
+        {
+          "start": 160,
+          "end": 191,
+          "before": "'../../../server/oauthSecurity'",
+          "after": "'./oauth/oauthSecurity'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/oauth/runtime.ts",
+      "to": "src/features/external-apps/server/oauth/runtime.ts",
+      "sha256": "68e6a158d7081cfe87d587a386abc47c4017f9163182c72552237d6cf5147628",
+      "afterSha256": "508a19f839e5dc180560862a036b711e94c4c531f6cf1ba39ec46b338e42ac62",
+      "edits": [
+        {
+          "start": 574,
+          "end": 605,
+          "before": "'../../../../server/xOAuthFlow'",
+          "after": "'./xOAuthFlow'"
+        },
+        {
+          "start": 504,
+          "end": 540,
+          "before": "'../../../../server/googleOAuthFlow'",
+          "after": "'./googleOAuthFlow'"
+        },
+        {
+          "start": 423,
+          "end": 465,
+          "before": "'../../../../server/boundedRetentionCache'",
+          "after": "'../../../../platform/cache/server/boundedRetentionCache'"
+        },
+        {
+          "start": 343,
+          "end": 383,
+          "before": "'../../../../server/oauthRefreshFlights'",
+          "after": "'./oauthRefreshFlights'"
+        },
+        {
+          "start": 269,
+          "end": 305,
+          "before": "'../../../../server/oauthTokenStore'",
+          "after": "'./oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/oauthPorts.ts",
+      "to": "src/features/external-apps/server/oauthPorts.ts",
+      "sha256": "aa73b1cd0c76dfc4109d6cd4607fe1b9ac2b812eb40b1753961cfa9317e5853c",
+      "afterSha256": "65e9fc76302ba19c40c190b03aa8212b9d929d797b0d4be1e3b4e5d7c60e2cec",
+      "edits": [
+        {
+          "start": 93,
+          "end": 126,
+          "before": "'../../../server/oauthTokenStore'",
+          "after": "'./oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/oauthStatusRoutes.ts",
+      "to": "src/features/external-apps/server/oauthStatusRoutes.ts",
+      "sha256": "3aeda8f92d59daa5a0b53f1bb783c502a8b22d13e41b3a0f4eb069450cdf010c",
+      "afterSha256": "81b56d93b61f597f539df06f888c922a3a177f83dcf92d384e85a63a0be0328a",
+      "edits": [
+        {
+          "start": 95,
+          "end": 132,
+          "before": "'../../../server/oauthCallbackHealth'",
+          "after": "'./oauth/oauthCallbackHealth'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/scrapeRoute.ts",
+      "to": "src/features/external-apps/server/scrapeRoute.ts",
+      "sha256": "59839dd996ef463f49b8651f6154bb7cf7eb5c3805c3499712c2c1250456d412",
+      "afterSha256": "394e50c87f1acc6035c62d6b2424680f5ab519525b027912bda187e61a27d1ca",
+      "edits": [
+        {
+          "start": 329,
+          "end": 364,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/external-apps/server/xLegacyRoutes.ts",
+      "to": "src/features/external-apps/server/xLegacyRoutes.ts",
+      "sha256": "6da024f2e0388c0b7585f462f18e0d5b1ef73a8d28c963556a49dd119241dea7",
+      "afterSha256": "1ae5e51296d341f2f385ffe05851136d06829c35239e993e2494b6dbfa8a5888",
+      "edits": [
+        {
+          "start": 500,
+          "end": 533,
+          "before": "'../../../server/oauthTokenStore'",
+          "after": "'./oauth/oauthTokenStore'"
+        },
+        {
+          "start": 417,
+          "end": 445,
+          "before": "'../../../server/xOAuthFlow'",
+          "after": "'./oauth/xOAuthFlow'"
+        },
+        {
+          "start": 265,
+          "end": 302,
+          "before": "'../../../server/oauthCallbackHealth'",
+          "after": "'./oauth/oauthCallbackHealth'"
+        },
+        {
+          "start": 193,
+          "end": 224,
+          "before": "'../../../server/oauthSecurity'",
+          "after": "'./oauth/oauthSecurity'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/global-feed/server/ingestion/unifiedNewsService.ts",
+      "to": "src/features/global-feed/server/ingestion/unifiedNewsService.ts",
+      "sha256": "d1668e69739e8d29e5c5d022a2a530ede5ba3dca349d439440b3a09877d4789e",
+      "afterSha256": "acdee1417a096442a6b3d1ed1b546c1e99cfc836ec7937169efeed96827fef57",
+      "edits": [
+        {
+          "start": 874,
+          "end": 912,
+          "before": "\"../../../../server/feedExternalFetch\"",
+          "after": "\"./network/feedExternalFetch\""
+        },
+        {
+          "start": 695,
+          "end": 734,
+          "before": "\"../../../../server/sharedNewsRequests\"",
+          "after": "\"./cache/sharedNewsRequests\""
+        },
+        {
+          "start": 621,
+          "end": 658,
+          "before": "\"../../../../server/newsResponseBody\"",
+          "after": "\"./network/newsResponseBody\""
+        },
+        {
+          "start": 413,
+          "end": 465,
+          "before": "\"../../../../server/regionalNorthAmericaNewsSources\"",
+          "after": "\"./sources/regionalNorthAmericaNewsSources\""
+        },
+        {
+          "start": 313,
+          "end": 359,
+          "before": "\"../../../../server/globalExpandedNewsSources\"",
+          "after": "\"./sources/globalExpandedNewsSources\""
+        },
+        {
+          "start": 190,
+          "end": 230,
+          "before": "\"../../../../server/idleSessionRegistry\"",
+          "after": "\"../../../../platform/cache/server/idleSessionRegistry\""
+        },
+        {
+          "start": 112,
+          "end": 152,
+          "before": "\"../../../../server/boundedJsonTtlCache\"",
+          "after": "\"../../../../platform/cache/server/boundedJsonTtlCache\""
+        }
+      ]
+    },
+    {
+      "from": "src/features/global-feed/server/sports/service.ts",
+      "to": "src/features/global-feed/server/sports/service.ts",
+      "sha256": "891820108cf69705d2a50677110f238f84c43343c78a527de3a4290280dab1d3",
+      "afterSha256": "99d3b63bf7074947f678856530174dc0e797ea247107dc440b7dde211ab73def",
+      "edits": [
+        {
+          "start": 69,
+          "end": 109,
+          "before": "\"../../../../server/boundedJsonTtlCache\"",
+          "after": "\"../../../../platform/cache/server/boundedJsonTtlCache\""
+        }
+      ]
+    },
+    {
+      "from": "src/features/intel-search/server/legacyProviders.ts",
+      "to": "src/features/intel-search/server/legacyProviders.ts",
+      "sha256": "923ca8fd030d85228ae050c080995b434c5b3a7bae3e61ffd9b30b878b6cff82",
+      "afterSha256": "3f8e6cd96956f1830dd4b0d88b7e074d606393f244bc9ed1ae1dad0e7cecdde1",
+      "edits": [
+        {
+          "start": 673,
+          "end": 706,
+          "before": "'../../../server/oauthTokenStore'",
+          "after": "'../../external-apps/server/oauth/oauthTokenStore'"
+        },
+        {
+          "start": 398,
+          "end": 433,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        },
+        {
+          "start": 306,
+          "end": 340,
+          "before": "'../../../server/newsResponseBody'",
+          "after": "'../../global-feed/server/ingestion/network/newsResponseBody'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/intel-search/server/legacySearchRoutes.ts",
+      "to": "src/features/intel-search/server/legacySearchRoutes.ts",
+      "sha256": "1b231f89a533b1cf0a1c42c2f139de8b34c05195de96112daba05a45116745f0",
+      "afterSha256": "e664db8ad818b514ae7d8f00ba592fa82317205a789dff654a6cef350ea119a0",
+      "edits": [
+        {
+          "start": 501,
+          "end": 534,
+          "before": "'../../../server/oauthTokenStore'",
+          "after": "'../../external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/release/server/logoRoutes.ts",
+      "to": "src/features/release/server/logoRoutes.ts",
+      "sha256": "f25822f88c99bda2c72fbfb517b83eb2dcf9e09b6ba82b8dc1779b4cccf67f7a",
+      "afterSha256": "d14f81ce1b2ff654341aa57cc45bddf29d0835d443f46a039c24bf8a31873e38",
+      "edits": [
+        {
+          "start": 80,
+          "end": 108,
+          "before": "'../../../server/logoAssets'",
+          "after": "'./logoAssets'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/settings/server/configRoutes.ts",
+      "to": "src/features/settings/server/configRoutes.ts",
+      "sha256": "9c6e6ec052cec7d0e97879d8188039b06788d479a2e3d3629a3d4ce00a1d9ee1",
+      "afterSha256": "23c8b15b5d9852885e2e47c02ee708ef08a3ffaf0916b0a881d554bdb8783d70",
+      "edits": [
+        {
+          "start": 213,
+          "end": 250,
+          "before": "'../../../server/localVaultPromotion'",
+          "after": "'../../../platform/memory/server/localVaultPromotion'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/stock-desk/server/legacyRuntime.ts",
+      "to": "src/features/stock-desk/server/legacyRuntime.ts",
+      "sha256": "ebc52d2d6268c9911ea238e9c20fdd0c392e7e0a76df1f4fb0bb529a6e7dc21c",
+      "afterSha256": "5f0bc7ee528ac9ffc2df6cde9910a8711ee21eff69ac5c7be661808b69f9acca",
+      "edits": [
+        {
+          "start": 676,
+          "end": 711,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        },
+        {
+          "start": 203,
+          "end": 242,
+          "before": "'../../../server/boundedRetentionCache'",
+          "after": "'../../../platform/cache/server/boundedRetentionCache'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/unified-files/server/documentRoutes.ts",
+      "to": "src/features/unified-files/server/documentRoutes.ts",
+      "sha256": "533f54ef9070b432cfd4921fb349a19901c7359b4f9155d241464941c1c56004",
+      "afterSha256": "e59d3eaca5129e0a22ebf40d8839b859ed74a9aff6de997247b8c7500a35eaa8",
+      "edits": [
+        {
+          "start": 185,
+          "end": 220,
+          "before": "'../../../server/geminiStreamParts'",
+          "after": "'../../ask-ai/server/providers/stream/geminiStreamParts'"
+        },
+        {
+          "start": 110,
+          "end": 141,
+          "before": "'../../../server/boundedBase64'",
+          "after": "'../../../platform/network/server/boundedBase64'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/world-map/server/cameras/runtime.ts",
+      "to": "src/features/world-map/server/cameras/runtime.ts",
+      "sha256": "3752b8c44e35a31042870a6f69a870a2938e8d4f3dbaaeb74adcee34370bc304",
+      "afterSha256": "aa9ed5693b25d71ef151b1d5a0ea0fedc2503e4a6bf0893ca1a5727a42d82375",
+      "edits": [
+        {
+          "start": 444,
+          "end": 482,
+          "before": "'../../../../server/safeExternalFetch'",
+          "after": "'../../../../platform/network/server/safeExternalFetch'"
+        },
+        {
+          "start": 259,
+          "end": 296,
+          "before": "'../../../../server/newsResponseBody'",
+          "after": "'../../../global-feed/server/ingestion/network/newsResponseBody'"
+        },
+        {
+          "start": 121,
+          "end": 163,
+          "before": "'../../../../server/boundedRetentionCache'",
+          "after": "'../../../../platform/cache/server/boundedRetentionCache'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/world-map/server/cameras/sourceCache.ts",
+      "to": "src/features/world-map/server/cameras/sourceCache.ts",
+      "sha256": "4e52b1ba160d1a1df7a8127cd7072d6bf3fe23b107e7bf2c4d2943239da618af",
+      "afterSha256": "1dfdbfbcdc3800374acdd744743c72c8fe83066a16622df86820282b783964ac",
+      "edits": [
+        {
+          "start": 117,
+          "end": 156,
+          "before": "'../../../../server/sharedNewsRequests'",
+          "after": "'../../../global-feed/server/ingestion/cache/sharedNewsRequests'"
+        },
+        {
+          "start": 38,
+          "end": 80,
+          "before": "'../../../../server/boundedRetentionCache'",
+          "after": "'../../../../platform/cache/server/boundedRetentionCache'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/world-map/server/cameras/txdotDistricts.ts",
+      "to": "src/features/world-map/server/cameras/txdotDistricts.ts",
+      "sha256": "b987bed73afa22f778e40be3154100ccb08963267f955fcb045b8082e874346e",
+      "afterSha256": "6fbf8b922ac4f52f7a9308ac30e60f554d3ae5990777d6e1f128a45824ee3dbd",
+      "edits": [
+        {
+          "start": 35,
+          "end": 74,
+          "before": "'../../../../server/sharedNewsRequests'",
+          "after": "'../../../global-feed/server/ingestion/cache/sharedNewsRequests'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/world-map/server/fixedProxy.ts",
+      "to": "src/features/world-map/server/fixedProxy.ts",
+      "sha256": "98add38981ffdcb1a08c6c9867f95ab17b4131f1a95785060aed5324a96366e9",
+      "afterSha256": "f80ba79e7c99180db06f29acd71c97c66edd2b04181affeff85396e307c99e2a",
+      "edits": [
+        {
+          "start": 173,
+          "end": 208,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/world-map/server/lookupRoutes.ts",
+      "to": "src/features/world-map/server/lookupRoutes.ts",
+      "sha256": "2a2cac6864c10783300a50eb10813bdd738058f0ec6532e2f22c3aa298430fa8",
+      "afterSha256": "3340285995c5d61a0bfde4777679f52d9e840b6a64860aa8dc70414d39c1f988",
+      "edits": [
+        {
+          "start": 203,
+          "end": 238,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/world-map/server/memory.ts",
+      "to": "src/features/world-map/server/memory.ts",
+      "sha256": "fcd23c3ee59cceb2295ababdb17eb58aa2ab217a29cdcb4255a72eba83d2149b",
+      "afterSha256": "c6012104e5ec0f4e51390455536cf5574d5d806a2ea1aec04e53b0be45b184d3",
+      "edits": [
+        {
+          "start": 414,
+          "end": 456,
+          "before": "'../../../server/worldMemoryReadPolicySql'",
+          "after": "'../../../platform/memory/server/worldMemoryReadPolicySql'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/world-map/server/providers.ts",
+      "to": "src/features/world-map/server/providers.ts",
+      "sha256": "f2fac3dfb9ad70d2bd7da7c2b19e03da139dbd0526916b91b55fccc3cff8d3b8",
+      "afterSha256": "249063d6a539c20adb23f14e5e88b351552f185547808180e2b226ebcf0e956a",
+      "edits": [
+        {
+          "start": 578,
+          "end": 614,
+          "before": "'../../../server/sharedNewsRequests'",
+          "after": "'../../global-feed/server/ingestion/cache/sharedNewsRequests'"
+        },
+        {
+          "start": 454,
+          "end": 493,
+          "before": "'../../../server/boundedRetentionCache'",
+          "after": "'../../../platform/cache/server/boundedRetentionCache'"
+        },
+        {
+          "start": 167,
+          "end": 204,
+          "before": "'../../../server/boundedResponseBody'",
+          "after": "'../../../platform/network/server/boundedResponseBody'"
+        },
+        {
+          "start": 90,
+          "end": 125,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/features/world-map/server/proxyRoutes.ts",
+      "to": "src/features/world-map/server/proxyRoutes.ts",
+      "sha256": "d0178053a2b5cca7db0dd2a11c709a618c367871397779db2dd3d83f1a98ece5",
+      "afterSha256": "ab38a81add29f5eec11ee52c875c2210e35a77e7547866d6c2b87f92e562a235",
+      "edits": [
+        {
+          "start": 386,
+          "end": 421,
+          "before": "'../../../server/safeExternalFetch'",
+          "after": "'../../../platform/network/server/safeExternalFetch'"
+        },
+        {
+          "start": 294,
+          "end": 328,
+          "before": "'../../../server/newsResponseBody'",
+          "after": "'../../global-feed/server/ingestion/network/newsResponseBody'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/aiStreamReasoning.ts",
+      "to": "src/features/ask-ai/server/providers/stream/aiStreamReasoning.ts",
+      "sha256": "e496c07a1963451490acfbaa742fee13cdce76e8524cd61baee386f6add7848f",
+      "afterSha256": "e496c07a1963451490acfbaa742fee13cdce76e8524cd61baee386f6add7848f",
+      "edits": []
+    },
+    {
+      "from": "src/server/alcoHarnessCustomExecution.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessCustomExecution.ts",
+      "sha256": "1b819a58610811ab2919a1b67f626e7d09dae2846ac2bd6fe489ba9a761b2bd1",
+      "afterSha256": "5c413735872bc6e60af00a450af286c9b3bebaeaa4c0320e1d055c32eccfd9e5",
+      "edits": [
+        {
+          "start": 148,
+          "end": 175,
+          "before": "'../alco/harness/principal'",
+          "after": "'../../../../alco/harness/principal'"
+        },
+        {
+          "start": 60,
+          "end": 83,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessGraph.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessGraph.ts",
+      "sha256": "f331bb6a04d27fe74f5c6429fc98173e2c5b85b1a2e3763227d8ab013f42678d",
+      "afterSha256": "d5025110dd7d6be0cd0f6e6e4e3c0526544df6f4c8c3d8b94ec4ae4f87d28c24",
+      "edits": [
+        {
+          "start": 80,
+          "end": 103,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessQualifiedStore.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessQualifiedStore.ts",
+      "sha256": "b0f07d8444e2cdec4a1a0acf65d360fd11dfbd997285ffceed45b97abd99809c",
+      "afterSha256": "ff211f1bddca9f011e50cf7e5960f5b291d9e95e2f0bf74c6d0d5589ddaec2fd",
+      "edits": [
+        {
+          "start": 41,
+          "end": 64,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRequestPrincipal.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRequestPrincipal.ts",
+      "sha256": "a5aafd2cfa185b7888d0cc5f6dc2bf27ae47408149010f3407a0ce3ca406f560",
+      "afterSha256": "1e87c36fe97d7dababe5cd10e24ed727076abb35690e282a1ad515de369e377c",
+      "edits": [
+        {
+          "start": 141,
+          "end": 168,
+          "before": "'../alco/harness/principal'",
+          "after": "'../../../../alco/harness/principal'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRoutes.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRoutes.ts",
+      "sha256": "e8e70138ff3f542aeadbd893e209cfcba8dc759014fb5309e41c89f26e8282b5",
+      "afterSha256": "029f5ae72888b21c6cdad835133e283d22330ff3e0a406e66a6a4ad853f59b90",
+      "edits": [
+        {
+          "start": 648,
+          "end": 671,
+          "before": "'./pixelRagIndexRoutes'",
+          "after": "'../../../ask-ai/server/pixel-rag/pixelRagIndexRoutes'"
+        },
+        {
+          "start": 215,
+          "end": 238,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRuntime.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRuntime.ts",
+      "sha256": "0d6715a77b131becd2c36b2675555e7066ebcd748735d59d854ee7082b962673",
+      "afterSha256": "7648d96def06a91d248baa4ab65d37d67b89ca173219c2a45ea4cc5fac943921",
+      "edits": [
+        {
+          "start": 740,
+          "end": 768,
+          "before": "'../alco/harness/runOutcome'",
+          "after": "'../../../../alco/harness/runOutcome'"
+        },
+        {
+          "start": 613,
+          "end": 640,
+          "before": "'../alco/harness/principal'",
+          "after": "'../../../../alco/harness/principal'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRuntimeKernel.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRuntimeKernel.ts",
+      "sha256": "9af8c5a8228482f96f1de1e3f7c7a417ed1ccc8041c8b20b9dc7135ab0c50ca9",
+      "afterSha256": "1ea7145fd356af6b40e35c8698240ebc5772f7f23975f299c6f27f5a0d747d37",
+      "edits": [
+        {
+          "start": 479,
+          "end": 507,
+          "before": "'../alco/harness/runOutcome'",
+          "after": "'../../../../alco/harness/runOutcome'"
+        },
+        {
+          "start": 414,
+          "end": 441,
+          "before": "'../alco/harness/principal'",
+          "after": "'../../../../alco/harness/principal'"
+        },
+        {
+          "start": 204,
+          "end": 227,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRuntimeQualified.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRuntimeQualified.ts",
+      "sha256": "33d0e2dfaca4e27a4fad68d0440c3ec936f553f45c9c5157e47acb9b0ebb66c8",
+      "afterSha256": "07efd02a4808b37a88f543510e7648afcd2e185aba0656b1e2d602638f78e42d",
+      "edits": [
+        {
+          "start": 340,
+          "end": 369,
+          "before": "'../alco/harness/turnRouting'",
+          "after": "'../../../../alco/harness/turnRouting'"
+        },
+        {
+          "start": 225,
+          "end": 261,
+          "before": "'../alco/harness/architectureStatus'",
+          "after": "'../../../../alco/harness/architectureStatus'"
+        },
+        {
+          "start": 151,
+          "end": 177,
+          "before": "'../alco/harness/registry'",
+          "after": "'../../../../alco/harness/registry'"
+        },
+        {
+          "start": 85,
+          "end": 108,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRuntimeV3.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRuntimeV3.ts",
+      "sha256": "eaa553d5030d2c69f2d7156529e712dcf8b55a85ad451aebd0f3b2c8576f8fbb",
+      "afterSha256": "78f0288655b053933479bccbba4593427a02d5ab4e22a8c135a8eea2cd07d924",
+      "edits": [
+        {
+          "start": 640,
+          "end": 666,
+          "before": "'../alco/harness/registry'",
+          "after": "'../../../../alco/harness/registry'"
+        },
+        {
+          "start": 548,
+          "end": 571,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRuntimeV4.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRuntimeV4.ts",
+      "sha256": "837f5162a6a4ba077cc573c92759d176938a07e6d9dfe36246773a904480b5e6",
+      "afterSha256": "79c32b33c8652022649963142da3ac79c724cb4ffde9e5aeed7fc6c7c1ca2f6e",
+      "edits": [
+        {
+          "start": 288,
+          "end": 317,
+          "before": "'../alco/harness/permissions'",
+          "after": "'../../../../alco/harness/permissions'"
+        },
+        {
+          "start": 116,
+          "end": 139,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRuntimeV5.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRuntimeV5.ts",
+      "sha256": "01418febe0253e0cfc7ca6f1e0f6417992679bb63bfcfd9c35126234461e3a4b",
+      "afterSha256": "45b1d0c668d57c4532c1bf8cd9e4b281f2f590a574597fa83fd4c74f9ac4206b",
+      "edits": [
+        {
+          "start": 170,
+          "end": 193,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRuntimeV6.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRuntimeV6.ts",
+      "sha256": "cc6f1782608f4c917eaefdfcb871a70a8fbf0963001584121caa368bee8fb6f0",
+      "afterSha256": "e755c78388536a2b5828018b5f749a395285e0c22911f47c3c9bc48148c4ec00",
+      "edits": [
+        {
+          "start": 106,
+          "end": 129,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessRuntimeV7.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessRuntimeV7.ts",
+      "sha256": "338d9f1c3269147c1bedd39f43b09ee122f7dc22a459b012159c391ecd419ae9",
+      "afterSha256": "addbd3ae044515f0ead1e027d68005b1ab1de8bc2871dd1b7367b5c5a5fd4b98",
+      "edits": [
+        {
+          "start": 483,
+          "end": 508,
+          "before": "'./alcoMemoryFileService'",
+          "after": "'../memory/alcoMemoryFileService'"
+        },
+        {
+          "start": 197,
+          "end": 241,
+          "before": "'../alco/memory/InvestigationMemoryPromoter'",
+          "after": "'../../../../alco/memory/InvestigationMemoryPromoter'"
+        },
+        {
+          "start": 86,
+          "end": 109,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessStore.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessStore.ts",
+      "sha256": "f5202c03807f314dc12bcf9c6a0cd84eadcf35b1f3a5705490aa400107fb5766",
+      "afterSha256": "3139da5d42b9723ff2a301089155a1930aca7937c7cc0f54ae42d36fd68eb9b8",
+      "edits": [
+        {
+          "start": 508,
+          "end": 525,
+          "before": "'./dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 451,
+          "end": 474,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessWorkflowLibrary.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessWorkflowLibrary.ts",
+      "sha256": "a60ca8867ba49c2e193d406b11a82f0aff2e26793cc2929e56b80857fa160a70",
+      "afterSha256": "584fe3fa556c1fd5c77f1050d0d790cc4d46bf6944b0bd8af946aa19652722ee",
+      "edits": [
+        {
+          "start": 653,
+          "end": 670,
+          "before": "'./dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 505,
+          "end": 534,
+          "before": "'../alco/harness/permissions'",
+          "after": "'../../../../alco/harness/permissions'"
+        },
+        {
+          "start": 353,
+          "end": 379,
+          "before": "'../alco/harness/registry'",
+          "after": "'../../../../alco/harness/registry'"
+        },
+        {
+          "start": 283,
+          "end": 310,
+          "before": "'../alco/harness/principal'",
+          "after": "'../../../../alco/harness/principal'"
+        },
+        {
+          "start": 193,
+          "end": 216,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoHarnessWorkflowRoutes.ts",
+      "to": "src/features/sentinel/server/harness/alcoHarnessWorkflowRoutes.ts",
+      "sha256": "3a6251702cbd2a941cca3f68cb8389b323f8455a34373c9c0c3eed9bc56f84f2",
+      "afterSha256": "eac109769c7c77040237c99a03c07cababdca8f68892dd02e87861a5c65d41c7",
+      "edits": [
+        {
+          "start": 157,
+          "end": 184,
+          "before": "'../alco/harness/principal'",
+          "after": "'../../../../alco/harness/principal'"
+        },
+        {
+          "start": 96,
+          "end": 119,
+          "before": "'../alco/harness/types'",
+          "after": "'../../../../alco/harness/types'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoMemoryAuthorizationStore.ts",
+      "to": "src/features/sentinel/server/memory/alcoMemoryAuthorizationStore.ts",
+      "sha256": "3e9ce322ceb867e7bfa8568c6cd644632196277c422a860dfddf380968d1572b",
+      "afterSha256": "3e9ce322ceb867e7bfa8568c6cd644632196277c422a860dfddf380968d1572b",
+      "edits": []
+    },
+    {
+      "from": "src/server/alcoMemoryFileRoutes.ts",
+      "to": "src/features/sentinel/server/memory/alcoMemoryFileRoutes.ts",
+      "sha256": "489d723ba77dbcc30b750af5a8f37c6374b1ae9494b2a65002512b2e46ca9d7e",
+      "afterSha256": "489d723ba77dbcc30b750af5a8f37c6374b1ae9494b2a65002512b2e46ca9d7e",
+      "edits": []
+    },
+    {
+      "from": "src/server/alcoMemoryFileService.ts",
+      "to": "src/features/sentinel/server/memory/alcoMemoryFileService.ts",
+      "sha256": "b35e113a5b28afa61f41679b9887ecde1e19c622bfe7dc5dfe90661245580f3e",
+      "afterSha256": "ab02c19a9c76f0ee32ed6a3afd3bd3e9cb3b2a8da995989b8451b7dc448f4e59",
+      "edits": [
+        {
+          "start": 178,
+          "end": 195,
+          "before": "'./dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 118,
+          "end": 144,
+          "before": "'../constants/alco_memory'",
+          "after": "'../../../../constants/alco_memory'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/bootstrap/application.ts",
+      "to": "src/server/bootstrap/application.ts",
+      "sha256": "df92babfd6ebe94d2d92b7cb602afbd61b2526807e766a9f91d0315c6099cd9d",
+      "afterSha256": "b7aae9f4f36a3e164664c09be064bb5916c719d679cdba93d8250f74a0579631",
+      "edits": [
+        {
+          "start": 5623,
+          "end": 5642,
+          "before": "\"../workspaceStore\"",
+          "after": "\"../../platform/workspace/server/workspaceStore\""
+        },
+        {
+          "start": 5555,
+          "end": 5575,
+          "before": "\"../workspaceRoutes\"",
+          "after": "\"../../platform/workspace/server/workspaceRoutes\""
+        },
+        {
+          "start": 5487,
+          "end": 5513,
+          "before": "\"../workflowRuntimeRoutes\"",
+          "after": "\"../../platform/workflows/server/workflowRuntimeRoutes\""
+        },
+        {
+          "start": 5417,
+          "end": 5439,
+          "before": "\"../safeExternalFetch\"",
+          "after": "\"../../platform/network/server/safeExternalFetch\""
+        },
+        {
+          "start": 5189,
+          "end": 5213,
+          "before": "\"../neuralContextRoutes\"",
+          "after": "\"../../features/neural-map/server/context/neuralContextRoutes\""
+        },
+        {
+          "start": 5124,
+          "end": 5143,
+          "before": "\"../missionControl\"",
+          "after": "\"../../features/sentinel/server/missions/missionControl\""
+        },
+        {
+          "start": 5024,
+          "end": 5047,
+          "before": "\"../intelRuntimeRoutes\"",
+          "after": "\"../../features/intel-search/server/runtime/intelRuntimeRoutes\""
+        },
+        {
+          "start": 4831,
+          "end": 4852,
+          "before": "\"../dataPacketRoutes\"",
+          "after": "\"../../platform/data-plane/server/dataPacketRoutes\""
+        },
+        {
+          "start": 4769,
+          "end": 4788,
+          "before": "\"../dataFlowRoutes\"",
+          "after": "\"../../features/neural-map/server/data-flows/dataFlowRoutes\""
+        },
+        {
+          "start": 4650,
+          "end": 4676,
+          "before": "\"../boundedRetentionCache\"",
+          "after": "\"../../platform/cache/server/boundedRetentionCache\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/bootstrap/deploymentHttpRuntime.ts",
+      "to": "src/server/bootstrap/deploymentHttpRuntime.ts",
+      "sha256": "f20113d851bf01b324ea9a96cd8184c35a9b737e13beccbd2cd8631db6c676d7",
+      "afterSha256": "ca1a57f154c02c6f8b620a0b9d7c077a8518a4106b8d2b5d2513fab748fa1807",
+      "edits": [
+        {
+          "start": 412,
+          "end": 430,
+          "before": "'../oauthSecurity'",
+          "after": "'../../features/external-apps/server/oauth/oauthSecurity'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/bootstrap/integrationRuntime.ts",
+      "to": "src/server/bootstrap/integrationRuntime.ts",
+      "sha256": "a77b2f1cf30376e875da5f88044b1b591738cd386ef0a9fc79d98eb0a4365fb2",
+      "afterSha256": "894132ce87be67f3bf8b668e32981edd55f6dafea38cd2ac091e647547e224f2",
+      "edits": [
+        {
+          "start": 3068,
+          "end": 3090,
+          "before": "\"../intelRuntimeStore\"",
+          "after": "\"../../platform/memory/server/intelRuntimeStore\""
+        },
+        {
+          "start": 291,
+          "end": 311,
+          "before": "\"../oauthTokenStore\"",
+          "after": "\"../../features/external-apps/server/oauth/oauthTokenStore\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/bootstrap/serveApplication.ts",
+      "to": "src/server/bootstrap/serveApplication.ts",
+      "sha256": "ef113bda24997056bbcd6cfc9993479964cea131b0c5428934cf4554290a5b49",
+      "afterSha256": "13412811e07a788378d62633b5efa6a8d4f38606664608446ab20c0acabda423",
+      "edits": [
+        {
+          "start": 304,
+          "end": 326,
+          "before": "'../safeExternalFetch'",
+          "after": "'../../platform/network/server/safeExternalFetch'"
+        },
+        {
+          "start": 245,
+          "end": 263,
+          "before": "'../oauthSecurity'",
+          "after": "'../../features/external-apps/server/oauth/oauthSecurity'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/boundedBase64.ts",
+      "to": "src/platform/network/server/boundedBase64.ts",
+      "sha256": "c99ee1c81e0855e1432c91971aa751ed4c3756a5ab0060f41b76e17a9d028854",
+      "afterSha256": "c99ee1c81e0855e1432c91971aa751ed4c3756a5ab0060f41b76e17a9d028854",
+      "edits": []
+    },
+    {
+      "from": "src/server/boundedJsonTtlCache.ts",
+      "to": "src/platform/cache/server/boundedJsonTtlCache.ts",
+      "sha256": "c956953551d49b445ad62bf91fc03afde1814b005d6e518a294640e3a48fc062",
+      "afterSha256": "c956953551d49b445ad62bf91fc03afde1814b005d6e518a294640e3a48fc062",
+      "edits": []
+    },
+    {
+      "from": "src/server/boundedResponseBody.ts",
+      "to": "src/platform/network/server/boundedResponseBody.ts",
+      "sha256": "b852a0c3fa046641aaf49b3bdd22d180263ef5e911608c055c38b574d1126fcc",
+      "afterSha256": "b852a0c3fa046641aaf49b3bdd22d180263ef5e911608c055c38b574d1126fcc",
+      "edits": []
+    },
+    {
+      "from": "src/server/boundedRetentionCache.ts",
+      "to": "src/platform/cache/server/boundedRetentionCache.ts",
+      "sha256": "a75621710ebbf88bfdcdfe33ece60c65bbb4bc6e84cfdba2a285bb3edaf36427",
+      "afterSha256": "a75621710ebbf88bfdcdfe33ece60c65bbb4bc6e84cfdba2a285bb3edaf36427",
+      "edits": []
+    },
+    {
+      "from": "src/server/browserAccountBroker.ts",
+      "to": "src/platform/browser/server/browserAccountBroker.ts",
+      "sha256": "802c9bb9402d689bf0a779eb8c4637d2718769547b652726bb6771310530d449",
+      "afterSha256": "fe495e2d849938865fe5667bc0ea82010e2b27251830ce41d5e5705545a145e3",
+      "edits": [
+        {
+          "start": 419,
+          "end": 436,
+          "before": "'./dataDirectory'",
+          "after": "'../../../server/dataDirectory'"
+        },
+        {
+          "start": 364,
+          "end": 385,
+          "before": "'./intelRuntimeStore'",
+          "after": "'../../memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 300,
+          "end": 323,
+          "before": "'../types/intelRuntime'",
+          "after": "'../../../types/intelRuntime'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/browserLeasePool.ts",
+      "to": "src/platform/browser/server/browserLeasePool.ts",
+      "sha256": "c93991e711400922e3a51ed502b6f4752daf65e17803f0c6ed7b194c9a4afaf6",
+      "afterSha256": "c93991e711400922e3a51ed502b6f4752daf65e17803f0c6ed7b194c9a4afaf6",
+      "edits": []
+    },
+    {
+      "from": "src/server/canonicalNewsBridge.ts",
+      "to": "src/features/global-feed/server/canonical/canonicalNewsBridge.ts",
+      "sha256": "817f1247778e6c0f9064a21823de9f31698077217101b67ad811fb47d6e75ff7",
+      "afterSha256": "7f5da29578bdb2a7de4c0efffa49a516b8d6fa6c1357ecba69af1f8f5d9f4d51",
+      "edits": [
+        {
+          "start": 920,
+          "end": 950,
+          "before": "'../utils/newsImageProvenance'",
+          "after": "'../../../../utils/newsImageProvenance'"
+        },
+        {
+          "start": 844,
+          "end": 879,
+          "before": "'../services/canonicalNewsIdentity'",
+          "after": "'../../../../services/canonicalNewsIdentity'"
+        },
+        {
+          "start": 759,
+          "end": 795,
+          "before": "'../services/canonicalNewsFeedTopic'",
+          "after": "'../../../../services/canonicalNewsFeedTopic'"
+        },
+        {
+          "start": 673,
+          "end": 709,
+          "before": "'../services/canonicalArticleTopics'",
+          "after": "'../../../../services/canonicalArticleTopics'"
+        },
+        {
+          "start": 539,
+          "end": 600,
+          "before": "'../features/global-feed/server/ingestion/unifiedNewsService'",
+          "after": "'../ingestion/unifiedNewsService'"
+        },
+        {
+          "start": 443,
+          "end": 464,
+          "before": "'./intelRuntimeStore'",
+          "after": "'../../../../platform/memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 380,
+          "end": 404,
+          "before": "'../types/canonicalNews'",
+          "after": "'../../../../types/canonicalNews'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/dataFlowRoutes.ts",
+      "to": "src/features/neural-map/server/data-flows/dataFlowRoutes.ts",
+      "sha256": "06d912164c21ddabb04c314a0ddb0efaf9fab66efc6f87231fe0d90ad1619341",
+      "afterSha256": "06d912164c21ddabb04c314a0ddb0efaf9fab66efc6f87231fe0d90ad1619341",
+      "edits": []
+    },
+    {
+      "from": "src/server/dataFlowStore.ts",
+      "to": "src/features/neural-map/server/data-flows/dataFlowStore.ts",
+      "sha256": "a30cf4c81fcb5ca1b8732d66f2c42ccd35b0051eba0aa845993a2c432da5fb0d",
+      "afterSha256": "110df8ec4577881e3aea9e46003c3a706986ce93ab6814823097a7bc138d465e",
+      "edits": [
+        {
+          "start": 660,
+          "end": 677,
+          "before": "'./dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 607,
+          "end": 626,
+          "before": "'./dataPacketStore'",
+          "after": "'../../../../platform/data-plane/server/dataPacketStore'"
+        },
+        {
+          "start": 531,
+          "end": 553,
+          "before": "'../types/featureData'",
+          "after": "'../../../../types/featureData'"
+        },
+        {
+          "start": 478,
+          "end": 497,
+          "before": "'../types/dataFlow'",
+          "after": "'../../../../types/dataFlow'"
+        },
+        {
+          "start": 189,
+          "end": 222,
+          "before": "'../platform/featureDataRegistry'",
+          "after": "'../../../../platform/featureDataRegistry'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/dataPacketRoutes.ts",
+      "to": "src/platform/data-plane/server/dataPacketRoutes.ts",
+      "sha256": "a1b2a04b207b219e7ab5460d5e88c39353dddb57379c7b4d55e0f3fdfb202f7a",
+      "afterSha256": "a1b2a04b207b219e7ab5460d5e88c39353dddb57379c7b4d55e0f3fdfb202f7a",
+      "edits": []
+    },
+    {
+      "from": "src/server/dataPacketStore.ts",
+      "to": "src/platform/data-plane/server/dataPacketStore.ts",
+      "sha256": "56b9b55ca396e7268bad51b0faff2e5c008b32e09b48fb7d306f22d4db2f6550",
+      "afterSha256": "67997c930d131d1a07c0c893a1bc4cfd45c09ccb69d557d9bb6633580d500e80",
+      "edits": [
+        {
+          "start": 1379,
+          "end": 1396,
+          "before": "'./dataDirectory'",
+          "after": "'../../../server/dataDirectory'"
+        },
+        {
+          "start": 1324,
+          "end": 1345,
+          "before": "'./intelRuntimeStore'",
+          "after": "'../../memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 1239,
+          "end": 1261,
+          "before": "'../types/featureData'",
+          "after": "'../../../types/featureData'"
+        },
+        {
+          "start": 977,
+          "end": 996,
+          "before": "'../types/dataFlow'",
+          "after": "'../../../types/dataFlow'"
+        },
+        {
+          "start": 799,
+          "end": 826,
+          "before": "'../types/dataPacketRecipe'",
+          "after": "'../../../types/dataPacketRecipe'"
+        },
+        {
+          "start": 335,
+          "end": 365,
+          "before": "'../services/dataFilterEngine'",
+          "after": "'../../../services/dataFilterEngine'"
+        },
+        {
+          "start": 191,
+          "end": 224,
+          "before": "'../platform/featureDataRegistry'",
+          "after": "'../../featureDataRegistry'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/externalTransportDeadline.ts",
+      "to": "src/platform/network/server/externalTransportDeadline.ts",
+      "sha256": "bdad103569167a67308a86c1de22767b4b826baeb8bb1783b2444068faaddc44",
+      "afterSha256": "bdad103569167a67308a86c1de22767b4b826baeb8bb1783b2444068faaddc44",
+      "edits": []
+    },
+    {
+      "from": "src/server/externalTransportRetry.ts",
+      "to": "src/platform/network/server/externalTransportRetry.ts",
+      "sha256": "b1636ef72bc1525450e0111f59bcdf70f5c0a966e81058ede4820e9714d3fd6a",
+      "afterSha256": "b1636ef72bc1525450e0111f59bcdf70f5c0a966e81058ede4820e9714d3fd6a",
+      "edits": []
+    },
+    {
+      "from": "src/server/externalTransportScheduler.ts",
+      "to": "src/platform/network/server/externalTransportScheduler.ts",
+      "sha256": "e829f7bbe551399372e6e861751096280afa607ebfc646e0d2335326081b9644",
+      "afterSha256": "e829f7bbe551399372e6e861751096280afa607ebfc646e0d2335326081b9644",
+      "edits": []
+    },
+    {
+      "from": "src/server/feedExternalFetch.ts",
+      "to": "src/features/global-feed/server/ingestion/network/feedExternalFetch.ts",
+      "sha256": "bf60535e711e8fc2c7088a88836e92e6caf3aa0bc5611266d6211858bda0f569",
+      "afterSha256": "bf60535e711e8fc2c7088a88836e92e6caf3aa0bc5611266d6211858bda0f569",
+      "edits": []
+    },
+    {
+      "from": "src/server/feedSnapshotCache.ts",
+      "to": "src/features/global-feed/server/ingestion/cache/feedSnapshotCache.ts",
+      "sha256": "a21566b66bda2f72e030c8fe287edf7446029a91e223502d4462d8aaece5e6e9",
+      "afterSha256": "a21566b66bda2f72e030c8fe287edf7446029a91e223502d4462d8aaece5e6e9",
+      "edits": []
+    },
+    {
+      "from": "src/server/feedSourceRecovery.ts",
+      "to": "src/features/global-feed/server/ingestion/cache/feedSourceRecovery.ts",
+      "sha256": "728be3cf3f9c5fed986e8c25e655f06654730edf8159e9b4e9a010c6ed762fb2",
+      "afterSha256": "728be3cf3f9c5fed986e8c25e655f06654730edf8159e9b4e9a010c6ed762fb2",
+      "edits": []
+    },
+    {
+      "from": "src/server/geminiStreamParts.ts",
+      "to": "src/features/ask-ai/server/providers/stream/geminiStreamParts.ts",
+      "sha256": "6b00deb449b5d0919ec0ded3f534957bf8e074d3f726435a13842bd8edd5580e",
+      "afterSha256": "6b00deb449b5d0919ec0ded3f534957bf8e074d3f726435a13842bd8edd5580e",
+      "edits": []
+    },
+    {
+      "from": "src/server/globalExpandedNewsSources.ts",
+      "to": "src/features/global-feed/server/ingestion/sources/globalExpandedNewsSources.ts",
+      "sha256": "0c4cb5a07008f0d6638f2097083d774f42c7e48e1ea8d7da91d4bb5485579a2c",
+      "afterSha256": "d66121a2b8888774129b1fda7a0391e64cbb3ee09cb3a7698b99cbb4e142bde5",
+      "edits": [
+        {
+          "start": 39,
+          "end": 100,
+          "before": "\"../features/global-feed/server/ingestion/unifiedNewsService\"",
+          "after": "\"../unifiedNewsService\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/gmailTemplates.ts",
+      "to": "src/features/sentinel/server/missions/gmailTemplates.ts",
+      "sha256": "b07bf5fcaf218326a7f70b850a113f44ce5e8486684f749c04efeed707e11917",
+      "afterSha256": "0e954a15a34b418fe3b76298d5f884635d0ce9d0cefd5077a2c21751a031ea55",
+      "edits": [
+        {
+          "start": 83,
+          "end": 108,
+          "before": "'../types/missionControl'",
+          "after": "'../../../../types/missionControl'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/googleOAuthFlow.ts",
+      "to": "src/features/external-apps/server/oauth/googleOAuthFlow.ts",
+      "sha256": "e1f45cdd10d3ad1b02f132c245a1efee49ac268e48ac12035e45befa3996eebd",
+      "afterSha256": "e1f45cdd10d3ad1b02f132c245a1efee49ac268e48ac12035e45befa3996eebd",
+      "edits": []
+    },
+    {
+      "from": "src/server/idleSessionRegistry.ts",
+      "to": "src/platform/cache/server/idleSessionRegistry.ts",
+      "sha256": "3833e36a965164e1aa0461747d5fab487304d4163584f09089d7923cadc3981e",
+      "afterSha256": "3833e36a965164e1aa0461747d5fab487304d4163584f09089d7923cadc3981e",
+      "edits": []
+    },
+    {
+      "from": "src/server/intelRuntimeMigrations.ts",
+      "to": "src/platform/memory/server/intelRuntimeMigrations.ts",
+      "sha256": "9b8e54b35b7a5e656fe8190daf49801bf35f84033fccb6d45ebf12630de348ca",
+      "afterSha256": "9b8e54b35b7a5e656fe8190daf49801bf35f84033fccb6d45ebf12630de348ca",
+      "edits": []
+    },
+    {
+      "from": "src/server/intelRuntimeRoutes.ts",
+      "to": "src/features/intel-search/server/runtime/intelRuntimeRoutes.ts",
+      "sha256": "9c4d6c96f34be767240f5c330a473d4a169e0581327ba516587bc0e3b19c180e",
+      "afterSha256": "88d88305f97f17845837212e3b125014d23ac1a313a1e576b0f87979ead95dc6",
+      "edits": [
+        {
+          "start": 2001,
+          "end": 2036,
+          "before": "'../services/worldMemoryReadPolicy'",
+          "after": "'../../../../services/worldMemoryReadPolicy'"
+        },
+        {
+          "start": 1883,
+          "end": 1909,
+          "before": "'./worldMemoryReadService'",
+          "after": "'../../../../platform/memory/server/worldMemoryReadService'"
+        },
+        {
+          "start": 1819,
+          "end": 1842,
+          "before": "'./httpRequestLifetime'",
+          "after": "'../../../../server/httpRequestLifetime'"
+        },
+        {
+          "start": 1747,
+          "end": 1775,
+          "before": "'../services/alcoV4Learning'",
+          "after": "'../../../../services/alcoV4Learning'"
+        },
+        {
+          "start": 1682,
+          "end": 1703,
+          "before": "'./intelRuntimeStore'",
+          "after": "'../../../../platform/memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 1595,
+          "end": 1619,
+          "before": "'./browserAccountBroker'",
+          "after": "'../../../../platform/browser/server/browserAccountBroker'"
+        },
+        {
+          "start": 1525,
+          "end": 1556,
+          "before": "'../services/intelV4Supervisor'",
+          "after": "'../../../../services/intelV4Supervisor'"
+        },
+        {
+          "start": 1320,
+          "end": 1352,
+          "before": "'../services/intelClaimCompiler'",
+          "after": "'../../../../services/intelClaimCompiler'"
+        },
+        {
+          "start": 1258,
+          "end": 1286,
+          "before": "'../services/alcoV4Compiler'",
+          "after": "'../../../../services/alcoV4Compiler'"
+        },
+        {
+          "start": 1181,
+          "end": 1217,
+          "before": "'../services/modelBenchmarkRegistry'",
+          "after": "'../../../../services/modelBenchmarkRegistry'"
+        },
+        {
+          "start": 1101,
+          "end": 1117,
+          "before": "'../types/swarm'",
+          "after": "'../../../../types/swarm'"
+        },
+        {
+          "start": 1024,
+          "end": 1064,
+          "before": "'../services/worldMemoryIngressIdentity'",
+          "after": "'../../../../services/worldMemoryIngressIdentity'"
+        },
+        {
+          "start": 951,
+          "end": 973,
+          "before": "'../types/worldMemory'",
+          "after": "'../../../../types/worldMemory'"
+        },
+        {
+          "start": 803,
+          "end": 839,
+          "before": "'../services/canonicalArticleTopics'",
+          "after": "'../../../../services/canonicalArticleTopics'"
+        },
+        {
+          "start": 700,
+          "end": 761,
+          "before": "'../features/global-feed/server/ingestion/unifiedNewsService'",
+          "after": "'../../../global-feed/server/ingestion/unifiedNewsService'"
+        },
+        {
+          "start": 635,
+          "end": 658,
+          "before": "'./canonicalNewsBridge'",
+          "after": "'../../../global-feed/server/canonical/canonicalNewsBridge'"
+        },
+        {
+          "start": 502,
+          "end": 526,
+          "before": "'../types/canonicalNews'",
+          "after": "'../../../../types/canonicalNews'"
+        },
+        {
+          "start": 354,
+          "end": 377,
+          "before": "'../types/intelRuntime'",
+          "after": "'../../../../types/intelRuntime'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/intelRuntimeStore.ts",
+      "to": "src/platform/memory/server/intelRuntimeStore.ts",
+      "sha256": "43aacb37abdf3633f0c3697f8efac99dbcfaf02bf352a57fe18494db988ce3dc",
+      "afterSha256": "933577390479052ed9f634cfe6cea305e94c7d5e94cd9ed27352a70a44e73187",
+      "edits": [
+        {
+          "start": 384628,
+          "end": 384650,
+          "before": "'../types/worldMemory'",
+          "after": "'../../../types/worldMemory'"
+        },
+        {
+          "start": 383790,
+          "end": 383812,
+          "before": "'../types/worldMemory'",
+          "after": "'../../../types/worldMemory'"
+        },
+        {
+          "start": 370810,
+          "end": 370832,
+          "before": "'../types/worldMemory'",
+          "after": "'../../../types/worldMemory'"
+        },
+        {
+          "start": 8020,
+          "end": 8044,
+          "before": "'../types/canonicalNews'",
+          "after": "'../../../types/canonicalNews'"
+        },
+        {
+          "start": 7203,
+          "end": 7225,
+          "before": "'../types/worldMemory'",
+          "after": "'../../../types/worldMemory'"
+        },
+        {
+          "start": 5907,
+          "end": 5938,
+          "before": "'../utils/worldMemoryLikeQuery'",
+          "after": "'../../../utils/worldMemoryLikeQuery'"
+        },
+        {
+          "start": 5643,
+          "end": 5667,
+          "before": "'../types/canonicalNews'",
+          "after": "'../../../types/canonicalNews'"
+        },
+        {
+          "start": 5510,
+          "end": 5553,
+          "before": "'../services/canonicalNewsV5CorrectionPlan'",
+          "after": "'../../../services/canonicalNewsV5CorrectionPlan'"
+        },
+        {
+          "start": 5280,
+          "end": 5326,
+          "before": "'../services/canonicalNewsProjectionBlueprint'",
+          "after": "'../../../services/canonicalNewsProjectionBlueprint'"
+        },
+        {
+          "start": 5049,
+          "end": 5085,
+          "before": "'../services/canonicalArticleTopics'",
+          "after": "'../../../services/canonicalArticleTopics'"
+        },
+        {
+          "start": 4863,
+          "end": 4893,
+          "before": "'../services/operatorIdentity'",
+          "after": "'../../../services/operatorIdentity'"
+        },
+        {
+          "start": 4769,
+          "end": 4810,
+          "before": "'../services/canonicalNewsStoryAuthority'",
+          "after": "'../../../services/canonicalNewsStoryAuthority'"
+        },
+        {
+          "start": 4669,
+          "end": 4717,
+          "before": "'../services/worldMemoryIdentityCandidateCursor'",
+          "after": "'../../../services/worldMemoryIdentityCandidateCursor'"
+        },
+        {
+          "start": 4527,
+          "end": 4568,
+          "before": "'../services/canonicalNewsRevisionCursor'",
+          "after": "'../../../services/canonicalNewsRevisionCursor'"
+        },
+        {
+          "start": 4402,
+          "end": 4440,
+          "before": "'../services/canonicalNewsQueueCursor'",
+          "after": "'../../../services/canonicalNewsQueueCursor'"
+        },
+        {
+          "start": 4252,
+          "end": 4288,
+          "before": "'../services/canonicalNewsFeedTopic'",
+          "after": "'../../../services/canonicalNewsFeedTopic'"
+        },
+        {
+          "start": 4171,
+          "end": 4202,
+          "before": "'../services/newsSourceCatalog'",
+          "after": "'../../../services/newsSourceCatalog'"
+        },
+        {
+          "start": 4098,
+          "end": 4125,
+          "before": "'../services/newsPublisher'",
+          "after": "'../../../services/newsPublisher'"
+        },
+        {
+          "start": 4024,
+          "end": 4059,
+          "before": "'../services/canonicalNewsIdentity'",
+          "after": "'../../../services/canonicalNewsIdentity'"
+        },
+        {
+          "start": 3769,
+          "end": 3804,
+          "before": "'../services/worldMemoryConfidence'",
+          "after": "'../../../services/worldMemoryConfidence'"
+        },
+        {
+          "start": 3641,
+          "end": 3676,
+          "before": "'../services/worldMemoryReadPolicy'",
+          "after": "'../../../services/worldMemoryReadPolicy'"
+        },
+        {
+          "start": 3482,
+          "end": 3518,
+          "before": "'../services/worldMemoryWritePolicy'",
+          "after": "'../../../services/worldMemoryWritePolicy'"
+        },
+        {
+          "start": 3260,
+          "end": 3301,
+          "before": "'../services/worldMemoryRelationOntology'",
+          "after": "'../../../services/worldMemoryRelationOntology'"
+        },
+        {
+          "start": 3090,
+          "end": 3130,
+          "before": "'../services/worldMemoryIngressIdentity'",
+          "after": "'../../../services/worldMemoryIngressIdentity'"
+        },
+        {
+          "start": 2975,
+          "end": 3006,
+          "before": "'../services/worldMemoryEngine'",
+          "after": "'../../../services/worldMemoryEngine'"
+        },
+        {
+          "start": 2433,
+          "end": 2466,
+          "before": "'../services/unifiedMemoryEngine'",
+          "after": "'../../../services/unifiedMemoryEngine'"
+        },
+        {
+          "start": 2225,
+          "end": 2259,
+          "before": "'../constants/alcoV4PromptModules'",
+          "after": "'../../../constants/alcoV4PromptModules'"
+        },
+        {
+          "start": 2168,
+          "end": 2184,
+          "before": "'../types/swarm'",
+          "after": "'../../../types/swarm'"
+        },
+        {
+          "start": 1981,
+          "end": 2012,
+          "before": "'../services/swarmGraphRuntime'",
+          "after": "'../../../services/swarmGraphRuntime'"
+        },
+        {
+          "start": 1906,
+          "end": 1939,
+          "before": "'../services/swarmRuntimeAdapter'",
+          "after": "'../../../services/swarmRuntimeAdapter'"
+        },
+        {
+          "start": 1836,
+          "end": 1863,
+          "before": "'../services/swarmManifest'",
+          "after": "'../../../services/swarmManifest'"
+        },
+        {
+          "start": 1654,
+          "end": 1685,
+          "before": "'../services/intelV4Supervisor'",
+          "after": "'../../../services/intelV4Supervisor'"
+        },
+        {
+          "start": 1544,
+          "end": 1580,
+          "before": "'../services/modelBenchmarkRegistry'",
+          "after": "'../../../services/modelBenchmarkRegistry'"
+        },
+        {
+          "start": 1478,
+          "end": 1501,
+          "before": "'../types/intelRuntime'",
+          "after": "'../../../types/intelRuntime'"
+        },
+        {
+          "start": 409,
+          "end": 439,
+          "before": "'../utils/newsImageProvenance'",
+          "after": "'../../../utils/newsImageProvenance'"
+        },
+        {
+          "start": 347,
+          "end": 368,
+          "before": "'../utils/stableHash'",
+          "after": "'../../../utils/stableHash'"
+        },
+        {
+          "start": 301,
+          "end": 318,
+          "before": "'./dataDirectory'",
+          "after": "'../../../server/dataDirectory'"
+        },
+        {
+          "start": 249,
+          "end": 267,
+          "before": "'./workspaceStore'",
+          "after": "'../../workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/localVaultPromotion.ts",
+      "to": "src/platform/memory/server/localVaultPromotion.ts",
+      "sha256": "346345af1bb001307c314aa6fdca5071034edc226a9128255836c0dc2044f5c5",
+      "afterSha256": "346345af1bb001307c314aa6fdca5071034edc226a9128255836c0dc2044f5c5",
+      "edits": []
+    },
+    {
+      "from": "src/server/logoAssets.ts",
+      "to": "src/features/release/server/logoAssets.ts",
+      "sha256": "2298ed6abdcc1c2aed4a474229f9aa3ebe6aca7158d11e0eef3065316b227e81",
+      "afterSha256": "2298ed6abdcc1c2aed4a474229f9aa3ebe6aca7158d11e0eef3065316b227e81",
+      "edits": []
+    },
+    {
+      "from": "src/server/missionControl.ts",
+      "to": "src/features/sentinel/server/missions/missionControl.ts",
+      "sha256": "814d263a0ca012084567255ec850097e796ec545956750b9e916a3cafbb7baf9",
+      "afterSha256": "fcb794aa23e00be4f563e16b459c964f3efd3e68488c156d53fe042e0140b9d7",
+      "edits": [
+        {
+          "start": 1284,
+          "end": 1309,
+          "before": "'../types/missionControl'",
+          "after": "'../../../../types/missionControl'"
+        },
+        {
+          "start": 981,
+          "end": 1004,
+          "before": "'../services/alcoV3Pro'",
+          "after": "'../../../../services/alcoV3Pro'"
+        },
+        {
+          "start": 589,
+          "end": 640,
+          "before": "'../features/external-apps/server/connectors/types'",
+          "after": "'../../../external-apps/server/connectors/types'"
+        },
+        {
+          "start": 539,
+          "end": 556,
+          "before": "'./dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 474,
+          "end": 505,
+          "before": "'../services/intelligenceGraph'",
+          "after": "'../../../../services/intelligenceGraph'"
+        },
+        {
+          "start": 412,
+          "end": 445,
+          "before": "'../services/intelligencePackets'",
+          "after": "'../../../../services/intelligencePackets'"
+        },
+        {
+          "start": 244,
+          "end": 305,
+          "before": "'../features/global-feed/server/ingestion/unifiedNewsService'",
+          "after": "'../../../global-feed/server/ingestion/unifiedNewsService'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/missionRegistrySanitizer.ts",
+      "to": "src/features/sentinel/server/missions/missionRegistrySanitizer.ts",
+      "sha256": "ba10256651b2c9894a3999932c67682c109a5a362773feee11f3008641f493a1",
+      "afterSha256": "0d47467899471c0cc123e90809e48e6a49659fe7f8d7d483a2c2ddd3b52317cf",
+      "edits": [
+        {
+          "start": 63,
+          "end": 88,
+          "before": "'../types/missionControl'",
+          "after": "'../../../../types/missionControl'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/neuralContextRoutes.ts",
+      "to": "src/features/neural-map/server/context/neuralContextRoutes.ts",
+      "sha256": "499c2ed3f422d00e52eae19a7a6710a939f73fb4b733ab47c24a852ff520c7f7",
+      "afterSha256": "d0f4d29d5c1dbfcf9910b65bca4122bcfe0f68c8e496272ba1a7b4a384bb32f9",
+      "edits": [
+        {
+          "start": 206,
+          "end": 250,
+          "before": "'../features/stock-desk/server/market/store'",
+          "after": "'../../../stock-desk/server/market/store'"
+        },
+        {
+          "start": 145,
+          "end": 169,
+          "before": "'../types/neuralContext'",
+          "after": "'../../../../types/neuralContext'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/neuralContextService.ts",
+      "to": "src/features/neural-map/server/context/neuralContextService.ts",
+      "sha256": "183f70def30d4a18310c820d66a40592b8c538b20e4efed5db6601fdb471076b",
+      "afterSha256": "3b0e66fdfb5899f0a187e9b18f817fef3ed04bfeb9ab197e4ff24e5e26deb755",
+      "edits": [
+        {
+          "start": 709,
+          "end": 730,
+          "before": "'./intelRuntimeStore'",
+          "after": "'../../../../platform/memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 629,
+          "end": 646,
+          "before": "'./dataFlowStore'",
+          "after": "'../data-flows/dataFlowStore'"
+        },
+        {
+          "start": 535,
+          "end": 579,
+          "before": "'../features/stock-desk/server/market/store'",
+          "after": "'../../../stock-desk/server/market/store'"
+        },
+        {
+          "start": 457,
+          "end": 481,
+          "before": "'../types/neuralContext'",
+          "after": "'../../../../types/neuralContext'"
+        },
+        {
+          "start": 112,
+          "end": 133,
+          "before": "'../types/alcoMarket'",
+          "after": "'../../../../types/alcoMarket'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/newsResponseBody.ts",
+      "to": "src/features/global-feed/server/ingestion/network/newsResponseBody.ts",
+      "sha256": "5ce67609661e7d12385ce5ad25a37e911e0ae5dcb2a94426aea40d05a5c8f4d2",
+      "afterSha256": "5ce67609661e7d12385ce5ad25a37e911e0ae5dcb2a94426aea40d05a5c8f4d2",
+      "edits": []
+    },
+    {
+      "from": "src/server/newsSourceContractAudit.ts",
+      "to": "src/features/global-feed/server/ingestion/sources/newsSourceContractAudit.ts",
+      "sha256": "4b4dbf3c0ae572a12e1383b3075565cb836995976f1787910b908f26905aaace",
+      "afterSha256": "c003d4c73816abe66857a06454ccd7c381d0ba55a1e5336822892611fa560830",
+      "edits": [
+        {
+          "start": 95,
+          "end": 156,
+          "before": "'../features/global-feed/server/ingestion/unifiedNewsService'",
+          "after": "'../unifiedNewsService'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/oauthCallbackHealth.ts",
+      "to": "src/features/external-apps/server/oauth/oauthCallbackHealth.ts",
+      "sha256": "7e259dcc51787bccb9914f27195e062a2a3afde0f2e77a25cf505242a8b4853b",
+      "afterSha256": "7e259dcc51787bccb9914f27195e062a2a3afde0f2e77a25cf505242a8b4853b",
+      "edits": []
+    },
+    {
+      "from": "src/server/oauthRefreshFlights.ts",
+      "to": "src/features/external-apps/server/oauth/oauthRefreshFlights.ts",
+      "sha256": "45dad95ab9a03d48b6597026a80c123dfef98648d09a636dc3bf84a4054f8b7f",
+      "afterSha256": "45dad95ab9a03d48b6597026a80c123dfef98648d09a636dc3bf84a4054f8b7f",
+      "edits": []
+    },
+    {
+      "from": "src/server/oauthSecurity.ts",
+      "to": "src/features/external-apps/server/oauth/oauthSecurity.ts",
+      "sha256": "a0844d357547a0afbeef3bfdd7f725526c0a8d36914089162f41f5e0834abe62",
+      "afterSha256": "a0844d357547a0afbeef3bfdd7f725526c0a8d36914089162f41f5e0834abe62",
+      "edits": []
+    },
+    {
+      "from": "src/server/oauthStartHandoff.ts",
+      "to": "src/features/external-apps/server/oauth/oauthStartHandoff.ts",
+      "sha256": "4876f861a5458d0581ebe23816a520f60be5a2cf220485371e2f1ebc9e668326",
+      "afterSha256": "4876f861a5458d0581ebe23816a520f60be5a2cf220485371e2f1ebc9e668326",
+      "edits": []
+    },
+    {
+      "from": "src/server/oauthTokenStore.ts",
+      "to": "src/features/external-apps/server/oauth/oauthTokenStore.ts",
+      "sha256": "3d09d0badbf125ec6056efe5f0bd22e176ba5636460f4f5c84551b7a4f68961b",
+      "afterSha256": "98a515278863950867e3275d16244b9da4b36e597beaed631b878e376da129fa",
+      "edits": [
+        {
+          "start": 196,
+          "end": 214,
+          "before": "'./workspaceStore'",
+          "after": "'../../../../platform/workspace/server/workspaceStore'"
+        },
+        {
+          "start": 122,
+          "end": 139,
+          "before": "'./dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/pixelRagIndexManager.ts",
+      "to": "src/features/ask-ai/server/pixel-rag/pixelRagIndexManager.ts",
+      "sha256": "645027eaf4ca685fd17e09de333faf1031384adbeae748fbf4bfcd3d1debdc55",
+      "afterSha256": "a7d7ca4f626c0638cb53d570b0b1c2fec5b9a1b2ee8f8d395e0eee281cb39ae5",
+      "edits": [
+        {
+          "start": 185,
+          "end": 202,
+          "before": "'./dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/pixelRagIndexRoutes.ts",
+      "to": "src/features/ask-ai/server/pixel-rag/pixelRagIndexRoutes.ts",
+      "sha256": "2080d3904d0dbca7be035d578db269e6d2e940b2a59a2aadc8d6445fc74d92dc",
+      "afterSha256": "7c855eebbbe5db0d1c137f0867b1e7d85feffa5f0ebfc977146d0e0aa8b00a0c",
+      "edits": [
+        {
+          "start": 167,
+          "end": 198,
+          "before": "'./alcoHarnessRequestPrincipal'",
+          "after": "'../../../sentinel/server/harness/alcoHarnessRequestPrincipal'"
+        },
+        {
+          "start": 92,
+          "end": 119,
+          "before": "'../alco/harness/principal'",
+          "after": "'../../../../alco/harness/principal'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/regionalNorthAmericaNewsSources.ts",
+      "to": "src/features/global-feed/server/ingestion/sources/regionalNorthAmericaNewsSources.ts",
+      "sha256": "c7554052e03f6970e1e3bd2d8d494e0b7b72ca72ad0341a783bef61efaa2eda4",
+      "afterSha256": "d4796a68c7df5d7ce7391e0206d4a14239a4dea63ea8f4843db1c45e407cb035",
+      "edits": [
+        {
+          "start": 39,
+          "end": 100,
+          "before": "\"../features/global-feed/server/ingestion/unifiedNewsService\"",
+          "after": "\"../unifiedNewsService\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/rssConditionalCache.ts",
+      "to": "src/features/global-feed/server/ingestion/cache/rssConditionalCache.ts",
+      "sha256": "8e763d45c69dbe2dec56b111a0499b2c5594ee016f8c40c282176783dc1791df",
+      "afterSha256": "9361528b313f437466f014c04aeb256b42ad1cc1ce53209f274fd60d6f59a2e4",
+      "edits": [
+        {
+          "start": 177,
+          "end": 197,
+          "before": "'./newsResponseBody'",
+          "after": "'../network/newsResponseBody'"
+        },
+        {
+          "start": 36,
+          "end": 59,
+          "before": "'./boundedJsonTtlCache'",
+          "after": "'../../../../../platform/cache/server/boundedJsonTtlCache'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/safeExternalFetch.ts",
+      "to": "src/platform/network/server/safeExternalFetch.ts",
+      "sha256": "68d9b80899a33a95a00152375013bc85fb53958b41405b4191913027de80e47a",
+      "afterSha256": "68d9b80899a33a95a00152375013bc85fb53958b41405b4191913027de80e47a",
+      "edits": []
+    },
+    {
+      "from": "src/server/sharedNewsRequests.ts",
+      "to": "src/features/global-feed/server/ingestion/cache/sharedNewsRequests.ts",
+      "sha256": "92cfaa324dabd46a31ee210cdf780af92b323e59dd4ad9faed47cb2e1c858cc4",
+      "afterSha256": "92cfaa324dabd46a31ee210cdf780af92b323e59dd4ad9faed47cb2e1c858cc4",
+      "edits": []
+    },
+    {
+      "from": "src/server/unifiedIntelligenceReleaseAudit.ts",
+      "to": "src/platform/memory/server/unifiedIntelligenceReleaseAudit.ts",
+      "sha256": "ae93dee639a827950285ae64144eedbd78314f1104ccc1874ac7f2fa6604fbe8",
+      "afterSha256": "ae93dee639a827950285ae64144eedbd78314f1104ccc1874ac7f2fa6604fbe8",
+      "edits": []
+    },
+    {
+      "from": "src/server/workflowExecutionService.ts",
+      "to": "src/platform/workflows/server/workflowExecutionService.ts",
+      "sha256": "702fe7d230615d450d33e5a532bec34001f2f197e03a0ae7b31e7a0e5128258f",
+      "afterSha256": "0c17627b14e6ef14c525d7215a17af39e33d628cffe7a17ffef7f474e103131c",
+      "edits": [
+        {
+          "start": 841,
+          "end": 867,
+          "before": "'../types/workflowRuntime'",
+          "after": "'../../../types/workflowRuntime'"
+        },
+        {
+          "start": 674,
+          "end": 690,
+          "before": "'../types/swarm'",
+          "after": "'../../../types/swarm'"
+        },
+        {
+          "start": 517,
+          "end": 556,
+          "before": "'../services/swarmNodeExecutorRegistry'",
+          "after": "'../../../services/swarmNodeExecutorRegistry'"
+        },
+        {
+          "start": 329,
+          "end": 363,
+          "before": "'../services/workflowStageRuntime'",
+          "after": "'../../../services/workflowStageRuntime'"
+        },
+        {
+          "start": 163,
+          "end": 190,
+          "before": "'../services/swarmManifest'",
+          "after": "'../../../services/swarmManifest'"
+        },
+        {
+          "start": 73,
+          "end": 104,
+          "before": "'../services/swarmGraphRuntime'",
+          "after": "'../../../services/swarmGraphRuntime'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/workflowRuntimeRoutes.ts",
+      "to": "src/platform/workflows/server/workflowRuntimeRoutes.ts",
+      "sha256": "39d5687c728f9fed1b5822017b5b2661fb30f983a6997ceeab952d67e802c19b",
+      "afterSha256": "2de9a1e1e9a4b606ad5dd90b2ff85216a6af6a67bca1844d28fe6c09642fbf29",
+      "edits": [
+        {
+          "start": 309,
+          "end": 333,
+          "before": "'./alcoMemoryFileRoutes'",
+          "after": "'../../../features/sentinel/server/memory/alcoMemoryFileRoutes'"
+        },
+        {
+          "start": 241,
+          "end": 262,
+          "before": "'./alcoHarnessRoutes'",
+          "after": "'../../../features/sentinel/server/harness/alcoHarnessRoutes'"
+        },
+        {
+          "start": 171,
+          "end": 197,
+          "before": "'../types/workflowRuntime'",
+          "after": "'../../../types/workflowRuntime'"
+        },
+        {
+          "start": 110,
+          "end": 126,
+          "before": "'../types/swarm'",
+          "after": "'../../../types/swarm'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/workflowRuntimeStore.ts",
+      "to": "src/platform/workflows/server/workflowRuntimeStore.ts",
+      "sha256": "554e60a874836c875321e274d4c4c94b2182a382f4744f3fb9cf653e79cb6c2a",
+      "afterSha256": "6535adb3cde8f91294a27ed6e5b4329776ece66feead9692af8d25c27f8f6bf4",
+      "edits": [
+        {
+          "start": 941,
+          "end": 958,
+          "before": "'./dataDirectory'",
+          "after": "'../../../server/dataDirectory'"
+        },
+        {
+          "start": 881,
+          "end": 907,
+          "before": "'../types/workflowRuntime'",
+          "after": "'../../../types/workflowRuntime'"
+        },
+        {
+          "start": 198,
+          "end": 214,
+          "before": "'../types/swarm'",
+          "after": "'../../../types/swarm'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/workflowScheduler.ts",
+      "to": "src/platform/workflows/server/workflowScheduler.ts",
+      "sha256": "3023f6ff868f36d86e32d91a6c7b057f13abf4bfcbd64f8d5ea36c91229e2422",
+      "afterSha256": "40441cd8564684e636e41b8dc3f08fc1dcf6e8feb149c9badb6d95315c6123a0",
+      "edits": [
+        {
+          "start": 102,
+          "end": 128,
+          "before": "'../types/workflowRuntime'",
+          "after": "'../../../types/workflowRuntime'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/workspaceRoutes.ts",
+      "to": "src/platform/workspace/server/workspaceRoutes.ts",
+      "sha256": "6fe5dc456fa14885a2c7c2dae0e65e88f408cc3bd66a66e68c7a8d0820e3fdef",
+      "afterSha256": "6fe5dc456fa14885a2c7c2dae0e65e88f408cc3bd66a66e68c7a8d0820e3fdef",
+      "edits": []
+    },
+    {
+      "from": "src/server/workspaceStore.ts",
+      "to": "src/platform/workspace/server/workspaceStore.ts",
+      "sha256": "e36859419b25caa375f5dcd986109324ed5acdeaa876ec8554dcb40296881536",
+      "afterSha256": "5c2cf6fd28205fe4284b79e06c090026043b1878bf86bd8900dc1a1498a3f762",
+      "edits": [
+        {
+          "start": 166,
+          "end": 183,
+          "before": "\"./dataDirectory\"",
+          "after": "\"../../../server/dataDirectory\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/worldMemoryGraphV2.ts",
+      "to": "src/platform/memory/server/worldMemoryGraphV2.ts",
+      "sha256": "f8888aef6838e5a8d94bc3edf69949abba6ce98aa5a296ddad208ea32281194d",
+      "afterSha256": "566a7a813505c3b194c6f7fa3f3b93bdef39e060b6bb370d44977211e4f6fc68",
+      "edits": [
+        {
+          "start": 430,
+          "end": 452,
+          "before": "'../types/worldMemory'",
+          "after": "'../../../types/worldMemory'"
+        },
+        {
+          "start": 129,
+          "end": 164,
+          "before": "'../services/worldMemoryReadPolicy'",
+          "after": "'../../../services/worldMemoryReadPolicy'"
+        },
+        {
+          "start": 27,
+          "end": 48,
+          "before": "'../utils/stableHash'",
+          "after": "'../../../utils/stableHash'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/worldMemoryRead.worker.ts",
+      "to": "src/platform/memory/server/worldMemoryRead.worker.ts",
+      "sha256": "bc39a4e804945c8c556f98532c2bf41313d2143528279eb9346f9ed0d5eaed32",
+      "afterSha256": "5eac2f3907bb881a9f4479be992b904262b711e4e1f6090b642ec0e5932fa945",
+      "edits": [
+        {
+          "start": 501,
+          "end": 538,
+          "before": "'../features/world-map/server/memory'",
+          "after": "'../../../features/world-map/server/memory'"
+        },
+        {
+          "start": 362,
+          "end": 384,
+          "before": "'../types/worldMemory'",
+          "after": "'../../../types/worldMemory'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/worldMemoryReadPolicySql.ts",
+      "to": "src/platform/memory/server/worldMemoryReadPolicySql.ts",
+      "sha256": "12e3ca38cdba79eeed7d3781b22c82e67f21b583a1ae69c60180efdc2126e11e",
+      "afterSha256": "d45548d46c51b47a34d4014fed44115ed664cc97f55b964997aba75ed728acbf",
+      "edits": [
+        {
+          "start": 51,
+          "end": 86,
+          "before": "'../services/worldMemoryReadPolicy'",
+          "after": "'../../../services/worldMemoryReadPolicy'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/worldMemoryReadService.ts",
+      "to": "src/platform/memory/server/worldMemoryReadService.ts",
+      "sha256": "6edfe9f355862635b668fda06b34a2775c57fcccc15c3d5150539bf489b262f5",
+      "afterSha256": "01e5d52338dc4a651310a0ca396c994c49e7b2da0c18e34769191d93bd0c577c",
+      "edits": [
+        {
+          "start": 594,
+          "end": 631,
+          "before": "'../features/world-map/server/memory'",
+          "after": "'../../../features/world-map/server/memory'"
+        },
+        {
+          "start": 322,
+          "end": 344,
+          "before": "'../types/worldMemory'",
+          "after": "'../../../types/worldMemory'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/worldMemoryReadTimings.ts",
+      "to": "src/platform/memory/server/worldMemoryReadTimings.ts",
+      "sha256": "545dae6fd99bc77993ad8a723d93aada4aa02dd7c4999c1fea070246b75fcd85",
+      "afterSha256": "545dae6fd99bc77993ad8a723d93aada4aa02dd7c4999c1fea070246b75fcd85",
+      "edits": []
+    },
+    {
+      "from": "src/server/xOAuthFlow.ts",
+      "to": "src/features/external-apps/server/oauth/xOAuthFlow.ts",
+      "sha256": "b181ed243b2671efb27a2f70a362cf454d8524e46f93d19531e18f83e756ae32",
+      "afterSha256": "b181ed243b2671efb27a2f70a362cf454d8524e46f93d19531e18f83e756ae32",
+      "edits": []
+    },
+    {
+      "from": "src/services/canonicalNewsV5ProviderAudit.ts",
+      "to": "src/services/canonicalNewsV5ProviderAudit.ts",
+      "sha256": "b804ea1201e55da40b33e1f4aa950a5a3a10398b0610254bb8b248ea3a489733",
+      "afterSha256": "970d329e929b2848906f6aa256a2b8cdc0b1658ca1b16e10a661a4b828e437f7",
+      "edits": [
+        {
+          "start": 11269,
+          "end": 11304,
+          "before": "'src/server/canonicalNewsBridge.ts'",
+          "after": "'src/features/global-feed/server/canonical/canonicalNewsBridge.ts'"
+        },
+        {
+          "start": 1843,
+          "end": 1878,
+          "before": "'src/server/canonicalNewsBridge.ts'",
+          "after": "'src/features/global-feed/server/canonical/canonicalNewsBridge.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/alcoHarnessQualifiedStore.test.ts",
+      "to": "tests/alcoHarnessQualifiedStore.test.ts",
+      "sha256": "5e1769bf14501995aa48c1ac407c47c76a143fc749b180f94dc0cf331944f696",
+      "afterSha256": "779025444aed563a3e000ce55fc13163a8f7d18bbe72bccdde78e9dfc479bc04",
+      "edits": [
+        {
+          "start": 442,
+          "end": 474,
+          "before": "'../src/server/alcoHarnessStore'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessStore'"
+        },
+        {
+          "start": 352,
+          "end": 393,
+          "before": "'../src/server/alcoHarnessQualifiedStore'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessQualifiedStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/alcoHarnessQualifiedStoreFixed.test.ts",
+      "to": "tests/alcoHarnessQualifiedStoreFixed.test.ts",
+      "sha256": "5551b3266bc36089402471251b841c5308adb152f6a5165d5659bab98e1ad820",
+      "afterSha256": "447a45e3d4879c057565c794731bb7efcc926c31f97f61232fb66aeb9b79ec4e",
+      "edits": [
+        {
+          "start": 418,
+          "end": 450,
+          "before": "'../src/server/alcoHarnessStore'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessStore'"
+        },
+        {
+          "start": 345,
+          "end": 386,
+          "before": "'../src/server/alcoHarnessQualifiedStore'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessQualifiedStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/alcoHarnessRuntimeV7.test.ts",
+      "to": "tests/alcoHarnessRuntimeV7.test.ts",
+      "sha256": "b64322e5959b2e67ef39572726c4d91b1ef720137772431cca22fd7d06f6e3be",
+      "afterSha256": "ed2bbbab22dae54cbd5bafda23d8eaffc18240e3c78ab7e6d8ff7cad89e8ca12",
+      "edits": [
+        {
+          "start": 707,
+          "end": 739,
+          "before": "'../src/server/alcoHarnessStore'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessStore'"
+        },
+        {
+          "start": 615,
+          "end": 658,
+          "before": "'../src/server/alcoHarnessRuntimeQualified'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessRuntimeQualified'"
+        },
+        {
+          "start": 528,
+          "end": 569,
+          "before": "'../src/server/alcoHarnessQualifiedStore'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessQualifiedStore'"
+        },
+        {
+          "start": 452,
+          "end": 484,
+          "before": "'../src/server/alcoHarnessGraph'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessGraph'"
+        }
+      ]
+    },
+    {
+      "from": "tests/alcoHarnessWorkflowLibrary.test.ts",
+      "to": "tests/alcoHarnessWorkflowLibrary.test.ts",
+      "sha256": "552ad6cd3412ac8d7cc56ddb4caf67bf6a93866e8df151d4a0335d403c4fce34",
+      "afterSha256": "4a170a8f26105cb23e1fa3babae693c17f2a5291309cb24c24f75c49b6a93b4e",
+      "edits": [
+        {
+          "start": 546,
+          "end": 588,
+          "before": "'../src/server/alcoHarnessWorkflowLibrary'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessWorkflowLibrary'"
+        },
+        {
+          "start": 429,
+          "end": 471,
+          "before": "'../src/server/alcoHarnessCustomExecution'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessCustomExecution'"
+        },
+        {
+          "start": 340,
+          "end": 383,
+          "before": "'../src/server/alcoHarnessRuntimeQualified'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessRuntimeQualified'"
+        },
+        {
+          "start": 253,
+          "end": 294,
+          "before": "'../src/server/alcoHarnessQualifiedStore'",
+          "after": "'../src/features/sentinel/server/harness/alcoHarnessQualifiedStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/alcoKernelQualification.test.ts",
+      "to": "tests/alcoKernelQualification.test.ts",
+      "sha256": "e1b8b9efe43dbb1586abd266a1a51fe90665831881206efb2600ba17113ed86a",
+      "afterSha256": "522273435288961fb8c328539d6d9d0aca6b283e9d84b59881fe2c8ca11dd012",
+      "edits": [
+        {
+          "start": 346,
+          "end": 382,
+          "before": "'../src/server/workflowRuntimeStore'",
+          "after": "'../src/platform/workflows/server/workflowRuntimeStore'"
+        },
+        {
+          "start": 267,
+          "end": 307,
+          "before": "'../src/server/workflowExecutionService'",
+          "after": "'../src/platform/workflows/server/workflowExecutionService'"
+        }
+      ]
+    },
+    {
+      "from": "tests/alcoMarketRoutes.test.ts",
+      "to": "tests/alcoMarketRoutes.test.ts",
+      "sha256": "aa6531b124a0009c781bd8b7140d8c741de2efc45e5f9b0f691a8eb0fab0a6bc",
+      "afterSha256": "a612f0f7f060d2d03264bba2c29d08737d81c6f47cd8c649841f2ac1384eaf1f",
+      "edits": [
+        {
+          "start": 501,
+          "end": 537,
+          "before": "'../src/server/neuralContextService'",
+          "after": "'../src/features/neural-map/server/context/neuralContextService'"
+        },
+        {
+          "start": 427,
+          "end": 462,
+          "before": "'../src/server/neuralContextRoutes'",
+          "after": "'../src/features/neural-map/server/context/neuralContextRoutes'"
+        }
+      ]
+    },
+    {
+      "from": "tests/alcoMemoryAuthorizationStore.test.ts",
+      "to": "tests/alcoMemoryAuthorizationStore.test.ts",
+      "sha256": "cae51762b3552f336fab7d204cc1be096fd56dd8115662331dce1615fd3fcd0f",
+      "afterSha256": "174de6d4b0b66659b214a6fb64e64bf5532b33f58715a13cb3ddb6b83dda3ea8",
+      "edits": [
+        {
+          "start": 171,
+          "end": 208,
+          "before": "'../src/server/alcoMemoryFileService'",
+          "after": "'../src/features/sentinel/server/memory/alcoMemoryFileService'"
+        },
+        {
+          "start": 89,
+          "end": 133,
+          "before": "'../src/server/alcoMemoryAuthorizationStore'",
+          "after": "'../src/features/sentinel/server/memory/alcoMemoryAuthorizationStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/alcoMemoryFileService.test.ts",
+      "to": "tests/alcoMemoryFileService.test.ts",
+      "sha256": "7a4a9b9d311f2d59a517489ff0e4891349051796bf87b919a0b69834fc363684",
+      "afterSha256": "2183f1af41e0f391a3bbfc02a694d07a440c4079efb60b9d31c632bb43311bce",
+      "edits": [
+        {
+          "start": 243,
+          "end": 280,
+          "before": "'../src/server/alcoMemoryFileService'",
+          "after": "'../src/features/sentinel/server/memory/alcoMemoryFileService'"
+        }
+      ]
+    },
+    {
+      "from": "tests/appToolRegistry.test.ts",
+      "to": "tests/appToolRegistry.test.ts",
+      "sha256": "bb0b780920d83740d6f9ae28fe5a9d315afa087cf3ad286b5e49e023acfe783b",
+      "afterSha256": "36e4b3b9f2c68dcd7e0ac688f17f778e7e96bb6f0ffced676e78a730f6a6428c",
+      "edits": [
+        {
+          "start": 521,
+          "end": 551,
+          "before": "'../src/server/missionControl'",
+          "after": "'../src/features/sentinel/server/missions/missionControl'"
+        }
+      ]
+    },
+    {
+      "from": "tests/boundedBase64.test.ts",
+      "to": "tests/boundedBase64.test.ts",
+      "sha256": "b41b1ff22788c987f3f47323457c73a4a1f12a647b018bf009c1bec99737f7b9",
+      "afterSha256": "7fa1d8ac0e5ac5b5c4aabc66fdef3bd6f12ae9f9f0f41a02b4de489195b7ee89",
+      "edits": [
+        {
+          "start": 95,
+          "end": 124,
+          "before": "'../src/server/boundedBase64'",
+          "after": "'../src/platform/network/server/boundedBase64'"
+        }
+      ]
+    },
+    {
+      "from": "tests/boundedJsonTtlCache.test.ts",
+      "to": "tests/boundedJsonTtlCache.test.ts",
+      "sha256": "5875f7949f33849788bbae36270ac89f376bfabd9fee59688bc4b9f8246a6c2a",
+      "afterSha256": "344799caf81adc5196bef44b82dde44e90743ead3d9a5228bca952b1481e6f04",
+      "edits": [
+        {
+          "start": 77,
+          "end": 112,
+          "before": "'../src/server/boundedJsonTtlCache'",
+          "after": "'../src/platform/cache/server/boundedJsonTtlCache'"
+        }
+      ]
+    },
+    {
+      "from": "tests/boundedResponseBody.test.ts",
+      "to": "tests/boundedResponseBody.test.ts",
+      "sha256": "72cdc0c1bc6c35c51ae6db4073c2153297d3d83d236aeaeb9e27d52dcc6ed24e",
+      "afterSha256": "febb30665186fba9cae14d9c329a1ea74383f724c049d3f6d84a2110e9fe723a",
+      "edits": [
+        {
+          "start": 81,
+          "end": 116,
+          "before": "'../src/server/boundedResponseBody'",
+          "after": "'../src/platform/network/server/boundedResponseBody'"
+        }
+      ]
+    },
+    {
+      "from": "tests/boundedRetentionCache.test.ts",
+      "to": "tests/boundedRetentionCache.test.ts",
+      "sha256": "d91f78d45c2b582f43689007700d5f04b24854a00017e6ce9da1668b0713b990",
+      "afterSha256": "da44c3d5d72dfd1f05a67f5b5b1055f8a1cd39cf06ccd81cfee144647261cc3d",
+      "edits": [
+        {
+          "start": 79,
+          "end": 116,
+          "before": "'../src/server/boundedRetentionCache'",
+          "after": "'../src/platform/cache/server/boundedRetentionCache'"
+        }
+      ]
+    },
+    {
+      "from": "tests/browserLeasePool.test.ts",
+      "to": "tests/browserLeasePool.test.ts",
+      "sha256": "1241f9b2692efecca3e5f53c171c4377408ad69b481e13c922f171c5b0ee54a9",
+      "afterSha256": "7564fa1cc7f636a8b274daeae339f8218cc58072b16012dbe0ab42a9b3c1eacd",
+      "edits": [
+        {
+          "start": 118,
+          "end": 150,
+          "before": "'../src/server/browserLeasePool'",
+          "after": "'../src/platform/browser/server/browserLeasePool'"
+        }
+      ]
+    },
+    {
+      "from": "tests/browserReadExtractionHttp.test.ts",
+      "to": "tests/browserReadExtractionHttp.test.ts",
+      "sha256": "b4429ac4d32685fc238cf65e85e6223985f252dce9434c2eee79d3c991611bd4",
+      "afterSha256": "e18074e5ffee025e564cfe8f1b8cc6f3822b6cffd9cc9517627d2cf9219d36ad",
+      "edits": [
+        {
+          "start": 174,
+          "end": 206,
+          "before": "'../src/server/browserLeasePool'",
+          "after": "'../src/platform/browser/server/browserLeasePool'"
+        }
+      ]
+    },
+    {
+      "from": "tests/browserSchedulerInventory.test.ts",
+      "to": "tests/browserSchedulerInventory.test.ts",
+      "sha256": "a2a9b03a89eb35d98c2aee24a17d00349791597273578857e816bd167206a318",
+      "afterSha256": "75a0ba2fc47d619f05272f2e20e037eb906abe7d2c7c298b96a8644ca119c219",
+      "edits": [
+        {
+          "start": 1781,
+          "end": 1816,
+          "before": "'src/server/boundedJsonTtlCache.ts'",
+          "after": "'src/platform/cache/server/boundedJsonTtlCache.ts'"
+        },
+        {
+          "start": 1517,
+          "end": 1554,
+          "before": "'src/server/boundedRetentionCache.ts'",
+          "after": "'src/platform/cache/server/boundedRetentionCache.ts'"
+        },
+        {
+          "start": 1360,
+          "end": 1393,
+          "before": "'src/server/workflowScheduler.ts'",
+          "after": "'src/platform/workflows/server/workflowScheduler.ts'"
+        },
+        {
+          "start": 1269,
+          "end": 1299,
+          "before": "'src/server/missionControl.ts'",
+          "after": "'src/features/sentinel/server/missions/missionControl.ts'"
+        },
+        {
+          "start": 1231,
+          "end": 1265,
+          "before": "'src/server/intelRuntimeRoutes.ts'",
+          "after": "'src/features/intel-search/server/runtime/intelRuntimeRoutes.ts'"
+        },
+        {
+          "start": 1194,
+          "end": 1227,
+          "before": "'src/server/alcoHarnessRoutes.ts'",
+          "after": "'src/features/sentinel/server/harness/alcoHarnessRoutes.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/cacheCollectionRetention.test.ts",
+      "to": "tests/cacheCollectionRetention.test.ts",
+      "sha256": "d8098dcead123770335aff4248e5d1851f2aca3b2a53a484dd37988d5f3c6b99",
+      "afterSha256": "ae27f85b2dbca72b980e73359d2da414943fccdf763ed2f3a6f75c9460b7c673",
+      "edits": [
+        {
+          "start": 77,
+          "end": 112,
+          "before": "'../src/server/boundedJsonTtlCache'",
+          "after": "'../src/platform/cache/server/boundedJsonTtlCache'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsBatchAdmissionRoutes.test.ts",
+      "to": "tests/canonicalNewsBatchAdmissionRoutes.test.ts",
+      "sha256": "9fa541a4005c0d32641a20cef6eb9dddd485e6d4a6a543847cdeb5fce26e9f80",
+      "afterSha256": "e048aa4b4c3722db40dc87d7a97e2f67db76d16caec2fc3a93b3611c9a2ba287",
+      "edits": [
+        {
+          "start": 297,
+          "end": 330,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 227,
+          "end": 261,
+          "before": "'../src/server/intelRuntimeRoutes'",
+          "after": "'../src/features/intel-search/server/runtime/intelRuntimeRoutes'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsFeedFanIn.test.ts",
+      "to": "tests/canonicalNewsFeedFanIn.test.ts",
+      "sha256": "6382b82646ef1f56ecc8a92d2a6a12b6da5f257ee143e6b2c3f316f54d919bc0",
+      "afterSha256": "27712b14cfba0ea6b6c9751b2358af329fbdbe416493692b87dfbf9c1eaf567a",
+      "edits": [
+        {
+          "start": 151,
+          "end": 186,
+          "before": "'../src/server/canonicalNewsBridge'",
+          "after": "'../src/features/global-feed/server/canonical/canonicalNewsBridge'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsProjectionQueue.test.ts",
+      "to": "tests/canonicalNewsProjectionQueue.test.ts",
+      "sha256": "5034eb36b7097f5ecd449f2b85184fa0427d9eff4b8c5d991bc315495a263a5c",
+      "afterSha256": "9a27e5547398ebca790d1fbe91d2d13b654a8a1aa987b32e346391098bc884c0",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsPromotion.test.ts",
+      "to": "tests/canonicalNewsPromotion.test.ts",
+      "sha256": "b58da4b1e4a4d5375a9a218940a148672363e0e5475fa2b8efe3d795d0560546",
+      "afterSha256": "5494f81bb27eef8fd1cb8e291345f4630119166310f3564b9751cd48a26a8aae",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsReviewedProjection.test.ts",
+      "to": "tests/canonicalNewsReviewedProjection.test.ts",
+      "sha256": "59bda820d96642c50df2e97af70d1c205d905b62f59523c0f636a1627e702a0d",
+      "afterSha256": "c923261602f66904c69d2ccf5044ffec2bacb1e44002ec9a3776e05d7b4f6338",
+      "edits": [
+        {
+          "start": 18192,
+          "end": 18226,
+          "before": "'src/server/intelRuntimeRoutes.ts'",
+          "after": "'src/features/intel-search/server/runtime/intelRuntimeRoutes.ts'"
+        },
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsSpine.test.ts",
+      "to": "tests/canonicalNewsSpine.test.ts",
+      "sha256": "429cb2f1ae515104305bbbb9ea883f7296c11cdee670f16e15924738c9c4adf6",
+      "afterSha256": "04281ec93fb1482d5dabf97c8188b8bef28612b3f6ce5a210d56d991dfc0c191",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsStorySelection.test.ts",
+      "to": "tests/canonicalNewsStorySelection.test.ts",
+      "sha256": "433f4c5f2aeff3c27c5989e864740fae77de6e51a06228030a492e2df17ab9f5",
+      "afterSha256": "f2b7e1b02f04202e82aa01949c58b8eb42561f11d2fadbb2b3c1daaf07391f1c",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsTopicBackfill.test.ts",
+      "to": "tests/canonicalNewsTopicBackfill.test.ts",
+      "sha256": "780b0ee50084ba96509e50fefd86ec0f534023c1ce0bbe78e6b50d93cdc6e6d7",
+      "afterSha256": "464d8b53f9126bc4e7e890e94b4c54af0df67135a737ca716fdb81f524c4fdc5",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsTopics.test.ts",
+      "to": "tests/canonicalNewsTopics.test.ts",
+      "sha256": "f150a762ccecc27b3a6e5ac88a6654acda83f4a0814d4291bf959c28bee6a2f0",
+      "afterSha256": "83098057380d99c03b52e3a61b762b73520fad78c675e6ed84b214aeedd09f44",
+      "edits": [
+        {
+          "start": 247,
+          "end": 280,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 176,
+          "end": 211,
+          "before": "'../src/server/canonicalNewsBridge'",
+          "after": "'../src/features/global-feed/server/canonical/canonicalNewsBridge'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsV5ConsumerLedger.test.ts",
+      "to": "tests/canonicalNewsV5ConsumerLedger.test.ts",
+      "sha256": "8bd0711e23446c5d052327187282c2eae1803627797f970b1a9a02732af4414c",
+      "afterSha256": "2d6bd678106c8657302dc95ae3900fc6f586540bd414bb471ccca5cbfb8fc16b",
+      "edits": [
+        {
+          "start": 382,
+          "end": 417,
+          "before": "'../src/server/canonicalNewsBridge'",
+          "after": "'../src/features/global-feed/server/canonical/canonicalNewsBridge'"
+        }
+      ]
+    },
+    {
+      "from": "tests/canonicalNewsV5CorrectionPlan.test.ts",
+      "to": "tests/canonicalNewsV5CorrectionPlan.test.ts",
+      "sha256": "ea5efaa8b4f161d82bcd7771ca25830beb54f4ad582af581449ebe92f7151413",
+      "afterSha256": "dfed2acddb549d109a39e0d552fb1673290b3215f4702e29f84615288763a672",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/connectorEvidenceStore.test.ts",
+      "to": "tests/connectorEvidenceStore.test.ts",
+      "sha256": "3d91134a1345e44eb82a6492f3c754e2cf35dbd6de963c5e901e8e822bb15760",
+      "afterSha256": "445093207493be44b553a626fbafad0d9ba8d01af3d30479f6470388e906d054",
+      "edits": [
+        {
+          "start": 196,
+          "end": 229,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/dataFlowStore.test.ts",
+      "to": "tests/dataFlowStore.test.ts",
+      "sha256": "18e9f7b2581875edfd83d616aa77ee8b6e998f8c9f98454e55d38eb78b880904",
+      "afterSha256": "0db3fc0842cc158063675dfcb33d99d62ed36f843bfa477be0ec8d3a70f2412f",
+      "edits": [
+        {
+          "start": 164,
+          "end": 195,
+          "before": "'../src/server/dataPacketStore'",
+          "after": "'../src/platform/data-plane/server/dataPacketStore'"
+        },
+        {
+          "start": 101,
+          "end": 130,
+          "before": "'../src/server/dataFlowStore'",
+          "after": "'../src/features/neural-map/server/data-flows/dataFlowStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/dataPacketRoutes.test.ts",
+      "to": "tests/dataPacketRoutes.test.ts",
+      "sha256": "df400d631d1bfee8de216e7ca2e36b85d8d152e4b46f34b15e85150c8f3f5cc9",
+      "afterSha256": "32f4fc184b93611005c78b2ab5690002725acfe62dcffcca69434a623dd0d67b",
+      "edits": [
+        {
+          "start": 234,
+          "end": 265,
+          "before": "'../src/server/dataPacketStore'",
+          "after": "'../src/platform/data-plane/server/dataPacketStore'"
+        },
+        {
+          "start": 168,
+          "end": 200,
+          "before": "'../src/server/dataPacketRoutes'",
+          "after": "'../src/platform/data-plane/server/dataPacketRoutes'"
+        }
+      ]
+    },
+    {
+      "from": "tests/dataPacketStore.test.ts",
+      "to": "tests/dataPacketStore.test.ts",
+      "sha256": "a3e7aa34621c45425bcc53fca05ceadd4d85c3ee4657d09ad78e5dbc0cb8ee24",
+      "afterSha256": "83d77ff6ff785602fed1f8c31ca7feb08deec2d6cf3a0608d6fcd07ea4aa4a0c",
+      "edits": [
+        {
+          "start": 218,
+          "end": 251,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 151,
+          "end": 182,
+          "before": "'../src/server/dataPacketStore'",
+          "after": "'../src/platform/data-plane/server/dataPacketStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/e2e/google-oauth-binding.spec.ts",
+      "to": "tests/e2e/google-oauth-binding.spec.ts",
+      "sha256": "db763658290dbcd958588f85a49faac0b5e108d149eca6603f679906922d3dd6",
+      "afterSha256": "00a9ecb8185b9211ff551d16f7fed0366edf916131924e9eaa1c2c431a59b1ce",
+      "edits": [
+        {
+          "start": 385,
+          "end": 419,
+          "before": "'../../src/server/googleOAuthFlow'",
+          "after": "'../../src/features/external-apps/server/oauth/googleOAuthFlow'"
+        }
+      ]
+    },
+    {
+      "from": "tests/entityCatalogHydrationContracts.test.ts",
+      "to": "tests/entityCatalogHydrationContracts.test.ts",
+      "sha256": "505a0ec5c59595fde4fd06dcb682161ad8820b701b559b02ff5ba14f7ea80f63",
+      "afterSha256": "28de2d202cd4877657be79df9722bdf7591bb686a783536240a966309761ba12",
+      "edits": [
+        {
+          "start": 4430,
+          "end": 4464,
+          "before": "'src/server/intelRuntimeRoutes.ts'",
+          "after": "'src/features/intel-search/server/runtime/intelRuntimeRoutes.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/entityCatalogSearchContracts.test.ts",
+      "to": "tests/entityCatalogSearchContracts.test.ts",
+      "sha256": "daf531244d1cf2d339650c29565a449c78f1b0cb21d02e3789d33c475872d859",
+      "afterSha256": "95c180ccea39ad8c3c15d7fc079f455c757d830e594460cf8f8c85d092d88625",
+      "edits": [
+        {
+          "start": 356,
+          "end": 389,
+          "before": "'src/server/intelRuntimeStore.ts'",
+          "after": "'src/platform/memory/server/intelRuntimeStore.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/entityFirstGraph.test.ts",
+      "to": "tests/entityFirstGraph.test.ts",
+      "sha256": "f66251e1cecf67df08167001fc436c6bb6fd0a69dd8130cffbdb0fb3c67b836c",
+      "afterSha256": "a5d59781a9eb558bad9f8d0dda9b37515b79e6c1e15f4f04d7b18ba8bf665809",
+      "edits": [
+        {
+          "start": 228,
+          "end": 262,
+          "before": "'../src/server/worldMemoryGraphV2'",
+          "after": "'../src/platform/memory/server/worldMemoryGraphV2'"
+        },
+        {
+          "start": 151,
+          "end": 184,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/entityMergeDurability.test.ts",
+      "to": "tests/entityMergeDurability.test.ts",
+      "sha256": "6070dfa5524ca6fd4e4fe863bdda4964977c6e01b176331a307487d15b3c1baa",
+      "afterSha256": "39b00f837c60cd48b996681affe96928ba075c4e811d2a31692f53df20fb7edb",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/externalAppsRedditHost.test.ts",
+      "to": "tests/externalAppsRedditHost.test.ts",
+      "sha256": "27207a9e5e5cd678df7bbacb04c74fdd904ba31c8f09d214e7281b5848aad6fe",
+      "afterSha256": "447ccd7bfa4fc29d92e77d01ee7c5c5c43eaea7a8a3cf14ab8a165f6a5b9eebf",
+      "edits": [
+        {
+          "start": 463,
+          "end": 494,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/externalResearchAutomations.test.ts",
+      "to": "tests/externalResearchAutomations.test.ts",
+      "sha256": "7076d9a1971ec70e6ba72040fd5819a94423a06e5fec65c6877b8b5f608b4941",
+      "afterSha256": "2a26aa5ad9dace15d743df9ba9f0e25900dc56b1a96c47d8c9f1954df6b39fe5",
+      "edits": [
+        {
+          "start": 837,
+          "end": 867,
+          "before": "'../src/server/workspaceStore'",
+          "after": "'../src/platform/workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/externalTransportScheduler.test.ts",
+      "to": "tests/externalTransportScheduler.test.ts",
+      "sha256": "1b581af9c60206581c50a026d18915a92d346039bbd0ff2e32db6bba19606fc3",
+      "afterSha256": "5ec847cc0992b9364e09bf95a69506554128931200b98aab9917e6bb6594f7f9",
+      "edits": [
+        {
+          "start": 147,
+          "end": 189,
+          "before": "'../src/server/externalTransportScheduler'",
+          "after": "'../src/platform/network/server/externalTransportScheduler'"
+        }
+      ]
+    },
+    {
+      "from": "tests/feedSnapshotCache.test.ts",
+      "to": "tests/feedSnapshotCache.test.ts",
+      "sha256": "57b56931cb9017b5e2b5132134bafcb501eb5cccacc1ad81cc874560266907bc",
+      "afterSha256": "917631b5ad67390f068019b8efc13f1b69b036d55b21fa2c848eb5d335009a0a",
+      "edits": [
+        {
+          "start": 255,
+          "end": 288,
+          "before": "'../src/server/feedSnapshotCache'",
+          "after": "'../src/features/global-feed/server/ingestion/cache/feedSnapshotCache'"
+        }
+      ]
+    },
+    {
+      "from": "tests/feedSourceRecovery.test.ts",
+      "to": "tests/feedSourceRecovery.test.ts",
+      "sha256": "654700d90bb56db72db835b82d5133c70fe87d5907634d094c9cd141920664fb",
+      "afterSha256": "32edaf0d568234162c2f9f5a19c1e8249ab987d5582040e5bf937328a12744ad",
+      "edits": [
+        {
+          "start": 106,
+          "end": 140,
+          "before": "'../src/server/feedSourceRecovery'",
+          "after": "'../src/features/global-feed/server/ingestion/cache/feedSourceRecovery'"
+        }
+      ]
+    },
+    {
+      "from": "tests/globalFeedTimelineProgressiveSummary.test.ts",
+      "to": "tests/globalFeedTimelineProgressiveSummary.test.ts",
+      "sha256": "4374b7fe98cec42b34bb4c867e97056c8f40e2b05e4e9e65e105dedf9dc3e764",
+      "afterSha256": "59f67596251c230be99b9861958d15e7f7eac9d0aff44b85303c96e6f64122f3",
+      "edits": [
+        {
+          "start": 991,
+          "end": 1024,
+          "before": "'src/server/intelRuntimeStore.ts'",
+          "after": "'src/platform/memory/server/intelRuntimeStore.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/gmailApprovalLiveRoutes.test.ts",
+      "to": "tests/gmailApprovalLiveRoutes.test.ts",
+      "sha256": "26905d20fa6e988c6781b64a896c798c705fb2953f79563b41248b075abd7d83",
+      "afterSha256": "fa1b17910cdcb4e05fefcddacdd91055e6982403d0d56ec2e1c645899befe52d",
+      "edits": [
+        {
+          "start": 330,
+          "end": 361,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/gmailAttachments.test.ts",
+      "to": "tests/gmailAttachments.test.ts",
+      "sha256": "5690326d9aefdfe1952f8b85e9344bdb0ff4d235ce72a6372a223c31056a9840",
+      "afterSha256": "2acb100a44bd3b01afb553625d566823dd9063663bb75332e0fe05426c1c1510",
+      "edits": [
+        {
+          "start": 189,
+          "end": 220,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/gmailConnection.test.ts",
+      "to": "tests/gmailConnection.test.ts",
+      "sha256": "54f547bae06e61e4537aab590d32091d4b8079c0dec1e28688eeaea0ddd81a5e",
+      "afterSha256": "046b37b363b8357814d3bad081c803c74e55dbe216e6e3dc8ddcecba47e22791",
+      "edits": [
+        {
+          "start": 200,
+          "end": 231,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/gmailHost.test.ts",
+      "to": "tests/gmailHost.test.ts",
+      "sha256": "3c62960008477d08f6e92351f791c779228a3ba3d7baa357fd4bddf973ed6645",
+      "afterSha256": "75c6c961c53c71031ee543d617bffbf29198f18ce912af23f89e6eb50a5affb8",
+      "edits": [
+        {
+          "start": 79,
+          "end": 110,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/gmailNewsletterFeed.test.ts",
+      "to": "tests/gmailNewsletterFeed.test.ts",
+      "sha256": "28c841f0d10e125c5168d8d42c2dda95dde0115150e6182f4c2a2841d660f242",
+      "afterSha256": "75a99742c9ab983a7511baff0ef9dc248bb199e8e8398d1f9951b4a42bc77827",
+      "edits": [
+        {
+          "start": 303,
+          "end": 333,
+          "before": "'../src/server/workspaceStore'",
+          "after": "'../src/platform/workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/gmailReplyPreflight.test.ts",
+      "to": "tests/gmailReplyPreflight.test.ts",
+      "sha256": "ced4a69895d1d68b3ec5fdbcb1ac1ed1d8995dd16dc6b37eb94400cbb1780b58",
+      "afterSha256": "e8b4ee5f2ef5d491f30171240916de7d9b923d9f07ae3a458a0bac3df664b4d6",
+      "edits": [
+        {
+          "start": 79,
+          "end": 110,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/googleOAuthFlow.test.ts",
+      "to": "tests/googleOAuthFlow.test.ts",
+      "sha256": "e4f01e409417e7098dd71f19b8bba0523f33e752f7f3f70237799dff151b4b0f",
+      "afterSha256": "8e5d62ffabcb49df7f1fc3c6600292b7c4d0b61d780d759246b7bb68d8434e32",
+      "edits": [
+        {
+          "start": 227,
+          "end": 258,
+          "before": "'../src/server/googleOAuthFlow'",
+          "after": "'../src/features/external-apps/server/oauth/googleOAuthFlow'"
+        }
+      ]
+    },
+    {
+      "from": "tests/idleSessionRegistry.test.ts",
+      "to": "tests/idleSessionRegistry.test.ts",
+      "sha256": "1108c465a04954b743e074815ff6bcea75dbf06ccdba9315af0bcb9f886746c2",
+      "afterSha256": "84e2b3dc79c39239dc1f4115bc06fe8c42cb6fe18a44e38a7788f16926665187",
+      "edits": [
+        {
+          "start": 133,
+          "end": 168,
+          "before": "'../src/server/idleSessionRegistry'",
+          "after": "'../src/platform/cache/server/idleSessionRegistry'"
+        }
+      ]
+    },
+    {
+      "from": "tests/intelAgentOs.test.ts",
+      "to": "tests/intelAgentOs.test.ts",
+      "sha256": "5a624266443860580b6655599adf7b818661d3568df9d14b0023b91f343c58db",
+      "afterSha256": "df8ed3fa6f569054d27b9648da159735b56d976f63d7cf33e1693cfd2f848c41",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/intelMemoryAccess.test.ts",
+      "to": "tests/intelMemoryAccess.test.ts",
+      "sha256": "c933f653a4b3c68abd652bfd6f60c0056c1feef399b34c5ef182e58a7279151a",
+      "afterSha256": "69a0e0669900edc17ab6ff735719b0fa34330cf714f6fddd5b0ca2750678ca78",
+      "edits": [
+        {
+          "start": 196,
+          "end": 229,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/legacyAlcoSeedRetirement.test.ts",
+      "to": "tests/legacyAlcoSeedRetirement.test.ts",
+      "sha256": "3ef1626686b32d0aad5d518d61d4969c44944f7764c4278456bcf46b85e4f9bd",
+      "afterSha256": "f756e0eda90adf423a46bb39a7e069f5fdab1116a852f8a148514ad6db37f2f7",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/legacyMemoryStartupBatch.test.ts",
+      "to": "tests/legacyMemoryStartupBatch.test.ts",
+      "sha256": "0d20d09143652c42f3a62be9a2e7fe13a80caa19fd7628de6804c3fc6224c149",
+      "afterSha256": "a37cbeae68202d8ae66013aa28654f4f0f35e4044a3b3cb9dd50b993041117af",
+      "edits": [
+        {
+          "start": 112,
+          "end": 145,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/localVaultPromotion.test.ts",
+      "to": "tests/localVaultPromotion.test.ts",
+      "sha256": "23e6189aceb06d39821df436030b59b816436cdabcf8dea6492291ffaec18e4f",
+      "afterSha256": "5e179bd2136927d0d227d3f743b0a45827d5019fe8eb86bbb955397e04f61608",
+      "edits": [
+        {
+          "start": 232,
+          "end": 267,
+          "before": "'../src/server/localVaultPromotion'",
+          "after": "'../src/platform/memory/server/localVaultPromotion'"
+        }
+      ]
+    },
+    {
+      "from": "tests/logoAssets.test.ts",
+      "to": "tests/logoAssets.test.ts",
+      "sha256": "9f166550834f2c6769f29ef13fcc0ac556db7ddc513c6b8f97041c1ba831fb36",
+      "afterSha256": "0f4801ddbbd7e9ac23e55097c5e6e8069379d3e3dec96590675883eb8dfb9b84",
+      "edits": [
+        {
+          "start": 163,
+          "end": 189,
+          "before": "'../src/server/logoAssets'",
+          "after": "'../src/features/release/server/logoAssets'"
+        }
+      ]
+    },
+    {
+      "from": "tests/memoryPerfMarks.test.ts",
+      "to": "tests/memoryPerfMarks.test.ts",
+      "sha256": "6a51f597548951c0eb5a0aa698216d58d99406c82437acbddaadcc440738978f",
+      "afterSha256": "a244537e09377b2a240ebde7a36940c7388f3f870afa56652f219393393f1aa1",
+      "edits": [
+        {
+          "start": 7420,
+          "end": 7453,
+          "before": "'src/server/intelRuntimeStore.ts'",
+          "after": "'src/platform/memory/server/intelRuntimeStore.ts'"
+        },
+        {
+          "start": 7212,
+          "end": 7246,
+          "before": "'src/server/intelRuntimeRoutes.ts'",
+          "after": "'src/features/intel-search/server/runtime/intelRuntimeRoutes.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/missionControlGmailApproval.test.ts",
+      "to": "tests/missionControlGmailApproval.test.ts",
+      "sha256": "3444379712eeb175fdb973e0d5b5368cb8b3c5a905cec3aee05e1916950467ae",
+      "afterSha256": "21c23fcf86723d94739c7bff547d76cb9ac1e0f52ea49ca3ec12ba79cf1d2f87",
+      "edits": [
+        {
+          "start": 566,
+          "end": 596,
+          "before": "'../src/server/missionControl'",
+          "after": "'../src/features/sentinel/server/missions/missionControl'"
+        },
+        {
+          "start": 494,
+          "end": 524,
+          "before": "'../src/server/missionControl'",
+          "after": "'../src/features/sentinel/server/missions/missionControl'"
+        }
+      ]
+    },
+    {
+      "from": "tests/missionRegistrySanitization.test.ts",
+      "to": "tests/missionRegistrySanitization.test.ts",
+      "sha256": "0a4404e9f249f305fd5369c57c530587ab4ba97ff3e612f84344c389046d06c0",
+      "afterSha256": "7f494af121353386526d7d8f0a22d66a69c114ce9f7925c644d56c05f72888f6",
+      "edits": [
+        {
+          "start": 6179,
+          "end": 6209,
+          "before": "'src/server/missionControl.ts'",
+          "after": "'src/features/sentinel/server/missions/missionControl.ts'"
+        },
+        {
+          "start": 297,
+          "end": 327,
+          "before": "'../src/server/missionControl'",
+          "after": "'../src/features/sentinel/server/missions/missionControl'"
+        },
+        {
+          "start": 184,
+          "end": 224,
+          "before": "'../src/server/missionRegistrySanitizer'",
+          "after": "'../src/features/sentinel/server/missions/missionRegistrySanitizer'"
+        }
+      ]
+    },
+    {
+      "from": "tests/neuralAnalysisReport.test.ts",
+      "to": "tests/neuralAnalysisReport.test.ts",
+      "sha256": "c018110b9b71ec5547fbbdfd7471494fbe9bc7ac48d4c3c51ef4c264fffc319c",
+      "afterSha256": "309b0aac3dcf68bc15864c63a3adb3f71ad403ba84c72e6f456f0575b331f1c3",
+      "edits": [
+        {
+          "start": 349,
+          "end": 382,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/neuralAuditRemediation.test.ts",
+      "to": "tests/neuralAuditRemediation.test.ts",
+      "sha256": "13af5e0f28e1c1af17d7774591e83c1d51beabb982889635cde6468974054f10",
+      "afterSha256": "8e3aeceaceb2a4f163d25d386a80844289d1b90f3662ffc1752399561699aa31",
+      "edits": [
+        {
+          "start": 337,
+          "end": 371,
+          "before": "'../src/server/worldMemoryGraphV2'",
+          "after": "'../src/platform/memory/server/worldMemoryGraphV2'"
+        },
+        {
+          "start": 225,
+          "end": 258,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/neuralContextService.test.ts",
+      "to": "tests/neuralContextService.test.ts",
+      "sha256": "a19306fb2d694679739e0f1462da71e3957e8226c2f792b279744219e268df02",
+      "afterSha256": "9e0ec3e8f0613c85384456006c9995e08e9828ca43754c74e9d1ad3fd757ffe3",
+      "edits": [
+        {
+          "start": 379,
+          "end": 408,
+          "before": "'../src/server/dataFlowStore'",
+          "after": "'../src/features/neural-map/server/data-flows/dataFlowStore'"
+        },
+        {
+          "start": 314,
+          "end": 347,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 242,
+          "end": 278,
+          "before": "'../src/server/neuralContextService'",
+          "after": "'../src/features/neural-map/server/context/neuralContextService'"
+        }
+      ]
+    },
+    {
+      "from": "tests/neuralResearch.test.ts",
+      "to": "tests/neuralResearch.test.ts",
+      "sha256": "f31b29ef1569a6a8926a89c3d492d7e286cb03027cd1e889bd05d699bbddc72d",
+      "afterSha256": "681985835016e00f8d8b96a1d42d2e8ab96ae460cc98559d48dcb22946d3b991",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "\"../src/server/intelRuntimeStore\"",
+          "after": "\"../src/platform/memory/server/intelRuntimeStore\""
+        }
+      ]
+    },
+    {
+      "from": "tests/newsMemoryCompatibilityRetirement.test.ts",
+      "to": "tests/newsMemoryCompatibilityRetirement.test.ts",
+      "sha256": "939e71dd06fbc69b3583dd1eaf3ccb4d856f2b66587ac7241e0588bf64e71aec",
+      "afterSha256": "903f1b76e64361d7ae4404daf43cb5feaedee03bba2189ec7dec9ab362971790",
+      "edits": [
+        {
+          "start": 2241,
+          "end": 2274,
+          "before": "'src/server/intelRuntimeStore.ts'",
+          "after": "'src/platform/memory/server/intelRuntimeStore.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/newsResponseBody.test.ts",
+      "to": "tests/newsResponseBody.test.ts",
+      "sha256": "0dbdd076c52bb015f1a53112a801e76fbd32b3d8ede71c88cb84b2bba25398f3",
+      "afterSha256": "3f7ffb8b3e4ec412d57cb2b421325da00542a6d7239f5e18a757fe414b7696f1",
+      "edits": [
+        {
+          "start": 216,
+          "end": 248,
+          "before": "'../src/server/newsResponseBody'",
+          "after": "'../src/features/global-feed/server/ingestion/network/newsResponseBody'"
+        }
+      ]
+    },
+    {
+      "from": "tests/newsResponseBodyCancellation.test.ts",
+      "to": "tests/newsResponseBodyCancellation.test.ts",
+      "sha256": "973d40355262df83a3158a9671836444adca68e717076627c66b430148f0b22f",
+      "afterSha256": "89007a4dd4cc5d564c69264eb7ecddd6907481dd33d5e7417ea8cbc15ee09e03",
+      "edits": [
+        {
+          "start": 185,
+          "end": 217,
+          "before": "'../src/server/newsResponseBody'",
+          "after": "'../src/features/global-feed/server/ingestion/network/newsResponseBody'"
+        }
+      ]
+    },
+    {
+      "from": "tests/newsSourceContractAudit.test.ts",
+      "to": "tests/newsSourceContractAudit.test.ts",
+      "sha256": "0ac3855c32814efac21c5d4ebd7316baa4323e1f4242b86da14ce07857be7947",
+      "afterSha256": "e2fa39e0b1607915fb2b3b81c7792d66c4ccc5a2c8602e734059c2dc3beb8618",
+      "edits": [
+        {
+          "start": 106,
+          "end": 145,
+          "before": "'../src/server/newsSourceContractAudit'",
+          "after": "'../src/features/global-feed/server/ingestion/sources/newsSourceContractAudit'"
+        }
+      ]
+    },
+    {
+      "from": "tests/oauthCallbackHealth.test.ts",
+      "to": "tests/oauthCallbackHealth.test.ts",
+      "sha256": "7bf952682f55a351300620754a18f90884eb3a3982bb233475592129a09464c1",
+      "afterSha256": "918895f7697b40310bac889733e4171ab3d0b6f286787477918a5407f1a4a3a6",
+      "edits": [
+        {
+          "start": 80,
+          "end": 115,
+          "before": "'../src/server/oauthCallbackHealth'",
+          "after": "'../src/features/external-apps/server/oauth/oauthCallbackHealth'"
+        }
+      ]
+    },
+    {
+      "from": "tests/oauthRefreshFlights.test.ts",
+      "to": "tests/oauthRefreshFlights.test.ts",
+      "sha256": "9f6bfadc475ef2d951594fbceac888285cdec034789314702137ebbebf33a50e",
+      "afterSha256": "f962bccf1efbfcb2f5119052c2e627f26ed18ac8ecb250bb482eafb7b5c9f1ab",
+      "edits": [
+        {
+          "start": 152,
+          "end": 183,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        },
+        {
+          "start": 77,
+          "end": 112,
+          "before": "'../src/server/oauthRefreshFlights'",
+          "after": "'../src/features/external-apps/server/oauth/oauthRefreshFlights'"
+        }
+      ]
+    },
+    {
+      "from": "tests/oauthSecurity.test.ts",
+      "to": "tests/oauthSecurity.test.ts",
+      "sha256": "19a0a7a455a6ddaf322467c229a5c692898afcf3d34db089dabef439788641fa",
+      "afterSha256": "dcb82360416105046705f0b4ab5303622f48c9ec31933248dd3ce85d7b6ddbbe",
+      "edits": [
+        {
+          "start": 144,
+          "end": 173,
+          "before": "'../src/server/oauthSecurity'",
+          "after": "'../src/features/external-apps/server/oauth/oauthSecurity'"
+        }
+      ]
+    },
+    {
+      "from": "tests/oauthStartHandoff.test.ts",
+      "to": "tests/oauthStartHandoff.test.ts",
+      "sha256": "f8b7a988f2d0ddbec1ae8c20b45501716d86ba6292d9b7114ff1001867c6c00b",
+      "afterSha256": "f97704a1300b472a5ac9a6f54d9ceea61cce69ac08ee305524f594990c57df8c",
+      "edits": [
+        {
+          "start": 75,
+          "end": 108,
+          "before": "'../src/server/oauthStartHandoff'",
+          "after": "'../src/features/external-apps/server/oauth/oauthStartHandoff'"
+        }
+      ]
+    },
+    {
+      "from": "tests/oauthTokenStore.test.ts",
+      "to": "tests/oauthTokenStore.test.ts",
+      "sha256": "e89860a33a246142f06ece858aaf94b9a128f4f2d0953e60415ab7576cbf22ae",
+      "afterSha256": "8cfb5b1b60300f1de2e90912896e2402ee6a332a569ef8a00e3623c4412a6605",
+      "edits": [
+        {
+          "start": 223,
+          "end": 253,
+          "before": "'../src/server/workspaceStore'",
+          "after": "'../src/platform/workspace/server/workspaceStore'"
+        },
+        {
+          "start": 155,
+          "end": 186,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/openSecretsBodyLifetime.test.ts",
+      "to": "tests/openSecretsBodyLifetime.test.ts",
+      "sha256": "2ebf07a51e05b5270e945b980ba6e4c62fe0b0098afcd66c583db4b0ef9afcf3",
+      "afterSha256": "0d5749dc45f53340fbde6127adb8ce51faf640b5dfada2ce10fd20365bdbcbe7",
+      "edits": [
+        {
+          "start": 160,
+          "end": 192,
+          "before": "'../src/server/newsResponseBody'",
+          "after": "'../src/features/global-feed/server/ingestion/network/newsResponseBody'"
+        }
+      ]
+    },
+    {
+      "from": "tests/phase0Persistence.test.ts",
+      "to": "tests/phase0Persistence.test.ts",
+      "sha256": "3bcf4e515ebd0bdc488c1652ba28c8c5980f0c7920660a7399b7e64cbd2c1042",
+      "afterSha256": "5424fe9dbe0996fbda956a634eff240c6206ff962f0b6c94ee49e4286980f397",
+      "edits": [
+        {
+          "start": 4754,
+          "end": 4784,
+          "before": "'../src/server/workspaceStore'",
+          "after": "'../src/platform/workspace/server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/phase0RuntimeServer.test.ts",
+      "to": "tests/phase0RuntimeServer.test.ts",
+      "sha256": "f2ffc3175ec175737ad4ed0631715901541078e438405cada1001b939897f35e",
+      "afterSha256": "2f2efb5b56c1869bac49777d5e87150d7bfbd903793ca7b1e9996a35bd231a00",
+      "edits": [
+        {
+          "start": 952,
+          "end": 983,
+          "before": "'src/server/workspaceRoutes.ts'",
+          "after": "'src/platform/workspace/server/workspaceRoutes.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/redditOAuth.test.ts",
+      "to": "tests/redditOAuth.test.ts",
+      "sha256": "7de93041e244bb8cba46f4e80450ef49d61fc53ff139f4306dac06e5ac455003",
+      "afterSha256": "e37cc11817e1fc8c9722e6d1bc8d28d1b6708c2d03985164c53f8026d8de75db",
+      "edits": [
+        {
+          "start": 276,
+          "end": 307,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/researchInlineImages.test.ts",
+      "to": "tests/researchInlineImages.test.ts",
+      "sha256": "6813b4c6298441d504607a831788de889220d504564de199f5a32a6ba9aa3412",
+      "afterSha256": "fc3c11f17b241eb45c3645f8b5c125b5178cdda9f6eaee8d7182da5d8909e883",
+      "edits": [
+        {
+          "start": 213,
+          "end": 246,
+          "before": "'../src/server/safeExternalFetch'",
+          "after": "'../src/platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "tests/rssConditionalCache.test.ts",
+      "to": "tests/rssConditionalCache.test.ts",
+      "sha256": "2f6dc81c7b16c8882a0b6311f2bf8169345c52483243f18f997f83602d027c89",
+      "afterSha256": "ee0882f9dfe68634aadeea4db2cb384bfc84367aa2fbeb3a1cdb12f82d6aaeb8",
+      "edits": [
+        {
+          "start": 107,
+          "end": 142,
+          "before": "'../src/server/rssConditionalCache'",
+          "after": "'../src/features/global-feed/server/ingestion/cache/rssConditionalCache'"
+        }
+      ]
+    },
+    {
+      "from": "tests/safeExternalFetch.test.ts",
+      "to": "tests/safeExternalFetch.test.ts",
+      "sha256": "b19c522ed636e8d135a1abf12539409396ef0040aa69316c00cd4b7abbc7c57a",
+      "afterSha256": "269dcd4125d501934a482c28846021c5b02f56af613194a17c5d181601ee89ad",
+      "edits": [
+        {
+          "start": 186,
+          "end": 219,
+          "before": "\"../src/server/safeExternalFetch\"",
+          "after": "\"../src/platform/network/server/safeExternalFetch\""
+        }
+      ]
+    },
+    {
+      "from": "tests/safeExternalFetchResilience.test.ts",
+      "to": "tests/safeExternalFetchResilience.test.ts",
+      "sha256": "7a45a5814268776ee9a86994723995b9ea2bce67333807d5fcf4319b19fe92dd",
+      "afterSha256": "87d3ddfd662262b7d685898a38c7610473a532d2bb64e6b7f5c3215e0d90b6bf",
+      "edits": [
+        {
+          "start": 616,
+          "end": 648,
+          "before": "'../src/server/newsResponseBody'",
+          "after": "'../src/features/global-feed/server/ingestion/network/newsResponseBody'"
+        },
+        {
+          "start": 540,
+          "end": 578,
+          "before": "'../src/server/externalTransportRetry'",
+          "after": "'../src/platform/network/server/externalTransportRetry'"
+        },
+        {
+          "start": 435,
+          "end": 477,
+          "before": "'../src/server/externalTransportScheduler'",
+          "after": "'../src/platform/network/server/externalTransportScheduler'"
+        },
+        {
+          "start": 349,
+          "end": 390,
+          "before": "'../src/server/externalTransportDeadline'",
+          "after": "'../src/platform/network/server/externalTransportDeadline'"
+        },
+        {
+          "start": 234,
+          "end": 267,
+          "before": "'../src/server/safeExternalFetch'",
+          "after": "'../src/platform/network/server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "tests/sharedNewsRequests.test.ts",
+      "to": "tests/sharedNewsRequests.test.ts",
+      "sha256": "ff4ade2b0df4b41fe5a869fc50a113ac091cad6dee628779ee3ecdde7734d76e",
+      "afterSha256": "d958bf88005831728bbd812fc5373c902b1ba481bcdc05233999bfa97243f2df",
+      "edits": [
+        {
+          "start": 125,
+          "end": 159,
+          "before": "'../src/server/sharedNewsRequests'",
+          "after": "'../src/features/global-feed/server/ingestion/cache/sharedNewsRequests'"
+        }
+      ]
+    },
+    {
+      "from": "tests/streamContract.test.ts",
+      "to": "tests/streamContract.test.ts",
+      "sha256": "1206870ac17eb5b6d5f59b7ba54a26c0c1b3ef3bd965492d6de93442526cd0ef",
+      "afterSha256": "d7b6b06b7dfca0569cc7e29c2a47e45a933b3bc9e7479fe06ef7f4a66640b39f",
+      "edits": [
+        {
+          "start": 364,
+          "end": 397,
+          "before": "'../src/server/aiStreamReasoning'",
+          "after": "'../src/features/ask-ai/server/providers/stream/aiStreamReasoning'"
+        },
+        {
+          "start": 128,
+          "end": 161,
+          "before": "'../src/server/geminiStreamParts'",
+          "after": "'../src/features/ask-ai/server/providers/stream/geminiStreamParts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/swarmRuntimePersistence.test.ts",
+      "to": "tests/swarmRuntimePersistence.test.ts",
+      "sha256": "7247a8fc0392958a11c305ee62b51fd891a936bb66848e9bb2579c72ce66fefd",
+      "afterSha256": "86532543cc43fe3498f596a74014791076df80d165ac6dfbba9b5ff511152d74",
+      "edits": [
+        {
+          "start": 262,
+          "end": 295,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/swarmRuntimeRoutes.test.ts",
+      "to": "tests/swarmRuntimeRoutes.test.ts",
+      "sha256": "340a28e405456b0add9d64c657a61836bd6f610d3b6c114a82a64e7a06aee9f6",
+      "afterSha256": "2f64b4d1a24afafa9d5a1e94cecaa562566a148b81b30a4b456946fa03c60fbb",
+      "edits": [
+        {
+          "start": 363,
+          "end": 396,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        },
+        {
+          "start": 293,
+          "end": 327,
+          "before": "'../src/server/intelRuntimeRoutes'",
+          "after": "'../src/features/intel-search/server/runtime/intelRuntimeRoutes'"
+        }
+      ]
+    },
+    {
+      "from": "tests/unifiedIntelligenceMigrationDrill.test.ts",
+      "to": "tests/unifiedIntelligenceMigrationDrill.test.ts",
+      "sha256": "10586ecfe99c7188b395776dc6d396b5a8ad9fb37291f421a45c601592ed57c1",
+      "afterSha256": "809bd4762b337d5a40815e6e24b56cdeb673fa44d2680031b72a84960397abd0",
+      "edits": [
+        {
+          "start": 276,
+          "end": 314,
+          "before": "'../src/server/intelRuntimeMigrations'",
+          "after": "'../src/platform/memory/server/intelRuntimeMigrations'"
+        },
+        {
+          "start": 196,
+          "end": 229,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/unifiedIntelligenceReleaseAudit.test.ts",
+      "to": "tests/unifiedIntelligenceReleaseAudit.test.ts",
+      "sha256": "7254489d19ed3ee937ae745151919c2d5ada8766a6013fc9ac9c688956f3312c",
+      "afterSha256": "dbf254b8ad61d54063fb24ff4473333db97d03bab5216c04ac8bd7f8ea94008f",
+      "edits": [
+        {
+          "start": 240,
+          "end": 287,
+          "before": "'../src/server/unifiedIntelligenceReleaseAudit'",
+          "after": "'../src/platform/memory/server/unifiedIntelligenceReleaseAudit'"
+        },
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/unifiedMemoryCanonicalStore.test.ts",
+      "to": "tests/unifiedMemoryCanonicalStore.test.ts",
+      "sha256": "eb2656a9fdf97850d32c03e48361f7137237a044d8b2620fc674a7094cc58f32",
+      "afterSha256": "fc4dfe4c16a70e149a9dcfd01845f3eca96da53ae10ede7328631e4b8898fc91",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/unifiedNewsFeedPageOrdering.test.ts",
+      "to": "tests/unifiedNewsFeedPageOrdering.test.ts",
+      "sha256": "edaf02fcb0246031c9d96000d4f633a41868074210ae687b2466550dcfbf6658",
+      "afterSha256": "7fc814a6535ad429326916bcd0cf173280fa6b7e4aef7f01e151fd66f4518ca2",
+      "edits": [
+        {
+          "start": 5276,
+          "end": 5311,
+          "before": "'src/server/canonicalNewsBridge.ts'",
+          "after": "'src/features/global-feed/server/canonical/canonicalNewsBridge.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/workflowExecutionService.test.ts",
+      "to": "tests/workflowExecutionService.test.ts",
+      "sha256": "445b0284dc50b37429c42f448e76a97ba05bd163ee8bc9baafb5e889f2842555",
+      "afterSha256": "19ee0e3e0e8b899395f4212e6fcefa714733dcbc81a7dfc5e09dd6964fc8b9e9",
+      "edits": [
+        {
+          "start": 381,
+          "end": 414,
+          "before": "'../src/server/workflowScheduler'",
+          "after": "'../src/platform/workflows/server/workflowScheduler'"
+        },
+        {
+          "start": 309,
+          "end": 345,
+          "before": "'../src/server/workflowRuntimeStore'",
+          "after": "'../src/platform/workflows/server/workflowRuntimeStore'"
+        },
+        {
+          "start": 230,
+          "end": 270,
+          "before": "'../src/server/workflowExecutionService'",
+          "after": "'../src/platform/workflows/server/workflowExecutionService'"
+        }
+      ]
+    },
+    {
+      "from": "tests/workflowRuntimeStore.test.ts",
+      "to": "tests/workflowRuntimeStore.test.ts",
+      "sha256": "1bfdb5f87b2ddf96e54034e21e0e74f7c6faab2444de366703fb15b29bb10fe4",
+      "afterSha256": "6ebd48c72815966c3216a8c37aff533af624e70a4077b0c7eb3713866d3ef3d6",
+      "edits": [
+        {
+          "start": 226,
+          "end": 262,
+          "before": "'../src/server/workflowRuntimeStore'",
+          "after": "'../src/platform/workflows/server/workflowRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMapRecallScope.test.ts",
+      "to": "tests/worldMapRecallScope.test.ts",
+      "sha256": "1c8f9ef21bba5047749df46aca3b1f9b4c93d7fe5b2406f57e3673f1df9ec69f",
+      "afterSha256": "84f2ddcf08ff6083769c441b887a291ce1040d7b051a6735384d3ab6ce05078a",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryCatalogWorkerRoutes.test.ts",
+      "to": "tests/worldMemoryCatalogWorkerRoutes.test.ts",
+      "sha256": "67137d116322d1f8453ea3bcf321e27dd1f2a11b56077618e36da3f1a15ce723",
+      "afterSha256": "80b5c14731ea11176fa1375ce3e1d6b5afb2af82653666159340bd052c37b675",
+      "edits": [
+        {
+          "start": 536,
+          "end": 570,
+          "before": "'../src/server/intelRuntimeRoutes'",
+          "after": "'../src/features/intel-search/server/runtime/intelRuntimeRoutes'"
+        },
+        {
+          "start": 448,
+          "end": 481,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryConfidence.test.ts",
+      "to": "tests/worldMemoryConfidence.test.ts",
+      "sha256": "91366a5969a721fafed9fab56ca734900a1f62aa118014f52304f76338a3b3d9",
+      "afterSha256": "11600441c6bb567f2c6c0c6eab4462f218aa2d32955165af28f5d6f4bbdd1383",
+      "edits": [
+        {
+          "start": 245,
+          "end": 278,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryEvidenceLayer.test.ts",
+      "to": "tests/worldMemoryEvidenceLayer.test.ts",
+      "sha256": "465b6b216d1ed8ce59f73bac6c2960e3b2999596f823aa6f24481313cf86939c",
+      "afterSha256": "facf6d4184d95a5eeab67ee53f55c576237c5c383c9bf144459dee61d6e1f834",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryGraphV2.test.ts",
+      "to": "tests/worldMemoryGraphV2.test.ts",
+      "sha256": "d89ed7ac534bbd31e47c742489def4248bdffbb247a9cf86665ee46edcfb53bd",
+      "afterSha256": "ab8bcdc6eb2b969e370a80356294b11a8eed5d8b40bae547c8415ec290ace803",
+      "edits": [
+        {
+          "start": 7179,
+          "end": 7213,
+          "before": "'src/server/worldMemoryGraphV2.ts'",
+          "after": "'src/platform/memory/server/worldMemoryGraphV2.ts'"
+        },
+        {
+          "start": 237,
+          "end": 271,
+          "before": "'../src/server/worldMemoryGraphV2'",
+          "after": "'../src/platform/memory/server/worldMemoryGraphV2'"
+        },
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryMigrations.test.ts",
+      "to": "tests/worldMemoryMigrations.test.ts",
+      "sha256": "d22463c3c6921194dc9ac9c1562f199ce2ecf562732316e4b7a1159066033c8f",
+      "afterSha256": "307cfcef678276971ce5a90b84ddc5d0eb5b8cf3e4af13a9b2f0a66f778d7d21",
+      "edits": [
+        {
+          "start": 237,
+          "end": 275,
+          "before": "'../src/server/intelRuntimeMigrations'",
+          "after": "'../src/platform/memory/server/intelRuntimeMigrations'"
+        },
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryPlacement.test.ts",
+      "to": "tests/worldMemoryPlacement.test.ts",
+      "sha256": "2af316b2222fa2a677ed5bb55315187fc75adea7a4fd134e4dce240513c74817",
+      "afterSha256": "cb6e013b5da1fc996bc75182dfad64de087685f78917bcb4ad2192c466f45217",
+      "edits": [
+        {
+          "start": 10311,
+          "end": 10345,
+          "before": "'src/server/intelRuntimeRoutes.ts'",
+          "after": "'src/features/intel-search/server/runtime/intelRuntimeRoutes.ts'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryReadPathPerf.test.ts",
+      "to": "tests/worldMemoryReadPathPerf.test.ts",
+      "sha256": "aeeecfb899f1acbe3ef23f0662a82f1513629eaee129e93174536003af2e1769",
+      "afterSha256": "71c255d08f00f0eed4ec4bf544e212b9f16776eb9ee48e3c05d3268d78f5302c",
+      "edits": [
+        {
+          "start": 704,
+          "end": 737,
+          "before": "'src/server/intelRuntimeStore.ts'",
+          "after": "'src/platform/memory/server/intelRuntimeStore.ts'"
+        },
+        {
+          "start": 363,
+          "end": 403,
+          "before": "'../src/server/worldMemoryReadPolicySql'",
+          "after": "'../src/platform/memory/server/worldMemoryReadPolicySql'"
+        },
+        {
+          "start": 276,
+          "end": 310,
+          "before": "'../src/server/worldMemoryGraphV2'",
+          "after": "'../src/platform/memory/server/worldMemoryGraphV2'"
+        },
+        {
+          "start": 196,
+          "end": 229,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryReadPolicyEnforcement.test.ts",
+      "to": "tests/worldMemoryReadPolicyEnforcement.test.ts",
+      "sha256": "7a4ba4f9be6d7492c3e54b94ca1c6ca4b4e91a183c6f2f0053c6265c1eb4bd19",
+      "afterSha256": "80ede9df79daa209bdfc7fc907c5448a1932da06b4e2b666998720f02cc3a7f4",
+      "edits": [
+        {
+          "start": 237,
+          "end": 271,
+          "before": "'../src/server/worldMemoryGraphV2'",
+          "after": "'../src/platform/memory/server/worldMemoryGraphV2'"
+        },
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryReadService.test.ts",
+      "to": "tests/worldMemoryReadService.test.ts",
+      "sha256": "13af1f0cff6d606357d5fc5f325d7e32c525721cdca0e1581e26e4ded77542e6",
+      "afterSha256": "01d46112c4c1990c9223bba92922e9791bd6072cf6669115858b24ec94daf647",
+      "edits": [
+        {
+          "start": 231,
+          "end": 269,
+          "before": "'../src/server/worldMemoryReadService'",
+          "after": "'../src/platform/memory/server/worldMemoryReadService'"
+        },
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryRecallWorker.test.ts",
+      "to": "tests/worldMemoryRecallWorker.test.ts",
+      "sha256": "7dd0467dc76164e02a10633c880b06d0972213d5476f44006c2711c6564c7261",
+      "afterSha256": "fe254b24e49216fb09751d7902f0fb3454031e0555bdceec409458c7d486d144",
+      "edits": [
+        {
+          "start": 312,
+          "end": 350,
+          "before": "'../src/server/worldMemoryReadService'",
+          "after": "'../src/platform/memory/server/worldMemoryReadService'"
+        },
+        {
+          "start": 238,
+          "end": 271,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryServerAuthority.test.ts",
+      "to": "tests/worldMemoryServerAuthority.test.ts",
+      "sha256": "46b07f313acb2c789052a57a5bfbca5908bb4a885c87a509cfe6a6addcbf73ca",
+      "afterSha256": "0b1e3e47cced0e86d4dbc6122dd416e9f516d6140ef17dbebe7d960c104cef1f",
+      "edits": [
+        {
+          "start": 157,
+          "end": 190,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/worldMemoryStore.test.ts",
+      "to": "tests/worldMemoryStore.test.ts",
+      "sha256": "223f1f3e6ff5d904cff4aecc64b4ea116fead77e05dd0ecfd203149d6493de0c",
+      "afterSha256": "4b4992795896275af9dd0a8f5d35d4a1ac5144afd52d63ac91f6d5e7511af6e0",
+      "edits": [
+        {
+          "start": 196,
+          "end": 229,
+          "before": "'../src/server/intelRuntimeStore'",
+          "after": "'../src/platform/memory/server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/xConnectorDriver.test.ts",
+      "to": "tests/xConnectorDriver.test.ts",
+      "sha256": "514357fda013e7e38431473d6b69b8d851d6005c234f8f0f37b2ad9ba5197b0f",
+      "afterSha256": "f1a1fb4eadfd17dc9ebce224b9173232f5e5a3ea2d75e70b0ae796c239a8fee0",
+      "edits": [
+        {
+          "start": 1056,
+          "end": 1087,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "tests/xOAuthFlow.test.ts",
+      "to": "tests/xOAuthFlow.test.ts",
+      "sha256": "86188fd640bc504bb68eaa4ab24d7f4fba86d190ffd5b994913c60dadad658ba",
+      "afterSha256": "1d330f4792e0b06016ad8aa38733f3427386b1a1d81cc6db0fa6710abe980cf5",
+      "edits": [
+        {
+          "start": 182,
+          "end": 208,
+          "before": "'../src/server/xOAuthFlow'",
+          "after": "'../src/features/external-apps/server/oauth/xOAuthFlow'"
+        }
+      ]
+    },
+    {
+      "from": "tests/xOAuthServer.test.ts",
+      "to": "tests/xOAuthServer.test.ts",
+      "sha256": "51995722589df22b582546f7785b249ce6fca066ae27d6aa2f3c187f90ffe3a3",
+      "afterSha256": "c851a1e78ba0a993a649b27b5547267815d80468c757855856783a1bd02575c3",
+      "edits": [
+        {
+          "start": 374,
+          "end": 405,
+          "before": "'../src/server/oauthTokenStore'",
+          "after": "'../src/features/external-apps/server/oauth/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "package.json",
+      "to": "package.json",
+      "sha256": "86c125b00a7a106797c274fcb16b9a988c78c83dd689a30e4f60e5ddf3a9b57e",
+      "afterSha256": "035dee83a6c5fcf9363a9fdad36df0836edd4c8aa75632d973f85442cbc535ce",
+      "edits": [
+        {
+          "start": 0,
+          "end": 5870,
+          "before": "{\n  \"name\": \"gods-eye\",\n  \"private\": true,\n  \"version\": \"0.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"tsx watch server.ts\",\n    \"start\": \"node scripts/startRelease.mjs\",\n    \"desktop:install\": \"npm --prefix desktop ci\",\n    \"desktop:build\": \"node desktop/build.mjs\",\n    \"desktop:start\": \"npm --prefix desktop start\",\n    \"desktop:test\": \"node scripts/testDesktopPreview.mjs\",\n    \"desktop:test-setup\": \"node scripts/testDesktopSetup.mjs\",\n    \"desktop:test-native-discovery\": \"node scripts/testDesktopNativeDiscovery.mjs\",\n    \"desktop:measure-idle\": \"node scripts/measureDesktopIdle.mjs\",\n    \"desktop:publish-local\": \"node desktop/exportCandidate.mjs\",\n    \"desktop:assets\": \"node desktop/prepareAssets.mjs\",\n    \"desktop:installer:mac\": \"npm --prefix desktop run installer:mac\",\n    \"desktop:installer:windows\": \"npm --prefix desktop run installer:windows\",\n    \"release:test-startup\": \"node scripts/testReleaseStartup.mjs\",\n    \"prebuild\": \"npm run feature:validate && npm run memory:write-audit && npm run architecture:audit\",\n    \"build\": \"vite build && node scripts/precompressAssets.mjs && esbuild server.ts --bundle --platform=node --target=node18 --external:better-sqlite3 --external:jsdom --external:vite --external:playwright --external:playwright-core --outfile=dist/server.cjs && esbuild src/server/worldMemoryRead.worker.ts --bundle --platform=node --target=node18 --external:better-sqlite3 --external:jsdom --external:vite --external:playwright --external:playwright-core --outfile=dist/worldMemoryRead.worker.cjs && esbuild src/features/article-reader/server/parse/readerParse.worker.ts --bundle --platform=node --target=node18 --external:jsdom --outfile=dist/readerParse.worker.cjs\",\n    \"preview\": \"vite preview\",\n    \"clean\": \"rm -rf dist\",\n    \"lint\": \"tsc --noEmit\",\n    \"typecheck:strict-core\": \"tsc -p tsconfig.strict-core.json --noEmit\",\n    \"typecheck:strict-platform\": \"tsc -p tsconfig.strict-platform.json --noEmit\",\n    \"test\": \"node scripts/runTests.mjs\",\n    \"test:e2e\": \"playwright test\",\n    \"test:e2e:neural\": \"playwright test --config tests/e2e/neural-fixture.config.ts\",\n    \"test:e2e:visual-baseline\": \"playwright test --config tests/e2e/resilience-ui-visual.config.ts\",\n    \"external-apps:mcp\": \"node --import tsx scripts/godseye-mcp.ts\",\n    \"research:setup-media\": \"node --import tsx scripts/setupResearchMedia.ts\",\n    \"release:acceptance\": \"node scripts/releaseAcceptance.mjs\",\n    \"release:audit-db\": \"tsx scripts/auditUnifiedIntelligenceRelease.ts\",\n    \"news:validate-regional\": \"tsx scripts/validateRegionalNewsSources.ts\",\n    \"news:audit-source-contracts\": \"node --import tsx scripts/auditNewsSourceContracts.ts\",\n    \"news:qualify-v5\": \"node --import tsx scripts/qualifyCanonicalNewsV5.ts\",\n    \"news:qualify-v5:release\": \"node --import tsx scripts/qualifyCanonicalNewsV5.ts --require-release-pass\",\n    \"news:audit-v5-providers\": \"node --import tsx scripts/auditCanonicalNewsV5Providers.ts\",\n    \"news:annotations:export\": \"node --import tsx scripts/exportCanonicalNewsV5AnnotationPackets.ts\",\n    \"news:annotations:validate\": \"node --import tsx scripts/validateCanonicalNewsV5Annotations.ts\",\n    \"news:annotations:adjudicate\": \"node --import tsx scripts/adjudicateCanonicalNewsV5Annotations.ts\",\n    \"news:benchmark-v5\": \"node --expose-gc --import tsx scripts/benchmarkCanonicalNewsV5.mjs\",\n    \"news:measure-v5\": \"node --expose-gc --import tsx scripts/measureCanonicalNewsV5.mjs\",\n    \"perf:budget\": \"node scripts/performanceBudget.mjs\",\n    \"perf:closure\": \"node scripts/routeClosureBudget.mjs\",\n    \"perf:resilience\": \"node scripts/resilienceBuildReport.mjs\",\n    \"feature:audit\": \"node --import tsx scripts/auditFeatureRegistration.mjs\",\n    \"feature:validate\": \"node --import tsx scripts/validateFeatureManifest.mjs\",\n    \"feature:status\": \"node --import tsx scripts/generateFeatureStatus.mjs\",\n    \"memory:write-audit\": \"node scripts/auditWorldMemoryWritePaths.mjs\",\n    \"architecture:audit\": \"node scripts/auditIntelSearchReset.mjs && node scripts/auditForensicCleanup.mjs\",\n    \"forensic:audit\": \"node scripts/auditForensicCleanup.mjs\",\n    \"architecture:purge-legacy-intel\": \"node scripts/auditIntelSearchReset.mjs\"\n  },\n  \"dependencies\": {\n    \"@google/genai\": \"^1.44.0\",\n    \"@modelcontextprotocol/sdk\": \"1.25.2\",\n    \"@mozilla/readability\": \"^0.6.0\",\n    \"@tailwindcss/vite\": \"^4.1.14\",\n    \"@vis.gl/react-google-maps\": \"^1.8.3\",\n    \"@vitejs/plugin-react\": \"^5.0.4\",\n    \"@xyflow/react\": \"^12.10.2\",\n    \"better-sqlite3\": \"^12.4.1\",\n    \"cheerio\": \"^1.2.0\",\n    \"clsx\": \"^2.1.1\",\n    \"dompurify\": \"^3.4.11\",\n    \"dotenv\": \"^17.2.3\",\n    \"express\": \"^4.22.2\",\n    \"groq-sdk\": \"^1.1.2\",\n    \"html2canvas\": \"^1.4.1\",\n    \"ipaddr.js\": \"^2.2.0\",\n    \"jsdom\": \"^29.0.1\",\n    \"jspdf\": \"^4.2.1\",\n    \"katex\": \"^0.16.45\",\n    \"lightweight-charts\": \"5.2.1\",\n    \"lucide-react\": \"^0.546.0\",\n    \"mathjs\": \"^15.2.0\",\n    \"motion\": \"^12.23.24\",\n    \"openai\": \"^6.33.0\",\n    \"pdf-parse\": \"^2.4.5\",\n    \"playwright\": \"^1.60.0\",\n    \"react\": \"^19.0.0\",\n    \"react-dom\": \"^19.0.0\",\n    \"react-force-graph-3d\": \"^1.29.1\",\n    \"react-markdown\": \"^10.1.0\",\n    \"react-router-dom\": \"^7.17.0\",\n    \"recharts\": \"^3.8.1\",\n    \"rehype-sanitize\": \"^6.0.0\",\n    \"remark-gfm\": \"^4.0.1\",\n    \"rss-parser\": \"^3.13.0\",\n    \"sqlite-vec\": \"^0.1.9\",\n    \"tailwind-merge\": \"^3.5.0\",\n    \"three\": \"^0.183.2\",\n    \"three-spritetext\": \"^1.10.0\",\n    \"undici\": \"^6.28.1\",\n    \"uuid\": \"^14.0.0\",\n    \"yahoo-finance2\": \"^3.14.0\",\n    \"zod\": \"4.6.5\",\n    \"zustand\": \"^5.0.11\"\n  },\n  \"devDependencies\": {\n    \"@playwright/test\": \"^1.60.0\",\n    \"@types/express\": \"^4.17.21\",\n    \"@types/jsdom\": \"^28.0.1\",\n    \"@types/node\": \"^22.14.0\",\n    \"@types/react\": \"^19.2.14\",\n    \"@types/react-dom\": \"^19.2.3\",\n    \"esbuild\": \"^0.28.2\",\n    \"tailwindcss\": \"^4.1.14\",\n    \"tsx\": \"^4.23.15\",\n    \"typescript\": \"~5.8.2\",\n    \"vite\": \"^6.2.0\"\n  }\n}\n",
+          "after": "{\n  \"name\": \"gods-eye\",\n  \"private\": true,\n  \"version\": \"0.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"tsx watch server.ts\",\n    \"start\": \"node scripts/startRelease.mjs\",\n    \"desktop:install\": \"npm --prefix desktop ci\",\n    \"desktop:build\": \"node desktop/build.mjs\",\n    \"desktop:start\": \"npm --prefix desktop start\",\n    \"desktop:test\": \"node scripts/testDesktopPreview.mjs\",\n    \"desktop:test-setup\": \"node scripts/testDesktopSetup.mjs\",\n    \"desktop:test-native-discovery\": \"node scripts/testDesktopNativeDiscovery.mjs\",\n    \"desktop:measure-idle\": \"node scripts/measureDesktopIdle.mjs\",\n    \"desktop:publish-local\": \"node desktop/exportCandidate.mjs\",\n    \"desktop:assets\": \"node desktop/prepareAssets.mjs\",\n    \"desktop:installer:mac\": \"npm --prefix desktop run installer:mac\",\n    \"desktop:installer:windows\": \"npm --prefix desktop run installer:windows\",\n    \"release:test-startup\": \"node scripts/testReleaseStartup.mjs\",\n    \"prebuild\": \"npm run feature:validate && npm run memory:write-audit && npm run architecture:audit\",\n    \"build\": \"vite build && node scripts/precompressAssets.mjs && esbuild server.ts --bundle --platform=node --target=node18 --external:better-sqlite3 --external:jsdom --external:vite --external:playwright --external:playwright-core --outfile=dist/server.cjs && esbuild src/platform/memory/server/worldMemoryRead.worker.ts --bundle --platform=node --target=node18 --external:better-sqlite3 --external:jsdom --external:vite --external:playwright --external:playwright-core --outfile=dist/worldMemoryRead.worker.cjs && esbuild src/features/article-reader/server/parse/readerParse.worker.ts --bundle --platform=node --target=node18 --external:jsdom --outfile=dist/readerParse.worker.cjs\",\n    \"preview\": \"vite preview\",\n    \"clean\": \"rm -rf dist\",\n    \"lint\": \"tsc --noEmit\",\n    \"typecheck:strict-core\": \"tsc -p tsconfig.strict-core.json --noEmit\",\n    \"typecheck:strict-platform\": \"tsc -p tsconfig.strict-platform.json --noEmit\",\n    \"test\": \"node scripts/runTests.mjs\",\n    \"test:e2e\": \"playwright test\",\n    \"test:e2e:neural\": \"playwright test --config tests/e2e/neural-fixture.config.ts\",\n    \"test:e2e:visual-baseline\": \"playwright test --config tests/e2e/resilience-ui-visual.config.ts\",\n    \"external-apps:mcp\": \"node --import tsx scripts/godseye-mcp.ts\",\n    \"research:setup-media\": \"node --import tsx scripts/setupResearchMedia.ts\",\n    \"release:acceptance\": \"node scripts/releaseAcceptance.mjs\",\n    \"release:audit-db\": \"tsx scripts/auditUnifiedIntelligenceRelease.ts\",\n    \"news:validate-regional\": \"tsx scripts/validateRegionalNewsSources.ts\",\n    \"news:audit-source-contracts\": \"node --import tsx scripts/auditNewsSourceContracts.ts\",\n    \"news:qualify-v5\": \"node --import tsx scripts/qualifyCanonicalNewsV5.ts\",\n    \"news:qualify-v5:release\": \"node --import tsx scripts/qualifyCanonicalNewsV5.ts --require-release-pass\",\n    \"news:audit-v5-providers\": \"node --import tsx scripts/auditCanonicalNewsV5Providers.ts\",\n    \"news:annotations:export\": \"node --import tsx scripts/exportCanonicalNewsV5AnnotationPackets.ts\",\n    \"news:annotations:validate\": \"node --import tsx scripts/validateCanonicalNewsV5Annotations.ts\",\n    \"news:annotations:adjudicate\": \"node --import tsx scripts/adjudicateCanonicalNewsV5Annotations.ts\",\n    \"news:benchmark-v5\": \"node --expose-gc --import tsx scripts/benchmarkCanonicalNewsV5.mjs\",\n    \"news:measure-v5\": \"node --expose-gc --import tsx scripts/measureCanonicalNewsV5.mjs\",\n    \"perf:budget\": \"node scripts/performanceBudget.mjs\",\n    \"perf:closure\": \"node scripts/routeClosureBudget.mjs\",\n    \"perf:resilience\": \"node scripts/resilienceBuildReport.mjs\",\n    \"feature:audit\": \"node --import tsx scripts/auditFeatureRegistration.mjs\",\n    \"feature:validate\": \"node --import tsx scripts/validateFeatureManifest.mjs\",\n    \"feature:status\": \"node --import tsx scripts/generateFeatureStatus.mjs\",\n    \"memory:write-audit\": \"node scripts/auditWorldMemoryWritePaths.mjs\",\n    \"architecture:audit\": \"node scripts/auditIntelSearchReset.mjs && node scripts/auditForensicCleanup.mjs\",\n    \"forensic:audit\": \"node scripts/auditForensicCleanup.mjs\",\n    \"architecture:purge-legacy-intel\": \"node scripts/auditIntelSearchReset.mjs\"\n  },\n  \"dependencies\": {\n    \"@google/genai\": \"^1.44.0\",\n    \"@modelcontextprotocol/sdk\": \"1.25.2\",\n    \"@mozilla/readability\": \"^0.6.0\",\n    \"@tailwindcss/vite\": \"^4.1.14\",\n    \"@vis.gl/react-google-maps\": \"^1.8.3\",\n    \"@vitejs/plugin-react\": \"^5.0.4\",\n    \"@xyflow/react\": \"^12.10.2\",\n    \"better-sqlite3\": \"^12.4.1\",\n    \"cheerio\": \"^1.2.0\",\n    \"clsx\": \"^2.1.1\",\n    \"dompurify\": \"^3.4.11\",\n    \"dotenv\": \"^17.2.3\",\n    \"express\": \"^4.22.2\",\n    \"groq-sdk\": \"^1.1.2\",\n    \"html2canvas\": \"^1.4.1\",\n    \"ipaddr.js\": \"^2.2.0\",\n    \"jsdom\": \"^29.0.1\",\n    \"jspdf\": \"^4.2.1\",\n    \"katex\": \"^0.16.45\",\n    \"lightweight-charts\": \"5.2.1\",\n    \"lucide-react\": \"^0.546.0\",\n    \"mathjs\": \"^15.2.0\",\n    \"motion\": \"^12.23.24\",\n    \"openai\": \"^6.33.0\",\n    \"pdf-parse\": \"^2.4.5\",\n    \"playwright\": \"^1.60.0\",\n    \"react\": \"^19.0.0\",\n    \"react-dom\": \"^19.0.0\",\n    \"react-force-graph-3d\": \"^1.29.1\",\n    \"react-markdown\": \"^10.1.0\",\n    \"react-router-dom\": \"^7.17.0\",\n    \"recharts\": \"^3.8.1\",\n    \"rehype-sanitize\": \"^6.0.0\",\n    \"remark-gfm\": \"^4.0.1\",\n    \"rss-parser\": \"^3.13.0\",\n    \"sqlite-vec\": \"^0.1.9\",\n    \"tailwind-merge\": \"^3.5.0\",\n    \"three\": \"^0.183.2\",\n    \"three-spritetext\": \"^1.10.0\",\n    \"undici\": \"^6.28.1\",\n    \"uuid\": \"^14.0.0\",\n    \"yahoo-finance2\": \"^3.14.0\",\n    \"zod\": \"4.6.5\",\n    \"zustand\": \"^5.0.11\"\n  },\n  \"devDependencies\": {\n    \"@playwright/test\": \"^1.60.0\",\n    \"@types/express\": \"^4.17.21\",\n    \"@types/jsdom\": \"^28.0.1\",\n    \"@types/node\": \"^22.14.0\",\n    \"@types/react\": \"^19.2.14\",\n    \"@types/react-dom\": \"^19.2.3\",\n    \"esbuild\": \"^0.28.2\",\n    \"tailwindcss\": \"^4.1.14\",\n    \"tsx\": \"^4.23.15\",\n    \"typescript\": \"~5.8.2\",\n    \"vite\": \"^6.2.0\"\n  }\n}\n"
+        }
+      ]
+    }
+  ]
+}

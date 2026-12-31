@@ -1,0 +1,22 @@
+import {useNotepadStore} from '../../../src/store/useNotepadStore';
+import ForYouSignalsWidget from '../../../src/features/global-feed/widgets/ForYouSignalsWidget';
+import {useNewsStore} from '../../../src/store/useNewsStore';
+import {lazy,Suspense} from 'react';
+import {createRoot} from 'react-dom/client';
+import {MemoryRouter} from 'react-router-dom';
+import MarketChart from '../../../src/features/stock-desk/ui/components/MarketChart';
+import WidgetBoard from '../../../src/features/command-center/widgets/WidgetBoard';
+import InvestigationPin from '../../../src/features/investigations/ui/InvestigationPin';
+import {useAppStore} from '../../../src/store/useAppStore';
+import './appStyles';
+(window as any).referenceFixtureStores={app:useAppStore,notes:useNotepadStore};
+const Notepad=lazy(()=>import('../../../src/features/notepad/ui'));
+const Files=lazy(()=>import('../../../src/features/unified-files/ui'));
+const ReportStudio=lazy(()=>import('../../../src/features/report-studio/ui/ReportStudio'));
+function App(){const windows=useAppStore(state=>state.windows);return <MemoryRouter><main style={{maxWidth:1450,margin:'auto',color:'#bdd4e3',padding:24}}><header style={{display:'flex',justifyContent:'space-between',marginBottom:20}}><div><small>Actual widgets · synthetic saved investigation · no account or model</small><h1 style={{fontSize:24,marginTop:10}}>Investigation workspace</h1></div><InvestigationPin context={{kind:'analytics',title:'Harbor transit review.pdf',sourceId:'10000000-0000-4000-8000-000000000001',sourceRevision:'a'.repeat(64),unitId:'20000000-0000-4000-8000-000000000001',quote:'Harbor North retained evidence.'}}/></header><WidgetBoard storageKey="fixture-investigation-widgets" defaults={location.search.includes('impact')?[{id:'investigation-changes',size:'large',variant:'detail'}]:[{id:'investigation-context',size:'wide',variant:'detail'},{id:'investigation-questions',size:'wide',variant:'detail'},{id:'investigation-changes',size:'wide',variant:'detail'}]}/>{location.search.includes('impact')&&windows.filter(w=>w.type==='report-studio').map(w=><section key={w.id} aria-label="Opened saved report" style={{height:1000,marginTop:30}}><Suspense fallback={<p>Opening saved report…</p>}><ReportStudio launchData={w.data}/></Suspense></section>)}{location.search.includes('backlinks')&&windows.filter(w=>['notepad','files'].includes(w.type)).map(w=><section key={w.id} aria-label={'Opened '+w.type} style={{height:900,marginTop:30}}><Suspense fallback={<p>Opening source reference…</p>}>{w.type==='notepad'?<Notepad launchData={w.data}/>:<Files launchData={w.data}/>}</Suspense></section>)}<output aria-label="Opened context">{JSON.stringify(windows.map(({type,data})=>({type,data})))}</output></main></MemoryRouter>}
+if(location.search.includes('signals'))useNewsStore.setState({commandCenterNews:[
+ {id:'broken',title:'Synthetic source with an unavailable photo',link:'https://example.test/broken',source:'Fixture Research',pubDate:new Date().toISOString(),image:'https://fixtures.example.test/source-broken.jpg',language:'en',contentSnippet:'World research source.'},
+ {id:'missing',title:'Synthetic source supplied without a photo',link:'https://example.test/missing',source:'Fixture Review',pubDate:new Date().toISOString(),image:'',language:'en',contentSnippet:'World research source.'},
+ {id:'original',title:'Synthetic source with retained visual media',link:'https://example.test/original',source:'Fixture Science',pubDate:new Date().toISOString(),image:'https://fixtures.example.test/source-original.svg',language:'en',contentSnippet:'World research source.'},
+],lastFetchedCommandCenter:Date.now()});
+createRoot(document.getElementById('root')!).render(location.search.includes('direct-report')?<MemoryRouter><div style={{height:'100vh'}}><Suspense fallback={<p>Opening saved report…</p>}><ReportStudio launchData={{reportId:new URLSearchParams(location.search).get('direct-report')}}/></Suspense></div></MemoryRouter>:location.search.includes('signals')?<main style={{padding:30,color:'#bdd4e3'}}><p style={{marginBottom:20}}>Actual Command Center widget · synthetic sources · no account or model</p><ForYouSignalsWidget variant="detail" onOpen={()=>{}}/></main>: location.search.includes('chart')?<div style={{height:600,padding:20}}><MarketChart symbol="MSFT" initialTimeRange={{basis:'observation',start:'2026-10-01T00:00:00.000Z',end:'2026-10-08T00:00:00.000Z'}}/></div>:<App/>);

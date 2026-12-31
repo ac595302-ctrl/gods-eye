@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { readableFeedSnippet, decodeHtmlText } from '../src/shared/htmlText';
+assert.equal(readableFeedSnippet('This article was originally published on Malawi24">Malawi24, Malawi\'s #1 independent news platform. Seven people were arrested.'), 'Seven people were arrested.');
+assert.equal(readableFeedSnippet('Read more at Malawi24">Malawi24 today'), 'Read more at Malawi24 today');
+assert.equal(readableFeedSnippet('This article was originally published on Malawi24.'), 'This article was originally published on Malawi24.', 'a line with nothing after it stays');
+assert.equal(readableFeedSnippet('He said "no">"yes"'), 'He said "no">"yes"', 'ordinary quotes are not markup');
+assert.equal(decodeHtmlText('Pedro S&aacute;nchez'), 'Pedro Sánchez');
+assert.equal(decodeHtmlText('&lt;![CDATA[ Polygon запускает платежи ]]&gt;'), 'Polygon запускает платежи', 'a CDATA wrapper encoded as text is unwrapped');
+assert.equal(decodeHtmlText('![CDATA[ Sequoia ]]'), 'Sequoia');
+assert.equal(readableFeedSnippet('A flaw could leak data. The post Another Zero-Day Exploited appeared first on SecurityWeek.'), 'A flaw could leak data.');
+assert.equal(readableFeedSnippet('Hotfixes for the backup extension. [...]'), 'Hotfixes for the backup extension.');
+assert.equal(readableFeedSnippet('Hotfixes for the backup extension [&hellip;]'), 'Hotfixes for the backup extension…');
+assert.equal(readableFeedSnippet('He wrote about the post office.'), 'He wrote about the post office.', 'ordinary text stays');
+console.log('readableFeedSnippet: ok');

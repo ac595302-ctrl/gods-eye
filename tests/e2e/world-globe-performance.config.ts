@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';import {mkdtempSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';
+import {e2eChromeLaunch} from './helpers/e2eChrome';
+export default defineConfig({testDir:'.',testMatch:'world-globe-performance.spec.ts',timeout:30000,workers:1,outputDir:mkdtempSync(path.join(tmpdir(),'world-globe-results-')),use:{baseURL:'http://127.0.0.1:4329',channel:'chrome',launchOptions:e2eChromeLaunch(),headless:true},webServer:{cwd:new URL('../..',import.meta.url).pathname,command:'node tests/e2e/world-globe-performance-server.mjs',url:'http://127.0.0.1:4329/tests/e2e/fixtures/world-globe-performance.html',timeout:120000,reuseExistingServer:false,gracefulShutdown:{signal:'SIGTERM',timeout:10000}}});

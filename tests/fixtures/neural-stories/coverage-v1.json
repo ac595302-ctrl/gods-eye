@@ -1,0 +1,495 @@
+{
+  "version": 1,
+  "kind": "curated-synthetic-regression",
+  "interpretation": "Related coverage is not proof of the same event or independent corroboration. No population accuracy claim. Fields and title pairs are manually labelled; fixtures never write to Memory.",
+  "cases": [
+    {
+      "id": "legacy-01",
+      "cohort": "headline-coverage",
+      "related": false,
+      "titles": [
+        "Microsoft shares climb after quarterly earnings beat estimates",
+        "Google shares climb after quarterly earnings beat estimates"
+      ],
+      "actors": [
+        "Microsoft",
+        "Google"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-02",
+      "cohort": "headline-coverage",
+      "related": false,
+      "titles": [
+        "Apple unveils satellite messaging service for emergency response",
+        "Samsung unveils satellite messaging service for emergency response"
+      ],
+      "actors": [
+        "Apple",
+        "Samsung"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-03",
+      "cohort": "headline-coverage",
+      "related": true,
+      "titles": [
+        "Nvidia expands liquid cooling chip factory in Arizona",
+        "Nvidia Arizona chip factory expands liquid cooling capacity"
+      ],
+      "actors": [
+        "Nvidia"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-04",
+      "cohort": "headline-coverage",
+      "related": true,
+      "titles": [
+        "Harbor North closes Valencia container terminal after warehouse fire",
+        "Warehouse fire closes Harbor North container terminal in Valencia"
+      ],
+      "actors": [
+        "Harbor North"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-05",
+      "cohort": "headline-coverage",
+      "related": false,
+      "titles": [
+        "MLB proposes shorter regular season with expanded playoffs",
+        "Soccer teams qualify for World Cup after playoff draw"
+      ],
+      "actors": [],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-06",
+      "cohort": "headline-coverage",
+      "related": false,
+      "titles": [
+        "Sports roundup: soccer baseball basketball latest results",
+        "Sports roundup: MLB NBA NFL latest headlines"
+      ],
+      "actors": [],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-07",
+      "cohort": "headline-coverage",
+      "related": true,
+      "titles": [
+        "FBI seizes Flax Typhoon hacking tools and domains",
+        "FBI disrupts Flax Typhoon hacking tools in cyberattacks"
+      ],
+      "actors": [],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-08",
+      "cohort": "headline-coverage",
+      "related": true,
+      "titles": [
+        "Webb reveals infrared Carina nebula in telescope images",
+        "Webb telescope infrared images reveal Carina nebula"
+      ],
+      "actors": [],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-09",
+      "cohort": "headline-coverage",
+      "related": false,
+      "titles": [
+        "Trump visits Russia for scheduled talks",
+        "Russia criticizes Trump over trade policy"
+      ],
+      "actors": [
+        "Trump",
+        "Russia"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-10",
+      "cohort": "headline-coverage",
+      "related": true,
+      "titles": [
+        "Puerto Valencia cierra terminal tras incendio",
+        "Incendio en terminal del puerto Valencia"
+      ],
+      "actors": [],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-11",
+      "cohort": "headline-coverage",
+      "related": true,
+      "titles": [
+        "Acme recalls lithium battery chargers after overheating reports",
+        "Lithium battery chargers recalled by Acme after overheating"
+      ],
+      "actors": [
+        "Acme"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-12",
+      "cohort": "headline-coverage",
+      "related": false,
+      "titles": [
+        "Delta shares fall after quarterly revenue misses estimates",
+        "United shares fall after quarterly revenue misses estimates"
+      ],
+      "actors": [
+        "Delta",
+        "United"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-13",
+      "cohort": "headline-coverage",
+      "related": true,
+      "titles": [
+        "Harbor North reopens container terminal after warehouse fire",
+        "Harbor North container terminal closes following warehouse fire"
+      ],
+      "actors": [
+        "Harbor North"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-14",
+      "cohort": "headline-coverage",
+      "related": false,
+      "titles": [
+        "Kenya signs trade framework with Japan",
+        "Brazil wins soccer match against Japan"
+      ],
+      "actors": [
+        "Kenya",
+        "Japan",
+        "Brazil"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-15",
+      "cohort": "headline-coverage",
+      "related": true,
+      "titles": [
+        "Mercury samples reveal sulfur crystals in crater deposits",
+        "Mercury spacecraft finds sulfur crystals in crater deposits"
+      ],
+      "actors": [],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "legacy-16",
+      "cohort": "headline-coverage",
+      "related": false,
+      "titles": [
+        "Harbor North files bankruptcy after copper shipments halted",
+        "Harbor North sponsors annual city music festival"
+      ],
+      "actors": [
+        "Harbor North"
+      ],
+      "reason": "Existing curated regression: shared specific coverage or unrelated topics/actors."
+    },
+    {
+      "id": "event-origin-prefix",
+      "cohort": "retained-identity",
+      "related": true,
+      "titles": [
+        "Lisbon terminal closes after warehouse fire",
+        "Terminal reopens after emergency inspection"
+      ],
+      "reason": "Known application prefixes decorate the same retained event key.",
+      "metadata": [
+        {
+          "canonicalEventKey": "global-feed:port-closure-lisbon"
+        },
+        {
+          "canonicalEventKey": "flash-wire:port-closure-lisbon"
+        }
+      ],
+      "topology": "none"
+    },
+    {
+      "id": "event-punctuation",
+      "cohort": "retained-identity",
+      "related": false,
+      "titles": [
+        "Harbor terminal closes after warehouse fire",
+        "Harbor terminal closes after warehouse fire"
+      ],
+      "reason": "Opaque event identifiers differing in punctuation are not aliases.",
+      "metadata": [
+        {
+          "eventId": "incident/a-b"
+        },
+        {
+          "eventId": "incident-a/b"
+        }
+      ],
+      "topology": "none"
+    },
+    {
+      "id": "event-case",
+      "cohort": "retained-identity",
+      "related": false,
+      "titles": [
+        "Harbor terminal closes after warehouse fire",
+        "Harbor terminal closes after warehouse fire"
+      ],
+      "reason": "Opaque event identifiers retain case.",
+      "metadata": [
+        {
+          "eventId": "Incident-A"
+        },
+        {
+          "eventId": "incident-a"
+        }
+      ],
+      "topology": "none"
+    },
+    {
+      "id": "event-namespace",
+      "cohort": "retained-identity",
+      "related": false,
+      "titles": [
+        "Harbor terminal closes after warehouse fire",
+        "Harbor terminal closes after warehouse fire"
+      ],
+      "reason": "An event ID and a coverage-cluster ID are different namespaces.",
+      "metadata": [
+        {
+          "eventId": "harbor-fire"
+        },
+        {
+          "coverageClusterId": "harbor-fire"
+        }
+      ],
+      "topology": "none"
+    },
+    {
+      "id": "opaque-same-id",
+      "cohort": "retained-identity",
+      "related": true,
+      "titles": [
+        "Harbor closes terminal after fire",
+        "Investigators inspect damaged warehouse"
+      ],
+      "reason": "An opaque retained event identifier still groups reports; it must not leak into their label.",
+      "metadata": [
+        {
+          "eventId": "event_4b1931a75d"
+        },
+        {
+          "eventId": "event_4b1931a75d"
+        }
+      ],
+      "topology": "none"
+    },
+    {
+      "id": "explicit-cross-language",
+      "cohort": "retained-identity",
+      "related": true,
+      "titles": [
+        "Harbor closes terminal after warehouse fire",
+        "Incendio cierra terminal del puerto"
+      ],
+      "reason": "An explicit retained identity can connect languages without a translation model.",
+      "metadata": [
+        {
+          "canonicalEventKey": "harbor-fire"
+        },
+        {
+          "canonicalEventKey": "harbor-fire"
+        }
+      ],
+      "topology": "none"
+    },
+    {
+      "id": "explicit-different-event",
+      "cohort": "retained-identity",
+      "related": false,
+      "titles": [
+        "Harbor closes terminal after warehouse fire",
+        "Harbor closes terminal after warehouse fire"
+      ],
+      "reason": "Conflicting retained event identity overrides identical title wording.",
+      "metadata": [
+        {
+          "eventId": "fire-123"
+        },
+        {
+          "eventId": "fire-456"
+        }
+      ]
+    },
+    {
+      "id": "different-quarter",
+      "cohort": "recurring-events",
+      "related": false,
+      "titles": [
+        "Acme Q1 2026 earnings beat revenue estimates",
+        "Acme Q2 2026 earnings beat revenue estimates"
+      ],
+      "reason": "The same earnings template covers different reporting quarters.",
+      "actors": [
+        "Acme"
+      ]
+    },
+    {
+      "id": "different-year",
+      "cohort": "recurring-events",
+      "related": false,
+      "titles": [
+        "Acme fiscal year 2025 earnings beat revenue estimates",
+        "Acme fiscal year 2026 earnings beat revenue estimates"
+      ],
+      "reason": "Explicit fiscal years identify different reporting periods.",
+      "actors": [
+        "Acme"
+      ]
+    },
+    {
+      "id": "quarter-wording",
+      "cohort": "recurring-events",
+      "related": true,
+      "titles": [
+        "Acme Q1 2026 earnings beat revenue estimates",
+        "Acme first quarter 2026 earnings beat estimates"
+      ],
+      "reason": "A written quarter and its Q-number are equivalent.",
+      "actors": [
+        "Acme"
+      ]
+    },
+    {
+      "id": "different-flight",
+      "cohort": "recurring-events",
+      "related": false,
+      "titles": [
+        "Aurora flight 123 diverts after cabin smoke emergency",
+        "Aurora flight 456 diverts after cabin smoke emergency"
+      ],
+      "reason": "Different explicitly labelled flight identifiers are separate incidents.",
+      "actors": [
+        "Aurora"
+      ]
+    },
+    {
+      "id": "same-flight",
+      "cohort": "recurring-events",
+      "related": true,
+      "titles": [
+        "Aurora flight 123 diverts after cabin smoke emergency",
+        "Cabin smoke emergency forces Aurora flight 123 diversion"
+      ],
+      "reason": "The same flight identifier and specific details support related coverage.",
+      "actors": [
+        "Aurora"
+      ]
+    },
+    {
+      "id": "changing-toll",
+      "cohort": "recurring-events",
+      "related": true,
+      "titles": [
+        "Harbor warehouse fire injures 10 workers after explosion",
+        "Harbor warehouse fire injures 12 workers after explosion"
+      ],
+      "reason": "Changing counts do not identify a new event; do not reject all numeric differences."
+    },
+    {
+      "id": "old-publication",
+      "cohort": "temporal",
+      "related": false,
+      "titles": [
+        "Harbor warehouse fire closes container terminal",
+        "Warehouse fire closes Harbor container terminal"
+      ],
+      "reason": "Unidentified events published more than seven days apart remain separate.",
+      "metadata": [
+        {
+          "publishedAt": "2026-10-01T12:00:00Z"
+        },
+        {
+          "publishedAt": "2026-10-16T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "no-publication",
+      "cohort": "temporal",
+      "related": true,
+      "titles": [
+        "Harbor warehouse fire closes container terminal",
+        "Warehouse fire closes Harbor container terminal"
+      ],
+      "reason": "Missing publication dates remain unknown, rather than becoming ingestion dates.",
+      "metadata": [
+        {},
+        {}
+      ]
+    },
+    {
+      "id": "rejected-relation",
+      "cohort": "relation-state",
+      "related": false,
+      "titles": [
+        "Harbor closes terminal after fire",
+        "Acme recalls battery chargers"
+      ],
+      "reason": "A rejected same-event relation cannot force Story membership.",
+      "relation": {
+        "relationType": "same_event_as",
+        "status": "rejected",
+        "confidence": 0.95
+      }
+    },
+    {
+      "id": "invalid-relation",
+      "cohort": "relation-state",
+      "related": false,
+      "titles": [
+        "Harbor closes terminal after fire",
+        "Acme recalls battery chargers"
+      ],
+      "reason": "An explicitly invalid relation cannot force Story membership.",
+      "relation": {
+        "relationType": "same_event_as",
+        "confidence": 0.95,
+        "metadata": {
+          "validationStatus": "invalid"
+        }
+      }
+    },
+    {
+      "id": "accepted-relation",
+      "cohort": "relation-state",
+      "related": true,
+      "titles": [
+        "Harbor closes terminal after fire",
+        "Emergency inspection finds damaged warehouse"
+      ],
+      "reason": "A recorded same-event connection remains a stronger grouping signal.",
+      "relation": {
+        "relationType": "same_event_as",
+        "status": "verified",
+        "confidence": 0.95
+      }
+    }
+  ]
+}

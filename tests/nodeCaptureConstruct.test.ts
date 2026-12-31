@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readNodeConstruct,nodeConstructSearchText} from '../src/shared/nodeConstruct';
+import {addConstructToScene,createEmptySceneHistory,orientCaptureInScene,undoSceneEdit,summarizeSceneForAnalysis} from '../src/shared/neuralSceneComposition';
+const capture={originalId:'0b6f2a36-6c3c-4a51-9d1b-2f6f4c1e8a10',sha256:'a'.repeat(64),bytes:96,name:'Room.splat',format:'splat' as const,splatCount:3,orient:'y-up' as const};
+const history=addConstructToScene(createEmptySceneHistory(),{constructId:'capture',label:'Room',capture});
+const content={constructVersion:4,composedScene:history.present,originalIds:[capture.originalId],request:'',memoryRecordIds:[],evidenceIds:[]};
+assert.deepEqual(readNodeConstruct({content})?.composedScene?.constructs[0].capture,capture,'version4 keeps the complete original reference, hash and placement metadata');
+assert.equal(readNodeConstruct({content:{...content,constructVersion:3}}),null,'a capture never masquerades as an older version');
+assert.equal(readNodeConstruct({content:{...content,originalIds:[]}}),null,'captures must attach their originals to canonical retention');
+assert.equal(readNodeConstruct({content:{...content,composedScene:{...history.present,constructs:[{...history.present.constructs[0],capture:{...capture,bytes:3*1024**3}}]}}}),null);
+const oriented=orientCaptureInScene(history,'capture','z-up');assert.equal(oriented.present.constructs[0].capture?.orient,'z-up');assert.equal(undoSceneEdit(oriented).present.constructs[0].capture?.orient,'y-up');
+assert.match(summarizeSceneForAnalysis(history.present),/drawn as an even sample, base colour only; excluded from CAD; original bytes not model input/);
+assert.match(nodeConstructSearchText({content})!,/Room.splat/);assert(!nodeConstructSearchText({content})!.includes(capture.sha256),'retrieval indexes meaning, not raw storage hash/bytes');
+console.log('Capture construct v4: exact retained references, old-version rejection, attached-original requirement, orientation undo and honest analysis/search text pass.');

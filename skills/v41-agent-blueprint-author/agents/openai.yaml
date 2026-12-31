@@ -1,0 +1,4 @@
+interface:
+  display_name: "V4.1 Agent Blueprint Author"
+  short_description: "Build validated V4.1 agent and swarm schemas."
+  default_prompt: "Turn the supplied goals and constraints into a production-ready V4.1 Agent Blueprint and Swarm manifest."

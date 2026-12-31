@@ -1,0 +1,27 @@
+/* Accounts that reports go to: a page of Connections, and inside the Share panel of Report Studio. */
+.posting-accounts { display: grid; gap: 14px; justify-items: start; container: posting-accounts / inline-size; }
+.posting-accounts > :is(.ge-rows, .posting-add) { width: 100%; }
+.posting-note, .posting-small { margin: 0; color: var(--ge-ink-3); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
+.posting-note[role="alert"], .posting-trouble { margin: 0; color: #ffc2b8; font-size: 13px; line-height: 1.45; }
+.posting-long { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--ge-ink-3); font-size: 12.5px; }
+.posting-places { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 0; padding: 0; list-style: none; }
+.posting-places li { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; padding: 4px 5px 4px 11px; border-radius: 13px; background: rgb(255 255 255 / 0.06); color: var(--ge-ink-3); font-size: 12px; }
+.posting-places strong { min-width: 0; overflow-wrap: anywhere; color: var(--ge-ink); font-weight: 550; }
+html body .posting-places button { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ge-ink-3); cursor: pointer; }
+html body .posting-places button:hover { background: rgb(255 255 255 / 0.09); color: var(--ge-ink); }
+.posting-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.posting-ask p { flex: 1 1 100%; margin: 0; color: var(--ge-ink-2); font-size: 13px; line-height: 1.45; }
+.posting-add { display: grid; gap: 14px; padding: 16px; }
+.posting-apps { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px; }
+html body .posting-add .ge-tab[aria-checked="true"] { background: var(--ge-sidebar-selection); color: var(--ge-sel-ink); border-color: var(--ge-sel-border); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18); }
+.posting-field { display: grid; gap: 6px; }
+.posting-field > span { color: var(--ge-ink-3); font-size: 12.5px; font-weight: 600; }
+html body .posting-field > input { width: 100%; height: 40px; padding: 0 14px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 13px; outline: none; background: var(--ge-field); box-shadow: none; color: var(--ge-ink); font: inherit; font-size: 14px; }
+.posting-field > input::placeholder { color: var(--ge-ink-3); opacity: 1; }
+.posting-end { display: flex; justify-content: flex-end; gap: 8px; }
+/* In the Share panel the state and the remove button stand under the words, so the words keep the whole width. */
+@container posting-accounts (max-width: 440px) {
+  .posting-accounts .ge-row { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; }
+  .posting-accounts .ge-row-text { flex: 1 1 calc(100% - 61px); }
+  .posting-accounts .ge-row-end { flex: 1 1 100%; justify-content: space-between; padding-left: 61px; }
+}

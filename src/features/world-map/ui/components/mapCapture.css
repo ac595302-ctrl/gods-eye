@@ -1,0 +1,193 @@
+/* Capture is a single toolbar destination. The editor sits in the map itself. */
+.world-capture { position: relative; display: inline-flex; }
+.world-capture-split { display: inline-flex; align-items: center; }
+html body .world-capture .world-capture-chevron { width: 12px; height: 12px; }
+
+.world-capture-status {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 90; width: 306px;
+  display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border-radius: 16px; border: 1px solid var(--ge-sidebar-control-border);
+  background: var(--ge-popover); box-shadow: var(--ge-menu-depth);
+  overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+  max-width: calc(100cqw - 20px); max-height: calc(100dvh - 130px);
+}
+.world-capture-status p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ge-sidebar-copy); }
+.world-capture-status :is(p[role=alert], .world-capture-request-title),
+.world-capture-status:is([data-kind=saved], [data-kind=preview]) p:first-child { color: var(--ge-sidebar-text); font-weight: 600; }
+.world-capture-status p.world-capture-request-meta { color: var(--ge-sidebar-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.world-capture-status[data-kind=preview] { width: 430px; }
+.world-capture-status .world-capture-preview {
+  width: 100%; min-height: 0; max-height: 290px; flex: 0 1 auto; object-fit: contain;
+  border: 1px solid var(--ge-sidebar-control-border); border-radius: 9px; background: var(--ge-inset);
+}
+.world-capture-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.world-capture-actions svg { flex: none; width: 14px; height: 14px; }
+.world-capture-actions .ge-btn { min-width: 30px; min-height: 32px; max-width: 100%; white-space: normal; line-height: 1.3; }
+.world-capture-actions .ge-btn-primary { flex: 1 0 auto; }
+.world-capture :is(.world-theme-option, .ge-btn):focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: -2px; }
+
+/* The region is a screen guide only. The underlying provider viewport is resized only after Capture. */
+.world-capture-editor {
+  position: absolute; inset: 0; z-index: 100; overflow: hidden; pointer-events: auto;
+  user-select: none; isolation: isolate; container-type: inline-size;
+}
+.world-capture-region {
+  position: absolute; isolation: isolate; box-sizing: border-box; outline: 1px solid #f1f5f9; outline-offset: -1px;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / .48); touch-action: none;
+}
+.world-capture-move {
+  position: absolute; inset: 0; width: 100%; height: 100%; background: transparent;
+  border: 0; cursor: move; touch-action: none; border-radius: 0;
+}
+.world-capture-move:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: -4px; }
+.world-capture-handle {
+  position: absolute; z-index: 1; width: 32px; height: 32px; display: grid; place-items: center;
+  background: transparent; border: none; touch-action: none; color: #f1f5f9;
+}
+.world-capture-handle::after {
+  content: ""; width: 8px; height: 8px; border-radius: 2px;
+  border: 1px solid rgb(0 0 0 / .55); background: currentColor;
+}
+.world-capture-handle[data-handle=nw] { top: 0; left: 0; cursor: nwse-resize; }
+.world-capture-handle[data-handle=n] { top: 0; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.world-capture-handle[data-handle=ne] { top: 0; right: 0; cursor: nesw-resize; }
+.world-capture-handle[data-handle=e] { right: 0; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.world-capture-handle[data-handle=se] { bottom: 0; right: 0; cursor: nwse-resize; }
+.world-capture-handle[data-handle=s] { bottom: 0; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.world-capture-handle[data-handle=sw] { bottom: 0; left: 0; cursor: nesw-resize; }
+.world-capture-handle[data-handle=w] { left: 0; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.world-capture-handle[data-handle^=n]::after { align-self: start; margin-top: 2px; }
+.world-capture-handle[data-handle^=s]::after { align-self: end; margin-bottom: 2px; }
+.world-capture-handle[data-handle$=w]::after { justify-self: start; margin-left: 2px; }
+.world-capture-handle[data-handle$=e]::after { justify-self: end; margin-right: 2px; }
+.world-capture-handle:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: -2px; border-radius: 6px; }
+
+.world-capture-controls {
+  position: absolute; z-index: 2; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(600px, calc(100% - 24px)); max-height: calc(100% - 24px);
+  display: grid; gap: 9px; padding: 10px 12px 12px; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--ge-sidebar-control-border); border-radius: 18px;
+  background: var(--ge-popover); color: var(--ge-sidebar-copy); box-shadow: var(--ge-menu-depth);
+}
+.world-capture-controls[data-above=true] { top: 16px; bottom: auto; }
+.world-capture-heading { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.world-capture-heading h3 { margin: 0; font-size: 13px; font-weight: 620; color: var(--ge-sidebar-text); }
+.world-capture-heading .world-capture-dimensions { margin: 0 0 0 auto; font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ge-sidebar-muted); }
+.world-capture-heading .world-capture-close { width: 32px; min-width: 32px; min-height: 32px; height: 32px; padding: 0; }
+.world-capture-close svg, .world-capture-take svg { width: 15px; height: 15px; }
+.world-capture-presets { display: flex; gap: 4px; flex-wrap: wrap; }
+.world-capture-preset {
+  flex: 1 0 auto; min-height: 42px; display: inline-flex; justify-content: center; align-items: center;
+  gap: 5px; padding: 5px 8px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 10px;
+  color: var(--ge-sidebar-copy); font-size: 12px; font-weight: 570; white-space: nowrap;
+}
+.world-capture-preset:hover, .world-capture-check-option:hover { background: var(--ge-sidebar-control-hover); color: var(--ge-sidebar-text); }
+.world-capture-preset[aria-pressed=true] { background: var(--ge-sidebar-selection); border-color: var(--ge-sel-border); color: var(--ge-sel-ink); }
+.world-capture-preset-note { color: var(--ge-sidebar-muted); font-size: 10px; }
+.world-capture-preset[aria-pressed=true] .world-capture-preset-note { color: inherit; }
+.world-capture-frame, .world-capture-box {
+  display: grid; flex: none; place-items: center; border: 1.5px solid currentColor; border-radius: 3px; width: 19px; height: 12px;
+}
+.world-capture-frame[data-frame=selection] { width: 21px; height: 16px; border-style: dashed; }
+.world-capture-frame[data-frame=map] { width: 22px; height: 15px; border-radius: 3px; }
+.world-capture-frame[data-frame="1:1"] { width: 14px; height: 14px; }
+.world-capture-frame[data-frame="4:5"] { width: 13px; height: 16px; }
+.world-capture-frame[data-frame="9:16"] { width: 11px; height: 18px; }
+.world-capture-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.world-capture-check-option {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+  padding: 4px 6px; border-radius: 8px; color: var(--ge-sidebar-copy); font-size: 12px;
+}
+.world-capture-box { width: 17px; height: 17px; border-radius: 5px; color: var(--ge-sidebar-muted); }
+.world-capture-check-option[aria-checked=true] .world-capture-box { color: var(--ge-sel-ink); background: var(--ge-sidebar-selection); }
+.world-capture-box svg { width: 12px; height: 12px; }
+.world-capture-settings .world-capture-take { margin-left: auto; min-height: 34px; padding-inline: 14px; }
+.world-capture-instructions { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--ge-sidebar-muted); }
+.world-capture-controls :is(button):focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: -2px; }
+@container (max-width: 420px) {
+  .world-capture-controls { gap: 7px; padding: 8px; bottom: 10px; }
+  .world-capture-controls[data-above=true] { top: 10px; bottom: auto; }
+  .world-capture-preset { min-height: 34px; padding-inline: 6px; }
+  .world-capture-settings .world-capture-take { flex: 1 1 100%; margin-left: 0; }
+}
+/* Only the map and explicitly public story surfaces can appear. This also
+ * removes toolbars, previews, Ask Map, private panels and all window chrome. */
+.world-map-root > main[data-snapping] > .world-globe-host,
+.world-map-root > main[data-snapping=all] > .world-map-chrome {
+  inset: var(--snap-top) auto auto var(--snap-left);
+  width: var(--snap-width); height: var(--snap-map-height); overflow: hidden;
+}
+.world-map-root > main[data-snapping] > :not(.world-globe-host, .world-map-chrome, .world-capture-title),
+.world-map-root > main[data-snapping=map] > .world-map-chrome,
+.world-map-root > main[data-snapping=all] > .world-map-chrome > :not(.world-map-rails),
+.world-map-root > main[data-snapping=all] .world-map-rails > :not(.map-geo-rail),
+.world-map-root > main[data-snapping=all] .map-geo-rail > :not(.map-geo-panel),
+.world-map-root > main[data-snapping=all] .map-geo-panel :is(.map-geo-navigation,.map-geo-controls, .map-geo-open-feed, .map-panel-header-actions, [data-private-story]),
+.world-map-root > main[data-snapping=all] .map-geo-scroll > :not(.map-geo-card),
+.world-map-root > main[data-snapping] > .world-globe-host > :not(.world-globe-frame),
+.world-map-root > main[data-snapping] .world-globe-frame :is(.world-record-tip, .world-camera-readout, .world-place-note, .askv-callout),
+.world-map-root > main[data-snapping=map] .world-news-card-layer {
+  visibility: hidden !important; opacity: 0 !important; transition: none !important;
+}
+.world-map-root > main[data-snapping=all] :is(.world-map-header,.map-geo-navigation,.map-geo-controls,.map-geo-open-feed,.map-panel-header-actions) {
+  display: none !important;
+}
+.world-map-root > main[data-snapping=all] .world-map-rails { justify-content: flex-end; padding-bottom: 30px; }
+.world-map-root > main[data-snapping=all] .map-geo-rail { max-width: 44%; margin-left: auto; max-height: calc(100% - 30px); }
+.world-map-root > main[data-snapping=all] .world-map-rails > :not(.map-geo-rail) { display: none !important; }
+.world-map-root > main[data-snapping=all] .map-geo-rail:not(:has(.map-geo-card:not([data-private-story]))) { visibility: hidden; opacity: 0 !important; }
+.world-capture-title {
+  position: absolute; display: none; box-sizing: border-box; z-index: 2; pointer-events: none;
+  left: var(--snap-left); top: calc(var(--snap-top) + var(--snap-height)); transform: translateY(-100%);
+  width: var(--snap-width); padding: 13px 18px; background: var(--ge-popover); color: var(--ge-ink);
+  overflow-wrap: anywhere; border-top: 1px solid var(--ge-sidebar-control-border);
+}
+main[data-snapping] > .world-capture-title { display: grid; gap: 6px; }
+.world-capture-line, .world-capture-key { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
+.world-capture-line { font-size: clamp(12px, var(--snap-width) * .018, 22px); color: var(--ge-sidebar-copy); line-height: 1.35; }
+.world-capture-line strong { font-weight: 660; letter-spacing: .12em; text-transform: uppercase; }
+.world-capture-line b { color: var(--ge-sel-ink); font-weight: 660; }
+.world-capture-title h3 { margin: 0; font-size: clamp(18px, var(--snap-width) * .029, 36px); line-height: 1.19; font-weight: 620; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.018em); }
+.world-capture-key { margin-inline-start: auto; color: var(--ge-sidebar-copy); font-size: .94em; }
+.world-capture-key span { display: inline-flex; align-items: center; gap: 4px; }
+.world-capture-key svg { width: 1.1em; height: 1.1em; }
+@media (prefers-reduced-motion: reduce) {
+  .world-capture .animate-spin { animation: none; }
+  html body .world-capture .world-bar-button { transition: none; }
+}
+
+/* Mask other application surfaces while Electron reads the compositor. This includes new portal roots.
+ * Opacity preserves layout and native viewport coordinates. Nothing is removed from the React tree. */
+[data-snap-ancestor] > :not([data-snap-ancestor], main[data-snapping]) {
+  opacity: 0 !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+
+/* The frame reserves the full height of the header. Its bottom edge and the
+   top of the provider's viewport share exactly the same subpixel position. */
+main[data-snapping] > .world-cinema-title {
+  top: var(--snap-top); transform: translateY(-100%); width: var(--snap-width);
+  display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center;
+  gap: .65em 1.4em; padding: 1.18em max(12px, var(--snap-width) * .021);
+  color: #f1f6ff; background: #04070e; font-size: clamp(12px, var(--snap-width) * .0115, 28px);
+  border: 0; border-bottom: 1px solid #202c3d; line-height: 1.3;
+}
+.world-cinema-path, .world-cinema-stamp, .world-capture-cinema-note {
+  display: flex; gap: .85em; align-items: center; flex-wrap: wrap; min-width: 0;
+}
+.world-cinema-path { flex: 1 1 auto; }
+.world-cinema-path img { width: 2.1em; height: 2.1em; object-fit: contain; }
+.world-cinema-path b { font-size: 1.22em; letter-spacing: -.035em; }
+.world-cinema-path span { padding-left: 1.1em; margin-left: .3em; border-left: 1px solid #334052; color: #bdcada; }
+.world-cinema-path svg { width: .88em; height: .88em; color: #8499ae; }
+.world-cinema-path strong { min-width: 0; flex: 1; font-weight: 600; }
+.world-cinema-stamp { margin-left: auto; font-size: .9em; }
+.world-cinema-stamp span { color: #9cd2ff; text-transform: uppercase; letter-spacing: .19em; font-weight: 700; font-size: .72em; }
+.world-cinema-stamp time { padding-left: 1em; border-left: 1px solid #334052; color: #c8d5e3; font-variant-numeric: tabular-nums; }
+.world-cinema-stamp b { font-weight: 600; margin-left: .5em; color: #fff; }
+.world-capture-cinema-note { padding: 9px 10px; background: #04070e; border: 1px solid #202c3d; border-radius: 9px; color: #f1f6ff; font-size: 12px; }
+.world-capture-cinema-note img { height: 19px; width: 19px; }
+.world-capture-cinema-note span { color: #b6c7d9; }
+.world-capture-cinema-note strong { overflow-wrap: anywhere; }
+.world-capture-cinema-note span:last-child { margin-left: auto; font-size: 11px; color: #9cd2ff; }

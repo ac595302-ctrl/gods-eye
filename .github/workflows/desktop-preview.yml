@@ -1,0 +1,47 @@
+name: Desktop preview qualification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck:strict-core
+      - run: npm run typecheck:strict-platform
+      - run: npm test
+      - run: npm run desktop:install
+      - run: npm run desktop:build
+      - run: npm run perf:budget
+      - run: npm run perf:closure
+      - run: npx playwright install --with-deps chromium
+      - run: node desktop/prepareAssets.mjs
+        env:
+          GODS_EYE_ASSET_BROWSER_CHANNEL: chromium
+      - run: npm --prefix desktop run rebuild
+      - run: npm --prefix desktop run pack
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Packaged application smoke (macOS / Windows)
+        if: runner.os != 'Linux'
+        run: node scripts/testPackagedCandidate.mjs
+      - name: Packaged application smoke (Linux virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum node scripts/testPackagedCandidate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-preview-${{ matrix.os }}
+          path: desktop/out/
+          retention-days: 7
+# This prepares native-OS candidates; it does not claim signed releases or live
+# account/hardware qualification. Dispatch explicitly; no automatic CI bill.

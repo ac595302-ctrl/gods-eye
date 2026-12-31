@@ -1,0 +1,28 @@
+/** Original publisher marks, bundled for reliable native/offline presentation. See public/publishers/README.md. */
+export const PUBLISHER_ICON_ASSETS:Readonly<Record<string,string>>={
+  "techradar.com": "/publishers/techradar-com.png",
+  "cnet.com": "/publishers/cnet-com.webp",
+  "nytimes.com": "/publishers/nytimes-com.ico",
+  "cbsnews.com": "/publishers/cbsnews-com.png",
+  "abcnews.com": "/publishers/abcnews-com.ico",
+  "abcnews.go.com": "/publishers/abcnews-go-com.ico",
+  "bbc.com": "/publishers/bbc-com.ico",
+  "bbc.co.uk": "/publishers/bbc-co-uk.ico",
+  "reuters.com": "/publishers/reuters-com.png",
+  "theguardian.com": "/publishers/theguardian-com.ico",
+  "breakingthenews.net": "/publishers/breakingthenews-net.ico",
+  "apnews.com": "/publishers/apnews-com.png",
+  "npr.org": "/publishers/npr-org.ico",
+  "aljazeera.com": "/publishers/aljazeera-com.ico",
+  "dw.com": "/publishers/dw-com.png",
+  "latimes.com": "/publishers/latimes-com.ico",
+  "siliconangle.com": "/publishers/siliconangle-com.png",
+  "boxingscene.com": "/publishers/boxingscene-com.ico",
+  "finance.yahoo.com": "/publishers/finance-yahoo-com.ico",
+  "yahoo.com": "/publishers/yahoo-com.ico",
+  "federalnewsnetwork.com": "/publishers/federalnewsnetwork-com.ico",
+  "fool.com": "/publishers/fool-com.ico",
+  "bloomberg.com": "/publishers/bloomberg-com.ico",
+  "france24.com": "/publishers/france24-com.png",
+  "scmp.com": "/publishers/scmp-com.webp"
+};

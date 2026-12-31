@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {capturedMapViewport,projectCapturedMapPoint} from '../src/features/world-map/runtime/capturedMapViewport';
+const check=(points:Array<{lat:number;lng:number}>,aspect:number)=>{const frame=capturedMapViewport(points,aspect);assert.ok(Math.abs(frame.width/frame.height-aspect)<1e-9);for(const point of points){const p=projectCapturedMapPoint(point);assert.ok(p.x>frame.left&&p.x<frame.left+frame.width);assert.ok(p.y>frame.top&&p.y<frame.top+frame.height);}return frame;};
+check([{lat:90,lng:-180},{lat:-90,lng:180}],3.2);
+check([{lat:60,lng:-165},{lat:-34,lng:150},{lat:30,lng:42}],3.2);
+const regional=check([{lat:30,lng:32},{lat:18,lng:42},{lat:-34,lng:18}],2);
+assert.ok(regional.width<400,'Regional supplied context does not retain a tiny whole-world silhouette');
+check([{lat:30,lng:32}],.65);check([{lat:0,lng:-179},{lat:0,lng:179}],2.8);
+const world=capturedMapViewport([{lat:30,lng:32}],2,1,null,true);assert.ok(world.width>=744&&world.height>=384);
+assert.deepEqual(capturedMapViewport([],2),world);
+assert.deepEqual(capturedMapViewport([{lat:100,lng:0}],2),world);
+assert.ok(Number.isFinite(capturedMapViewport([],NaN,NaN).width));
+const focused=capturedMapViewport([],2,2,{x:444,y:120});assert.equal(focused.left+focused.width/2,444);assert.equal(focused.top+focused.height/2,120);
+console.log('Captured map camera fits qualified points, keeps equirectangular aspect, and preserves world/zoom/focus semantics.');

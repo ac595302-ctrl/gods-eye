@@ -1,0 +1,194 @@
+/* World Map's frame (owner, 18 Dec 2026: "minimal headers/menus", "aligned properly and sized properly"). One bar at the
+ * top, the bottom row (Ask Map and the camera) and the panels between them share one 20 px edge and the sidebar's surface.
+ * Nothing here blurs the map or redraws while it moves. */
+.world-map-root > main { min-width: 0; }
+.world-map-header { container: world-bar / inline-size; flex: none; width: 100%; min-width: 0; z-index: 80; }
+.world-map-chrome.world-map-chrome { --bar-h: 46px; min-width: 0; box-sizing: border-box; }
+/* The bar must remain inside the actual map frame, even between compact breakpoints and during a window resize. */
+.world-map-bar { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: var(--bar-h); padding: 6px 7px; border-radius: 18px; }
+/* Popovers from the bar (Weather, the map's time) are placed against the bar, in the free lane between the panels. */
+.world-map-header .world-map-bar > :is(.world-map-toolbar, .world-map-layer-bar) { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-width: 0; max-width: 100%; }
+.world-map-header .world-map-bar > .world-map-layer-bar { flex: 0 1 auto; }
+.world-map-header .world-map-bar > .world-map-toolbar { flex: 1 1 max-content; }
+.world-map-bar .world-map-search-column { flex: 1 1 168px; min-width: min(168px, 100%); max-width: min(300px, 100%); margin-right: 6px; }
+/* Flex decides where to wrap before shrinking items. Size the search from its minimum,
+ * then give it spare space so expanding the app sidebar doesn’t move the tools down. */
+@container world-bar (min-width: 1001px) {
+  .world-map-bar .world-map-search-column { flex-grow: 100; }
+}
+/* The layer buttons and the search field share a glass stacking context. Anchor suggestions to
+ * the complete bar so a wrapped second row cannot intercept a tab or cover a result. */
+.world-map-header .world-map-bar > .world-map-search-column:has(.unified-search-popover) {
+  position: static; z-index: 8;
+}
+.world-map-bar .world-unified-search:has(.unified-search-popover) { position: static; }
+.world-map-bar .world-unified-search .unified-search-popover {
+  top: calc(100% + 8px); right: auto; left: 0; width: min(490px, 100%); min-width: 0;
+}
+/* The running search, hung under the field (no top or left: it keeps its place in the column) without growing the bar. */
+.world-map-bar .world-map-search-status { position: absolute; max-width: 300px; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; color: var(--ge-ink-2); font-size: 12px; overflow-wrap: anywhere; }
+.world-map-activity-slot { display: contents; }
+[data-map-obstruction=left][data-activity=true] > .map-layer-panel { display:none; }
+.ma-loading { padding:18px; font-size:12px; }
+.world-map-activity[data-place=bar] { display: contents; }
+
+/* A control of the bar: its mark and its word, no box; lit while its panel is open. */
+html body .world-bar-button,
+html body .world-map-activity .world-timeline-toggle,
+html body .world-map-activity .world-conditions-panel > header > button {
+  position: relative; z-index: 1; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 7px;
+  height: 32px; min-height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 11px; background: transparent; box-shadow: none;
+  color: var(--ge-ink-2); font: inherit; font-size: 12.5px; font-weight: 550; line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease; }
+:is(.world-bar-button, .world-map-activity .world-timeline-toggle, .world-map-activity .world-conditions-panel > header > button) > svg { flex: none; width: 15px; height: 15px; }
+.world-bar-button > b { font-weight: 550; color: var(--ge-ink-3); font-variant-numeric: tabular-nums; }
+html body .world-bar-button:hover:not(:disabled),
+html body .world-map-activity :is(.world-timeline-toggle, .world-conditions-panel > header > button):hover { background: rgba(255, 255, 255, .06); color: var(--ge-ink); }
+html body .world-bar-button:is([aria-expanded=true], [data-on]):not(.world-bar-feed),
+html body .world-map-activity :is(.world-timeline-toggle, .world-conditions-panel > header > button)[aria-expanded=true],
+html body .world-map-activity .world-timeline-toggle[data-set] { border-color: var(--ge-sel-border); background: var(--ge-sidebar-selection); color: var(--ge-sel-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+.world-bar-button:is([aria-expanded=true], [data-on]) > b { color: inherit; }
+.world-bar-button:disabled { opacity: .5; cursor: default; }
+html body .world-bar-button:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 1px; }
+html body .world-bar-button.world-map-attention:not([data-on]) { color: #e7b98a; }
+.world-map-attention > b { color: inherit; }
+/* The feed stands at the right, so its switch does too. */
+.world-bar-feed { margin-left: auto !important; }
+.world-bar-feed[data-on] { color: var(--ge-ink) !important; }
+/* The arrow of an island button has no place in a bar: its panel opens below. */
+.world-map-activity[data-place=bar] :is(.world-timeline-toggle, .world-conditions-panel > header > button) > svg:last-child:not(:only-child) { display: none; }
+
+/* The field: the well every search has, level with the bar's controls. */
+.world-map-bar .world-unified-search .unified-search-field { height: 34px; padding: 0 6px 0 12px; border: 1px solid var(--ge-hair); border-radius: 12px; background: var(--ge-field); }
+.world-map-bar .world-unified-search .unified-search-field input { font-size: 13px; }
+.world-map-bar .unified-search-popover { top: calc(100% + 12px); min-width: min(420px, calc(100cqw - 24px)); }
+
+/* Under the bar, in the lane, only while there is something to say. */
+.world-map-notes { position: absolute; top: calc(100% + 10px); left: calc(var(--map-panel-center, 50%) - var(--world-chrome-pad)); display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: min(620px, calc(var(--map-panel-width, 100%) - 24px)); transform: translateX(-50%); pointer-events: none; }
+.world-search-scope:empty { display: none; }
+.world-map-tool-tray { display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 13px; border-radius: 14px; color: var(--ge-ink-2); font-size: 12.5px; line-height: 1.45; }
+.world-map-tool-tray > svg { flex: none; width: 15px; height: 15px; }
+.world-map-tool-tray p { margin: 0; }
+.world-map-tool-tray strong { font-weight: 600; color: var(--ge-ink); }
+.world-map-tool-tray button { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: var(--ge-ink-3); }
+.world-map-tool-tray button:hover { background: rgba(255, 255, 255, .07); color: var(--ge-ink); }
+.world-map-tool-tray button svg { width: 14px; height: 14px; }
+
+/* Weather and the map's time. In the bar their panels open under it, in the lane; in a host without a bar they stand in
+ * Ask Map's row and open above it. */
+.world-map-activity { position: relative; display: flex; align-items: center; gap: 2px; pointer-events: auto; }
+.world-map-activity .world-timeline-segment { display: contents; }
+.world-map-activity > .world-conditions-panel[data-dock=island] { position: static; inset: auto; display: contents; width: auto; max-width: none; max-height: none; overflow: visible; transform: none; border: 0; background: none; box-shadow: none; }
+.world-map-activity > .world-conditions-panel[data-dock=island]:is(::before, ::after) { display: none; }
+.world-map-activity > .world-conditions-panel[data-dock=island] > header { display: contents; }
+.world-map-activity > .world-conditions-panel[data-dock=island] > header > span { display: none; }
+html body .world-map-activity :is(.world-conditions-body, .world-timeline) { position: absolute; z-index: 6; top: calc(100% + 12px); left: calc(var(--map-panel-center, 50%) - var(--world-chrome-pad, 0px)); transform: translateX(-50%);
+  border: 1px solid var(--ge-card-border); border-radius: 18px; background: var(--ge-popover); box-shadow: 0 22px 54px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08); color: var(--ge-ink-2); animation: world-panel-in 220ms cubic-bezier(.2, .8, .2, 1); }
+html body .world-map-activity .world-conditions-body { width: min(380px, calc(100cqw - 24px)); max-height: min(560px, calc(100dvh - 190px)); overflow: auto; padding: 18px; -webkit-mask-image: none; mask-image: none; }
+html body .world-map-activity .world-timeline { width: min(720px, var(--map-panel-width, 100%), calc(100cqw - 24px)); max-width: none; padding: 12px 14px 10px; }
+.world-map-activity[data-place=row] { flex: none; height: 46px; padding: 0 6px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 23px; background: var(--ge-sidebar-surface); }
+html body .world-map-activity[data-place=row] :is(.world-conditions-body, .world-timeline) { top: auto; bottom: calc(100% + 12px); left: 0; transform: none; animation-name: none; }
+@keyframes world-panel-in { from { opacity: 0; translate: 0 -8px; } }
+@media (prefers-reduced-motion: reduce) { .world-map-activity :is(.world-conditions-body, .world-timeline) { animation: none; } }
+
+/* Narrower maps: the view tools keep their marks (and their names for assistive technology); then every control does;
+ * then the search takes its own row. */
+/* Keep the names of the main actions visible in a narrow or docked window. Let the
+ * search field and layer controls form the first row before taking words away. */
+@container world-bar (max-width: 1390px) {
+  html body .world-bar-button, html body .world-map-activity :is(.world-timeline-toggle, .world-conditions-panel > header > button) { padding-inline: 8px; gap: 5px; }
+}
+@container world-bar (max-width: 1190px) and (min-width: 1001px) {
+  .world-map-toolbar > .world-bar-button:has(.lucide-ruler) > span,
+  .world-map-toolbar .world-theme-picker > .world-bar-button > span { display: none; }
+}
+@container world-bar (max-width: 1080px) and (min-width: 1001px) {
+  .world-map-toolbar .world-capture-split .world-bar-button > span { display: none; }
+}
+@container world-bar (max-width: 1000px) {
+  .world-map-bar { flex-wrap: wrap; gap: 4px; }
+  .world-map-bar .world-map-search-column { flex: 1 0 148px; min-width: 0; margin: 0; }
+  .world-map-header .world-map-bar > .world-map-toolbar { flex: 1 1 100%; }
+  /* A theme button can enter a different row as the window resizes. Keep its menu under the whole bar. */
+  .world-map-bar .world-theme-picker { position: static; }
+  .world-map-bar .world-theme-picker > .world-theme-menu { left: 50%; right: auto; top: calc(100% + 8px); transform: translateX(-50%); max-width: calc(100% - 12px); }
+  html body .world-bar-button, html body .world-map-activity :is(.world-timeline-toggle, .world-conditions-panel > header > button) {
+    padding-inline: 6px; min-width: 32px; gap: 4px; font-size: 12px;
+  }
+}
+@container world-bar (max-width: 780px) {
+  .world-map-toolbar > .world-bar-button:has(.lucide-ruler) > span,
+  .world-map-toolbar .world-theme-picker > .world-bar-button > span { display: none; }
+}
+@container world-bar (max-width: 660px) {
+  .world-map-toolbar .world-capture-split .world-bar-button > span { display: none; }
+  .world-map-toolbar .world-bar-feed > span { display: none; }
+}
+@container world-bar (max-width: 570px) {
+  .world-map-toolbar .world-bar-feed > span { display: inline; }
+  .world-map-toolbar .world-bar-feed { margin-left:auto; }
+  .world-map-toolbar > .world-bar-button:has(.lucide-ruler) > span,
+  .world-map-toolbar .world-theme-picker > .world-bar-button > span,
+  .world-map-toolbar .world-capture-split .world-bar-button > span { display: inline; }
+}
+
+/* The places with the most reporting (NewsCardLayer): a story's own photo in a chip, and one place open as a card. HTML
+ * above the map, so no look's filter dims it. The stem ends on the place itself. */
+.world-news-card-layer { position: absolute; inset: 0; z-index: 3; overflow: hidden; contain: layout paint; pointer-events: none; }
+.world-place-chip { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 230px; min-height: 46px; padding: 4px 15px 4px 5px; border: 1px solid var(--ge-card-border); border-radius: 23px;
+  background: linear-gradient(160deg, rgba(14, 30, 54, .97), rgba(5, 13, 27, .98)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 12px 28px rgba(0, 0, 0, .45); color: var(--ge-ink); text-align: left; font: inherit; pointer-events: auto; cursor: pointer; will-change: transform; }
+.world-place-chip[hidden] { display: none; }
+.world-place-chip::before { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 9px; background: rgba(255, 255, 255, .42); }
+.world-place-chip::after { content: ''; position: absolute; left: calc(50% - 3.5px); top: calc(100% + 8px); width: 8px; height: 8px; border-radius: 50%; background: #eef5ff; box-shadow: 0 0 0 2px rgba(4, 11, 22, .6); }
+.world-place-picture { flex: none; width: 36px; height: 36px; overflow: hidden; border-radius: 50%; background: var(--ge-inset); }
+.world-place-picture img { width: 100%; height: 100%; object-fit: cover; }
+.world-place-picture.is-mark { display: grid; place-items: center; }
+.world-place-picture.is-mark:empty { display: none; }
+.world-place-picture.is-mark:empty + .world-place-copy { padding-left: 10px; }
+.world-place-picture.is-mark :is(.news-publisher-mark, .news-publisher-mark img) { width: 100%; height: 100%; }
+.world-place-copy { display: grid; gap: 2px; min-width: 0; }
+.world-place-copy strong { font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }
+.world-place-copy small { font-size: 11.5px; line-height: 1.3; color: var(--ge-ink-3); }
+.world-place-chip:hover { border-color: var(--ge-accent-line); }
+.world-place-chip:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+.world-place-chip[data-open] { z-index: 2; align-items: flex-start; gap: 13px; width: 300px; max-width: 300px; padding: 10px 14px 11px 10px; border-radius: 18px; }
+.world-place-chip[data-open] .world-place-picture { width: 88px; height: 88px; border-radius: 12px; }
+.world-place-chip[data-open] .world-place-picture.is-mark { width: 40px; height: 40px; border-radius: 50%; }
+.world-place-chip[data-open] .world-place-copy { gap: 5px; padding-top: 2px; }
+.world-place-chip[data-open] .world-place-copy strong { font-size: 13.5px; line-height: 1.36; }
+/* How many stories are on the globe and what the chips are, in one quiet line under the bar. */
+.world-place-note { position: absolute; left: 26px; top: 84px; z-index: 2; display: flex; flex-wrap: wrap; gap: 3px 14px; max-width: 280px; margin: 0; color: var(--ge-ink-2); font-size: 12px; line-height: 1.4; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; }
+.world-place-note > span { color: var(--ge-ink-3); }
+.world-globe-frame[data-hologram=true] .world-place-note { display: none; }
+/* An open panel stands where this line is. */
+.world-map-root:has(.world-timeline, .world-conditions-body, .world-memory-panel, .computed-layer, .world-camera-tray) .world-place-note { visibility: hidden; }
+
+.world-place-chip[data-coverage] { max-width: 188px; gap: 8px; border-radius: 14px; padding: 5px 10px 5px 5px; }
+.world-place-chip[data-coverage] .world-place-picture { width: 40px; height: 40px; border-radius: 9px; }
+.world-place-chip[data-coverage] .world-place-picture.is-mark { width: 26px; height: 26px; }
+.world-place-chip[data-coverage] .world-place-copy small { display: inline-flex; align-items: center; gap: 3px; }
+.world-place-chip[data-coverage] .world-place-copy { overflow-wrap: anywhere; }
+
+.world-post-chip:not([hidden]) {
+  pointer-events: auto; position: absolute; top: 0; left: 0; width: 176px; min-height: 50px; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; gap: 4px; padding: 6px 6px 6px 10px; border-radius: 15px;
+  color: #93dfff; background: linear-gradient(122deg, #12364cee, #061122f5); border: 1px solid #7cd9f477;
+  box-shadow: 0 3px 18px #0004; font-size: 13px; line-height: 1.3; text-decoration: none;
+}
+.world-post-chip::before {
+  content: ''; position: absolute; width: 19px; height: 1px; top: 4px; left: 3px;
+  background: #8ad7fc; transform: rotate(-135deg); transform-origin: left center;
+}
+.world-post-chip[data-flip=true]::before { right: 3px; left: auto; transform: rotate(135deg); transform-origin: right center; }
+.world-post-chip a { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; gap: 7px; color: inherit; }
+.world-post-chip button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; color: #e1f3ff; }
+.world-post-chip button:hover { background: #abd5ff26; }
+.world-post-chip :is(button,a):focus-visible { outline: 2px solid #8ad7fc; }
+.world-post-chip span { min-width: 0; }
+.world-post-chip :is(strong,small) { display: block; overflow-wrap: anywhere; }
+.world-post-chip strong { color: #f4fbff; }
+.world-post-chip:is(:hover,:focus-visible) { border-color: #8ad7fc; outline: 2px solid #8ad7fc77; }
+
+.world-map-bar .world-map-search-notice { display:flex; align-items:flex-start; gap:10px; z-index:2; }
+.world-map-bar .world-map-search-notice button { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:8px; }
+.world-map-bar .world-map-search-notice button:hover { background:var(--ge-hover); }

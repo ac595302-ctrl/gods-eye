@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { cleanPackOutput, copyAppBundle, pruneManagedArtifacts } from '../desktop/generatedCleanup.mjs';
+const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'desktop-cleanup-fixture-'));
+const root = path.join(fixture, 'artifacts'), desktop = path.join(fixture, 'desktop');
+const appName = "God's Eye Preview.app", dmg = 'GodsEye-Preview-0.0.0-mac-arm64.dmg';
+try {
+  await fs.mkdir(root); await fs.mkdir(desktop);
+  const old = path.join(root, 'desktop-preview-old'), latest = path.join(root, 'desktop-release-latest');
+  for (const [directory, date] of [[old, '2026-01-01'], [latest, '2026-02-01']]) {
+    await fs.mkdir(directory); await fs.mkdir(path.join(directory, appName));
+    await fs.writeFile(path.join(directory, dmg), 'fixture installer');
+    await fs.writeFile(path.join(directory, 'README.md'), 'Retain qualification receipts');
+    await fs.writeFile(path.join(directory, '.gods-eye-generated.json'), JSON.stringify({ owner: 'gods-eye-generated-desktop-v1', createdAt: date, files: [appName, dmg] }));
+  }
+  const unmarked = path.join(root, 'desktop-preview-unowned');
+  await fs.mkdir(unmarked); await fs.writeFile(path.join(unmarked, dmg), 'Keep unmarked data');
+  const result = await pruneManagedArtifacts(root, [path.join(old, appName, 'Contents/MacOS/fixture')]);
+  assert.deepEqual(result.removed, [path.join(old, dmg)]);
+  assert.deepEqual(result.protectedFiles, [path.join(old, appName)]);
+  assert.equal(await fs.readFile(path.join(old, 'README.md'), 'utf8'), 'Retain qualification receipts');
+  assert.equal(await fs.readFile(path.join(latest, dmg), 'utf8'), 'fixture installer');
+  assert.equal(await fs.readFile(path.join(unmarked, dmg), 'utf8'), 'Keep unmarked data');
+  await fs.writeFile(path.join(old, dmg), 'mounted fixture');
+  const mounted = await pruneManagedArtifacts(root, [path.join(old, dmg), path.join(old, appName, 'Contents/executable')]);
+  assert.equal(mounted.removed.length, 0);
+  assert.ok(mounted.protectedFiles.includes(path.join(old, dmg)));
+  await fs.writeFile(path.join(old, '.gods-eye-generated.json'), JSON.stringify({ owner: 'gods-eye-generated-desktop-v1', createdAt: '2026-01-01', files: ['../../data.sqlite'] }));
+  assert.deepEqual((await pruneManagedArtifacts(root, [])).removed, []);
+  await fs.mkdir(path.join(desktop, 'out')); await fs.writeFile(path.join(desktop, 'out', 'builder-debug.yml'), 'generated');
+  await assert.rejects(cleanPackOutput(desktop, [path.join(desktop, 'out/app/executable')]), /running/);
+  await cleanPackOutput(desktop, []);
+  await assert.rejects(fs.stat(path.join(desktop, 'out')), { code: 'ENOENT' });
+  await fs.symlink(root, path.join(desktop, 'out'));
+  await assert.rejects(cleanPackOutput(desktop, []), /owned real directory/);
+  await fs.unlink(path.join(desktop, 'out'));
+  await fs.mkdir(path.join(desktop, 'out/data'), { recursive: true });
+  await assert.rejects(cleanPackOutput(desktop, []), /possible user data/);
+  await assert.rejects(pruneManagedArtifacts(fixture, []), /explicit artifact/);
+  const source = path.join(fixture, 'source.app'), target = path.join(fixture, 'copied.app');
+  await fs.mkdir(path.join(source, 'Versions/A'), { recursive: true });
+  await fs.writeFile(path.join(source, 'Versions/A/runtime'), 'fixture runtime');
+  await fs.symlink('A', path.join(source, 'Versions/Current'));
+  await copyAppBundle(source, target);
+  await fs.writeFile(path.join(target,'Versions/A/runtime'),'changed clone');
+  assert.equal(await fs.readFile(path.join(source,'Versions/A/runtime'),'utf8'),'fixture runtime','Clone edits must not modify the source; these are not hard links.');
+  await fs.rm(source, { recursive: true });
+  assert.equal(await fs.readlink(path.join(target, 'Versions/Current')), 'A');
+  assert.equal(await fs.readFile(path.join(target, 'Versions/Current/runtime'), 'utf8'), 'changed clone');
+} finally { await fs.rm(fixture, { recursive: true }); }
+console.log('Generated cleanup protects running/mounted targets, latest builds, receipts, links and unmarked/user data.');

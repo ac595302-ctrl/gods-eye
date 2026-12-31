@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { readLauncherPreferences, writeLauncherPreferences, ownsLauncherSender, lookWindow } = require('../desktop/launcher.cjs');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gods-eye-launcher-test-'));
+try {
+  const file = path.join(root, 'launcher-preferences.json');
+  assert.equal(readLauncherPreferences(file).zoom, 0.9);
+  assert.equal(writeLauncherPreferences(file, 0.8).zoom, 0.8);
+  assert.equal(readLauncherPreferences(file).zoom, 0.8);
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  for (const value of [0, 2, '0.9', NaN, null]) assert.throws(() => writeLauncherPreferences(file, value));
+  assert.equal(readLauncherPreferences(file).zoom, 0.8);
+  // The look: Blue unless Dark was chosen; a display-size change keeps it; an unknown look is refused.
+  assert.equal(readLauncherPreferences(file).look, 'blue');
+  assert.equal(writeLauncherPreferences(file, 0.8, 'dark').look, 'dark');
+  assert.equal(writeLauncherPreferences(file, 0.9).look, 'dark', 'a display-size change keeps the look');
+  assert.deepEqual(readLauncherPreferences(file), { version: 1, zoom: 0.9, look: 'dark' });
+  for (const value of ['light', '', null, 1]) assert.throws(() => writeLauncherPreferences(file, 0.9, value));
+  fs.writeFileSync(file, JSON.stringify({ version: 1, zoom: 0.8, look: 'neon' }));
+  assert.deepEqual(readLauncherPreferences(file), { version: 1, zoom: 0.8, look: 'blue' }, 'an unknown kept look reads as Blue');
+  assert.equal(lookWindow('dark').background, '#020203');
+  assert.equal(lookWindow('blue').background, '#01050d');
+  assert.equal(lookWindow('other'), lookWindow('blue'));
+  const link = path.join(root, 'redirect.json'); fs.symlinkSync(file, link);
+  assert.equal(readLauncherPreferences(link).zoom, 0.9);
+  assert.throws(() => writeLauncherPreferences(link, 1));
+  const frame = { url: 'http://127.0.0.1:3467/launcher' };
+  const contents = { mainFrame: frame, isDestroyed: () => false };
+  const window = { webContents: contents, isDestroyed: () => false };
+  const event = { sender: contents, senderFrame: frame };
+  const policy = { origin: 'http://127.0.0.1:3467', page: 'app' };
+  assert.equal(ownsLauncherSender(event, window, policy), true);
+  assert.equal(ownsLauncherSender({ ...event, senderFrame: { url: frame.url } }, window, policy), false);
+  frame.url = 'http://127.0.0.1:3467/dashboard';
+  assert.equal(ownsLauncherSender(event, window, policy), true, 'the app page owns its display preferences');
+  assert.equal(ownsLauncherSender(event, window, { ...policy, page: 'setup' }), false, 'no other page kind is accepted');
+  frame.url = 'https://example.test/';
+  assert.equal(ownsLauncherSender(event, window, policy), false, 'a foreign page does not');
+  assert.equal(ownsLauncherSender(event, null, policy), false);
+  assert.equal(ownsLauncherSender(event, { ...window, isDestroyed: () => true }, policy), false);
+  Object.defineProperty(frame, 'url', { get() { throw Error('destroyed frame'); } });
+  assert.equal(ownsLauncherSender(event, window, policy), false);
+} finally { fs.rmSync(root, { recursive: true, force: true }); }
+console.log('Launcher preferences: bounded zoom, atomic private persistence, default 90%, frame/origin/destroyed-window isolation passed.');

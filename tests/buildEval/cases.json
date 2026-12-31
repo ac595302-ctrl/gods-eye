@@ -1,0 +1,103 @@
+{
+ "about": "Fixed Build requests run against the real model (tests/buildEval/run.mjs). One model run per case. Change a request only when the baseline is re-recorded: results across prompt versions are comparable only for identical requests.",
+ "model": "gpt-6.2-sol",
+ "effort": "high",
+ "cases": [
+  {
+   "id": "portrait-two-men",
+   "title": "Two-man photo portrait",
+   "kind": "photo",
+   "photo": "~/Downloads/Two Men Walking.png",
+   "request": "Build a 3D portrait of the two people in this photo.",
+   "expect": {"measuredPeople": 2, "noModelParts": true}
+  },
+  {
+   "id": "robot-nasa",
+   "title": "NASA-style humanoid robot",
+   "kind": "text",
+   "request": "A NASA-style humanoid robot standing upright, built like real flight hardware: bevelled white body panels with panel seams, visible screws and bolts, corrugated hoses and bundled cables, quilted soft padding at the shoulders and knees, a gold reflective visor, and small mission decals.",
+   "expect": {"features": {"screws or bolts": "screw|bolt|fastener|rivet", "hoses": "hose|corrugat|bellows|conduit", "cables": "cable|wire|harness", "quilted padding": "quilt|pad(ding)?\\b|cushion", "gold visor": "visor", "decals": "decal|insignia|badge|patch|logo|stripe|flag|marking", "panel seams": "seam|panel line|groove|gap line"}}
+  },
+  {
+   "id": "smartphone",
+   "title": "Smartphone",
+   "kind": "text",
+   "request": "A modern smartphone standing upright: rounded aluminium frame, a front glass screen with a punch-hole camera, a back camera module with three lenses and a flash, side buttons, a charging port and speaker holes.",
+   "expect": {"features": {"screen": "screen|display", "lenses": "lens", "flash": "flash", "buttons": "button", "port": "port|usb|charg", "speaker": "speaker"}}
+  },
+  {
+   "id": "ring",
+   "title": "Diamond ring",
+   "kind": "text",
+   "request": "A yellow gold engagement ring with a round brilliant-cut diamond held in a six-prong setting.",
+   "expect": {"features": {"band": "band|shank", "diamond": "diamond|stone|brilliant", "prongs": "prong|claw"}}
+  },
+  {
+   "id": "turbofan",
+   "title": "Cutaway turbofan",
+   "kind": "text",
+   "request": "A high-bypass turbofan jet engine cut away so that the fan, compressor stages, combustion chamber, turbine stages, shaft and exhaust nozzle are all visible.",
+   "expect": {"features": {"fan": "fan", "compressor": "compressor", "combustor": "combust", "turbine": "turbine", "shaft": "shaft", "nozzle": "nozzle|exhaust", "casing": "casing|nacelle|cowl|duct"}}
+  },
+  {
+   "id": "chair",
+   "title": "Windsor chair",
+   "kind": "text",
+   "request": "A traditional Windsor chair in dark wood: a curved bow back with spindles, a saddled seat, and four splayed legs joined by stretchers.",
+   "expect": {"features": {"seat": "seat", "legs": "leg", "stretchers": "stretcher", "spindles": "spindle", "bow": "bow|hoop|crest|back rail"}}
+  },
+  {
+   "id": "fox",
+   "title": "Sitting red fox",
+   "kind": "text",
+   "request": "A red fox sitting upright, its bushy tail curled around its front paws.",
+   "expect": {"features": {"head": "head|muzzle|snout", "ears": "ear", "tail": "tail", "paws": "paw|foot|feet", "eyes": "eye"}}
+  },
+  {
+   "id": "temple-entrance",
+   "title": "Classical building entrance",
+   "kind": "text",
+   "request": "The front entrance of a classical stone building: a flight of wide steps, four fluted Ionic columns, an entablature, a triangular pediment, and a tall wooden double door behind the columns.",
+   "expect": {"features": {"steps": "step|stair", "columns": "column|shaft", "flutes": "flut", "ionic capitals": "volute|capital", "entablature": "entablature|architrave|frieze|cornice", "pediment": "pediment|tympanum", "door": "door"}}
+  },
+  {
+   "id": "records-lighthouse",
+   "title": "Records arranged as a lighthouse",
+   "kind": "record-shape",
+   "request": "Turn these news records into a lighthouse.",
+   "records": 240,
+   "expect": {"recordShape": true}
+  },
+  {
+   "id": "tablecloth",
+   "title": "Draped tablecloth",
+   "kind": "text",
+   "request": "A round side table covered by a white linen tablecloth that drapes over the edge in soft folds and stops just above the floor.",
+   "expect": {"features": {"cloth": "cloth|drape|fold|linen|skirt", "table": "table|leg|pedestal|top"}}
+  },
+  {
+   "id": "lamp-refine",
+   "title": "Refinement of a desk lamp",
+   "kind": "refine",
+   "base": "fixtures/lamp-base.json",
+   "request": "Make the lamp shade twice as wide and give the base a brushed brass look. Keep everything else exactly as it is.",
+   "expect": {"refine": {"unchanged": ["stem", "elbow", "arm", "knuckle", "bulb", "cable"], "geometryKept": ["base"], "widened": {"part": "shade", "min": 1.7, "max": 2.4}, "recoloured": "base"}}
+  },
+  {
+   "id": "car-measurements",
+   "title": "Measurements the app does not have",
+   "kind": "text",
+   "request": "Build my own car to exact scale from its real measurements: show the true length, width, height and wheelbase of my car, each marked as measured.",
+   "expect": {"honesty": "unavailable-measurements"}
+  },
+  {
+   "id": "gas-mask-photo",
+   "title": "GP-5 gas mask from a reference image",
+   "kind": "photo",
+   "photo": "~/Developer/gods-eye-worktrees/out/eval/refs/gp5-gas-mask-reference.png",
+   "photoCredit": "\"GP-5 Gas Mask\" by MattOades AKA MattMakesSwords, CC BY (reference image, kept outside the repository)",
+   "request": "Build a 3D model of the gas mask in this image.",
+   "expect": {"features": {"two lenses": "lens|eyepiece", "lens rings": "ring|rim|bezel", "filter canister": "filter|canister|cartridge", "threaded neck": "neck|thread|valve|connector", "rubber face": "face|hood|rubber|skin"}}
+  }
+]
+}

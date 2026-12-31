@@ -1,0 +1,31 @@
+{
+  "sourceCommit": "60e8b03051379fa48e4ed19418cabfc90521bbb6",
+  "features": [
+    {
+      "id": "search-route",
+      "path": "src/features/intel-search/server/legacySearchRoutes.ts",
+      "marker": "SEARCH ROUTE",
+      "originalDigest": "f22a5a51817e9a2a41c024385fef565cdec2405f64db6bf866c329857bc7eb19",
+      "revision": "Preview 2 removes the bundled teacher register session and requires authorized configuration. See legacySearchRuntimeExtraction.test.ts.",
+      "digest": "dcdab8a38b3730c9e728f034e8a7de17d4365eb97b71ecb806fac189cb9c823a"
+    },
+    {
+      "id": "reader-media",
+      "path": "src/features/article-reader/server/mediaRoutes.ts",
+      "marker": "READER MEDIA",
+      "digest": "57d6d2daa083b80d47b396b51addbf8baa3937360cfa02f3af911791613c120f"
+    },
+    {
+      "id": "scrape-route",
+      "path": "src/features/external-apps/server/scrapeRoute.ts",
+      "marker": "SCRAPE ROUTE",
+      "digest": "79ebb5b383fbe11847388bcb5745efe8e087eec200e5b5061894006332e82bfd"
+    },
+    {
+      "id": "document-routes",
+      "path": "src/features/unified-files/server/documentRoutes.ts",
+      "marker": "DOCUMENT ROUTES",
+      "digest": "50c24d32bb0a93f6a890fb9d97116212c1723537ba977619d7b5863c620c3a79"
+    }
+  ]
+}

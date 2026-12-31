@@ -1,0 +1,14 @@
+{
+  "dataset": "Natural Earth Shaded Relief Basic 1:50m, version 3.2.0",
+  "sourcePage": "https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/",
+  "sourceArchive": "https://naturalearth.s3.amazonaws.com/50m_raster/SR_50M.zip",
+  "license": "Public domain",
+  "terms": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "archiveSha256": "ff810f5f2747463fd8ffa612b23e5f5e5d593a345218976872b6749610976ab7",
+  "assetSha256": "03c95d752a736676dc366c980835a2f50c79fff0180b3e7c33e131f06ae97556",
+  "originalDimensions": [10800, 5400],
+  "packagedDimensions": [2048, 1024],
+  "worldFile": [0.03333333333333, 0, 0, -0.03333333333333, -179.98333333333333, 89.98333333333333],
+  "derivation": "SR_50M.tif mechanically resized to 2048x1024 JPEG with macOS sips, quality 85. No generated geography. Navy coloration is renderer styling, not a data alteration.",
+  "purpose": "Static geographic context only. Not live imagery, event evidence, or an incident-location claim."
+}

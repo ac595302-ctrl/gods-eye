@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { beforeMemoryPaging } from './reviewedMemoryPage';
+import fs from 'node:fs';
+import {readWorldMemoryIdentityCandidates,type IdentityCandidateReader} from '../src/platform/memory/server/identity/readIdentityCandidates';
+const ledger=JSON.parse(fs.readFileSync('tests/ledgers/world-memory-identity-extraction.json','utf8'));
+const source=beforeMemoryPaging(ledger.module, fs.readFileSync(ledger.module,'utf8'));
+const body=source.slice(source.indexOf('):WorldMemoryIdentityCandidatePage{')+'):WorldMemoryIdentityCandidatePage{'.length,source.lastIndexOf('\n}'))
+  .replace(/reader\.db/g,'this.db').replace(/reader\.candidateFromRow/g,'this.worldMemoryIdentityCandidateFromRow');
+const original=ledger.method as string;
+assert.equal(body,original.slice(original.indexOf(': WorldMemoryIdentityCandidatePage {')+': WorldMemoryIdentityCandidatePage {'.length,original.lastIndexOf('\n  }')));
+assert.doesNotMatch(source,/\b(?:INSERT INTO|UPDATE intel_|DELETE FROM)\b/);
+assert.doesNotMatch(source,/\bthis\./,'Extracted queries use only the explicit reader ports');
+let reads=0;
+const reader:IdentityCandidateReader={db:{prepare(){reads++;throw Error('Unexpected SQL');}},candidateFromRow(){return null;}};
+assert.throws(()=>readWorldMemoryIdentityCandidates(reader,{status:'accepted'}),/Unsupported identity candidate status/);
+assert.throws(()=>readWorldMemoryIdentityCandidates(reader,{cursor:'invalid'}),/Invalid identity candidate cursor/);
+assert.equal(reads,0,'Invalid input fails before any query');
+const store=fs.readFileSync(ledger.source,'utf8');
+assert.match(store,/getWorldMemoryIdentityCandidatePage\(input: IdentityCandidatePageInput[\s\S]*?return readWorldMemoryIdentityCandidates/);
+assert.match(store,/listWorldMemoryIdentityCandidates[\s\S]*?this\.getWorldMemoryIdentityCandidatePage\(input\)\.candidates/);
+console.log('Identity-candidate page has a read-only owner; original query bytes and compatibility wrapper preserved.');

@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "f95b84aee5f6028daf83592b8cd04633c26e809b",
+  "method": "AST leaf-token sequences from the preceding shipped server; no literal or implementation changes permitted.",
+  "features": [
+    {
+      "id": "article-reader",
+      "path": "src/features/article-reader/server/legacyRoutes.ts",
+      "digest": "2f20d0491a3b56b9c8de275de8fa6aa4a9cec156da4777392588de05d18df62a",
+      "lines": 2053
+    },
+    {
+      "id": "ai-provider-routes",
+      "path": "src/features/ask-ai/server/providerRoutes.ts",
+      "digest": "da89e2d6a88c4df06de9c4f5faf5a89145a0277d2742ded18cb45cde1a234a33",
+      "lines": 556
+    },
+    {
+      "id": "browser-read",
+      "path": "src/features/external-apps/server/browserReadRoute.ts",
+      "digest": "6d76f6f6fa4e1068c3f195c9201f5c2bc4430d7a05271e053c12173567394d39",
+      "lines": 115
+    }
+  ]
+}

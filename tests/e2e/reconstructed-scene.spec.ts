@@ -1,0 +1,98 @@
+import { test, expect } from '@playwright/test';
+import { existsSync } from 'node:fs';
+
+test('model program reconstructs a full scene, redraws on gestures, preserves draft, and idles on resize', async ({ page }, info) => {
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  let computations = 0;
+  page.on('request', request => { if (request.url().includes('artifact-frame.html')) computations++; });
+  await page.goto('/tests/e2e/fixtures/reconstructed-scene.html');
+  const scene = page.frameLocator('iframe[title="Model-authored interactive scene"]');
+  await expect(scene.getByRole('heading', { name: 'How the evidence connects' })).toBeVisible();
+  await expect(scene.getByRole('heading', { name: 'Initial observation' })).toBeVisible();
+  await scene.getByRole('button',{name:'Add one',exact:true}).focus();
+  await page.keyboard.press('Enter');await page.keyboard.press('Enter');await page.keyboard.press('Enter');
+  await expect(scene.getByLabel('Counter')).toHaveText('3');
+  const before = computations;
+  await scene.getByRole('button', { name: 'Select C2', exact: true }).click();
+  await expect(scene.getByRole('heading', { name: 'Independent follow-up' })).toBeVisible();
+  await scene.getByRole('button', { name: 'Read source' }).click();
+  await expect(page.getByTestId('source-opened')).toHaveText('C2');
+  const slider = scene.getByRole('slider', { name: 'Evidence day' });
+  await slider.focus(); await slider.press('ArrowRight');
+  await expect(scene.getByText('Day 2', { exact: true })).toBeVisible();
+  expect(computations).toBeGreaterThan(before);
+  const stable = computations;
+  await page.setViewportSize({ width: 950, height: 750 });
+  await expect(scene.getByRole('heading', { name: 'How the evidence connects' })).toBeVisible();
+  expect(computations).toBe(stable);
+  await expect(page.locator('iframe[title="Isolated scene computation"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Conversation', exact: true }).click();
+  await expect(page.getByText('Existing conversation remains intact.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Unsent draft' })).toHaveValue('Explore a different connection…');
+  await page.getByRole('button', { name: 'Conversation', exact: true }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: info.outputPath('reconstructed-scene.jpg') });
+  await page.getByRole('button', { name: 'Replace program', exact: true }).click();
+  await expect(scene.getByRole('heading', { name: 'Initial observation' })).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle scene', exact: true }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('infinite model program is killed without hanging the app; original view remains available', async ({ page }) => {
+  await page.goto('/tests/e2e/fixtures/reconstructed-scene.html?loop');
+  await expect(page.getByRole('alert')).toContainText(/exceeded/);
+  await page.getByRole('button', { name: 'Back to the answer', exact: true }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Unsent draft' })).toHaveValue('Explore a different connection…');
+});
+test('geographic reconstruction uses native land geometry with real selection, region/world zoom and time controls',async({page},info)=>{
+  await page.setViewportSize({width:1600,height:1000});
+  await page.goto('/tests/e2e/fixtures/reconstructed-scene.html?geographic');
+  await expect(page.locator('.ask-scene-canvas')).toHaveAttribute('data-built','true');
+  const scene=page.frameLocator('iframe[title="Model-authored interactive scene"]');
+  await expect(scene.locator('g[data-scene-world-land] path').first()).toBeVisible();
+  expect(await scene.locator('g[data-scene-world-land] path').count()).toBeGreaterThan(100);
+  await scene.getByRole('button',{name:'Inspect Suez',exact:true}).click();
+  await expect(scene.getByRole('heading',{name:'Independent follow-up'})).toBeVisible();
+  await scene.getByRole('button',{name:'View source',exact:true}).click();
+  await expect(page.getByTestId('source-opened')).toHaveText('C2');
+  await page.screenshot({path:info.outputPath('geographic-reconstruction.jpg')});
+  await scene.getByRole('button',{name:'Show world',exact:true}).click();
+  await expect(scene.locator('svg.geography')).toHaveAttribute('viewBox','0 0 720 360');
+  await scene.getByRole('slider',{name:'Evidence day'}).focus();await scene.getByRole('slider',{name:'Evidence day'}).press('ArrowLeft');
+  await expect(scene.getByRole('button',{name:'Inspect Cape route',exact:true})).toHaveCount(0);
+});
+test('actual signed-in Codex scene output executes and responds to controls',async({page},info)=>{
+  test.skip(!existsSync('output/scene-native/qualification.json'),'Explicit live-model qualification has not been run; no automatic billing.');
+  await page.setViewportSize({width:1600,height:1000});
+  await page.goto('/tests/e2e/fixtures/reconstructed-scene.html?native');
+  const scene=page.frameLocator('iframe[title="Model-authored interactive scene"]');
+  await expect(scene.getByRole('button',{name:'Route region',exact:true})).toBeVisible();
+  await expect(page.locator('iframe[title="Model-authored interactive scene"]')).toHaveAttribute('aria-busy','false');
+  await scene.getByRole('button',{name:'Route region',exact:true}).click();
+  await expect(scene.getByRole('button',{name:'Route region',exact:true})).toHaveAttribute('aria-pressed','true');
+  await scene.getByRole('button',{name:'Select Red Sea, day 2',exact:true}).click();
+  await expect(scene.getByRole('button',{name:'Select Red Sea, day 2',exact:true})).toHaveClass(/selected/);
+  await scene.getByRole('slider').focus();await scene.getByRole('slider').press('ArrowLeft');
+  await expect(scene.getByRole('button',{name:'Select Cape of Good Hope, day 3',exact:true})).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('actual-codex-scene.jpg')});
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('retained ordinary Luna scene mislabeled JavaScript renders with source-bound working selection',async({page},info)=>{
+  test.skip(!existsSync('output/ask-ai-repair/native/ordinary-public-xhigh.json'),'Explicit isolated public native qualification is absent; no automatic model run.');
+  await page.setViewportSize({width:1600,height:1050});
+  await page.goto('/tests/e2e/fixtures/reconstructed-scene.html?ordinary');
+  const scene=page.frameLocator('iframe[title="Model-authored interactive scene"]');
+  await expect(scene.getByRole('button',{name:'At-sea reports',exact:true})).toBeVisible();
+  await expect(page.locator('iframe[title="Model-authored interactive scene"]')).toHaveAttribute('aria-busy','false');
+  await scene.getByRole('button',{name:'Saudi pipeline plan',exact:true}).click();
+  await expect(scene.getByRole('button',{name:'Saudi pipeline plan',exact:true})).toHaveAttribute('aria-pressed','true');
+  await expect(scene.getByText('Minister’s proposal · future capacity',{exact:true})).toBeVisible();
+  const source=scene.getByRole('button',{name:/^Reuters report on proposal/});
+  await expect(source).toHaveAttribute('data-scene-source',/^W/);
+  await source.click();await expect(page.getByTestId('source-opened')).toHaveText(/^W/);
+  await page.screenshot({path:info.outputPath('actual-ordinary-luna-scene.png')});
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});

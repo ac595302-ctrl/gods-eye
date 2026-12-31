@@ -1,0 +1,10 @@
+{
+  "originCommit": "c6ee973d7de0c6c7d438e9aaa68407d701825946",
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "beforeSha256": "287cdb3e57791bcf36648b5cef36636e44147bf2a4ed35a781a5fefd0e3db7cc",
+  "sha256": "0f886cd50954b5e96a3b43b9d61c348291e3191a4fe2a33cdf7d7dcd4d273997",
+  "before": "      // Sparse neighborhoods benefit from endpoint lookups. Large hubs benefit\n      // from walking the live chronological index and stopping at the page\n      // boundary instead of sorting/materializing thousands of incident rows.\n      const orderedHubRead = degree.n > hubThreshold;\n",
+  "after": "      // Sparse neighborhoods benefit from endpoint lookups. Large hubs benefit\n      // from walking the live chronological index and stopping at the page\n      // boundary instead of sorting/materializing thousands of incident rows.\n      // In a source scope, a shared hub can have many unrelated links while\n      // fewer than one page are eligible. A global ordered scan would then\n      // inspect the entire corpus; retain indexed endpoint candidates there.\n      const orderedHubRead = !input.sourceIds && !input.provenance && degree.n > hubThreshold;\n",
+  "count": 1,
+  "reason": "Explicit source scopes must not choose a whole-corpus ordered relation scan from the unscoped degree of a shared hub. Endpoint candidates retain all scope and policy filters and ordering."
+}

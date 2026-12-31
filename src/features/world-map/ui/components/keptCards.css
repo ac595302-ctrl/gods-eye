@@ -1,0 +1,9 @@
+/* Pinned cards float over the map in their own layer; moving one by hand is immediate, a panel moves it smoothly. */
+.map-kept-cards{display:contents}
+.map-kept-cards[data-hidden=true]>.map-kept-card{visibility:hidden}
+.map-kept-card{transition:transform 260ms cubic-bezier(.22,1,.36,1)}
+.map-kept-card .map-detail-body{container:kept-card / size}
+/* A small pinned camera is its picture and its time; the list of other cameras needs a taller card. */
+@container kept-card (max-height:400px){.map-kept-card[data-camera=true] .camera-find{display:none}}
+@container kept-card (max-height:260px){.map-kept-card[data-camera=true] :is(.camera-facts,.camera-time){display:none}}
+@media(prefers-reduced-motion:reduce){.map-kept-card{transition:none}}

@@ -1,0 +1,26 @@
+.catalyst-timing{display:grid;gap:12px;padding:14px 16px;color:var(--ge-ink-2);font-size:12px;line-height:1.5}
+.catalyst-timing :is(h3,p,ul){margin:0}
+.catalyst-timing small{display:block;color:var(--ge-ink-3);font-size:11px;line-height:1.4}
+.catalyst-timing>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.catalyst-timing>header>div{min-width:0}
+.catalyst-timing h3{font-size:14px;font-weight:600;color:var(--ge-ink);outline:none}
+.catalyst-timing>header p{color:var(--ge-ink-2);overflow-wrap:break-word}
+.catalyst-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.catalyst-inputs>*{display:grid;align-content:start;gap:3px;min-width:0}
+.catalyst-inputs label{display:grid;gap:3px}
+.catalyst-inputs span:first-child{color:var(--ge-ink-3)}
+.catalyst-inputs input,.catalyst-inputs input:focus,.catalyst-inputs input:focus-visible{width:100%;min-width:0;height:28px;padding:0 8px;border:1px solid var(--ge-control-border,var(--ge-hair));border-radius:8px;outline:none;background:#ffffff08;box-shadow:none;color:var(--ge-ink);color-scheme:dark}
+.catalyst-inputs strong{font-weight:600;color:var(--ge-ink);line-height:28px}
+.catalyst-benchmark{display:flex;gap:6px;align-items:center}
+.catalyst-benchmark input{flex:1}
+.catalyst-status{min-height:58px}
+.catalyst-timing table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.catalyst-timing :is(th,td){padding:6px 8px;border-top:1px solid var(--ge-control-border,var(--ge-hair));text-align:right;vertical-align:top;font-weight:400}
+.catalyst-timing thead th{border-top:0;color:var(--ge-ink-3)}
+.catalyst-timing :is(thead th,tbody th):first-child{text-align:left}
+.catalyst-timing td strong{font-weight:600;color:var(--ge-ink)}
+.catalyst-missing{color:var(--ge-ink-3)}
+.catalyst-status{display:flex;align-items:center;gap:8px}
+.catalyst-notes{display:grid;gap:3px;padding:0;list-style:none;color:var(--ge-ink-2)}
+.catalyst-timing>footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.catalyst-timing>footer>small{flex:1 1 240px}

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { readBoundedResponseBody } from '../src/platform/network/server/boundedResponseBody';
+
+assert.equal(new TextDecoder().decode(await readBoundedResponseBody(new Response('whole'), 5)), 'whole');
+await assert.rejects(readBoundedResponseBody(new Response('oversize'), 2), /too large/);
+let cancelled = 0;
+const stalled = () => new Response(new ReadableStream({ cancel() { cancelled++; } }));
+await assert.rejects(readBoundedResponseBody(stalled(), 100, { timeoutMs: 15 }), { name: 'TimeoutError' });
+assert.equal(cancelled, 1);
+const controller = new AbortController();
+const pending = readBoundedResponseBody(stalled(), 100, { signal: controller.signal });
+controller.abort();
+await assert.rejects(pending, { name: 'AbortError' });
+assert.equal(cancelled, 2);
+const lying = new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(4)); c.close(); } }), { headers: { 'content-length': '1' } });
+await assert.rejects(readBoundedResponseBody(lying, 3), /too large/);
+const claimed = new Response(new ReadableStream({ cancel() { cancelled++; } }), { headers: { 'content-length': '1000' } });
+await assert.rejects(readBoundedResponseBody(claimed, 3), /too large/);
+assert.equal(cancelled, 3);
+const buffered=new Response(new ReadableStream({start(c){for(let i=0;i<10000;i++)c.enqueue(new Uint8Array(1));c.close();}}));
+await assert.rejects(readBoundedResponseBody(buffered,10000,{timeoutMs:.1}),{name:'TimeoutError'},'ready microtasks must not evade the total deadline');
+console.log('Binary body bounds, total deadline, cancellation and complete packets passed.');

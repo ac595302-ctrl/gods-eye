@@ -1,0 +1,105 @@
+/* Bluesky in External Apps (owner, 20 Dec 2026: the approved drawing f2): a profile on a picture, tabs, the write box and
+   posts. Posts, tabs and panels come from Global Feed › Social (social.css); only what this page adds is here. */
+.bluesky-host { container: social / inline-size; position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
+.bluesky-page { width: 100%; gap: 0; }
+.bluesky-page.is-docked { padding-right: 14px; }
+.bluesky-page > .social-dock { margin: 14px 0; }
+.bluesky-scroll { position: relative; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.bluesky-column { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 14px; width: min(100%, 1240px); margin: 0 auto; padding: 0 18px 30px; }
+.bluesky-head { position: relative; display: flex; align-items: flex-end; min-height: 190px; margin: 0 -18px; padding: 0 26px 4px; }
+.bluesky-head-art { position: absolute; inset: 0 0 14px; width: 100%; height: calc(100% - 14px); object-fit: cover; object-position: 50% 45%; opacity: 0.9; user-select: none; -webkit-mask: linear-gradient(180deg, transparent, #000 26%, #000 38%, transparent) intersect, linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(180deg, transparent, #000 26%, #000 38%, transparent) intersect, linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+html.theme-dark .bluesky-head-art:not([data-own]) { filter: grayscale(1) contrast(1.04); }
+.bluesky-me { position: relative; display: flex; flex: 1; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; min-width: 0; }
+.bluesky-me > .social-avatar { border: 4px solid var(--ge-page, #050c19); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4); }
+.bluesky-mark { display: grid; place-items: center; flex: none; width: 88px; height: 88px; border: 1px solid rgba(173, 208, 255, 0.2); border-radius: 26px; background: linear-gradient(150deg, #1a3056, #0b1830); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 30px rgba(0, 0, 0, 0.4); }
+.bluesky-mark > .external-provider-glyph { width: 50px; height: 50px; }
+.bluesky-me > div:not(.bluesky-me-end) { flex: 1 1 180px; min-width: 0; padding-bottom: 6px; }
+.bluesky-me h2 { margin: 0; color: var(--ge-ink); font-size: 28px; font-weight: 640; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -0.022em); line-height: 1.1; overflow-wrap: anywhere; }
+.bluesky-me p { margin: 5px 0 0; color: var(--ge-ink-2); font-size: 15px; }
+.bluesky-me-end { display: flex; flex: none; gap: 8px; padding-bottom: 8px; }
+.bluesky-host .ge-tab > small { color: inherit; font-size: inherit; font-variant-numeric: tabular-nums; }
+html body .bluesky-host .bluesky-search-open { width: 38px; height: 38px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 50%; background: var(--ge-sidebar-control); }
+.bluesky-host .social-views { align-items: center; }
+.bluesky-host .social-views-end { align-items: center; align-self: center; }
+.bluesky-balance { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.bluesky-list > * + * { margin-top: 12px; }
+.bluesky-card { display: grid; gap: 8px; }
+.bluesky-row + .bluesky-row { border-top: 1px solid var(--ge-hair); }
+.social-post.is-row { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; padding: 17px 20px 16px; transition: background 160ms ease; }
+.bluesky-row > .social-post[data-post-id]:hover { background: rgba(255, 255, 255, 0.028); }
+.bluesky-rows { overflow: hidden; }
+.bluesky-rows .bluesky-row:first-child > .social-post.is-open { border-radius: 21px 21px 0 0; }
+.social-post.is-row .social-by { flex-wrap: wrap; gap: 2px 9px; align-items: baseline; }
+.social-post.is-row .social-by > strong { font-size: 16px; }
+.social-post.is-row .social-by > time { margin-left: 0; font-size: 13.5px; }
+.social-post.is-row .social-by > .social-lean { margin-left: auto; }
+.social-post.is-row .social-post-text { margin-top: 4px; font-size: 16px; }
+.social-post.is-row .social-actions { gap: 6px 24px; margin-top: 13px; font-size: 14px; }
+.social-row-picture { margin-top: 12px; overflow: hidden; border: 1px solid var(--ge-hair); border-radius: 18px; }
+.bluesky-did { color: var(--ge-ink-3); font-size: 13.5px; }
+.social-actions > button[aria-pressed="true"] { color: var(--ge-ink); }
+.bluesky-answer { padding: 0 20px 16px 80px; }
+.bluesky-card > .bluesky-answer { padding: 0; }
+.social-focus-links .bluesky-answer { flex: 1 1 100%; padding: 6px 0 0; }
+
+/* The write box; its menu opens over the posts under it. */
+.bluesky-write { position: relative; z-index: 6; }
+.bluesky-write .ge-composer-row { flex-wrap: wrap; }
+.bluesky-write-menu { position: relative; }
+.bluesky-write-end { display: inline-flex; align-items: center; gap: 4px; }
+.bluesky-write-end > small { padding-right: 6px; color: var(--ge-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.bluesky-write-end > small[data-over] { color: #f5a39c; }
+.bluesky-write-chevron { transition: transform 160ms ease; }
+[aria-expanded="true"] > .bluesky-write-chevron { transform: rotate(90deg); }
+.bluesky-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 70; display: grid; gap: 2px; width: min(290px, 80cqw); padding: 6px; border-radius: 18px; }
+.bluesky-menu .ge-side-item { min-height: 50px; padding: 8px 12px; border-radius: 14px; white-space: normal; text-align: left; }
+.bluesky-menu .ge-side-item > span { display: grid; gap: 2px; }
+.bluesky-menu strong { color: var(--ge-ink); font-size: 14px; font-weight: 600; }
+.bluesky-menu small { color: var(--ge-ink-3); font-size: 12.5px; }
+.bluesky-write-help { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 14px 0; padding: 10px 12px 10px 16px; border-radius: 16px; background: rgba(150, 190, 250, 0.07); }
+.bluesky-write-help p { flex: 1 1 220px; margin: 0; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.45; }
+.bluesky-write-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 2px 20px 0; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.45; }
+.bluesky-write-note[role="alert"], .bluesky-sent[role="alert"] > span { color: #f5a39c; }
+html body .bluesky-write-note > button { min-height: 24px; padding: 0; border: 0; background: none; color: var(--ge-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.bluesky-write-pictures { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 20px 0; padding: 0; list-style: none; }
+.bluesky-write-pictures li { position: relative; width: 150px; overflow: hidden; border: 1px solid var(--ge-hair); border-radius: 14px; background: var(--ge-inset); }
+.bluesky-write-pictures img { display: block; width: 100%; height: 96px; object-fit: cover; }
+html body .bluesky-write .bluesky-write-pictures input { width: 100%; height: 34px; min-height: 0; padding: 0 10px; border: 0; background: transparent; font-size: 13px; }
+html body .bluesky-write-pictures .ge-btn-icon { position: absolute; top: 5px; right: 5px; width: 28px; height: 28px; min-height: 0; border-radius: 50%; background: rgba(6, 12, 22, 0.78); color: #fff; }
+.bluesky-connect { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 16px 18px 16px 20px; }
+.bluesky-connect p { flex: 1 1 280px; margin: 0; color: var(--ge-ink-2); font-size: 14px; line-height: 1.45; }
+.bluesky-connect strong { display: block; margin-bottom: 4px; color: var(--ge-ink-3); font-size: 16px; font-weight: 400; }
+.bluesky-connect > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.bluesky-sent { display: flex; align-items: center; gap: 12px; margin: 0 6px; color: var(--ge-ink); font-size: 14px; }
+.bluesky-sent a { color: var(--ge-accent); font-weight: 600; }
+html body .bluesky-sent .ge-btn-icon { width: 28px; height: 28px; min-height: 0; margin-left: auto; border-color: transparent; background: transparent; box-shadow: none; }
+
+.social-source-panel .bluesky-panel, .social-dock > .bluesky-panel { padding: 16px 18px 22px; }
+.bluesky-panel > p { margin: 0 0 12px; color: var(--ge-ink-2); font-size: 14.5px; line-height: 1.48; }
+.bluesky-panel strong { color: var(--ge-ink); }
+.bluesky-panel > ol { display: grid; gap: 6px; margin: 0 0 16px; padding-left: 20px; color: var(--ge-ink-2); font-size: 14px; line-height: 1.45; list-style: decimal; }
+.bluesky-panel form { display: grid; gap: 10px; }
+.bluesky-panel form .ge-field { min-height: 42px; border-radius: 14px; font-size: 15px; }
+.bluesky-panel form > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.bluesky-panel > small { display: block; margin-top: 14px; color: var(--ge-ink-3); font-size: 13px; line-height: 1.45; }
+.bluesky-panel > .bluesky-account-answer { margin: 14px 0 0; }
+.bluesky-account-answer[data-kind="ok"] { color: #8fe0bd; }
+.bluesky-account-answer[data-kind="error"] { color: #f5a39c; }
+.bluesky-panel .ge-section-head { margin: 20px 4px 10px; }
+.bluesky-panel .ge-row-tile [data-bare], .bluesky-panel .ge-row-tile:has(> [data-bare]) { width: 38px; height: 38px; }
+/* This page has its own search and buttons; the header's empty second row takes no room. */
+.external-tools:has(> .external-search:empty):has(> .external-header-controls:empty) { display: none; }
+
+@container social (max-width: 520px) {
+  .bluesky-column { padding: 0 12px 22px; }
+  .bluesky-head { min-height: 170px; margin: 0 -12px; padding: 0 18px 4px; }
+  .bluesky-me { --avatar-room: 70px; }
+  .bluesky-mark { width: 70px; height: 70px; border-radius: 21px; }
+  .bluesky-me h2 { font-size: 23px; }
+  .bluesky-head-art { opacity: 0.55; }
+  .bluesky-me-end { width: 100%; }
+  .social-post.is-row .social-by > .social-lean { margin-left: 0; }
+  .social-post.is-row { --avatar-room: 38px; grid-template-columns: 38px minmax(0, 1fr); gap: 11px; padding: 15px 14px; }
+  .bluesky-answer { padding: 0 14px 14px; }
+}

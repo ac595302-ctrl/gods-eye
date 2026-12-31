@@ -1,0 +1,327 @@
+{
+  "originCommit": "f49a019",
+  "sha256": "90ad50bf61eaa6587112017caf67c968ca6e88dc7de10ba1f60c00656122090d",
+  "reason": "Retire obsolete App Data Flows construction and route registration; preserve generic packet delivery and current lineage. Runtime/source tests verify absence and provenance filtering.",
+  "reviewedChanges": [
+    {
+      "commits": [
+        "017a18f2",
+        "58c5de6f"
+      ],
+      "previousSha256": "11c36f54d8cfcd2b4a5c4b777deab86cec0269f438cea2bd7bc22977be05f3d1",
+      "change": "Mount the canonical Memory embedding space (sensitive-read and local-mutation guarded) and pass its indexer and redirect resolver to Memory search. Composition otherwise unchanged."
+    },
+    {
+      "commits": [
+        "139939f2"
+      ],
+      "previousSha256": "362f815753933c6dc188500a620af70baa052b37712fd05dd54be6b1cf43fdbd",
+      "change": "Retire Sentinel mission control: remove registerMissionControlRoutes and its shutdown dependency. Gmail sending stays in External Apps; Git proofs in retired-flow-git-proofs.json."
+    },
+    {
+      "commits": [
+        "de9e4a39"
+      ],
+      "previousSha256": "2564bd31a442be99f0e36f5b8e2be021f926557d7a42d98b42737eb5d869c206",
+      "sha256": "a3c18d54ceb88e501829c55ee1b14c1630be749ac994ab5caadcf5367f1ca61f",
+      "change": "Mount explicit free Reader source retention with local mutation auth, existing bounded Reader parsing, current canonical policy recheck and no posted source body.",
+      "tests": [
+        "readerSourceSnapshot",
+        "newsHandoff"
+      ]
+    },
+    {
+      "commits": [
+        "7a7e971b",
+        "this commit"
+      ],
+      "previousSha256": "a3c18d54ceb88e501829c55ee1b14c1630be749ac994ab5caadcf5367f1ca61f",
+      "sha256": "2db9bca4b185ebc4d5d6d50ee28414cdc0560ef164995c4be74e0d5b0f857369",
+      "change": "Mount External Apps → Google Drive backup (drive.file-only connection, local-operator routes with sensitive-read/local-mutation guards, agent tokens refused), count saved changes for the idle rule, pass the Drive authorization to the shared Google routes, and stop the backup scheduler (aborting a running job) on server close.",
+      "tests": [
+        "driveBackup",
+        "driveBackupOAuth",
+        "browserSchedulerInventory",
+        "residualServerCompositionParity",
+        "serverFeatureExtractionParity"
+      ]
+    },
+    {
+      "commits": [
+        "40e11cb5"
+      ],
+      "previousSha256": "2db9bca4b185ebc4d5d6d50ee28414cdc0560ef164995c4be74e0d5b0f857369",
+      "sha256": "433244570b88a89b73e5d37d91f66fabc9782df8d89c3b056e90732e7fa4e6b0",
+      "change": "Mount the configurable Unified Memory adapter: settings store, an ingest guard before canonical ingest (POST /api/world-memory/ingest-v2), and the adapter routes with read and mutation guards. Reviewed 22 Nov (Claude).",
+      "tests": [
+        "memoryAdapterConfiguration"
+      ]
+    },
+    {
+      "commits": [
+        "93d75a2b"
+      ],
+      "previousSha256": "433244570b88a89b73e5d37d91f66fabc9782df8d89c3b056e90732e7fa4e6b0",
+      "sha256": "b2c7ea95bad1ca956d9b4016513e5e4703a66ad4f0602fc09f6579ca7b29ddd6",
+      "change": "Register the Stock Desk instrument -> issuer -> reporting route with the sensitive-read guard. Reviewed 22 Nov (Claude).",
+      "tests": [
+        "stockWorkspaceMemory"
+      ]
+    },
+    {
+      "commits": [
+        "c6c51c53"
+      ],
+      "previousSha256": "b2c7ea95bad1ca956d9b4016513e5e4703a66ad4f0602fc09f6579ca7b29ddd6",
+      "sha256": "9a584d507d253e18dbc544664767a34f79a508b823728449e365b3d8c6f76520",
+      "change": "Pass the optional English reranker to Memory search (memorySearch.rerank). Off unless the operator turns it on. Reviewed 22 Nov (Claude).",
+      "tests": [
+        "crossEncoderReranker",
+        "unifiedMemorySearch"
+      ]
+    },
+    {
+      "commits": [
+        "44748564"
+      ],
+      "previousSha256": "9a584d507d253e18dbc544664767a34f79a508b823728449e365b3d8c6f76520",
+      "sha256": "54d8806687926b2bd3efa8e69797f70a4950953e730f7a85a40634c69ebf1460",
+      "change": "Mount Global Feed videos (video plan batches 1-2): curated public channel feeds behind the sensitive-read guard, bounded fetches, retained in Unified Memory through the global-feed-video producers. Recorded late (24 Nov, Claude): the batch did not update this record.",
+      "tests": [
+        "globalFeedVideo",
+        "global-feed-watch (browser)"
+      ]
+    },
+    {
+      "commits": [
+        "this commit"
+      ],
+      "previousSha256": "54d8806687926b2bd3efa8e69797f70a4950953e730f7a85a40634c69ebf1460",
+      "sha256": "2c10fcec595e2064a30d1fbb24dca40a9c08acf569231a6a17042e66e3883fb4",
+      "change": "Pass the local-mutation guard and getEnv to the video routes for the YouTube Data API key (YOUTUBE_API_KEY, local key store): key check is a guarded POST, comments and status are sensitive reads; the key travels only in Google's API-key header.",
+      "tests": [
+        "globalFeedVideo",
+        "residualServerCompositionParity"
+      ]
+    },
+    {
+      "commits": [
+        "this commit"
+      ],
+      "previousSha256": "2c10fcec595e2064a30d1fbb24dca40a9c08acf569231a6a17042e66e3883fb4",
+      "sha256": "f42116029e7a5b129c0280d792a42b46ccc40420df6f647b60d2c3a354a877cf",
+      "change": "Pass Stock Desk's screen runner to market rules (screen alerts, 24 Nov, Claude): a saved screen re-runs on provider fields at most every 30 minutes, one per pass, at most five; no model run and no exchange quote.",
+      "tests": [
+        "stockDeskScreenRules",
+        "stockDeskMarketRules",
+        "residualServerCompositionParity"
+      ]
+    },
+    {
+      "commits": [
+        "this commit"
+      ],
+      "previousSha256": "f42116029e7a5b129c0280d792a42b46ccc40420df6f647b60d2c3a354a877cf",
+      "sha256": "3e5a3fede814e01e2938e691df383d1c443815a46ad1202e067c1e7b1a304af2",
+      "change": "Mount the foreground request tracker first (24 Nov, Claude): background upkeep (news collection, automatic Memory projection, semantic-index leads, place upkeep) waits while a view's request is in flight and briefly after it, at most 3 s per slice. Measured on a clone of the operator store: server stalls of 8-24 s while views loaded.",
+      "tests": [
+        "foregroundPriority",
+        "newsCollector",
+        "embeddingAutoIndexer",
+        "articlePlaceRetention",
+        "residualServerCompositionParity"
+      ]
+    },
+    {
+      "commits": [
+        "5cffa18c"
+      ],
+      "previousSha256": "3e5a3fede814e01e2938e691df383d1c443815a46ad1202e067c1e7b1a304af2",
+      "sha256": "8f7ff5ea54f98e155c30c85e783761e254bbecefe89cd20a5a1aed3c72bd455c",
+      "change": "Pass the World Map dataset intake (approved files into the app, places and figures into Unified Memory, 27 Nov) to serveApplication as worldDatasetIntake. Composition otherwise unchanged.",
+      "recorded": "2 Dec 2026, Claude: recorded after the fact from the composed bootstrap at each commit"
+    },
+    {
+      "commits": [
+        "8da90fb4"
+      ],
+      "previousSha256": "8f7ff5ea54f98e155c30c85e783761e254bbecefe89cd20a5a1aed3c72bd455c",
+      "sha256": "cc99c2d2735f32534939357869f0aee1d7d949e4ecb10408ee933e858ba758a5",
+      "change": "Give the Sports Desk routes the canonical Memory store (memory: getIntelRuntimeStore, 28 Nov) so scores, teams and athletes keep their records. Composition otherwise unchanged.",
+      "recorded": "2 Dec 2026, Claude: recorded after the fact from the composed bootstrap at each commit"
+    },
+    {
+      "commits": [
+        "38a9f218"
+      ],
+      "previousSha256": "cc99c2d2735f32534939357869f0aee1d7d949e4ecb10408ee933e858ba758a5",
+      "sha256": "1bfe30f7946db41be376ce5ead60b99b5fb5a24405187e96d16ca5ea91a9da53",
+      "change": "Sports Desk Headlines (28 Nov): pass getSportsLeagueMoves, the research service and the sensitive-read and local-mutation guards to the Sports routes. Composition otherwise unchanged.",
+      "recorded": "2 Dec 2026, Claude: recorded after the fact from the composed bootstrap at each commit"
+    },
+    {
+      "commits": [
+        "0e3aeddb"
+      ],
+      "previousSha256": "1bfe30f7946db41be376ce5ead60b99b5fb5a24405187e96d16ca5ea91a9da53",
+      "sha256": "ee59cb58d6cb4c6bee65f7f90ce046bb2b07e3b24c2353b54bcb79267f350645",
+      "change": "Memory source counts read on their own read connection (memorySourceCounts, 30 Nov) instead of 20 paged reads on the writer connection. Composition otherwise unchanged.",
+      "recorded": "2 Dec 2026, Claude: recorded after the fact from the composed bootstrap at each commit"
+    },
+    {
+      "commits": [
+        "f824c594"
+      ],
+      "previousSha256": "ee59cb58d6cb4c6bee65f7f90ce046bb2b07e3b24c2353b54bcb79267f350645",
+      "sha256": "6db7503f9c223a5db1b064f6e398a6cac81203ff7ce8af22c74f037ec65b7dc5",
+      "change": "Pass the saved chats' backup files (chatBackupFiles: saved chats, research tasks and each current Codex chat's thread files) to the Google Drive backup as chatFiles, so a backup keeps them in the same encrypted packs as Memory (3 Dec). Composition otherwise unchanged.",
+      "recorded": "3 Dec 2026, Claude",
+      "tests": [
+        "chatFiles",
+        "storeSnapshot"
+      ]
+    },
+    {
+      "commits": [
+        "19565188"
+      ],
+      "previousSha256": "6db7503f9c223a5db1b064f6e398a6cac81203ff7ce8af22c74f037ec65b7dc5",
+      "sha256": "7f50f74ebb996971ca2ac932c17eba0f4ff467573fd728cf37c26986c41f88f7",
+      "change": "Register Global Feed's topic routes (the operator's topic buttons, keywords and niches in Global Feed's settings table, opened on first use) and radio routes, and pass the topic store to the news routes (4 Dec). Composition otherwise unchanged.",
+      "recorded": "6 Dec 2026, Claude (self-review)",
+      "tests": [
+        "feedTopics",
+        "radio"
+      ]
+    },
+    {
+      "commits": [
+        "532369b5"
+      ],
+      "previousSha256": "7f50f74ebb996971ca2ac932c17eba0f4ff467573fd728cf37c26986c41f88f7",
+      "sha256": "83cd9a50c705c2d9eb6b341538bafd743da22db5395a1888b36ceed6f5cf867c",
+      "change": "Register World Map picture request routes (map pictures an outside agent asked for, after the operator's approval) and take one more name from the shared runtime (5 Dec). Composition otherwise unchanged.",
+      "recorded": "6 Dec 2026, Claude (self-review)",
+      "tests": [
+        "mapPictureRequests"
+      ]
+    },
+    {
+      "commits": [
+        "eb470860"
+      ],
+      "previousSha256": "83cd9a50c705c2d9eb6b341538bafd743da22db5395a1888b36ceed6f5cf867c",
+      "sha256": "7ddc18669e9b52e46bc4d59f4ab9dc112be71713673f0732b7b71038dd572ce8",
+      "change": "Retire the data packet routes (F-028): they had no caller, and the Memory adapter contracts are the configurable adapter. The packet store module and its data file stay, inert. Composition otherwise unchanged.",
+      "recorded": "7 Dec 2026, Claude (self-review)",
+      "tests": [
+        "dataPacketRoutes",
+        "dataPacketStore",
+        "dataPacketDispatcherPolicy",
+        "dataPacketRoutesRetired"
+      ]
+    },
+    {
+      "commits": [
+        "9f7dde7f"
+      ],
+      "previousSha256": "7ddc18669e9b52e46bc4d59f4ab9dc112be71713673f0732b7b71038dd572ce8",
+      "sha256": "77a9fd5036936693d3114b1e1dcd5f16a6b074cd723a4a94ac98c8e7615dac0c",
+      "change": "Give the radio routes a data-folder place for station logos (logoFolder: radio-logos), so logos are kept between launches on disk instead of in memory. Same bounds; composition otherwise unchanged.",
+      "recorded": "12 Dec 2026, Claude (self-review)",
+      "tests": [
+        "radio",
+        "residualServerCompositionParity"
+      ]
+    },
+    {
+      "commits": [
+        "01f5123e"
+      ],
+      "previousSha256": "77a9fd5036936693d3114b1e1dcd5f16a6b074cd723a4a94ac98c8e7615dac0c",
+      "sha256": "0b0dedc52ecafec73cb24cc734515f1c285b447d106a0889571aaadc64bf9910",
+      "change": "Register the publisher mark routes (each publisher's own icon, read through the safe outside fetch and kept in a data-folder place, publisher-marks). One added registration; composition otherwise unchanged.",
+      "recorded": "18 Dec 2026, Claude (self-review; this check had failed since 15 Dec)",
+      "tests": [
+        "publisherMarks"
+      ]
+    },
+    {
+      "commits": [
+        "5d3c288a"
+      ],
+      "previousSha256": "0b0dedc52ecafec73cb24cc734515f1c285b447d106a0889571aaadc64bf9910",
+      "sha256": "651c24c370d621baf70c4d7effef40c770a6981c21ff03c4e6ca722495303682",
+      "change": "The news routes take one more name from the news service, feedSessionArticles, so Coverage Lens groups stories across everything read in the session. Composition otherwise unchanged.",
+      "recorded": "18 Dec 2026, Claude (self-review; this check had failed since 15 Dec)",
+      "tests": [
+        "coverageStories"
+      ]
+    },
+    {
+      "commits": [
+        "f57bb57e"
+      ],
+      "previousSha256": "651c24c370d621baf70c4d7effef40c770a6981c21ff03c4e6ca722495303682",
+      "sha256": "1768bc3af165040d9e1070b17434bfe9422dafcb64a213307f54796a6a8b0a37",
+      "change": "The video routes take the place store for videos (places: placeMedia) and the radio routes keep station records in Unified Memory (retain: retainRadioStations on the shared runtime store). Same bounds; composition otherwise unchanged.",
+      "recorded": "18 Dec 2026, Claude (self-review; this check had failed since 17 Dec)",
+      "tests": [
+        "mediaPlaces",
+        "residualServerCompositionParity"
+      ]
+    },
+    {
+      "commits": [
+        "13e5d36c9"
+      ],
+      "previousSha256": "1768bc3af165040d9e1070b17434bfe9422dafcb64a213307f54796a6a8b0a37",
+      "sha256": "e860ed2e247c75f05b6e66155ddb45e5d92c4d0e34bf9be233ff676cc02df908",
+      "change": "The Stock Desk runtime takes calendarFile, the place in the data folder where the last good market calendar is kept (one small file, at most five days). Composition otherwise unchanged.",
+      "recorded": "19 Dec 2026, Claude (self-review)",
+      "tests": [
+        "keptCalendar"
+      ]
+    },
+    {
+      "commits": [
+        "af1d0b753",
+        "ebe275039",
+        "d41e01267",
+        "4e8e822f3",
+        "30752e5c9",
+        "bd48cad36"
+      ],
+      "previousSha256": "e860ed2e247c75f05b6e66155ddb45e5d92c4d0e34bf9be233ff676cc02df908",
+      "sha256": "185d1b47486cf8ec06d9c27130a9949d6d457b69d423362ecbc31cbced7f7d7c",
+      "change": "The hub starts with the connector store, the model service and the key writer (startHub). Bluesky takes pictures for a post that the person sends, the model service for drafts and the Memory lookup of shared articles; alert rules take the model service; chart alerts take the Stock Desk's candles; the article place service reads on the Memory reader. Composition otherwise unchanged.",
+      "recorded": "20 Dec 2026, Claude (self-review)",
+      "tests": [
+        "hubApps",
+        "hubMail",
+        "hubAgents",
+        "globalFeedBluesky",
+        "alerts",
+        "residualServerCompositionParity"
+      ]
+    },
+    {
+      "commits": [
+        "c266a823c"
+      ],
+      "previousSha256": "185d1b47486cf8ec06d9c27130a9949d6d457b69d423362ecbc31cbced7f7d7c",
+      "change": "Workflows run in one runner with its store, due times and take-over of old schedules (startFlows); the former workflow runtime and its routes are gone. Report Studio saves back to its original file and shares editing on request. Speech routes answer only the operator at this computer. Alerts take an optional judge. World Map's reads, the news cache, video, radio and sports lists and page caches give their memory back at rest. Composition otherwise unchanged.",
+      "recorded": "22 Dec 2026, Claude (self-review)",
+      "tests": [
+        "flowRunner",
+        "flowOldSchedules",
+        "flowRest",
+        "worldLayerMemory",
+        "pageCaches",
+        "cityCatalogMemory",
+        "alertJudge",
+        "residualServerCompositionParity"
+      ]
+    }
+  ]
+}

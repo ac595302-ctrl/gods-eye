@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { selectSearchConnections } from '../src/features/world-map/ui/searchConnections';
+const base={id:'fixture',label:'A',query:'A',detail:'Synthetic',source:'Unified Memory'};
+const relation={id:'b',label:'B',lat:30,lng:-97,basis:'Place-name match',relationLabel:'associated with',relationStatus:'draft',sourceObjectId:'a',targetObjectId:'b'};
+const unlocated=selectSearchConnections({...base,objectId:'a',relatedLocations:[relation]});
+assert.deepEqual(unlocated.points.map(point=>point.id),['b']);assert.equal(unlocated.edges.length,0,'No made-up root location or one-endpoint edge');
+const located=selectSearchConnections({...base,objectId:'a',placementBasis:'object-metadata',lat:20,lng:10,graphRevision:3,relatedLocations:[relation,relation]});
+assert.equal(located.points.length,2);assert.equal(located.edges.length,1);assert.equal(located.edges[0].label,'associated with · draft');assert.equal(located.points[1].basis,'Place-name match');assert.equal(located.graphRevision,3);
+const mentioned=selectSearchConnections({...base,objectId:'a',placementBasis:'related-location',lat:20,lng:10,relatedLocations:[relation]});assert.equal(mentioned.edges.length,0);
+const invalid=selectSearchConnections({...base,relatedLocations:[{...relation,lat:100},...Array.from({length:60},(_,i)=>({...relation,id:String(i)}))]});assert.equal(invalid.points.length,32);assert.ok(invalid.points.every(point=>point.lat===30));
+console.log('Selected map connection endpoints, coordinate validity, bounded identity dedupe, revision and assertion qualifiers passed.');

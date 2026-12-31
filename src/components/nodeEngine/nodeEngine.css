@@ -1,0 +1,37 @@
+.node-engine{display:grid;gap:8px;min-width:0;font-size:12px}
+.node-engine small{color:var(--ge-ink-3);font-size:11px;line-height:1.4}
+.node-engine>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.node-engine>header>div{display:flex;flex-wrap:wrap;gap:6px}
+.node-engine-stage{position:relative;height:380px;overflow:hidden;border:1px solid var(--ge-control-border,var(--ge-hair));border-radius:12px;background:radial-gradient(ellipse at 50% 60%,#10263a 0%,#081421 72%)}
+.node-engine-canvas{position:absolute;inset:0;cursor:grab}
+.node-engine-canvas:active{cursor:grabbing}
+.node-engine-canvas canvas{display:block}
+.node-engine-axes{text-shadow:0 0 6px #06121e,0 0 2px #06121e;position:absolute;left:12px;bottom:10px;display:grid;gap:2px;margin:0;padding:0;list-style:none;color:var(--ge-ink-2);font-size:11px;pointer-events:none}
+.node-engine-axes li{display:flex;gap:8px}
+.node-engine-axes strong{font-weight:500;color:var(--ge-ink-2)}
+.node-engine-picked{position:absolute;top:10px;right:10px;width:210px;padding:9px 11px;border:1px solid var(--ge-control-border,var(--ge-hair));border-radius:10px;background:var(--ge-popover)}
+.node-engine-picked header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;color:var(--ge-ink)}
+.node-engine-picked button{border:0;background:none;color:var(--ge-ink-2);font-size:15px;line-height:1;cursor:pointer}
+.node-engine-picked dl{display:grid;gap:3px;margin:0}
+.node-engine-picked dl>div{display:flex;justify-content:space-between;gap:8px}
+.node-engine-picked dt{color:var(--ge-ink-3)}
+.node-engine-picked dd{margin:0;color:var(--ge-ink);font-variant-numeric:tabular-nums}
+.node-engine-note{margin:0;padding:12px;color:#d8c48f}
+.node-engine>header>div button{white-space:nowrap}
+.node-engine[data-fill]{height:100%;grid-template-rows:auto minmax(0,1fr) auto}
+.node-engine[data-fill] .node-engine-stage{height:auto;min-height:0}
+.node-engine-groups{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;max-height:calc(100% - 96px);overflow-y:auto;scrollbar-width:none}
+.node-engine-groups::-webkit-scrollbar{display:none}
+.node-engine-groups button{display:inline-flex;align-items:center;gap:7px;padding:3px 8px 3px 5px;border:0;border-radius:7px;background:transparent;color:var(--ge-ink-2);font-size:11px;cursor:pointer;text-shadow:0 0 6px #06121e}
+.node-engine-groups button:hover{background:#a1bcda14;color:var(--ge-ink)}
+.node-engine-groups button[aria-pressed=true]{background:#a1bcda22;color:var(--ge-ink)}
+.node-engine-groups i{width:8px;height:8px;border-radius:50%;flex:none}
+.node-engine-hover{position:absolute;z-index:3;max-width:260px;padding:3px 8px;border-radius:7px;background:var(--ge-popover);color:var(--ge-ink);font-size:11px;pointer-events:none;overflow-wrap:break-word}
+.node-engine-foot b{margin-right:6px;font-weight:600;color:var(--ge-ink-2)}
+.node-engine-foot b[data-basis=template],.node-engine-foot b[data-basis=illustration]{color:#e7c9a4}
+.node-engine-steps{display:flex;align-items:center;gap:10px;flex:1 1 220px;max-width:420px}
+.node-engine-steps input{flex:1;min-width:0;accent-color:#78c8e0}
+.node-engine-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.node-engine-labels span{position:absolute;left:0;top:0;padding:0 4px;color:var(--ge-ink);font-size:11px;line-height:1.3;white-space:nowrap;text-shadow:0 0 4px #06121e,0 0 2px #06121e;opacity:0;transition:opacity .15s}
+
+.node-engine-camera{position:absolute;right:12px;bottom:14px;display:grid;gap:6px;z-index:4}.node-engine-camera button{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:12px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-sidebar-copy);cursor:pointer}.node-engine-camera button:hover{background:var(--ge-sidebar-control-hover)}.node-engine-camera button:disabled{opacity:.35;cursor:default}.node-engine-camera button[aria-pressed=true]{color:var(--ge-sidebar-text);background:var(--ge-sidebar-selection)}

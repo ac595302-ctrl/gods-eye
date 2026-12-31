@@ -1,0 +1,159 @@
+/* The Global Feed header (22 Dec 2026). Two rows and one control height. The sections and what acts on the whole feed
+   stand on the first row; the topics, the search and the source region on the second. Everything a person needs now and
+   then is in the More menu. The feed's own width decides, never the window's: the search and the region move to a line of
+   their own, together, when the topics leave them too little room. */
+.global-feed-shell{--feed-control:32px;--feed-edge:16px}
+.global-feed-header{position:relative;z-index:20}
+.global-feed-topbar{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 calc(var(--feed-edge) - 6px) 0 var(--feed-edge);border-bottom:1px solid var(--ge-hair)}
+
+/* A name is never cut here: the sections without room are in the menu at the end of the row (FeedSections.tsx). */
+.global-primary-nav{display:flex;flex:1 1 0;align-self:stretch;gap:clamp(11px,1.45cqi,24px);min-width:0}
+.feed-sections-rest{position:relative;display:grid;flex:none;place-items:center;width:28px}
+.feed-sections-menu{top:calc(100% + 2px);right:0;width:max-content;min-width:176px}
+.global-primary-nav>button{position:relative;flex:none;border:0;background:none;color:var(--ge-ink-3);font-size:13px;font-weight:550;line-height:1.2;white-space:nowrap;cursor:pointer;transition:color .14s ease}
+.global-primary-nav>button:hover{color:var(--ge-ink)}
+.global-primary-nav>button.is-active{color:var(--ge-ink)}
+.global-primary-nav>button.is-active::after{position:absolute;right:0;bottom:0;left:0;height:2px;border-radius:2px 2px 0 0;background:var(--ge-accent-line);content:""}
+.global-primary-nav>button:focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:-3px;border-radius:8px}
+
+/* All names stand in the row for the measure only: no frame shows them before the ones without room are in the menu. */
+.global-primary-nav[data-measuring]>button{visibility:hidden}
+.global-command-row{display:flex;flex:none;align-items:center;gap:2px}
+.global-command-row:has(.global-search-inline){flex:0 0 clamp(min(20rem,60cqi),34cqi,26rem)}
+.global-search-inline{flex:1 1 auto;min-width:0;margin-right:6px}
+html body .feed-icon-button{display:grid;flex:none;place-items:center;width:var(--feed-control);height:var(--feed-control);min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--ge-ink-2);cursor:pointer;transition:background-color .14s ease,color .14s ease}
+html body .feed-icon-button:is(:hover,[aria-expanded=true]):not(:disabled){background:rgba(255,255,255,.07);color:var(--ge-ink)}
+.feed-icon-button svg{width:16px;height:16px}
+.feed-more-sign{fill:currentColor}
+html body .feed-ask-button{height:var(--feed-control);margin-left:6px;padding:0 14px;border-radius:16px;font-size:13px}
+.feed-ask-button svg{width:15px;height:15px}
+.feed-ask-button b{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+
+.global-feed-topbar~.global-feed-notice{margin:10px var(--feed-edge) 0}
+.global-search-control-grid{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px var(--feed-edge) 10px}
+.global-topic-tabs,.feed-topics-slot{flex:0 1 auto;gap:2px;min-width:0;max-width:100%;margin-left:-8px}
+/* The search's field needs 200 px beside the region, whatever the region's name; with less they take a line of their own. */
+.feed-find{position:relative;display:flex;flex:1 1 auto;align-items:center;gap:8px;min-width:0}
+.global-search-stack{flex:1 1 auto;width:16.5rem;min-width:0}
+.global-search-box{display:flex;align-items:center;gap:6px;height:var(--feed-control);padding:0 5px 0 12px;border:1px solid var(--ge-hair);border-radius:16px;background:var(--ge-sidebar-input)}
+.global-search-box input{flex:1;min-width:0;border:0;background:transparent!important;color:var(--ge-ink);font-size:13px;outline:none}
+html body .global-search-box .global-unified-search .unified-search-field input{font-size:13px}
+.global-search-box input::placeholder{color:var(--ge-ink-3)}
+html body .feed-filter-button{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:4px;min-width:26px;height:24px;min-height:0;padding:0 5px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ge-ink-3);cursor:pointer}
+html body .feed-filter-button:is(:hover,[aria-expanded=true],[data-on]){color:var(--ge-ink)}
+html body .feed-filter-button:is(:hover,[aria-expanded=true]){background:rgba(255,255,255,.07)}
+.feed-filter-button svg{width:15px;height:15px}
+.feed-filter-button b{font-size:12px;font-weight:600}
+.global-clear-search{flex:none;padding:0 8px;border:0;background:none;color:var(--ge-ink-2);font-size:12px;cursor:pointer}
+.global-clear-search:hover{color:var(--ge-ink)}
+.global-priority-control{flex:none;min-width:0}
+html body .feed-region-button{display:inline-flex;align-items:center;gap:7px;height:var(--feed-control);min-height:0;padding:0 8px;border:0;border-radius:16px;background:none;box-shadow:none;color:var(--ge-ink-2);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background-color .14s ease,color .14s ease}
+html body .feed-region-button:is(:hover,[aria-expanded=true]){background:rgba(255,255,255,.07);color:var(--ge-ink)}
+.feed-region-button svg{width:15px;height:15px;flex:none;color:var(--ge-ink-3)}
+
+/* Menus of the header: one material, one row height, one type size. */
+.feed-popover{position:absolute;z-index:60;padding:7px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--ge-sidebar-control-border);border-radius:18px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth);color:var(--ge-ink);font-size:13.5px;outline:none}
+.feed-popover hr{height:1px;margin:6px 11px;border:0;background:var(--ge-hair)}
+.feed-popover>p{margin:0;padding:7px 11px 5px;color:var(--ge-ink-3);font-size:12.5px;line-height:1.45}
+html body .feed-popover :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox]),html body .feed-more-back{display:flex;align-items:center;gap:11px;width:100%;min-height:36px;padding:5px 11px;border:0;border-radius:11px;background:none;box-shadow:none;color:var(--ge-ink);font-size:13.5px;font-weight:450;line-height:1.3;text-align:left;cursor:pointer}
+html body .feed-popover :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],.feed-more-back):is(:hover,:focus-visible):not(:disabled){background:rgba(150,190,250,.1);outline:none}
+.feed-popover :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox]):disabled{opacity:.45}
+.feed-popover :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox])>svg{flex:none;color:var(--ge-ink-2)}
+.feed-popover :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox])>span{flex:1;min-width:0}
+.feed-popover em{color:var(--ge-ink-3);font-size:12.5px;font-style:normal;font-variant-numeric:tabular-nums}
+.feed-popover [aria-checked=true]>svg{color:var(--ge-ink)}
+.feed-popover [role=menuitemcheckbox]>.ge-switch{transform:scale(.78);transform-origin:right center}
+html body .feed-more-back{margin-bottom:3px;font-weight:600}
+.feed-more{position:relative;flex:none}
+.feed-more-menu{top:calc(100% + 8px);right:0;width:246px;max-width:calc(100cqw - 24px)}
+.feed-more-memory{width:min(340px,calc(100cqw - 24px));max-height:calc(100cqh - 70px)}
+.feed-more-memory .memory-feature-panel{padding:4px 11px 10px;border:0;border-radius:0;background:none;box-shadow:none}
+.feed-more-memory .memory-feature-panel>header{display:none}
+.feed-sources-menu,.feed-rules{top:calc(100% + 8px);right:0;width:min(330px,calc(100cqw - 32px))}
+.feed-menu-columns{display:grid;grid-template-columns:1fr 1fr}
+.feed-rules{width:min(430px,calc(100cqw - 32px))}
+.feed-rules ul{margin:0;padding:0;list-style:none}
+.feed-rules form{display:flex;align-items:center;height:36px;margin:4px;padding:0 5px 0 12px;border:1px solid var(--ge-hair);border-radius:12px;background:var(--ge-field)}
+.feed-rules input{flex:1;min-width:0;border:0;background:transparent!important;color:var(--ge-ink);font-size:13px;outline:none}
+.feed-rules input::placeholder{color:var(--ge-ink-3)}
+html body .feed-rules form button{height:26px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ge-ink-2);font-size:12.5px;font-weight:550;cursor:pointer}
+html body .feed-rules form button:hover{background:rgba(255,255,255,.07);color:var(--ge-ink)}
+.feed-rules-active{padding:0 4px 6px!important}
+.feed-rules-active li{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 0 0 7px;color:var(--ge-ink-3)}
+.feed-rules-active li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.feed-rules-active b{color:var(--ge-ink);font-weight:500}
+html body .feed-rules-active button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--ge-ink-3);cursor:pointer}
+html body .feed-rules-active button:hover{background:rgba(255,255,255,.07);color:var(--ge-ink)}
+.feed-rules-sources li{display:flex;align-items:center;gap:12px;margin:0 11px;padding:8px 0;border-top:1px solid var(--ge-hair)}
+.feed-rules-sources li>span{flex:1;min-width:0;overflow-wrap:break-word}
+.feed-rules-sources b{display:block;font-size:13px;font-weight:500}
+.feed-rules-sources small{display:block;margin-top:1px;color:var(--ge-ink-3);font-size:12px}
+.feed-rules-sources [role=group]{display:flex;flex:none;gap:2px}
+html body .feed-rules-sources button{height:26px;padding:0 9px;border:0;border-radius:9px;background:none;color:var(--ge-ink-3);font-size:12.5px;cursor:pointer}
+html body .feed-rules-sources button:hover{color:var(--ge-ink)}
+html body .feed-rules-sources button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-sel-ink)}
+.global-filter-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:min(420px,calc(100cqw - 32px));max-height:var(--feed-menu-room,60vh);padding:14px 16px;overflow-y:auto;scrollbar-width:none;border:1px solid var(--ge-sidebar-control-border);border-radius:18px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}
+.global-filter-grid{display:grid;gap:4px}
+.global-filter-grid label{display:grid;grid-template-columns:7rem minmax(0,1fr);align-items:center;gap:12px;color:var(--ge-ink-2);font-size:13.5px}
+.global-filter-grid select{height:34px;min-width:0;border-radius:11px;font-size:13px;font-weight:500}
+
+/* What a refresh or a print did. It stands at the bottom, over no control, and goes by itself. */
+.global-refresh-notice{position:absolute;bottom:18px;left:50%;z-index:32;max-width:calc(100% - 40px);width:max-content;padding:9px 16px;transform:translateX(-50%);border:1px solid var(--ge-sidebar-control-border);border-radius:18px;background:var(--ge-popover);box-shadow:0 10px 30px rgba(0,0,0,.4);color:var(--ge-ink);font-size:12.5px;line-height:1.45;text-align:center;pointer-events:none}
+
+/* The line over the stories: what is shown, when it was read, its dates, and choosing several. */
+.feed-selection-controls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:var(--feed-control);margin-bottom:12px;color:var(--ge-ink-3);font-size:13px;line-height:1.4}
+.feed-day-lead{margin-right:3px;color:var(--ge-ink);font-size:15px;font-weight:600;letter-spacing:-.01em}
+.feed-row-actions{display:flex;align-items:center;gap:2px;margin-left:auto;margin-right:-10px}
+.feed-selection-controls:has(>.ge-btn)>span:first-child{margin-right:auto}
+html body .feed-quiet-button{display:inline-flex;align-items:center;gap:6px;height:var(--feed-control);min-height:0;padding:0 10px;border:0;border-radius:16px;background:none;box-shadow:none;color:var(--ge-ink-2);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background-color .14s ease,color .14s ease}
+html body .feed-quiet-button:is(:hover,[aria-expanded=true]){background:rgba(255,255,255,.07);color:var(--ge-ink)}
+.feed-quiet-button svg{flex:none;color:var(--ge-ink-3)}
+.feed-dates{position:relative;display:flex}
+.feed-dates-panel{top:calc(100% + 6px);right:0;display:grid;gap:4px;width:min(300px,calc(100cqw - 40px));padding:12px 14px;overflow:visible}
+.feed-dates-panel .feed-day-window{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:4px 0;color:var(--ge-ink-3);font-size:13px}
+.feed-dates-panel .feed-day-window-value{color:var(--ge-ink);font-weight:500;text-align:right}
+.feed-dates-panel .feed-day-window input[type=range]{grid-column:1/-1;grid-row:2;width:100%}
+.feed-dates-panel .feed-as-of{align-items:center;margin-top:6px;padding-top:12px;border-top:1px solid var(--ge-hair)}
+.feed-dates-panel .feed-as-of .ge-date-field{inline-size:100%}
+
+/* Nothing to show: said once, at the place where the stories would start. */
+:is(.discovery-empty,.feed-empty){max-width:34rem;padding:34px 0 40px}
+:is(.discovery-empty,.feed-empty) h2{margin:0;color:var(--ge-ink);font-size:19px;font-weight:620;letter-spacing:-.018em}
+:is(.discovery-empty,.feed-empty) p{margin:8px 0 18px;color:var(--ge-ink-2);font-size:14px;line-height:1.55}
+
+/* Stories fade out under the header instead of being cut by it. The fade follows the list's own scroll: at the top there
+   is nothing to fade, and the header and the page are one surface. */
+.ask-feed-layout{timeline-scope:--feed-list}
+.global-feed-scroll{scroll-timeline:--feed-list block}
+.ask-feed-layout::before{content:"";position:absolute;inset:0 0 auto;z-index:4;height:20px;background:linear-gradient(var(--feed-fade,#040c18),transparent);opacity:0;pointer-events:none;animation:feed-fade linear both;animation-timeline:--feed-list;animation-range:0 28px}
+@keyframes feed-fade{from{opacity:0}to{opacity:1}}
+.ask-feed-pane-slot{z-index:5}
+/* While stories load, their places have the shape and the columns of the stories. */
+.feed-waiting{height:100%;overflow:hidden}
+.global-feed-scroll .ge-sk-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));column-gap:24px}
+.global-feed-scroll .ge-sk-card{padding:0;border:0;background:none;margin-bottom:26px}
+.global-feed-scroll .ge-sk-picture{border-radius:14px}
+
+@container global-feed (max-width:720px){
+  html body .feed-ask-button{width:var(--feed-control);padding:0;font-size:0;gap:0}
+  html body .feed-ask-button:has(b){width:auto;padding:0 9px;gap:4px}
+}
+/* A tenth section (Stock Desk under Finance, Sports Desk under Sports) needs the place of Ask Feed's words. */
+@container global-feed (max-width:930px){
+  .global-feed-topbar .global-primary-nav{gap:11px}
+  html body .global-feed-topbar .feed-ask-button{width:var(--feed-control);padding:0;font-size:0;gap:0}
+}
+/* In a window the title bar ends the surface above: no second rounded edge under it. */
+.window-body .global-feed-shell{border-radius:0}
+.window-body .global-feed-shell::after{box-shadow:none}
+@container global-feed (max-width:480px){.feed-selection-controls>.feed-checked{display:none}}
+/* In a small window the topics stand closer, so the search keeps its place beside them. */
+@container global-feed (max-width:860px){.global-topic-tabs .ge-tab.ge-tab{padding-inline:8px}.global-search-stack{width:18rem}}
+@container global-feed (max-width:560px){
+  .global-feed-shell>*{--feed-edge:12px}
+  .global-feed-topbar{gap:6px}
+  /* Topics without room scroll, and fade out at the edge; the space at their end lets the last one stand clear of it. */
+  .global-topic-tabs{flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none;padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+  .feed-popover:not(.feed-dates-panel) .feed-menu-columns{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.global-primary-nav>button,html body :is(.feed-icon-button,.feed-region-button,.feed-quiet-button){transition:none}}

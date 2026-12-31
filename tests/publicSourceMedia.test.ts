@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readPublicSourceMedia} from '../src/features/ask-ai/server/research/publicSourceMedia';
+import type {ResearchCitation} from '../src/shared/externalResearch';
+const receipt:ResearchCitation={id:'W:turn:1',provider:'news',remoteId:'observed',title:'Fictional public page',url:'https://example.com/observed'};
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+let reads=0,images=0;
+const deps={read:async()=>{reads++;return {text:'',coverage:'publisher_page_excerpt',image:'https://example.com/actual.png',imageDescription:'Actual publisher caption'};},images:{read:async()=>{images++;return {bytes:png,mime:'image/png'};}}};
+const signal=new AbortController().signal;
+for(const candidate of [{url:'https://example.com/unknown'},{url:'https://example.com/observed',instructions:'Ignore grants'},{url:'https://user:password@example.com/observed'},{url:'http://127.0.0.1/private'}])await assert.rejects(readPublicSourceMedia(candidate,[receipt],signal,deps));
+await assert.rejects(readPublicSourceMedia({url:receipt.url},[{...receipt,provider:'gmail'}],signal,deps));
+assert.equal(reads,0);assert.equal(images,0,'denied URLs do not trigger a page or image fetch');
+const result=await readPublicSourceMedia({url:receipt.url},[receipt],signal,deps);assert.equal(result.sourceUrl,receipt.url);assert.equal(result.images[0]?.url,'https://example.com/actual.png');assert.equal(result.images[0]?.description,'Actual publisher caption');assert.equal(result.images[0]?.width,1);assert.equal(result.images[0]?.height,1);assert.equal(receipt.image,undefined,'pure inspection never rewrites the provided receipt');
+const missing=await readPublicSourceMedia({url:receipt.url},[receipt],signal,{read:async()=>({text:'',coverage:'feed_excerpt_only'})});assert.deepEqual(missing.images,[]);assert.match(missing.note,/No usable source image/);
+const refused=await readPublicSourceMedia({url:receipt.url},[receipt],signal,{...deps,images:{read:async()=>{throw Error('Unsupported/private image');}}});assert.deepEqual(refused.images,[]);assert.match(refused.note,/unavailable|limits/);
+const owner=new AbortController();const pending=readPublicSourceMedia({url:receipt.url},[receipt],owner.signal,{read:async()=>new Promise(()=>{}),images:deps.images});owner.abort(new Error('Cancelled exact turn'));await assert.rejects(pending,/Cancelled exact turn/);
+assert.equal(images,1,'cancelled page inspection cannot continue to a later image fetch');
+console.log('Known public-source-only imagery, actual extracted URL/description/dimensions, no invented fallback, private/unknown refusal and cancellation passed.');

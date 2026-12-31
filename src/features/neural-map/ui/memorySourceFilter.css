@@ -1,0 +1,189 @@
+.memory-source-filter {
+  position: absolute;
+  z-index: 45;
+  top: 70px;
+  right: 20px;
+  width: min(540px, calc(100% - 40px));
+  max-height: calc(100% - 95px);
+  overflow: auto;
+  border:1px solid var(--ge-sidebar-control-border);
+  border-radius:16px;
+  background:var(--ge-popover);
+  box-shadow:var(--ge-menu-depth);
+  padding: 18px;
+  color: var(--ge-sidebar-text);
+}
+.memory-source-filter header,
+.memory-source-filter footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.memory-source-filter h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.memory-source-filter p,
+.memory-source-filter small {
+  font-size: 11px;
+  color: var(--ge-sidebar-muted);
+  line-height: 1.5;
+}
+.memory-source-filter header button {
+  padding: 8px;
+}
+.memory-source-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+.memory-source-fields label {
+  font-size: 11px;
+  color: var(--ge-sidebar-copy);
+}
+.memory-source-fields input,
+.memory-source-fields select {
+  /* Flex, not block: a drawn select (base-select) keeps its arrow on the same line as the choice. */
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+  min-width: 0;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 9px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font-size: 12px;
+}
+.memory-source-preview {
+  display: grid;
+  gap: 5px;
+}
+.memory-source-preview strong {
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.memory-source-preview button {
+  display: grid;
+  text-align: left;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.memory-source-preview button:hover,
+.memory-source-preview button[aria-pressed="true"] {
+  background: var(--ge-sidebar-selection);
+}
+.memory-source-filter footer {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ge-sidebar-divider);
+}
+.memory-source-filter footer button {
+  padding: 8px 11px;
+  font-size: 12px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 10px;
+  background: var(--ge-sidebar-control);
+}
+.memory-source-filter footer button:last-child {
+  background: var(--ge-sidebar-selection);
+}
+@media (max-width: 520px) {
+  .memory-source-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.neural-private-evidence { z-index:25; position:absolute; inset:16px 16px auto; max-height:calc(100% - 32px); overflow:auto; padding:20px; border:1px solid var(--ge-sidebar-control-border); border-radius:18px; background:var(--ge-sidebar-surface); color:var(--ge-sidebar-text); }
+.neural-private-evidence header,.neural-private-evidence footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.neural-private-evidence h3 { font-size:17px; font-weight:650; }
+.neural-private-evidence p,.neural-private-evidence small { font-size:12px; color:var(--ge-sidebar-muted); line-height:1.6; margin:8px 0 14px; }
+.neural-private-evidence article { padding:12px 0; border-top:1px solid var(--ge-sidebar-control-border); display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.neural-private-evidence article strong { flex:1 1 250px; font-size:14px; }
+.neural-private-evidence article small { margin:0; }
+.neural-private-evidence button { border:1px solid var(--ge-sidebar-control-border); border-radius:9px; padding:7px 10px; font-size:12px; background:var(--ge-sidebar-control); }
+.neural-private-evidence button:disabled { opacity:.4; }
+.neural-private-evidence footer { margin-top:16px; }
+.neural-record-filter .memory-source-fields{grid-template-columns:1fr}
+.neural-record-filter-actions{display:flex;gap:8px;margin-bottom:10px}
+.neural-record-filter-actions button{font-size:12px;color:var(--ge-sidebar-copy);padding:6px 9px;border-radius:8px;background:var(--ge-sidebar-control)}
+.neural-record-filter-list{max-height:330px;overflow:auto;display:grid;margin:10px 0}
+.neural-record-filter-list label{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;font-size:13px;cursor:pointer}
+.neural-record-filter-list label:hover{background:var(--ge-sidebar-selection)}
+.neural-record-filter-list label span{min-width:0;overflow-wrap:anywhere}
+.neural-record-filter-list small{display:block}
+.neural-record-filter-list input{accent-color:#76bcdc;flex-shrink:0}
+
+.memory-filter-wide{grid-column:1/-1}
+.neural-record-filter-actions{flex-wrap:wrap}
+.memory-source-fields input:focus{outline:none;box-shadow:none}
+
+.neural-compare-panel{width:min(580px,calc(100% - 40px));z-index:80}
+.neural-compare-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 10px}
+.neural-compare-tabs button{padding:7px 9px;font-size:11px;border-radius:8px;color:var(--ge-sidebar-muted)}
+.neural-compare-tabs button[aria-selected=true]{background:var(--ge-sidebar-selection);color:var(--ge-sidebar-text)}
+.neural-compare-search{display:flex;align-items:center;gap:8px;background:var(--ge-sidebar-control);border:1px solid var(--ge-sidebar-control-border);border-radius:10px;padding:10px;color:var(--ge-sidebar-muted)}
+.neural-compare-search input{background:transparent;color:var(--ge-sidebar-text);width:100%;min-width:0;font-size:13px;outline:none;box-shadow:none}
+.neural-compare-selection{display:flex;flex-wrap:wrap;gap:6px;padding-top:12px}
+.neural-compare-selection>div{display:flex;justify-content:space-between;width:100%;font-size:11px;color:var(--ge-sidebar-muted)}
+.neural-compare-selection>span{display:inline-flex;align-items:center;gap:7px;background:var(--ge-sidebar-control);border-radius:8px;padding:6px 8px;max-width:100%;font-size:12px}
+.neural-compare-selection b{overflow-wrap:break-word;font-weight:500}
+.neural-compare-results{max-height:260px;overflow:auto;display:grid;gap:3px;margin-top:8px}
+.neural-compare-results>button{display:flex;align-items:center;gap:10px;text-align:left;padding:9px;border-radius:9px;font-size:12px}
+.neural-compare-results>button:hover,.neural-compare-results>button[aria-pressed=true]{background:var(--ge-sidebar-selection)}
+.neural-compare-results strong,.neural-compare-results small{display:block}.neural-compare-results strong{font-size:12px;font-weight:550}
+.neural-compare-results span{min-width:0;overflow-wrap:anywhere}.neural-compare-results svg{flex-shrink:0}
+.neural-compare-panel button:disabled{opacity:.45;cursor:default}
+
+.memory-source-filter{background:#071421}
+.memory-filter-more{grid-column:1/-1;font-size:12px;color:var(--ge-sidebar-copy)}
+.memory-filter-more summary{cursor:pointer;padding:6px 0}
+.memory-filter-more .memory-source-fields{margin-bottom:0}
+
+/* Fixed decisions and one quiet scrolling body; launcher material and spacing. */
+.memory-source-filter[aria-label="Filter Neural Map"]{display:flex;flex-direction:column;gap:14px;overflow:hidden;top:16px;max-height:calc(100% - 32px);width:min(460px,calc(100% - 32px));padding:20px;right:16px;border-radius:22px;background:linear-gradient(145deg,#112439e8,#071725f5 55%,#04101df8);border:1px solid var(--ge-sidebar-control-border);box-shadow:inset 0 1px #e8f2fe24,0 18px 48px #0004;backdrop-filter:blur(20px);animation:memory-filter-enter 240ms cubic-bezier(.2,.8,.2,1)}
+.memory-source-filter[aria-label="Filter Neural Map"]>header{align-items:flex-start;flex:none}
+.memory-source-filter[aria-label="Filter Neural Map"] h3{margin:0 0 5px;font-size:16px;font-weight:600}
+.memory-source-filter[aria-label="Filter Neural Map"]>header p{margin:0;font-size:12px;max-width:335px}
+.memory-filter-tabs{display:flex;gap:3px;flex:none;border:1px solid var(--ge-hair);border-radius:11px;padding:3px;background:#020c1670}
+.memory-filter-tabs button{flex:1;padding:8px 6px;border-radius:8px;color:var(--ge-sidebar-muted);font-size:11px;white-space:nowrap}
+.memory-filter-tabs button[aria-pressed=true]{background:linear-gradient(140deg,#26405d,#132b42);color:var(--ge-ink);box-shadow:inset 0 1px #d9eafe20}
+.memory-filter-body{overflow:auto;min-height:0;padding-right:2px;scrollbar-width:thin}
+.memory-filter-body [hidden]{display:none!important}
+.memory-app-heading{display:flex;align-items:center;gap:10px;font-size:12px}
+.memory-app-heading strong{margin-right:auto;font-weight:600}
+.memory-app-heading button{font-size:11px;color:var(--ge-ink-2);padding:6px 4px;border-radius:6px}
+.memory-filter-body p{margin:5px 0 10px}
+.memory-app-options{display:grid;gap:2px;margin:8px 0 10px}
+.memory-app-options label{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:12px;cursor:pointer;overflow-wrap:anywhere}
+.memory-app-options label:hover{background:#afc5df09}
+.memory-app-options label:has(input:checked){background:#243f5d40}
+.memory-app-options input{accent-color:#82b6cc;flex:none;width:14px;height:14px}
+.memory-app-options label>span{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1}
+.memory-app-group{display:grid;gap:2px}
+.memory-app-parts-toggle{justify-self:start;margin:-2px 0 2px 34px;padding:2px 6px;border:0;border-radius:6px;background:none;color:var(--ge-ink-3);font:inherit;font-size:11px;cursor:pointer}
+.memory-app-parts-toggle:hover{background:#afc5df09;color:var(--ge-ink-2)}
+.memory-app-parts{display:grid;gap:2px;margin:0 0 4px 24px;padding-left:8px;border-left:1px solid var(--ge-hair)}
+.memory-app-parts label{padding:6px 10px;font-size:11.5px}
+.memory-app-options small{display:block;font-size:11px;text-align:right;color:var(--ge-ink-3);white-space:nowrap}
+.memory-app-search{display:block;font-size:11px;color:var(--ge-sidebar-copy);margin:12px 0}
+.memory-app-search input{display:block;margin-top:5px;width:100%;padding:10px;border:1px solid var(--ge-hair);border-radius:10px;background:#04101c80;color:var(--ge-ink);font-size:12px;outline:none;box-shadow:none}
+.memory-filter-more,.memory-source-preview{border-top:1px solid var(--ge-hair);padding-top:12px;margin-top:12px;font-size:12px}
+.memory-filter-more summary,.memory-source-preview summary{cursor:pointer;color:var(--ge-ink-2);padding:3px 0}
+.memory-source-preview>div{display:grid;gap:3px;padding-top:8px}
+.memory-source-filter[aria-label="Filter Neural Map"]>footer{margin-top:0;flex:none;flex-wrap:wrap;gap:6px;padding-top:14px}
+.memory-source-filter[aria-label="Filter Neural Map"]>footer button{padding:8px 11px;border-radius:10px}
+.memory-source-filter[aria-label="Filter Neural Map"]>footer button:last-child{margin-left:auto;border-color:var(--ge-go-border);color:var(--ge-go-ink);background:var(--ge-go);box-shadow:var(--ge-go-depth)}
+@keyframes memory-filter-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.memory-source-filter[aria-label="Filter Neural Map"]{animation:none}}
+@media(max-width:430px){.memory-filter-tabs button{padding:7px 5px;font-size:11px}.memory-source-filter[aria-label="Filter Neural Map"]{right:8px;width:calc(100% - 16px);padding:14px}}
+.memory-date-presets{display:flex;flex-wrap:wrap;gap:6px}
+.memory-date-presets button{border:1px solid var(--ge-sidebar-control-border);background:rgba(14,28,46,.6);color:var(--ge-ink-2);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
+.memory-date-presets button[aria-pressed=true]{background:rgba(60,110,150,.32);border-color:rgba(127,173,225,.45);color:var(--ge-ink)}
+
+/* The Filter lives inside the map below its toolbar, never over live counts. */
+.neural-graph-viewport>.memory-source-filter[aria-label="Filter Neural Map"]{top:12px;max-height:calc(100% - 24px);}

@@ -1,0 +1,133 @@
+/* Notes & Goals (owner, 18 Dec 2026 repaint). No title row: one top row holds what is open and the actions. The three
+   parts stay: the list column, the editor and the images column. The editor is the lead area, a glass card; the list
+   column has no panel of its own, so its note cards are the only boxes there; the images column is one card, and the
+   whole card takes dropped pictures. Fields keep their look when focused.
+   The page's padding is on the two columns, not on the root, so the root's own width can change it. */
+.notepad-feature{container:notepad/inline-size;color:var(--ge-ink-2);font-size:13px;line-height:1.5}
+.notepad-feature :where(h2,h3,p,pre){margin:0}
+.notepad-feature :is(button,a,summary):focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:2px}
+.notepad-feature :is(input,textarea){font:inherit;outline:none}
+/* No glow on any action: a pressed control is selected, and the one lit action has depth only. */
+html body .notepad-feature .ge-btn[aria-pressed=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+html body .notepad-feature .ge-btn-primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 18px rgba(0,0,0,.3)}
+.notepad-link{padding:0;border:0;background:none;color:var(--ge-accent);font:inherit;text-align:left;cursor:pointer}
+.notepad-link:hover{text-decoration:underline}
+/* List column */
+.notepad-rail{box-sizing:border-box;width:296px;gap:14px;padding:14px 0 0 24px}
+.notepad-rail-top{display:grid;flex:none;grid-template-columns:minmax(0,1fr);gap:12px}
+.notepad-new{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.notepad-search input{height:32px;font-size:12.5px}
+.notepad-filters{display:grid;gap:2px}
+.notepad-filter{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--ge-ink-2);font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background .16s ease,color .16s ease}
+.notepad-filter svg{flex:none;width:15px;height:15px;color:var(--ge-ink-3)}
+.notepad-filter>span:first-of-type{flex:1;min-width:0}
+.notepad-filter .ge-figure{color:var(--ge-ink-3);font-size:11px}
+.notepad-filter:hover{background:rgba(255,255,255,.05);color:var(--ge-ink)}
+.notepad-filter[aria-current=page]{background:rgba(255,255,255,.085);color:var(--ge-ink);font-weight:600}
+.notepad-filter[aria-current=page] :is(svg,.ge-figure){color:var(--ge-ink)}
+/* The list scrolls without a bar; it fades out at its lower edge so more notes below are not missed. */
+.notepad-list{display:grid;flex:1;align-content:start;gap:10px;min-height:0;margin:0 -3px;padding:14px 3px 26px;overflow-y:auto;border-top:1px solid var(--ge-hair);-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent)}
+.notepad-note{display:grid;gap:4px;width:100%;padding:12px 14px;border:1px solid var(--ge-card-border);border-radius:16px;background:var(--ge-sidebar-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px rgba(0,0,0,.2);color:var(--ge-ink-2);font:inherit;text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease}
+.notepad-note:hover{border-color:var(--ge-sidebar-hover-border)}
+.notepad-note[aria-current=true]{border-color:var(--ge-sel-border);background:var(--ge-sidebar-selection);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.2)}
+.notepad-note-title{display:flex;align-items:center;gap:7px;min-width:0}
+.notepad-note-title svg{flex:none;width:13px;height:13px;color:var(--ge-ink-3)}
+.notepad-note strong{min-width:0;color:var(--ge-ink);font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.notepad-note-line{color:var(--ge-ink-3);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.notepad-note[aria-current=true] .notepad-note-line{color:var(--ge-ink-2)}
+.notepad-note-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.notepad-note-tags>span{padding:2px 8px;border:1px solid var(--ge-hair);border-radius:10px;color:var(--ge-ink-3);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.notepad-none{padding:22px 8px;color:var(--ge-ink-3);font-size:12.5px;text-align:center}
+/* Main area */
+.notepad-main{position:relative;gap:14px;padding:14px 24px 24px 18px}
+.notepad-top{display:grid;flex:none;gap:10px}
+/* Menus of the top row open above the cards below it. */
+.notepad-main>.notepad-top{z-index:5}
+.notepad-top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:30px}
+.notepad-state{flex:none;color:var(--ge-ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.notepad-top-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.notepad-notice{padding:8px 14px;border:1px solid var(--ge-hair);border-radius:14px;background:var(--ge-sidebar-control);color:var(--ge-ink);font-size:12.5px;line-height:1.5}
+.notepad-pending{padding:12px 14px;border:1px solid var(--ge-hair);border-radius:16px;background:var(--ge-sidebar-control);color:var(--ge-ink-2);font-size:12.5px}
+.notepad-pending summary{cursor:pointer}
+.notepad-pending textarea{display:block;box-sizing:border-box;width:100%;min-height:84px;max-height:160px;margin-top:10px;padding:10px 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:linear-gradient(145deg,rgba(6,16,32,.8),rgba(2,8,18,.9));color:var(--ge-ink)}
+.notepad-pending>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* The cards keep their depth: the work area does not clip their shadows, and each card scrolls inside itself. */
+.notepad-feature .notepad-work{grid-template-rows:minmax(0,1fr);gap:18px;overflow:visible}
+/* The editor */
+.notepad-editor{min-width:0;padding:22px 26px 18px}
+.notepad-editor-head{display:flex;align-items:center;gap:2px}
+html body .notepad-editor-head .ge-btn{flex:none;width:32px;padding:0}
+.notepad-done{display:grid;flex:none;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:13px;background:none;color:var(--ge-ink-3);cursor:pointer}
+.notepad-done:hover,.notepad-done[data-done]{color:var(--ge-ink)}
+.notepad-done svg{width:20px;height:20px}
+.notepad-feature .notepad-title{flex:1;min-width:0;min-height:34px;max-height:30vh;field-sizing:content;resize:none;overflow-wrap:anywhere;line-height:34px;margin-right:6px;padding:0;color:var(--ge-ink);font-size:23px;font-weight:600;letter-spacing:-.015em}
+.notepad-feature :is(.notepad-title,.notepad-body,.notepad-tags input)::placeholder{color:var(--ge-ink-3);opacity:1}
+.notepad-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;padding-bottom:14px;border-bottom:1px solid var(--ge-hair)}
+/* Note or Goal: two quiet pills in one track. */
+.notepad-kind{display:inline-flex;flex:none;gap:2px;padding:2px;border:1px solid var(--ge-sidebar-control-border);border-radius:15px;background:rgba(2,8,18,.42)}
+.notepad-kind button{height:24px;padding:0 13px;border:0;border-radius:12px;background:none;color:var(--ge-ink-3);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background .16s ease,color .16s ease}
+.notepad-kind button:hover{color:var(--ge-ink)}
+.notepad-kind button[aria-pressed=true]{background:rgba(255,255,255,.11);color:var(--ge-ink)}
+.notepad-tags{display:flex;flex:1;align-items:center;gap:8px;min-width:190px;color:var(--ge-ink-3)}
+.notepad-tags svg{flex:none}
+.notepad-feature .notepad-tags input{flex:1;min-width:0;height:28px;padding:0;color:var(--ge-ink-2);font-size:12.5px}
+.notepad-feature .notepad-body{flex:1;min-height:0;padding:16px 0 0;color:var(--ge-ink);font-size:14.5px;line-height:1.7;resize:none}
+/* Images, and under them what can be done with the note: one card, two parts. It is as tall as its content. */
+.notepad-side{display:flex;flex-direction:column;min-width:0;min-height:0}
+.notepad-side-card{min-height:0;overflow-y:auto;transition:border-color .16s ease}
+.notepad-side-card[data-dragging]{border-color:var(--ge-sel-border)}
+/* In a narrow window the column opens over the editor, so its card is not see-through there. */
+.notepad-side[data-floating]{position:absolute;top:0;right:0;z-index:20;width:min(100%,22.5rem);max-height:100%}
+.notepad-side[data-floating]>.ge-card{background:var(--ge-composer);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.notepad-images-part{padding:14px 16px 16px}
+.notepad-images-part>header{display:flex;align-items:center;gap:8px;min-height:28px}
+.notepad-side h2{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;gap:4px 8px;color:var(--ge-ink);font-size:15px;font-weight:600}
+.notepad-side h2 small{color:var(--ge-ink-3);font-size:12px;font-weight:500}
+.notepad-drop{margin-top:8px;color:var(--ge-ink-3);font-size:12.5px}
+.notepad-images{display:grid;gap:18px;margin-top:12px}
+.notepad-image{display:grid;gap:8px;min-width:0}
+.notepad-image img{display:block;width:100%;max-height:208px;border-radius:12px;object-fit:cover}
+.notepad-picture-wait{margin:0;padding:18px 14px;border-radius:12px;background:var(--ge-sidebar-selection);color:var(--ge-ink-2);font-size:12.5px;line-height:1.5}
+.notepad-image-name{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.notepad-image-name>div{display:grid;gap:1px;min-width:0}
+.notepad-image-name strong{color:var(--ge-ink);font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+.notepad-image-name small{color:var(--ge-ink-3);font-size:11px;overflow-wrap:anywhere}
+.notepad-use{display:grid;gap:12px;padding:14px 16px 16px;border-top:1px solid var(--ge-hair)}
+.notepad-sources{display:grid;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--ge-hair)}
+.notepad-sources h3{color:var(--ge-ink);font-size:13px;font-weight:600}
+.notepad-sources p{margin-top:2px;color:var(--ge-ink-3);font-size:12px}
+.notepad-receives summary{color:var(--ge-ink-2);font-size:12.5px;cursor:pointer}
+.notepad-receives pre{max-height:208px;margin-top:8px;overflow:auto;white-space:pre-wrap;color:var(--ge-ink-3);font-family:inherit;font-size:12px;line-height:1.55}
+/* Related records are one more part of the card under a hairline, not a box of their own (the shared block draws a
+   bordered panel and 10.5 px notes; these rules are local to this feature). */
+@container notepad (max-width:900px){
+ .notepad-rail{width:236px;padding:12px 0 0 14px}
+ .notepad-main{padding:12px 14px 14px}
+ .notepad-editor{padding:18px 18px 14px}
+ .notepad-feature .notepad-title{font-size:22px}
+}
+@container notepad (max-width:620px){.notepad-rail{width:196px}.notepad-new{grid-template-columns:1fr}}
+/* A window near its smallest: two columns do not fit, so the list sits above the editor and the page scrolls. */
+@container notepad (max-width:479px){
+ .notepad-page{flex-direction:column;overflow-y:auto}
+ .notepad-rail{width:100%;padding:12px 14px 0}
+ .notepad-new{grid-template-columns:1fr 1fr}
+ .notepad-filters{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+ .notepad-list{flex:none;max-height:150px}
+ .notepad-main{flex:none}
+ .notepad-feature .notepad-work{flex:none;grid-template-rows:auto;min-height:340px}
+ .notepad-editor{padding:14px 14px 12px}
+ .notepad-feature .notepad-body{flex:1 0 180px}
+}
+@media (prefers-reduced-motion:reduce){.notepad-filter,.notepad-note,.notepad-kind button,.notepad-side-card{transition:none}}
+
+.notepad-saved{margin-inline:auto;max-width:790px;height:100%;padding:clamp(14px,4cqi,36px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.notepad-saved header,.notepad-saved header span{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.notepad-saved header{justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--ge-card-border);margin-bottom:24px}
+.notepad-saved article{user-select:none;-webkit-user-select:none}
+.notepad-saved h2{font-size:clamp(21px,4cqi,30px);line-height:1.2;color:var(--ge-ink);letter-spacing:-.035em}
+.notepad-saved .notepad-saved-date{margin-top:8px}
+.notepad-saved .notepad-saved-body{margin-block:24px;white-space:pre-wrap;font-size:16px;line-height:1.68;color:var(--ge-ink)}
+.notepad-saved figure{margin:16px 0}
+.notepad-saved img{display:block;max-width:100%;max-height:560px;object-fit:contain;border-radius:14px;margin-bottom:8px}
+.notepad-saved footer{padding-top:16px;border-top:1px solid var(--ge-card-border)}

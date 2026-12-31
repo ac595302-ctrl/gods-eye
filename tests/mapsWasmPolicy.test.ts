@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const server = fs.readFileSync('src/server/bootstrap/deploymentHttpRuntime.ts', 'utf8');
+const auth = server.slice(server.indexOf('req.path.startsWith("/auth/")'), server.indexOf('"style-src', server.indexOf('req.path.startsWith("/auth/")')));
+assert.match(auth, /\? `script-src 'self' 'nonce-\$\{cspNonce\}' https:\/\/maps.googleapis.com https:\/\/maps.gstatic.com`/);
+assert.match(auth, /: "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https:\/\/maps.googleapis.com https:\/\/maps.gstatic.com"/);
+assert.doesNotMatch(auth.split(': "script-src')[1] || '', /'unsafe-eval'/);
+const artifact = fs.readFileSync('src/features/ask-ai/server/research/artifactRuntime.ts', 'utf8');
+assert.doesNotMatch(artifact, /wasm-unsafe-eval/);
+assert.match(artifact, /"script-src 'none'"/);
+assert.match(artifact, /"worker-src 'none'"/);
+console.log('Maps WASM permission keeps auth nonce policy, JavaScript eval denial and separate artifact sandboxes.');

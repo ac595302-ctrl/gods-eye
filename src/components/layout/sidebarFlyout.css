@@ -1,0 +1,30 @@
+/* The wrapper draws nothing and takes no room: each panel keeps its own place beside or above the sidebar's foot. */
+.sidebar-flyout{display:contents}
+.sidebar-flyout>*{transform-origin:0 100%;animation:sidebar-flyout-in 210ms cubic-bezier(.22,1,.36,1) both}
+.sidebar-flyout[data-from=below]>*{transform-origin:50% 100%}
+.sidebar-flyout[data-state=closing]>*{animation:sidebar-flyout-out 150ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
+@keyframes sidebar-flyout-in{from{opacity:0;translate:-8px 6px;scale:.985}}
+@keyframes sidebar-flyout-out{to{opacity:0;translate:-6px 4px;scale:.99}}
+.sidebar-flyout[data-from=below][data-state=open]>*{animation-name:sidebar-flyout-up}
+.sidebar-flyout[data-from=below][data-state=closing]>*{animation-name:sidebar-flyout-down}
+@keyframes sidebar-flyout-up{from{opacity:0;translate:0 10px;scale:.98}}
+@keyframes sidebar-flyout-down{to{opacity:0;translate:0 8px;scale:.985}}
+
+/* Floating windows. Position is a transform, so the motion uses the separate scale property. */
+/* Keep the first frame gradual even when the compositor presents every other frame. */
+.window-container{animation:window-in 200ms cubic-bezier(.32,.52,.48,1)}
+/* The closing motion is played by windowMotion.ts, from the window's present look. */
+.window-container[data-closing]{pointer-events:none}
+@keyframes window-in{from{opacity:0;scale:.975}}
+
+/* Privacy: the cover fades over the screen; what is under it stays still and unseen. A window is not blurred: it is not
+   drawn at all, so its words cannot be guessed and many windows cost nothing (owner, 24 Dec 2026). Settings stays. */
+.window-container.window-private{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 180ms ease,visibility 0s linear 180ms!important}
+.privacy-mask,.privacy-ground{opacity:0;visibility:hidden;transition:opacity 180ms ease,visibility 0s linear 180ms}
+.privacy-mask[data-on=true],.privacy-ground[data-on=true]{opacity:1;visibility:visible;transition:opacity 180ms ease}
+.sidebar-action-button svg{transition:transform 220ms cubic-bezier(.22,1,.36,1),opacity 160ms ease}
+.sidebar-action-button:active svg{transform:scale(.9)}
+.sidebar-action-swap{display:grid}
+.sidebar-action-swap>svg{grid-area:1/1}
+.sidebar-action-swap>svg[data-shown=false]{opacity:0;transform:scale(.6)}
+@media(prefers-reduced-motion:reduce){.sidebar-flyout>*,.sidebar-flyout[data-state=closing]>*,.window-container{animation:none}.privacy-mask,.privacy-ground,.sidebar-action-button svg{transition:none}}

@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "60e8b03051379fa48e4ed19418cabfc90521bbb6",
+  "method": "Original provider body with separately fingerprinted shared search-result type excluded; all remaining AST leaf tokens preserved.",
+  "features": [
+    {
+      "id": "search-providers",
+      "path": "src/features/intel-search/server/legacyProviders.ts",
+      "marker": "SEARCH PROVIDERS",
+      "originalDigest": "a5e8a620e72fd9403e07d64b6951e6874048816effb2e43188a5886c2445dfd1",
+      "revision": "Preview 2 removes the bundled teacher register session and requires authorized configuration. See legacySearchRuntimeExtraction.test.ts.",
+      "digest": "3c21c3f6c76e90a459483ce0d90ce6bcadb7c250e6bc80974b45db9c7cf519ca"
+    }
+  ]
+}

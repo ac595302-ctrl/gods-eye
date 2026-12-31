@@ -1,0 +1,23 @@
+/* Provenance chips (24 Nov 2026): a quiet pill in the sidebar's material beside a number; the card is a wide, short
+   strip (five fields side by side) on the opaque panel surface with a thin border, so the chart it describes stays in view. Colour carries quality only in the chip's text: real-time green, stale rose, filed and
+   official cyan. Keyboard focus changes the border, never a glow. */
+.stock-provenance{display:inline-flex;min-width:0;max-width:100%;vertical-align:middle}
+.stock-provenance>.stock-provenance-trigger{font-family:inherit;font-size:11px;font-weight:500;line-height:1.55;letter-spacing:0;text-transform:none;color:var(--ge-ink-3);background:var(--ge-sidebar-control);border:1px solid var(--ge-sidebar-divider);border-radius:999px;padding:3px 9px;cursor:pointer;overflow-wrap:break-word;max-width:100%;font-variant-numeric:tabular-nums}
+.stock-provenance>.stock-provenance-trigger:hover{color:var(--ge-ink);background:var(--ge-sidebar-control-hover)}
+.stock-provenance>.stock-provenance-trigger:focus{outline:none}
+.stock-provenance>.stock-provenance-trigger:focus-visible{border-color:#91b3d999}
+.stock-provenance>.stock-provenance-trigger[aria-expanded=true]{color:var(--ge-ink);background:var(--ge-sidebar-selection)}
+.stock-provenance[data-quality=live]>button{color:#9fd8c0}
+.stock-provenance[data-quality=stale]>button{color:#e6a6ad}
+.stock-provenance[data-quality=filed]>button,.stock-provenance[data-quality=official]>button{color:var(--ge-ink-2)}
+.stock-provenance-card{position:fixed;z-index:2147483000;box-sizing:border-box;padding:12px 14px;border-radius:16px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-popover);box-shadow:var(--ge-menu-depth);color:var(--ge-sidebar-text);font-size:12px;line-height:1.45;text-align:left}
+.stock-provenance-card dl{display:grid;grid-template-columns:1.3fr 1.15fr 1.6fr 1fr 1.2fr;gap:10px 18px;margin:0}
+.stock-provenance-card dl>div{display:grid;align-content:start;gap:3px;min-width:0}
+.stock-provenance-card dt{color:var(--ge-ink-3);font-size:11px}
+.stock-provenance-card dd{margin:0;color:var(--ge-ink);overflow-wrap:anywhere}
+.stock-provenance-card a{color:var(--ge-ink-2);text-decoration:none}
+.stock-provenance-card a:hover{text-decoration:underline}
+.stock-provenance-card p{margin:9px 0 0;padding-top:9px;border-top:1px solid var(--ge-sidebar-divider);color:var(--ge-ink-3)}
+/* A narrow window stacks the strip into two columns. */
+@media (max-width:560px){.stock-provenance-card dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stock-provenance-card:focus{outline:none}

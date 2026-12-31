@@ -1,0 +1,270 @@
+.stock-calendar,
+.stock-macro,
+.stock-alt-context,
+.stock-quiver {
+  padding: 16px;
+  color: var(--ge-sidebar-copy);
+  font-size: 12px;
+  min-width: 0;
+}
+.stock-panel-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.stock-panel-toolbar > small {
+  color: var(--ge-sidebar-muted);
+  font-size: 11px;
+}
+.stock-panel-toolbar > .stock-action:first-of-type {
+  margin-left: auto;
+}
+.stock-panel-toolbar h4 {
+  color: var(--ge-sidebar-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+.stock-panel-toolbar a,
+.stock-panel-note a,
+.stock-macro a {
+  color: var(--ge-sidebar-copy);
+  font-size: 11px;
+}
+.stock-panel-note {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ge-sidebar-muted);
+  margin: 10px 0;
+}
+.stock-calendar-rows {
+  display: grid;
+  margin: 10px 0;
+}
+.stock-calendar-row {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) minmax(130px, 0.8fr) 14px;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 15px 5px;
+  border-bottom: 1px solid var(--ge-sidebar-divider);
+  min-width: 0;
+}
+.stock-calendar-row:hover {
+  background: var(--ge-sidebar-control-hover);
+  border-radius: 9px;
+}
+.stock-calendar-row time {
+  font-size: 11px;
+  color: var(--ge-sidebar-muted);
+}
+.stock-calendar-row > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.stock-calendar-row strong {
+  font-weight: 650;
+  color: var(--ge-sidebar-text);
+}
+.stock-calendar-row > span > span {
+  overflow-wrap: break-word;
+}
+.stock-calendar-row small {
+  color: var(--ge-sidebar-muted);
+  font-size: 11px;
+}
+.stock-calendar-values {
+  text-align: right;
+}
+.stock-calendar footer {
+  padding-top: 10px;
+}
+.stock-macro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.stock-macro-grid article {
+  padding: 16px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 15px;
+  background: var(--ge-sidebar-card);
+  min-width: 0;
+}
+.stock-macro-grid h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ge-sidebar-text);
+}
+.stock-macro-grid header small {
+  color: var(--ge-sidebar-muted);
+  font-size: 11px;
+}
+.stock-macro-value {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 14px 0 5px;
+  flex-wrap: wrap;
+}
+.stock-macro-value strong {
+  font-size: 25px;
+  letter-spacing: -0.8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ge-sidebar-text);
+}
+.stock-macro-value span,
+.stock-macro-date {
+  color: var(--ge-sidebar-muted);
+  font-size: 11px;
+}
+.stock-macro-grid svg {
+  width: 100%;
+  height: 35px;
+  color: var(--ge-sidebar-focus);
+  margin: 9px 0;
+}
+.stock-macro-grid p {
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 7px 0;
+  color: var(--ge-sidebar-muted);
+}
+.stock-alt-context > section + section {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ge-sidebar-divider);
+}
+/* Inside the page's own card the disclosures are one more section, not a card in a card. */
+.stock-alt-context .stock-quiver {
+  padding: 18px 0 0;
+  border-width: 1px 0 0;
+  border-color: var(--ge-sidebar-divider);
+  border-radius: 0;
+  background: none;
+}
+.stock-attention-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 13px 0;
+}
+.stock-attention-grid button, .stock-attention-grid > a {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 12px;
+  background: var(--ge-sidebar-card);
+}
+.stock-attention-grid strong {
+  color: var(--ge-sidebar-text);
+}
+.stock-attention-grid span {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.stock-attention-grid small {
+  font-size: 11px;
+  color: var(--ge-sidebar-muted);
+  line-height: 1.5;
+}
+.stock-alt-article {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ge-sidebar-divider);
+  line-height: 1.6;
+}
+.stock-quiver {
+  border: 1px solid var(--ge-sidebar-control-border);
+  background: var(--ge-sidebar-card);
+  border-radius: 16px;
+}
+.stock-quiver small {
+  display: block;
+  color: var(--ge-sidebar-muted);
+  font-size: 11px;
+}
+.stock-quiver table {
+  font-size: 11px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.stock-quiver td,
+.stock-quiver th {
+  padding: 10px;
+  border-bottom: 1px solid var(--ge-sidebar-divider);
+  text-align: left;
+}
+.stock-quiver footer {
+  margin-top: 10px;
+}
+.stock-quiver .stock-segmented {
+  display: flex;
+  gap: 3px;
+}
+.stock-quiver button.stock-action,
+.stock-quiver .stock-segmented button {
+  border: 1px solid var(--ge-sidebar-control-border);
+  background: var(--ge-sidebar-control);
+  border-radius: 9px;
+  padding: 7px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+.stock-quiver button[aria-pressed="true"] {
+  background: var(--ge-sidebar-selection);
+  color: var(--ge-sidebar-text);
+}
+.stock-detail-surface {
+  container: stock-detail / inline-size;
+}
+@container stock-detail (max-width:620px) {
+  .stock-calendar-row {
+    grid-template-columns: 80px minmax(0, 1fr) 14px;
+    gap: 9px;
+  }
+  .stock-calendar-values {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+  }
+  .stock-calendar-row > time {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .stock-calendar-row > span:not(.stock-calendar-values) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .stock-calendar-row > svg {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .stock-attention-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stock-macro-grid {
+    grid-template-columns: 1fr;
+  }
+  .stock-calendar footer small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+}
+
+/* A scheduled call opens its room beside the row (24 Nov 2026). */
+.stock-calendar-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.stock-calendar-line > .stock-calendar-row { flex: 1; min-width: 0; }
+.stock-calendar-call { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; font-size: 12px; border-radius: 10px; border: 1px solid var(--ge-sidebar-control-border); background: var(--ge-sidebar-control); color: var(--ge-ink-2); cursor: pointer; }
+.stock-calendar-call:hover { background: var(--ge-sidebar-control-hover); color: var(--ge-ink); }

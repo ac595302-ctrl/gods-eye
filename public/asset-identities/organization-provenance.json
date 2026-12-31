@@ -1,0 +1,50 @@
+{
+  "retrievedAt": "2026-12-28",
+  "use": "Official company site icon and ESPN provider-listed team marks, unmodified, retained for record identification. Trademarks belong to their owners.",
+  "icons": [
+    {
+      "identity": "news actor: article-actor:anthropic",
+      "source": "https://www.anthropic.com/company",
+      "assetUrl": "https://www.anthropic.com/images/icons/apple-touch-icon.png",
+      "file": "anthropic.png",
+      "sha256": "40e3900fcb3ad237af6869dbd40e77efc8eb23549c478125b40e563ac74423cb",
+      "bytes": 2832,
+      "width": 180,
+      "height": 180,
+      "referenceIdentity": "https://www.wikidata.org/wiki/Q116758847"
+    },
+    {
+      "identity": "ESPN hockey/nhl:25",
+      "source": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams?limit=100",
+      "assetUrl": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/ana.png",
+      "file": "nhl-anaheim-ducks.png",
+      "sha256": "3b94f09309431a7fbaee2947bf07b99df9c0aac8d61eaba3634e2078a13c5cdc",
+      "bytes": 93337,
+      "width": 500,
+      "height": 500,
+      "referenceIdentity": "https://www.wikidata.org/wiki/Q192751"
+    },
+    {
+      "identity": "ESPN hockey/nhl:14",
+      "source": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams?limit=100",
+      "assetUrl": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/ott.png",
+      "file": "nhl-ottawa-senators.png",
+      "sha256": "05bddfd77b0f30e13cd4a81708e41cc72cfad5b9d136a11f35eb01016b27c849",
+      "bytes": 94797,
+      "width": 500,
+      "height": 500,
+      "referenceIdentity": "https://www.wikidata.org/wiki/Q203013"
+    },
+    {
+      "identity": "ESPN hockey/nhl:17",
+      "source": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams?limit=100",
+      "assetUrl": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/col.png",
+      "file": "nhl-colorado-avalanche.png",
+      "sha256": "01dcc259d7d40935c487a1db0b464d933ebc120db6808bf3d845a2e902d55059",
+      "bytes": 114803,
+      "width": 500,
+      "height": 500,
+      "referenceIdentity": "https://www.wikidata.org/wiki/Q206297"
+    }
+  ]
+}

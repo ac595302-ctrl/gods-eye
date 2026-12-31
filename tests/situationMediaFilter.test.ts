@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { matchesSituationMedia } from '../src/features/world-map/ui/components/situationMediaFilter';
+import type { GeoMediaItem } from '../src/features/world-map/ui/components/useGeoFeedMedia';
+import type { SituationPlace } from '../src/features/world-map/contracts/situationPlace';
+
+const area = { west: -85, east: -74, south: 19, north: 24 };
+const cuba: SituationPlace = { label: 'Cuba', country: 'Cuba', countryCode: 'CU', kind: 'country', lat: 22, lng: -79, area, range: 1_000_000, aliases: ['República de Cuba'] };
+const watch = { area, place: cuba, words: [] };
+const item = (kind: GeoMediaItem['kind'], title: string, place: GeoMediaItem['place'] = null, extra: Partial<GeoMediaItem> = {}): GeoMediaItem => ({ kind, key: title, title, source: 'Source', place, ...extra });
+const radio = (code: string, place: GeoMediaItem['place']) => item('radio', 'Station', place, { station: { countryCode: code } as GeoMediaItem['station'] });
+assert.equal(matchesSituationMedia(radio('DE', { label: 'Germany', lat: 52, lng: 13, basis: 'station', approximate: false }), watch), false);
+assert.equal(matchesSituationMedia(radio('CU', { label: 'Cuba', lat: 22, lng: -79, basis: 'station-country', approximate: true }), watch), true);
+assert.equal(matchesSituationMedia(item('social', 'Unrelated US post', { label: 'United States', lat: 22, lng: -79, basis: 'publisher-country', approximate: true }), watch), false, 'publisher country is not event geography');
+assert.equal(matchesSituationMedia(item('social', 'Reporting from República de Cuba'), watch), true, 'selected place alias in report text');
+assert.equal(matchesSituationMedia(item('social', 'New article', null, { reportText: ['New article', 'Port activity in Havana', 'Cuba closes the pier'] }), watch), true, 'the post’s own link-card words are evidence');
+assert.equal(matchesSituationMedia(item('social', 'Cuba Times', null, { reportText: ['', 'Weather elsewhere'] }), watch), false, 'publisher labels never stand in for missing social content');
+assert.equal(matchesSituationMedia(item('watch', 'New video', { label: 'Havana', lat: 23, lng: -82, basis: 'words', approximate: false }), watch), true);
+assert.equal(matchesSituationMedia(item('watch', 'New video', { label: 'Havana', lat: 23, lng: -82, basis: 'words', approximate: false }), { ...watch, words: ['election'] }), false);
+assert.equal(matchesSituationMedia(item('watch', 'Cuba election'), { ...watch, words: ['election'] }), true);
+const city = { ...cuba, label: 'Havana', kind: 'city' as const };
+assert.equal(matchesSituationMedia(radio('CU', { label: 'Cuba', lat: 22, lng: -79, basis: 'station-country', approximate: true }), { ...watch, place: city }), false, 'country-level station cannot establish city location');
+console.log('Situation media: source geography distinguished from report and station evidence.');

@@ -1,0 +1,34 @@
+/* Alerts of the desk: one section head, one card of rows, one form. The card, rows, pills, buttons and fields are the
+   shared parts (glass.css, hubParts.css); only the arrangement is here. */
+.market-rules { container: market-rules / inline-size; min-width: 0; color: var(--ge-ink); }
+.market-rules > .ge-section-head { align-items: center; margin-top: 0; }
+.market-rules > .ge-section-head > .ge-btn { margin-left: auto; }
+.market-rules > * + .ge-card { margin-top: 10px; }
+.market-rules > .ge-section-head + .ge-card { margin-top: 0; }
+.market-rules-form { display: grid; gap: 14px; padding: 16px 18px 18px; }
+.market-rules-kinds { flex-wrap: wrap; }
+.market-rules-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.market-rules-field { display: grid; align-content: end; gap: 6px; min-width: 0; }
+.market-rules-field[data-wide] { grid-column: 1 / -1; }
+.market-rules-field > span:first-child { color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.3; }
+.market-rules-field select { width: 100%; min-width: 0; height: 38px; font-size: 13.5px; }
+.market-rules-field .ge-field { min-height: 38px; }
+.market-rules-field input { font-variant-numeric: tabular-nums; }
+.market-rules-forms { display: flex; flex-wrap: wrap; gap: 4px; }
+.market-rules-forms > small { flex-basis: 100%; padding: 4px 2px 0; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.45; }
+.market-rules-explain { margin: 0; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.5; text-wrap: pretty; }
+.market-rules-error { margin: 8px 12px 0; color: #f0b4a8; font-size: 13px; line-height: 1.45; }
+.market-rules-form > .market-rules-error { margin: 0; }
+.market-rules-actions { display: flex; justify-content: flex-end; }
+.market-rules-quiet { margin: 0; padding: 15px 18px; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.5; text-wrap: pretty; }
+.market-rules-notice { display: grid; gap: 8px; padding: 14px 18px; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.5; }
+.market-rules-notice :is(p, ul) { margin: 0; }
+.market-rules-notice ul { padding-left: 18px; }
+.market-rules-notice .ge-btn { justify-self: start; }
+.market-rules-list b { margin-right: 8px; font-weight: 680; }
+.market-rules-list small { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.market-rules-list em { margin-right: 4px; color: var(--ge-ink-2); font-style: normal; font-weight: 560; }
+.market-rules-list em[data-tone="fired"] { color: #8fe0bd; }
+.market-rules-list em[data-tone="error"] { color: #f0b4a8; }
+.market-rules-list [data-tone="paused"] .ge-row-text { opacity: 0.6; }
+.market-rules-list .ge-row-end { gap: 6px; }

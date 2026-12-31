@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {selectWorldSearchSuggestions} from '../src/features/world-map/runtime/selectSearchSuggestions';
+import type {WorldMapSearchSuggestion} from '../src/features/world-map/ui/components/OverlayPanels';
+const bucket=(name:string,count:number,kind:'place'|'record'|'connection'):WorldMapSearchSuggestion[]=>Array.from({length:count},(_,i)=>({id:name+i,label:name+i,query:name,source:name,detail:'Synthetic',kind,...(kind==='place'?{lat:30,lng:i}:kind==='record'?{objectId:name+i}:{})}));
+const input=[bucket('app',9,'record'),bucket('catalog',8,'record'),bucket('connection',12,'connection'),bucket('recall',8,'record'),bucket('geocoder',5,'place')];
+const before=JSON.stringify(input),result=selectWorldSearchSuggestions(input);
+assert.equal(result.suggestions.length,24);assert.equal(result.total,42);assert.equal(result.omitted,18);
+for(const lane of input)assert.ok(result.suggestions.some(item=>item.source===lane[0].source));
+assert.deepEqual(result.suggestions.slice(0,5).map(item=>item.id),input.map(lane=>lane[0].id));
+assert.equal(JSON.stringify(input),before);assert.deepEqual(selectWorldSearchSuggestions(input),result);
+const duplicate={...input[1][0],id:'another alias'};
+assert.equal(selectWorldSearchSuggestions([[input[1][0]],[duplicate]]).total,1);
+const relation={...input[2][0],objectId:'catalog0'};
+assert.equal(selectWorldSearchSuggestions([[input[1][0]],[relation]]).total,2,'Relation identity is not deduplicated against its source endpoint');
+assert.equal(selectWorldSearchSuggestions(input,NaN).suggestions.length,24);
+assert.equal(selectWorldSearchSuggestions([[],[]]).omitted,0);
+console.log('Map search display preserves all source lanes, identity boundaries, bounded results and explicit omission counts.');

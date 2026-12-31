@@ -1,0 +1,4 @@
+interface:
+  display_name: "World Model Method Author"
+  short_description: "Convert external knowledge into reviewable world-model methods."
+  default_prompt: "Turn the supplied external data into a reviewable, provenance-bound World Model Method schema."

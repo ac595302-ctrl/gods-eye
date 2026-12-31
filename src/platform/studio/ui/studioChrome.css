@@ -1,0 +1,954 @@
+/* Shared Report Studio editor chrome (Sheet, Document, Deck, AI Assist).
+   Single source of truth for design tokens from the Sheet editor:
+   navy surfaces with the sidebar's raised button material, 28px tool height, 12.5px base text, restrained cyan
+   selection, zero focus rings on text fields, no glow except a faint lift on the primary action, zero visible
+   scrollbars, zero cut-off text. */
+
+.ge-sheet-host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 6px;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* The sidebar's material (index.css tokens; glass.css .ge-btn), shared by every editor's controls. Control shadows keep
+   blur at 8px or less (studio-style-guard): the lift comes from the gradient, the top light and the border. The host
+   carries them too, for the notices shown above an editor, and so does a dialog: two of them open where no editor is. */
+.ge-sheet-host,
+.ge-sheet-dialog,
+.ge-studio-editor {
+  /* One surface from the menus to the page, as in the reading view (owner, 25 Dec 2026): the menu row and the tool row are
+     one bar with no fill of their own; only the working area under them starts with a line. */
+  --ge-studio-surface: linear-gradient(170deg, #071225, #030a14 42%);
+  --ge-studio-bar: none;
+  --ge-studio-bar-low: none;
+  --ge-studio-line: var(--ge-hair);
+  --ge-studio-popover: var(--ge-popover);
+  /* Lighter than the bars it sits on, with a top light, so a button reads raised (the sidebar card is darker than these
+     bars and would read as a hole). */
+  --ge-studio-control: linear-gradient(145deg, rgba(24, 56, 88, 0.74), rgba(9, 25, 44, 0.88)), radial-gradient(circle at 40% 0%, rgba(187, 233, 255, 0.07), transparent 52%);
+  --ge-studio-control-border: rgba(33, 185, 255, 0.16);
+  --ge-studio-control-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.32);
+  --ge-studio-hover: linear-gradient(145deg, rgba(43, 112, 199, 0.36), rgba(8, 32, 64, 0.62)), radial-gradient(circle at 42% 0%, rgba(187, 233, 255, 0.16), transparent 48%);
+  --ge-studio-hover-border: rgba(156, 226, 255, 0.32);
+  --ge-studio-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 8px rgba(0, 0, 0, 0.34);
+  --ge-studio-on: linear-gradient(145deg, rgba(0, 156, 211, 0.3), rgba(8, 54, 105, 0.38)), radial-gradient(circle at 32% 0%, rgba(204, 239, 255, 0.12), transparent 42%);
+  --ge-studio-on-border: rgba(33, 185, 255, 0.4);
+  --ge-studio-on-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --ge-studio-primary: var(--ge-sidebar-selection, linear-gradient(145deg, rgba(0, 156, 211, 0.58), rgba(8, 54, 105, 0.58)));
+  --ge-studio-primary-border: rgba(33, 185, 255, 0.54);
+  --ge-studio-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.32), 0 0 8px rgba(33, 185, 255, 0.22);
+}
+
+/* The app's shared button and checkbox inside an editor follow the same two limits: shadows of 8px or less, calm fills. */
+html body :is(.ge-sheet-host, .ge-sheet-dialog, .ge-studio-editor) .ge-btn { box-shadow: var(--ge-studio-control-shadow); }
+html body :is(.ge-sheet-host, .ge-sheet-dialog, .ge-studio-editor) .ge-btn:hover:not(:disabled) { box-shadow: var(--ge-studio-hover-shadow); }
+html body :is(.ge-sheet-host, .ge-sheet-dialog, .ge-studio-editor) .ge-btn[aria-pressed="true"] { box-shadow: var(--ge-studio-on-shadow); }
+html body :is(.ge-sheet-host, .ge-sheet-dialog, .ge-studio-editor) .ge-btn-primary:not(:disabled) { box-shadow: var(--ge-studio-primary-shadow); }
+html:not(.theme-dark) :is(.ge-sheet-host, .ge-sheet-dialog, .ge-studio-editor) { --ge-check: #4a80b5; }
+
+.ge-studio-editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  color: var(--ge-sidebar-text);
+  background: var(--ge-studio-surface);
+  border: 1px solid var(--ge-hair);
+  border-radius: 20px;
+  overflow: hidden;
+  outline: none;
+  font-size: 12.5px;
+  container-type: inline-size;
+}
+
+.ge-studio-editor * {
+  scrollbar-width: none;
+}
+
+.ge-studio-editor *::-webkit-scrollbar {
+  display: none;
+}
+
+/* Neutralise the app's launcher glow (.liquid-app-scope button:hover, a layered rule) inside all editors. :where keeps
+   this at one class, so each control's own material below (raised, hover, pressed) still applies. */
+:is(.ge-studio-editor, .ge-sheet-dialog) :where(button, [role="button"], [role="menuitem"]),
+:is(.ge-studio-editor, .ge-sheet-dialog) :where(button, [role="button"], [role="menuitem"]):where(:hover, :focus) {
+  box-shadow: none;
+  transform: none;
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) button:focus-visible {
+  outline: 1.5px solid rgba(141, 188, 242, 0.55);
+  outline-offset: 1px;
+}
+
+/* Text inputs and textareas never show focus rings, glows, outlines or background shifts. */
+:is(.ge-studio-editor, .ge-sheet-dialog) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,
+:is(.ge-studio-editor, .ge-sheet-dialog) textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ---------- menu row ---------- */
+.ge-sheet-menubar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 9px 12px 2px;
+  background: var(--ge-studio-bar);
+}
+
+.ge-sheet-menus {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.ge-sheet-spacer-flex {
+  flex: 1 1 0;
+}
+
+.ge-studio-title {
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  height: 28px;
+  min-width: 72px;
+  max-width: 280px;
+  field-sizing: content;
+  padding: 0 7px;
+  margin-right: 4px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ge-sidebar-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  outline: none;
+  box-shadow: none;
+}
+
+@container (max-width: 680px) {
+  .ge-studio-title {
+    flex: 1 1 100%;
+    max-width: 100%;
+    margin-right: 0;
+  }
+}
+
+.ge-studio-title:hover {
+  border-color: var(--ge-hair);
+}
+
+.ge-studio-title:focus {
+  border-color: transparent;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+.ge-studio-editor .ge-sheet-menu-button {
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-sidebar-copy);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.ge-studio-editor .ge-sheet-menu-button:hover,
+.ge-studio-editor .ge-sheet-menu-button[aria-expanded="true"] {
+  background: var(--ge-studio-hover);
+  border-color: var(--ge-studio-hover-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--ge-ink);
+}
+
+.ge-sheet-menu-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.ge-sheet-save {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--ge-sidebar-muted);
+  font-size: 11.5px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ge-sheet-save[data-phase="failed"] {
+  color: #e0b45c;
+}
+
+.ge-sheet-save[data-phase="saved"] > span::before {
+  content: '✓ ';
+  color: var(--ge-ink-2);
+}
+
+.ge-studio-editor .ge-sheet-save-button,
+.ge-studio-editor .ge-sheet-message button,
+.ge-sheet-host > .ge-sheet-message button,
+.ge-studio-editor .ge-sheet-status button {
+  padding: 4px 11px;
+  border: 1px solid var(--ge-studio-control-border);
+  border-radius: 9px;
+  background: var(--ge-studio-control);
+  box-shadow: var(--ge-studio-control-shadow);
+  color: var(--ge-sidebar-text);
+  font-size: 11.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.ge-studio-editor .ge-sheet-save-button:hover,
+.ge-studio-editor .ge-sheet-message button:hover,
+.ge-sheet-host > .ge-sheet-message button:hover,
+.ge-studio-editor .ge-sheet-status button:hover {
+  background: var(--ge-studio-hover);
+  border-color: var(--ge-studio-hover-border);
+  box-shadow: var(--ge-studio-hover-shadow);
+  color: var(--ge-ink);
+}
+
+.ge-studio-editor .ge-sheet-save-button[aria-pressed="true"] {
+  background: var(--ge-studio-primary);
+  border-color: var(--ge-studio-primary-border);
+  box-shadow: var(--ge-studio-primary-shadow);
+  color: var(--ge-ink);
+}
+
+.ge-studio-retry-link {
+  display: inline;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ge-accent);
+  font-size: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ge-studio-retry-link:hover {
+  background: var(--ge-sidebar-control-hover);
+}
+
+/* ---------- menus and popovers ---------- */
+.ge-sheet-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  min-width: 230px;
+  padding: 5px;
+  background: var(--ge-studio-popover);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  box-shadow: var(--ge-menu-depth);
+}
+
+.ge-sheet-menu.is-right {
+  left: auto;
+  right: 0;
+}
+
+.ge-sheet-menu.is-nested {
+  top: -6px;
+  left: calc(100% + 2px);
+  max-height: none;
+  overflow: visible;
+}
+
+.ge-sheet-context {
+  position: absolute;
+  z-index: 50;
+  width: 0;
+  height: 0;
+}
+
+.ge-sheet-context > .ge-sheet-menu {
+  top: 0;
+  left: 0;
+}
+
+.ge-sheet-context.opens-left .ge-sheet-menu.is-nested {
+  left: auto;
+  right: calc(100% + 2px);
+}
+
+.ge-sheet-context.opens-up .ge-sheet-menu.is-nested {
+  top: auto;
+  bottom: -6px;
+}
+
+.ge-sheet-context-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ge-sheet-menu-subwrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.ge-studio-editor .ge-sheet-menu [role^="menuitem"] {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-sidebar-text);
+  font-size: 12.5px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ge-studio-editor .ge-sheet-menu [role^="menuitem"]:hover,
+.ge-studio-editor .ge-sheet-menu [role^="menuitem"]:focus-visible,
+.ge-studio-editor .ge-sheet-menu [role^="menuitem"][aria-expanded="true"] {
+  outline: none;
+  background: var(--ge-studio-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--ge-ink);
+}
+
+.ge-studio-editor .ge-sheet-menu [role^="menuitem"]:disabled {
+  color: var(--ge-ink-3);
+  background: none;
+}
+
+.ge-sheet-menu-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ge-studio-menu-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 4px;
+  border: 1px solid var(--ge-sidebar-control-border);
+}
+
+.ge-sheet-menu-check {
+  color: var(--ge-accent);
+  font-size: 12px;
+}
+
+.ge-sheet-menu-more {
+  color: var(--ge-sidebar-muted);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.ge-sheet-menu kbd {
+  font: 11px system-ui, sans-serif;
+  color: var(--ge-sidebar-muted);
+  background: none;
+  border: 0;
+  padding-left: 14px;
+}
+
+.ge-sheet-menu-group {
+  padding: 7px 10px 3px 30px;
+  color: var(--ge-sidebar-muted);
+  font-size: 11px;
+}
+
+.ge-sheet-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgba(111, 168, 233, 0.16);
+}
+
+.ge-sheet-menu-hint {
+  display: block;
+  max-width: 290px;
+  margin-top: 2px;
+  color: var(--ge-sidebar-muted);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.ge-sheet-menu-hint.is-needs {
+  color: #d9c08f;
+}
+
+/* ---------- tool row ---------- */
+.ge-sheet-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px 12px 9px;
+  border-bottom: 1px solid var(--ge-studio-line);
+  background: var(--ge-studio-bar-low);
+}
+
+.ge-studio-editor .ge-sheet-tool {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ge-studio-editor .ge-sheet-tool:hover:not(:disabled) {
+  background: var(--ge-studio-hover);
+  border-color: var(--ge-studio-hover-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--ge-ink);
+}
+
+.ge-studio-editor .ge-sheet-tool:disabled {
+  color: var(--ge-ink-3);
+  cursor: default;
+}
+
+.ge-studio-editor .ge-sheet-tool[aria-pressed="true"],
+.ge-studio-editor .ge-sheet-tool[aria-expanded="true"] {
+  background: var(--ge-studio-on);
+  border-color: var(--ge-studio-on-border);
+  box-shadow: var(--ge-studio-on-shadow);
+  color: var(--ge-ink);
+}
+
+.ge-sheet-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: rgba(111, 168, 233, 0.16);
+}
+
+.ge-sheet-tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ge-sheet-tool-group + .ge-sheet-tool-group::before {
+  content: '';
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: rgba(111, 168, 233, 0.16);
+}
+
+.ge-sheet-tool-group.is-right {
+  margin-left: auto;
+}
+
+.ge-sheet-tool-group.is-right::before {
+  display: none;
+}
+
+@container (max-width: 750px) {
+  .ge-sheet-tools {
+    column-gap: 12px;
+  }
+  .ge-sheet-tool-group + .ge-sheet-tool-group::before {
+    display: none;
+  }
+}
+
+.ge-studio-select {
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--ge-studio-control-border);
+  border-radius: 8px;
+  background: var(--ge-studio-control);
+  color: var(--ge-sidebar-text);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+  box-shadow: var(--ge-studio-control-shadow);
+}
+
+.ge-studio-select:hover {
+  border-color: var(--ge-studio-hover-border);
+}
+
+/* ---------- quiet banners ---------- */
+.ge-sheet-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 8px 0;
+  padding: 7px 10px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 8px;
+  background: rgba(111, 168, 233, 0.07);
+  font-size: 12px;
+  color: var(--ge-sidebar-text);
+}
+
+.ge-sheet-message > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.ge-sheet-message > .ge-sheet-message-action {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ge-sheet-host > .ge-sheet-message {
+  margin: 0;
+}
+
+.ge-sheet-message[role="alert"] {
+  border-color: rgba(224, 140, 92, 0.35);
+  background: rgba(224, 140, 92, 0.08);
+}
+
+.ge-studio-editor .ge-sheet-message-link {
+  display: inline;
+  padding: 0 3px;
+  margin-left: 6px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ge-accent);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ge-studio-editor .ge-sheet-message-link:hover {
+  background: var(--ge-sidebar-control-hover);
+}
+
+/* ---------- shared side panel (.ge-sheet-find.ge-sheet-cf) ---------- */
+.ge-sheet-find {
+  position: absolute;
+  right: 14px;
+  z-index: 40;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(440px, calc(100% - 28px));
+  padding: 8px 8px 9px;
+  background: var(--ge-studio-popover, #0a1828);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  box-shadow: var(--ge-menu-depth);
+  color: var(--ge-sidebar-text);
+  font-size: 12px;
+}
+
+/* Find and replace rows: the sheet and the document editor share them. */
+.ge-sheet-find-row { display: flex; align-items: center; gap: 4px; }
+.ge-sheet-find-row.is-replace { gap: 6px; padding-left: 30px; }
+.ge-sheet-find .ge-sheet-find-input {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  appearance: none;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+.ge-sheet-find .ge-sheet-find-input:focus { outline: none; box-shadow: none; border-color: var(--ge-sidebar-control-border); background: var(--ge-sidebar-control); }
+.ge-sheet-find .ge-sheet-find-input::placeholder { color: var(--ge-ink-3); }
+.ge-sheet-find-count { flex: none; padding: 0 4px; color: var(--ge-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ge-sheet-find-row > .ge-studio-field { flex: 1 1 0; }
+.ge-sheet-find-row > .ge-sheet-filter-button { flex: none; }
+/* A docked side panel is drawn over the right edge: find stands beside it. Narrower, find floats above the panel. */
+@container (min-width: 721px) {
+  .ge-doc-editor > .ge-sheet-find[data-beside] { right: 386px; width: min(440px, calc(100% - 400px)); }
+}
+
+.ge-sheet-find.ge-sheet-cf {
+  width: min(372px, calc(100% - 28px));
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Docked side panel variant inside Document/Deck/Sheet flex or overlay layouts: keeps exact cf tokens */
+.ge-sheet-find.ge-sheet-cf.is-docked {
+  position: relative;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  height: 100%;
+  border-radius: 0;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1px solid var(--ge-hair);
+  box-shadow: none;
+  width: min(372px, 100%);
+  flex: 0 0 auto;
+}
+
+@container (max-width: 720px) {
+  .ge-sheet-find.ge-sheet-cf.is-docked {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    width: min(320px, 100%);
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.42);
+  }
+}
+
+.ge-sheet-cf-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 7px 6px 12px;
+  border-bottom: 1px solid var(--ge-hair);
+}
+
+.ge-sheet-cf-head:has(> button:first-child) {
+  padding-left: 6px;
+}
+
+.ge-sheet-cf-head h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ge-ink);
+}
+
+.ge-sheet-cf-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 12px 14px;
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+}
+
+.ge-sheet-cf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--ge-hair);
+}
+
+.ge-sheet-cf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ge-sheet-cf-list > li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--ge-hair);
+  border-radius: 8px;
+  background: rgba(7, 19, 34, 0.6);
+}
+
+.ge-sheet-cf-list > li:hover {
+  border-color: var(--ge-sidebar-hover-border);
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-find-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ge-ink-2);
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-find-icon:hover:not(:disabled) {
+  background: var(--ge-studio-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px var(--ge-studio-hover-border);
+  color: var(--ge-ink);
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-find-icon:disabled {
+  color: var(--ge-ink-3);
+  background: none;
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 11px;
+  border: 1px solid var(--ge-studio-control-border);
+  border-radius: 9px;
+  background: var(--ge-studio-control);
+  box-shadow: var(--ge-studio-control-shadow);
+  color: var(--ge-sidebar-text);
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-filter-button:hover:not(:disabled) {
+  background: var(--ge-studio-hover);
+  border-color: var(--ge-studio-hover-border);
+  box-shadow: var(--ge-studio-hover-shadow);
+  color: var(--ge-ink);
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-filter-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-filter-button.is-primary {
+  background: var(--ge-studio-primary);
+  border-color: var(--ge-studio-primary-border);
+  box-shadow: var(--ge-studio-primary-shadow);
+  color: var(--ge-ink);
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-filter-button.is-primary:hover:not(:disabled) {
+  background: linear-gradient(145deg, rgba(19, 113, 221, 0.66), rgba(12, 66, 122, 0.66)), radial-gradient(circle at 32% 0%, rgba(215, 233, 254, 0.24), transparent 44%);
+  border-color: rgba(123, 183, 252, 0.66);
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-filter-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ge-accent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-filter-link:hover {
+  background: var(--ge-sidebar-control-hover);
+}
+
+:is(.ge-studio-editor, .ge-sheet-dialog) .ge-sheet-filter-link:disabled {
+  color: var(--ge-ink-3);
+  background: none;
+}
+
+.ge-studio-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 5px 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  outline: none;
+  box-shadow: none;
+}
+
+.ge-studio-field:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--ge-sidebar-control-border);
+  background: var(--ge-sidebar-control);
+}
+
+.ge-studio-field::placeholder {
+  color: var(--ge-ink-3);
+}
+
+/* ---------- shared dialogs (.ge-sheet-dialog) ---------- */
+.ge-sheet-dialog-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: 12px;
+  background: rgba(2, 8, 16, 0.55);
+}
+
+.ge-sheet-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: 100%;
+  color: var(--ge-sidebar-text);
+  font-size: 12.5px;
+  background: var(--ge-studio-popover);
+  border: 1px solid var(--ge-sidebar-border);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.ge-sheet-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 12px 10px 16px;
+  border-bottom: 1px solid var(--ge-hair);
+}
+
+.ge-sheet-dialog h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ge-ink);
+}
+
+.ge-sheet-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 16px;
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+}
+
+.ge-sheet-dialog > .ge-sheet-filter-foot {
+  padding: 10px 16px 12px;
+}
+
+.ge-sheet-filter-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ge-hair);
+}
+
+.ge-sheet-dialog-hint {
+  margin: 0;
+  color: var(--ge-ink-3);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+/* ---------- shared footer status bar ---------- */
+.ge-studio-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-top: 1px solid var(--ge-studio-line);
+  background: var(--ge-studio-bar-low);
+  color: var(--ge-sidebar-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- returning-file review rows (Document and Deck): quiet, no red or green blocks ---------- */
+.ge-studio-change {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px solid var(--ge-hair);
+  border-radius: 8px;
+  background: var(--ge-inset);
+  font-size: 12px;
+}
+.ge-studio-change-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ge-ink);
+}
+.ge-studio-change-head input[type="checkbox"] {
+  accent-color: #4fb3dd;
+  margin: 0;
+}
+.ge-studio-change-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 22px;
+  line-height: 1.45;
+}
+.ge-studio-change-line {
+  color: var(--ge-ink-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ge-studio-change-line del {
+  color: var(--ge-ink-3);
+  text-decoration: line-through;
+}
+.ge-studio-change-line ins {
+  color: var(--ge-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(108, 199, 236, 0.65);
+  text-underline-offset: 3px;
+}

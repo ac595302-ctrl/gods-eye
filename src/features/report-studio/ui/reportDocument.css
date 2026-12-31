@@ -1,0 +1,134 @@
+/* A saved report reads like a publication (owner, 25 Dec 2026: the page looked like a form). One left edge (--doc-edge)
+   for the title, the text and the notes; a serif for the title and the headings; the outline and the sources in one
+   sidebar on wide windows, which folds away, and behind Contents on narrow ones. The page is still while it is read: no work runs on scroll. */
+.studio-rich-document{--doc-edge:clamp(22px,5cqw,60px);--doc-serif:ui-serif,"New York",Charter,Georgia,serif;position:relative;height:100%;display:flex;flex-direction:column;overflow:auto;color:var(--ge-ink-2);container-type:inline-size;scroll-padding-top:70px}
+.studio-rich-document>:not(.studio-report-art){position:relative}
+.studio-rich-document>.studio-report-art{position:absolute;inset:0 0 auto;width:100%;height:440px;pointer-events:none;mask-image:linear-gradient(#000 20%,transparent)}
+
+/* Contents: one button that says where the reader is. */
+.studio-rich-document>.studio-document-navigation{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;flex:0 0 auto;padding:12px var(--doc-edge) 0}
+/* Words that scroll under the Contents button fade out before they reach it. */
+.studio-document-navigation:has(>.studio-contents-button)::before{content:"";position:absolute;z-index:-1;inset:0 0 -22px;pointer-events:none;background:linear-gradient(var(--studio-page) 58%,transparent)}
+.studio-document-navigation>button{display:flex;flex:none;align-items:center;gap:8px;height:34px;padding:0 13px;border:1px solid var(--ge-sidebar-control-border);border-radius:17px;font-size:13px;font-weight:600;color:var(--ge-ink);background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}
+.studio-document-navigation>button:hover{background:linear-gradient(var(--ge-sidebar-control-hover),var(--ge-sidebar-control-hover)),var(--ge-popover)}
+.studio-document-navigation>span{display:flex;align-items:baseline;gap:9px;min-width:0;padding:7px 13px;border-radius:17px;font-size:12.5px;color:var(--ge-ink-3);background:var(--ge-popover)}
+.studio-document-navigation>span strong{overflow-wrap:anywhere;font-weight:550;color:var(--ge-ink-2)}
+.studio-contents-drawer{position:absolute;left:var(--doc-edge);top:calc(100% + 6px);width:min(360px,calc(100cqw - 36px));max-height:min(450px,65vh);overflow:auto;padding:8px;border:1px solid var(--ge-sidebar-control-border);border-radius:18px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}
+.studio-contents-drawer:not([data-open]){display:none}
+.studio-contents-drawer>header{display:flex;justify-content:space-between;align-items:center;min-height:30px;padding:0 4px 6px 12px;font-size:12.5px;color:var(--ge-ink-3)}
+.studio-contents-drawer>header strong{font-weight:600}
+.studio-contents-drawer>header strong{flex:1}
+.studio-contents-drawer>header button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:9px;background:none;color:var(--ge-ink-3)}
+.studio-contents-drawer>header button:hover{color:var(--ge-ink);background:rgb(255 255 255/.07)}
+.studio-rich-document :is(.studio-sidebar-show,.studio-sidebar-fold){display:none}
+.studio-contents-drawer>button{display:flex;align-items:baseline;gap:11px;width:100%;padding:9px 12px;border:0;border-radius:11px;background:none;text-align:left;font-size:13.5px;line-height:1.4;color:var(--ge-ink-3)}
+.studio-contents-drawer>button strong{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.studio-contents-drawer>button small{flex:none;min-width:1.1em;font-size:12px;font-variant-numeric:tabular-nums;opacity:.75}
+.studio-contents-drawer>button:hover{color:var(--ge-ink);background:rgb(255 255 255/.045)}
+.studio-contents-drawer>button[aria-current=location]{color:var(--ge-ink);background:rgb(255 255 255/.075)}
+.studio-contents-drawer>button[aria-current=location] strong{font-weight:600}
+
+/* The cover. */
+.studio-report-cover{flex:0 0 auto;padding:clamp(28px,5cqw,58px) var(--doc-edge) 30px}
+.studio-report-cover>div{min-width:0}
+.studio-report-kicker{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;font-size:13.5px;font-weight:600;color:var(--ge-ink-2)}
+.studio-report-kicker b{font-weight:600;color:#e6c78c}
+.studio-report-cover h1{margin:14px 0 20px;max-width:24ch;font-family:var(--doc-serif);font-size:clamp(31px,4.4cqw,54px);font-weight:600;letter-spacing:clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.022em);line-height:1.1;text-wrap:balance;overflow-wrap:anywhere;color:var(--ge-ink)}
+.studio-report-facts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:13.5px;color:var(--ge-ink-3)}
+.studio-report-facts button{display:flex;align-items:center;gap:7px;padding:0;border:0;background:none;color:var(--ge-ink-2);font-size:13.5px;text-decoration:underline;text-decoration-color:var(--ge-hair);text-underline-offset:4px}
+.studio-report-facts button:hover{color:var(--ge-ink);text-decoration-color:currentColor}
+.studio-report-cover figure{margin:26px 0 0;min-width:0}
+.studio-report-cover figure img{display:block;width:100%;aspect-ratio:3/2;max-height:300px;object-fit:cover;border-radius:18px;background:var(--ge-inset)}
+.studio-report-cover figcaption{margin-top:8px;font-size:12px}
+.studio-report-cover figcaption button{padding:0;border:0;background:none;color:var(--ge-ink-3);text-align:left}
+.studio-report-cover figcaption button:hover{color:var(--ge-ink)}
+@container(min-width:760px){.studio-report-cover[data-picture]{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:40px;align-items:center}.studio-report-cover figure{margin:0}}
+
+/* The text. */
+.studio-report-body{flex:1 0 auto}
+.studio-report-reading{display:block;min-width:0;min-height:min-content;padding:0 var(--doc-edge) 26px}
+.studio-report-chapter{padding:22px 0 24px}
+.studio-chapter-heading h2{margin:0 0 14px;max-width:32ch;font-family:var(--doc-serif);font-size:clamp(23px,2.8cqw,31px);font-weight:600;letter-spacing:clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.014em);line-height:1.22;text-wrap:balance;color:var(--ge-ink)}
+.studio-rich-document .research-answer-markdown{font-size:16.5px;line-height:1.72;color:var(--ge-ink-2)}
+.studio-rich-document .research-answer-markdown p{max-width:70ch;margin:0 0 17px}
+.studio-rich-document .research-answer-markdown :is(ul,ol){max-width:70ch}
+.studio-rich-document .research-answer-markdown h4{margin:26px 0 12px;font-size:17.5px;color:var(--ge-ink)}
+.studio-report-chapter:first-child .research-answer-markdown>p:first-of-type{font-size:19.5px;line-height:1.6;color:var(--ge-ink)}
+.studio-rich-document .research-answer-table{margin:24px 0;max-width:100%}
+.studio-rich-document .research-answer-table :is(th,td){padding:13px 16px;font-size:14px}
+.studio-rich-document .research-visual{margin:26px 0;padding:20px 22px;border:1px solid var(--ge-card-border);border-radius:20px;background:var(--ge-sidebar-card);box-shadow:none}
+.studio-rich-document .research-visual header h4{margin:0!important}
+.studio-rich-document .research-visual .research-visual{padding:0;border:0;background:none}
+.studio-rich-document .research-inline-image,.studio-rich-document .research-answer-markdown p:has(.research-inline-image){max-width:100%}
+.studio-rich-document .research-inline-image img{max-height:460px;object-fit:contain}
+.studio-rich-document .research-inline-image-frame{aspect-ratio:auto;height:clamp(180px,40cqw,460px)}
+.research-inline-image-source{display:block;font-size:12px;margin-top:5px}
+.studio-rich-document .research-timeline-sources>button{font-size:12px;line-height:1.6}
+.studio-document-building{font-size:15px;line-height:1.7;color:var(--ge-ink-3)}
+
+/* Notes about the report stand on the same edge as its text, as quiet lines that open. */
+.studio-draft-disclaimer,.studio-import-provenance,.studio-report-preface,.studio-expert-receipts,.studio-document-sources{flex:0 0 auto;margin:0;padding:9px var(--doc-edge);font-size:13px;line-height:1.6;color:var(--ge-ink-3)}
+.studio-draft-disclaimer{color:#e0c793}
+.studio-rich-document>details>summary{width:fit-content;cursor:pointer;color:var(--ge-ink-2)}
+.studio-rich-document>details>summary:hover{color:var(--ge-ink)}
+.studio-rich-document>details>p{max-width:80ch;margin:8px 0;font-size:13px;line-height:1.6;color:var(--ge-ink-3)}
+.studio-expert-receipts>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;padding:8px 0}
+.studio-expert-receipts article{min-width:0;padding:15px 16px;border:1px solid var(--ge-card-border);border-radius:16px;background:var(--ge-sidebar-card)}
+.studio-expert-receipts article header{display:flex;align-items:center;justify-content:space-between;gap:10px}.studio-expert-receipts strong{font-size:12px;font-weight:600}.studio-expert-receipts span{font-size:12px;text-transform:capitalize;color:#91b8c7}.studio-expert-receipts article small{display:block;font-size:12px;color:#96b1c3;line-height:1.6;margin-top:8px}.studio-expert-receipts article p{font-size:12px;line-height:1.6;color:#b5cbd9;margin:9px 0 0}
+.studio-document-sources{padding-bottom:26px}
+.studio-document-sources button{display:flex;gap:12px;align-items:start;text-align:left;width:100%;border:0;border-bottom:1px solid var(--ge-hair);padding:13px 0;background:none}
+.studio-document-sources button>span{flex:none;max-width:140px;overflow-wrap:anywhere;font-size:12px;color:var(--ge-ink-3)}
+.studio-document-sources button strong{display:block;font-size:14px;font-weight:550;color:var(--ge-ink-2)}
+.studio-document-sources button:hover strong{color:var(--ge-ink)}
+.studio-document-sources button small{display:block;margin-top:2px;font-size:12px;color:var(--ge-ink-3)}
+
+/* The sources stand under the outline (owner, 25 Dec 2026): one place for what the report holds and what it stands on. */
+.studio-report-sources{position:relative;margin-top:26px;padding:4px 0;border-radius:12px}
+.studio-report-sources::before{content:"";position:absolute;inset:-13px 12px auto;height:1px;background:var(--ge-hair)}
+.studio-report-sources>header{display:flex;align-items:baseline;gap:8px;padding:0 12px}
+.studio-report-sources>header strong{font-size:12.5px;font-weight:600;color:var(--ge-ink-3)}
+.studio-report-sources>header small{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ge-ink-3);opacity:.75}
+.studio-report-sources>p{margin:4px 0 8px;padding:0 12px;font-size:12px;line-height:1.5;color:var(--ge-ink-3)}
+.studio-report-sources ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.studio-report-sources li>button{display:flex;gap:11px;width:100%;padding:8px 12px;border:0;border-radius:11px;background:none;text-align:left}
+.studio-report-sources li>button:hover{background:rgb(255 255 255/.045)}
+.studio-report-sources li>button>span{flex:none;min-width:1.1em;font-size:12px;line-height:1.55;font-variant-numeric:tabular-nums;color:var(--ge-ink-3);opacity:.75}
+.studio-report-sources li>button>div{min-width:0}
+.studio-report-sources li strong{display:block;overflow-wrap:anywhere;font-size:13px;font-weight:500;line-height:1.42;color:var(--ge-ink-2)}
+.studio-report-sources li>button:hover strong{color:var(--ge-ink)}
+.studio-report-sources li time{white-space:nowrap}
+.studio-report-sources li small{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:2px;font-size:12px;line-height:1.45;color:var(--ge-ink-3)}
+
+/* Wide windows: the sidebar stands beside the text, so nothing has to be opened to move through a report or to check a
+   source. Folded away, the text stands in the middle of the page and one button brings the sidebar back. */
+@container report-studio (min-width:960px){
+  .studio-reading-workspace:not([data-inspecting=true]) .studio-rich-document{container-type:size;scroll-padding-top:12px;--doc-rail:272px;--doc-edge:max(44px,calc((100cqw - var(--doc-rail) - 860px)/2))}
+  .studio-reading-workspace:not([data-inspecting=true]) .studio-document-navigation::before{display:none}
+  .studio-reading-workspace:not([data-inspecting=true]) .studio-document-navigation>:is(.studio-contents-button,span),.studio-reading-workspace:not([data-inspecting=true]) .studio-contents-close{display:none}
+  .studio-reading-workspace:not([data-inspecting=true]) .studio-rich-document[data-sidebar=open]{display:grid;grid-template-columns:var(--doc-rail) minmax(0,1fr);align-content:start}
+  .studio-reading-workspace:not([data-inspecting=true]) .studio-rich-document[data-sidebar=open]>:not(.studio-report-art){grid-column:2}
+  .studio-reading-workspace:not([data-inspecting=true]) .studio-rich-document[data-sidebar=open]>.studio-document-navigation{grid-column:1;grid-row:1/span 40;align-self:start;display:block;padding:calc(clamp(28px,5cqw,58px) - 3px) 0 112px 16px;max-height:calc(100cqh + 104px);overflow-y:auto}
+  .studio-reading-workspace:not([data-inspecting=true]) [data-sidebar=open] .studio-contents-drawer{display:block;position:static;width:auto;max-height:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none;animation:studio-sidebar-in .22s cubic-bezier(.22,.7,.2,1)}
+  .studio-reading-workspace:not([data-inspecting=true]) [data-sidebar=open] .studio-sidebar-fold{display:grid}
+  .studio-reading-workspace:not([data-inspecting=true]) [data-sidebar=open]>.studio-document-sources{display:none}
+  .studio-reading-workspace:not([data-inspecting=true]) .studio-rich-document[data-sidebar=folded]{--doc-rail:0px}
+  .studio-reading-workspace:not([data-inspecting=true]) .studio-rich-document[data-sidebar=folded]>.studio-document-navigation{height:0;padding:0;overflow:visible}
+  .studio-reading-workspace:not([data-inspecting=true]) [data-sidebar=folded] .studio-contents-drawer{display:none}
+  .studio-reading-workspace:not([data-inspecting=true]) [data-sidebar=folded] .studio-sidebar-show{display:flex;position:absolute;top:16px;left:16px}
+  .studio-reading-workspace:not([data-inspecting=true])>.studio-document:has(>[data-sidebar=open])>.studio-reading-followup{translate:calc(-50% + 136px) 0;width:min(560px,calc(100% - 340px))}
+  .studio-reading-followup{transition:translate .22s cubic-bezier(.22,.7,.2,1)}
+}
+@container report-studio (min-width:960px) and (max-width:1190px){.studio-rich-document .studio-sidebar-show{width:36px;padding:0;justify-content:center}.studio-sidebar-show>span{display:none}}
+@keyframes studio-sidebar-in{from{opacity:0;transform:translateX(-14px)}}
+@media (prefers-reduced-motion:reduce){.studio-rich-document .studio-contents-drawer{animation:none!important}.studio-reading-followup{transition:none!important}}
+
+/* As-of note (gap 9, 7 Dec 2026): quiet, bordered, sidebar materials; the later sources are listed, never hidden. */
+.studio-report-asof{display:grid;gap:8px;margin:6px var(--doc-edge) 12px;padding:12px 14px;border:1px solid var(--ge-sidebar-border,#233549);border-radius:12px;background:var(--ge-sidebar-card,#0c1c2a);color:var(--ge-sidebar-text,#d5e0eb);font-size:13px;line-height:1.5}
+.studio-report-asof p{margin:0}
+.studio-report-asof small{display:block;color:var(--ge-sidebar-muted,#91a9bc);font-size:12px;font-weight:600}
+.studio-report-asof ul{display:grid;gap:3px;margin:4px 0 0;padding:0;list-style:none}
+.studio-report-asof li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.studio-report-asof li button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-color:var(--ge-sidebar-control-border,#234355);text-underline-offset:2px;cursor:pointer;overflow-wrap:anywhere}
+.studio-report-asof li span{color:var(--ge-sidebar-muted,#91a9bc);font-size:12px}
+/* The citation check sits under the report at every width. */
+.studio-citation-check{flex:0 0 auto;margin:0;padding:6px var(--doc-edge) 12px;max-width:none}

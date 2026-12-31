@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {settleNewsProjection} from '../src/features/world-map/runtime/settleNewsProjection';
+import type {NewsGeoPoint} from '../src/features/world-map/runtime/geographic-data/newsGeoExtraction';
+const point=(id:string,lat:number,pinned=false):NewsGeoPoint=>({id,title:'Fictional source '+id,summary:'Synthetic projection',source:'Fixture',url:'https://example.test/'+id,timestamp:1,lat,lng:32,locationName:'Supplied fixture',region:'middle-east',priority:'normal',sourceType:'unified-news',geoConfidence:.98,needsAIReview:true,pinned});
+const previous=[point('corrected',39),point('unresolved',35),point('manual',12,true)],resolved=[point('corrected',24),point('fresh',26)],before=JSON.stringify({previous,resolved});
+const next=settleNewsProjection(previous,resolved,120);
+assert.equal(next.find(item=>item.id==='corrected')?.lat,24,'Fresh derivation supersedes a stale heuristic even at equal scores');
+assert.ok(!next.some(item=>item.id==='unresolved'),'A newly unresolved source cannot retain an old automatic coordinate');
+assert.equal(next.find(item=>item.id==='manual')?.lat,12);assert.ok(next.some(item=>item.id==='fresh'));
+assert.deepEqual(settleNewsProjection(previous,[],120).map(item=>item.id),['manual']);
+assert.equal(settleNewsProjection([point('manual',12,true)],[point('manual',26)],120)[0].lat,12,'A fresh automatic location does not erase an explicit pin');
+const flash=settleNewsProjection([point('manual',12,true)],[{...point('manual',26),id:'flash-representative',sourceType:'flash-wire',url:'https://example.test/manual'}],120);assert.equal(flash.length,1,'A changed representative ID does not duplicate the explicit pin');assert.equal(flash[0].lat,12);assert.equal(flash[0].pinned,true);
+assert.ok(settleNewsProjection([point('manual',12,true)],Array.from({length:5},(_,i)=>({...point('recent'+i,26),priority:'breaking' as const,timestamp:20+i})),1).some(item=>item.id==='manual'),'Normal per-region display limits cannot discard a retained explicit pin');
+assert.equal(JSON.stringify({previous,resolved}),before);
+console.log('Completed transient news projections retire stale automatic coordinates while preserving explicit pins and original inputs.');

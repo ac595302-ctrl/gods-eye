@@ -1,0 +1,79 @@
+/* Only the Saved views form hosts this editor. The rest of the dialog keeps its single scroll area. */
+.world-scenes-panel .world-area-editor {
+  grid-area: area;
+  min-width: 0;
+  border-block: 1px solid var(--ge-hair);
+  padding-block: 9px;
+}
+.world-area-editor .world-area-heading {
+  display: flex;
+  gap: 6px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.world-area-editor .world-area-heading button[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.world-area-editor .world-area-heading p { flex: 1 1 210px; min-width: 0; font-variant-numeric: tabular-nums; }
+.world-area-editor .world-area-heading p[data-error], .world-area-editor p[role=alert] { color: var(--ge-ink); }
+.world-area-editor .world-area-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.42fr) minmax(242px,1fr);
+  align-items: start;
+  gap: 14px 18px;
+  padding-block: 12px 3px;
+}
+.world-area-editor :is(.world-area-drawing,.world-area-values) { display: grid; gap: 10px; min-width: 0; }
+.world-area-editor .world-area-fields { display: grid; gap: 8px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.world-area-editor .world-area-fields label input {
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 0;
+  padding-inline: 9px;
+}
+.world-area-editor .world-area-fields input[aria-invalid=true] { border-style: dashed; border-color: var(--ge-ink-2); }
+.world-area-editor .world-area-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.world-area-editor .world-area-tools button { padding-inline: 9px; white-space: normal; }
+.world-area-editor .world-area-figure { margin: 0; min-width: 0; }
+.world-area-editor .world-area-canvas,
+.world-area-editor .world-area-figure > p {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  background: var(--ge-sidebar-input);
+  box-shadow: inset 0 0 0 1px var(--ge-hair);
+  border-radius: 10px;
+}
+.world-area-editor .world-area-figure > p { display: grid; place-content: center; text-align: center; }
+.world-area-editor .world-area-canvas {
+  outline: none;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+.world-area-editor .world-area-canvas > * { pointer-events: none; }
+.world-area-editor .world-area-coast {
+  fill: color-mix(in srgb,var(--ge-sidebar-muted) 32%,transparent);
+  stroke: color-mix(in srgb,var(--ge-sidebar-copy) 60%,transparent);
+  stroke-width: .65px;
+}
+.world-area-editor .world-area-grid { fill: none; stroke: var(--ge-hair); stroke-width: .7px; }
+.world-area-editor .world-area-line { fill: none; stroke: var(--ge-sidebar-muted); stroke-dasharray: 3 4; }
+.world-area-editor .world-area-outline {
+  fill: color-mix(in srgb,var(--ge-accent-text) 21%,transparent);
+  stroke: var(--ge-accent-text);
+  stroke-width: 1.8px;
+}
+.world-area-editor .world-area-figure figcaption {
+  margin-top: 6px;
+  color: var(--ge-sidebar-muted);
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+@container world-scenes (max-width: 560px) {
+  .world-area-editor .world-area-layout { grid-template-columns: minmax(0,1fr); }
+  .world-area-editor .world-area-values .world-area-tools { justify-content: space-between; }
+}
+@container world-scenes (max-width: 250px) {
+  .world-area-editor .world-area-fields { grid-template-columns: minmax(0,1fr); }
+}

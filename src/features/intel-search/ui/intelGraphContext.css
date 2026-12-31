@@ -1,0 +1,65 @@
+/* The mounted workspace keeps its draft, answers, workflow and running turn.
+   Inspect uses this Intel window's own area, including on a detached desktop. */
+.intel-search-foundation:has(> .intel-graph-context[data-expanded=true])
+  > :is(.intel-search-toolbar,.intel-workspace-layout,.intel-workspace-notice,.intel-pending-banner) { display: none; }
+.intel-graph-context {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-height: 38%;
+  min-width: 0;
+  margin: 0 12px 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 20px;
+  color: var(--ge-sidebar-copy);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.intel-graph-context[data-expanded=true] { flex: 1; margin: 12px; max-height: none; min-height: 0; }
+.intel-graph-context :is(header,nav,.intel-graph-tools,.intel-graph-pager) {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.intel-graph-context header > div { flex: 1 1 260px; min-width: 0; }
+.intel-graph-context header > svg { color: var(--ge-sidebar-focus); }
+.intel-graph-context :is(strong,h3,summary) { color: var(--ge-sidebar-text); font-weight: 600; }
+.intel-graph-context :is(button,input) {
+  border-radius: 11px;
+  padding: 6px 10px;
+  color: var(--ge-sidebar-text);
+  background: var(--ge-sidebar-control);
+  border: 1px solid var(--ge-sidebar-control-border);
+  min-height: 34px;
+  min-width: 0;
+}
+.intel-graph-context button { display: inline-flex; align-items: center; gap: 6px; white-space: normal; cursor: pointer; }
+.intel-graph-context button:hover { background: var(--ge-sidebar-control-hover); }
+.intel-graph-context :is(button[aria-pressed=true],button[aria-expanded=false]) {
+  background: var(--ge-sidebar-selection);
+  border-color: var(--ge-sel-border);
+  color: var(--ge-sel-ink);
+}
+.intel-graph-tools { padding: 12px 0; }
+.intel-graph-context input { flex: 1 1 220px; }
+.intel-graph-results { flex: 1 0 130px; overflow: auto; padding: 0 8px 10px 2px; user-select: text; }
+.intel-graph-results summary { cursor: pointer; padding: 6px 0; }
+.intel-graph-results article { border-top: 1px solid var(--ge-sidebar-divider); padding: 12px 0; }
+.intel-graph-results h3 { font-size: 14px; }
+.intel-graph-results p { margin: 4px 0; }
+.intel-graph-results code { font-size: 11px; white-space: normal; }
+@container intel-workspace (max-width: 560px) {
+  .intel-graph-context, .intel-graph-context[data-expanded=true] { margin: 0 8px 8px; padding: 9px; border-radius: 15px; }
+  .intel-graph-context[data-expanded=true] { margin-top: 8px; }
+  .intel-graph-context header > svg { display: none; }
+  .intel-graph-context button { padding: 5px 7px; gap: 4px; }
+  .intel-graph-context nav { gap: 5px; }
+}

@@ -1,0 +1,6 @@
+{
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "originCommit": "ad5ad829e4f25a27eed42d18c1b160e5a3d85341",
+  "after": "    const selections=normalizeMemoryGraphSelections(input.selections);\n    if(selections){\n      const alternatives:string[]=[];\n      for(const selection of selections){\n        const parts:string[]=[],values:unknown[]=[];\n        if(selection.objectId){parts.push('o.id = ?');values.push(selection.objectId);}\n        else if(selection.query?.startsWith('topic:'))pushMemoryTopicQuery(reader,parts,values,selection.query,policy);\n        else pushWordSearch(parts,values,selection.query!.slice(5),['o.normalized_label','lower(o.description)','lower(o.aliases_json)','lower(o.identifiers_json)']);\n        alternatives.push('('+ (parts.join(' AND ')||'0') +')');params.push(...values);\n      }\n      clauses.push('('+alternatives.join(' OR ')+')');\n    }\n    const scopeClauses = [...clauses], scopeParams = [...params];\n",
+  "before": "    const scopeClauses = [...clauses], scopeParams = [...params];\n"
+}

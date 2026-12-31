@@ -1,0 +1,23 @@
+/* The reader knows the list it was opened from (owner, 18 Dec 2026): its place, and the next story at the end. */
+.reader-place{display:flex;align-items:center;gap:4px;color:var(--ge-ink-3);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reader-place>span{min-width:52px;text-align:center}
+html body .reader-place>button{display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:50%}
+.reader-next{margin:44px 0 10px}
+html body .reader-next>button{position:relative;display:flex;align-items:center;gap:18px;width:100%;padding:16px;border-radius:16px;text-align:left;color:var(--ge-ink);cursor:pointer;overflow:hidden}
+/* The pull fills the card from the left as a soft wash: how far, without a bar or a ring. */
+.reader-next>button::before{content:"";position:absolute;inset:0;background:var(--ge-sidebar-selection);transform:scaleX(var(--pull,0));transform-origin:0 50%;transition:transform .14s ease-out;pointer-events:none}
+.reader-next>button>*{position:relative}
+.reader-next>button>svg{flex:none;color:var(--ge-ink-2)}
+.reader-next-photo{flex:none;width:148px;height:98px;border-radius:11px;overflow:hidden;background:var(--ge-inset)}
+.reader-next-photo :is(img,div,span){display:block;width:100%;height:100%;object-fit:cover}
+.reader-next-copy{flex:1;min-width:0;display:grid;gap:6px}
+.reader-next-copy>small{font-size:12px;font-weight:600;color:var(--ge-accent)}
+.reader-next-copy>strong{font-size:17px;font-weight:650;line-height:1.32;overflow-wrap:anywhere}
+.reader-next-copy>span{font-size:12.5px;color:var(--ge-ink-3)}
+.reader-next>p,.reader-next-end{margin:14px 0 0;text-align:center;font-size:12.5px;line-height:1.7;color:var(--ge-ink-3)}
+.reader-next-end{margin:44px 0 10px}
+.reader-next kbd,.reader-next-end kbd{display:inline-block;min-width:24px;margin:0 2px;padding:1px 6px;border:1px solid var(--ge-sidebar-control-border);border-radius:6px;background:var(--ge-sidebar-control);color:var(--ge-ink-2);font:inherit;font-size:12px}
+.reader-next-keys{display:none}
+@container (max-width:820px){.reader-next-scroll{display:none}.reader-next-keys{display:inline}.reader-next-photo{width:112px;height:76px}.reader-next-copy>strong{font-size:15.5px}}
+@container (max-width:460px){html body .reader-next>button{align-items:flex-start;gap:12px}.reader-next-photo{width:84px;height:60px}}
+@media print{.reader-place,.reader-next{display:none}}

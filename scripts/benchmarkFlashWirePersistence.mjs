@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { execFileSync, spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const baseline = '88176993405d7de7d0fb74285c10c06f845ff37d';
+const storePath = 'src/store/useFlashWireStore.ts';
+const entry = `
+  import { performance } from 'node:perf_hooks';
+  const win = new EventTarget();
+  const doc = new EventTarget();
+  const values = new Map();
+  let writes = 0;
+  const storage = {
+    get length() { return values.size; }, key: i => [...values.keys()][i] ?? null,
+    getItem: key => values.get(key) ?? null, removeItem: key => values.delete(key), clear: () => values.clear(),
+    setItem: (key, value) => { values.set(key, value); writes++; },
+  };
+  Object.defineProperty(win, 'localStorage', { value: storage });
+  Object.defineProperty(doc, 'visibilityState', { value: 'visible' });
+  globalThis.window = win;
+  globalThis.document = doc;
+  let clock = 1767225600000;
+  Date.now = () => clock;
+  const { useFlashWireStore } = await import('./src/store/useFlashWireStore.ts');
+  const original = JSON.stringify;
+  let encodes = 0;
+  JSON.stringify = (...args) => {
+    const value = args[0];
+    if (Array.isArray(value?.state?.events)) encodes++;
+    return Reflect.apply(original, JSON, args);
+  };
+  const events = Array.from({ length: 80 }, (_, index) => ({
+    id: 'event-' + index, title: 'Event ' + index, summary: 's'.repeat(1600), source: 'benchmark',
+    sourceType: 'news', url: 'https://example.test/' + index, timestamp: clock - index,
+    metadata: { source: 'benchmark', article: { id: 'article-' + index, title: 'Article ' + index, content: 'c'.repeat(4000), tags: ['one', 'two'] } },
+  }));
+  useFlashWireStore.getState().setEvents(events);
+  win.dispatchEvent(new Event('pagehide'));
+  encodes = 0;
+  writes = 0;
+  const started = performance.now();
+  for (let update = 0; update < 100; update++) {
+    clock++;
+    useFlashWireStore.getState().setFetching(update % 2 === 0);
+    useFlashWireStore.getState().setOpenSecretsStatus({ state: update % 2 === 0 ? 'loading' : 'fresh', checkedAt: clock });
+  }
+  const foregroundMs = performance.now() - started;
+  const foregroundEncodes = encodes;
+  const flushStart = performance.now();
+  win.dispatchEvent(new Event('pagehide'));
+  const flushMs = performance.now() - flushStart;
+  console.log(original({
+    foregroundMs, flushMs, foregroundEncodes, totalEncodes: encodes, writes,
+    durableBytes: Buffer.byteLength(values.get('flash-wire-storage') || '', 'utf8'),
+    snapshot: values.get('flash-wire-storage'),
+  }));
+`;
+
+function historicalStorePlugin(historical) {
+  return {
+    name: 'historical-flash-wire-store',
+    setup(builder) {
+      if (!historical) return;
+      builder.onLoad({ filter: /useFlashWireStore\.ts$/ }, args => ({
+        contents: execFileSync('git', ['show', `${baseline}:${storePath}`], { cwd: root, encoding: 'utf8' }),
+        loader: 'ts', resolveDir: path.dirname(args.path),
+      }));
+    },
+  };
+}
+
+async function bundle(historical) {
+  const result = await build({
+    stdin: { contents: entry, resolveDir: root, sourcefile: 'flash-wire-persistence-benchmark.mjs', loader: 'js' },
+    bundle: true, write: false, platform: 'node', format: 'esm', packages: 'external',
+    plugins: [historicalStorePlugin(historical)],
+  });
+  return result.outputFiles[0].text;
+}
+
+const run = code => {
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+    cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 30_000,
+  });
+  assert.equal(child.status, 0, `${child.error || ''}\n${child.stderr}`);
+  return JSON.parse(child.stdout.trim());
+};
+const beforeCode = await bundle(true);
+const afterCode = await bundle(false);
+const before = [];
+const after = [];
+for (let trial = 0; trial < 5; trial++) {
+  const oldResult = run(beforeCode);
+  const newResult = run(afterCode);
+  assert.equal(newResult.snapshot, oldResult.snapshot, 'historical and current stores must produce identical durable bytes');
+  before.push(oldResult);
+  after.push(newResult);
+}
+const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+const summarize = runs => ({
+  foregroundMs: +median(runs.map(result => result.foregroundMs)).toFixed(2),
+  flushMs: +median(runs.map(result => result.flushMs)).toFixed(2),
+  totalMs: +median(runs.map(result => result.foregroundMs + result.flushMs)).toFixed(2),
+  foregroundEncodes: runs[0].foregroundEncodes, totalEncodes: runs[0].totalEncodes,
+  writes: runs[0].writes, durableBytes: runs[0].durableBytes,
+});
+console.log(JSON.stringify({
+  baseline, node: process.version, trials: 5,
+  workload: '80-event actual Flash Wire store followed by 100 loading/status cycles (200 transient updates)',
+  before: summarize(before), after: summarize(after), snapshotsIdentical: true,
+  excludes: 'Rendering, network, real storage I/O, and whole-app latency',
+}, null, 2));

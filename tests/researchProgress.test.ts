@@ -1,0 +1,15 @@
+import {nativeWebTraceSummary} from '../src/features/ask-ai/server/research/nativeWebPolicy';
+import assert from 'node:assert/strict';import crypto from 'node:crypto';
+import {startResearchProgress} from '../src/features/ask-ai/server/research/researchProgress';import type {ResearchEvent} from '../src/shared/externalResearch';import {researchProgressSchema} from '../src/shared/researchProgress';
+const events:ResearchEvent[]=[],controller=new AbortController(),progress=startResearchProgress(crypto.randomUUID(),Date.now(),600000,e=>events.push(e),controller.signal,20);
+progress.trace({id:'t',tool:'feed_read',summary:'Read provider evidence',state:'running'});await new Promise(r=>setTimeout(r,30));
+const latest=events.at(-1);assert.equal(latest?.type==='progress'&&latest.progress.phase,'reading');assert.ok(latest?.type==='progress'&&researchProgressSchema.safeParse(latest.progress).success);
+progress.trace({id:'second',tool:'feed_read',summary:'Read second publisher',state:'running'});
+progress.trace({id:'t',tool:'feed_read',summary:'Read provider evidence',state:'completed'});await new Promise(r=>setTimeout(r,25));assert.equal((events.at(-1) as any).progress.phase,'reading','One completed call must not hide another active source read');
+progress.trace({id:'second',tool:'feed_read',summary:'Read second publisher',state:'completed'});await new Promise(r=>setTimeout(r,25));
+assert.equal(events.at(-1)?.type==='progress'&&(events.at(-1) as Extract<ResearchEvent,{type:'progress'}>).progress.phase,'working','Completion of a tool does not invent the next model stage');
+progress.trace({id:'bare-open',tool:'codex_web_search',summary:nativeWebTraceSummary('',{type:'openPage'}),state:'running'});await new Promise(r=>setTimeout(r,25));assert.equal((events.at(-1) as any).progress.phase,'reading');
+assert.equal(nativeWebTraceSummary('',{}),'Search');assert.equal(nativeWebTraceSummary('  ',{type:'openPage',url:'https://example.test/report'}),'Open page · https://example.test/report');assert.equal(nativeWebTraceSummary('',{type:'findInPage',url:'https://example.test/report',pattern:' dates '}),'Find in page · https://example.test/report · dates');
+controller.abort();const count=events.length;await new Promise(r=>setTimeout(r,30));assert.equal(events.length,count);progress.dispose();
+assert.equal(researchProgressSchema.safeParse({runId:'foreign',phase:'invented',elapsedMs:1,limitMs:1,lastActivity:'',quietMs:0}).success,false);
+console.log('Observed progress has elapsed/deadline context, does not guess a thought/next stage and stops on abort/disposal.');

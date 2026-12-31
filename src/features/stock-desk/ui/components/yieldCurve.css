@@ -1,0 +1,56 @@
+/* Treasury yield curve (24 Nov 2026): the desk's navy card, restrained cyan for the latest curve, muted comparisons. */
+.stock-curve{display:grid;gap:12px;padding:16px 18px;border:1px solid var(--ge-sidebar-border);border-radius:18px;background:var(--ge-sidebar-card);color:var(--ge-sidebar-text);margin-bottom:14px}
+.stock-curve>header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stock-curve>header>div{display:grid;gap:2px;margin-right:auto}
+.stock-curve h4{margin:0;font-size:14.5px;font-weight:620;color:var(--ge-ink)}
+.stock-curve>header small{font-size:12px;color:var(--ge-ink-3)}
+.stock-curve-spreads{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.stock-curve-spreads li{display:flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:10px;border:1px solid var(--ge-sidebar-divider);background:var(--ge-inset);font-size:12px;color:var(--ge-ink-3);font-variant-numeric:tabular-nums}
+.stock-curve-spreads strong{font-size:12.5px;color:var(--ge-ink);font-weight:600}
+.stock-curve-spreads li[data-inverted]{border-color:#d9b36a40;background:#d9b36a0d}
+.stock-curve-spreads li[data-inverted] strong{color:#e8cf9c}
+.stock-curve-spreads em{font-style:normal;font-size:11px;color:#d9b36a}
+.stock-curve figure{margin:0;display:grid;gap:8px}
+.stock-curve svg{width:100%;height:auto;display:block}
+.stock-curve-grid line{stroke:#8fb0c61f;stroke-width:1}
+.stock-curve-grid text,.stock-curve-tenor{font-size:11px;fill:#7f97a9;font-variant-numeric:tabular-nums}
+.stock-curve-grid text{text-anchor:end}
+.stock-curve-tenor{text-anchor:middle}
+.stock-curve polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.stock-curve polyline.is-latest{stroke:#8fcadb;stroke-width:2.4}
+.stock-curve polyline.is-month{stroke:#a9bfce;stroke-opacity:.55;stroke-dasharray:6 5}
+.stock-curve polyline.is-year{stroke:#c9b98f;stroke-opacity:.6;stroke-dasharray:2 5}
+.stock-curve-point circle{fill:#071322;stroke:#8fcadb;stroke-width:2}
+.stock-curve-point text{font-size:11px;fill:#cfe3ee;text-anchor:middle;font-variant-numeric:tabular-nums}
+.stock-curve figcaption{display:grid;gap:6px;font-size:11.5px;line-height:1.5;color:var(--ge-ink-3)}
+.stock-curve figcaption a{color:var(--ge-ink-2);text-decoration:none}
+.stock-curve-legend{list-style:none;margin:0;padding:0;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ge-ink-2)}
+.stock-curve-legend li{display:flex;align-items:center;gap:7px}
+.stock-curve-legend i{display:inline-block;width:20px;height:0;border-top:2.4px solid #8fcadb}
+.stock-curve-legend li.is-month i{border-top:2px dashed #a9bfce8c}
+.stock-curve-legend li.is-year i{border-top:2px dotted #c9b98f99}
+.stock-curve-quiet{margin:0;font-size:12.5px;color:var(--ge-ink-3)}
+/* FX cross matrix: compact, tabular, the change under each rate; the matrix scrolls sideways in narrow docks (no bar). */
+.stock-fx-actions{display:inline-flex;gap:6px}
+.stock-fx header button{display:inline-flex;padding:6px;border-radius:8px;border:1px solid var(--ge-sidebar-divider);background:var(--ge-sidebar-control);color:var(--ge-ink-3);cursor:pointer}
+.stock-fx-scroll{overflow-x:auto;min-width:0}
+.stock-fx table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.stock-fx :is(th,td){padding:6px 8px;text-align:right;white-space:nowrap;border-top:1px solid var(--ge-sidebar-divider)}
+.stock-fx thead th{border-top:0;font-size:11px;font-weight:600;color:var(--ge-ink-3)}
+.stock-fx tbody th{text-align:left;font-weight:600;color:var(--ge-ink-2)}
+.stock-fx td{color:var(--ge-ink)}
+.stock-fx td small{display:block;font-size:11px;color:var(--ge-ink-3)}
+.stock-fx td small[data-tone=up]{color:#8fd3b0}.stock-fx td small[data-tone=down]{color:#e09aa5}
+.stock-fx td.is-self{color:var(--ge-ink-3)}
+.stock-fx-note{font-size:11.5px;line-height:1.5}
+/* Economic calendar (24 Nov 2026): a quiet two-column list in the macro card's navy; figures in tabular numerals. */
+.stock-econ h5{margin:14px 18px 2px;font-size:11px;font-weight:600;color:var(--ge-ink-3)}
+.stock-econ-list{list-style:none;margin:0;padding:0 18px 6px}
+.stock-econ-list li{display:grid;grid-template-columns:minmax(112px,150px) 1fr;gap:3px 14px;padding:10px 0;border-top:1px solid var(--ge-hair)}
+.stock-econ-list li:first-child{border-top:0}
+.stock-econ-list time{grid-row:span 4;color:var(--ge-ink-3);font-size:11px;line-height:1.45;font-variant-numeric:tabular-nums}
+.stock-econ-list strong{color:var(--ge-ink);font-size:12.5px;font-weight:600}
+.stock-econ-list p{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--ge-ink-2)}
+.stock-econ-list p b{margin:0 6px;color:var(--ge-ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stock-econ-list small{color:var(--ge-ink-3);font-size:11px}
+.stock-econ-list li[data-status=upcoming] strong{color:var(--ge-ink-2);font-weight:500}

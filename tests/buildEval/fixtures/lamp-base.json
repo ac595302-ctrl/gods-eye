@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "title": "Desk lamp",
+ "summary": "A desk lamp with a round base, an upright stem, an angled arm, a cone shade and a short cord.",
+ "space": "object",
+ "units": "cm",
+ "basis": {"kind": "illustration", "note": "A typical desk lamp. Sizes are chosen for the picture, not measured."},
+ "groups": [
+  {"id": "base-metal", "label": "Base", "color": "#26282c", "material": "metal"},
+  {"id": "steel", "label": "Steel stem and arm", "color": "#b8bdc4", "material": "metal"},
+  {"id": "shade-paint", "label": "Shade", "color": "#e9e1cf", "material": "plastic"},
+  {"id": "light", "label": "Bulb", "color": "#ffe7a8", "material": "emissive"},
+  {"id": "cord", "label": "Cord", "color": "#1b1c1f", "material": "matte"}
+ ],
+ "parts": [
+  {"id": "base", "label": "Weighted base", "group": "base-metal", "shape": "revolve", "size": [18.8, 2.2, 18.8], "at": [0, 0, 0], "count": 60000, "outline": [[0, 0], [9, 0], [9.4, 0.8], [8.6, 1.8], [1, 2.2], [0, 2.2]]},
+  {"id": "stem", "label": "Upright stem", "group": "steel", "shape": "cylinder", "size": [1.4, 28.4, 1.4], "at": [0, 16.2, 0], "count": 20000},
+  {"id": "elbow", "label": "Elbow joint", "group": "steel", "shape": "sphere", "size": [2.4, 2.4, 2.4], "at": [0, 30.5, 0], "count": 4000},
+  {"id": "arm", "label": "Angled arm", "group": "steel", "shape": "cylinder", "size": [1.2, 18, 1.2], "at": [7.79, 35, 0], "rotate": [0, 0, -60], "count": 14000},
+  {"id": "knuckle", "label": "Shade knuckle", "group": "steel", "shape": "sphere", "size": [2, 2, 2], "at": [15.59, 39.5, 0], "count": 3000},
+  {"id": "shade", "label": "Cone shade", "group": "shade-paint", "shape": "revolve", "size": [14, 6.4, 14], "at": [15.59, 33.5, 0], "count": 50000, "outline": [[7, 0], [2.2, 6], [0, 6.4], [0, 5.9], [1.9, 5.6], [6.6, 0]]},
+  {"id": "bulb", "label": "Light bulb", "group": "light", "shape": "sphere", "size": [3, 3, 3], "at": [15.59, 36.4, 0], "count": 4000},
+  {"id": "cable", "label": "Power cord", "group": "cord", "shape": "path", "size": [0.5, 0.5, 0.5], "at": [0, 0, 0], "count": 6000, "path": [[-9, 0.6, 0], [-13, 0.3, 1], [-17, 0.3, -2], [-22, 0.3, 0]]}
+ ],
+ "points": [],
+ "links": [],
+ "arrangements": [{"id": "built", "label": "As built", "description": "The lamp as built.", "axes": [{"label": "Shape"}], "layout": "as-built"}]
+}

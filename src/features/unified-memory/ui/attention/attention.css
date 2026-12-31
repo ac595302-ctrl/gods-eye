@@ -1,0 +1,92 @@
+/* Needs attention: sidebar materials, thin borders, restrained selection. No input focus rings. */
+.attention-list{display:grid;gap:10px;min-width:0;font-size:12px;color:var(--ge-sidebar-copy)}
+.attention-list>ul,.record-dossier-attention>ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.attention-groups{display:flex;flex-wrap:wrap;gap:6px}
+.attention-groups button{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:999px;background:transparent;color:var(--ge-sidebar-muted);font-size:11px;cursor:pointer}
+.attention-groups .attention-review{margin-left:auto;color:var(--ge-sidebar-text)}
+.attention-groups button span{color:var(--ge-sidebar-text);font-variant-numeric:tabular-nums}
+.attention-groups button:hover{background:var(--ge-sidebar-control-hover)}
+.attention-groups button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-sidebar-text);border-color:var(--ge-sidebar-hover-border,var(--ge-sidebar-control-border))}
+.attention-row{display:grid;gap:4px;min-width:0;padding:10px 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-sidebar-card,transparent)}
+.attention-row>strong{color:var(--ge-sidebar-text);font-size:12.5px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.attention-row>p{margin:0;color:var(--ge-sidebar-copy);line-height:1.5;overflow-wrap:anywhere}
+.attention-row>p.attention-facts{color:var(--ge-sidebar-muted);font-size:11px}
+.attention-row-head{display:flex;justify-content:space-between;gap:10px;min-width:0}
+.attention-row-head small,.attention-why{color:var(--ge-sidebar-muted);font-size:11px;line-height:1.45}
+.attention-owner{flex:none}
+.attention-examples{display:flex;flex-wrap:wrap;gap:5px}
+.attention-row .attention-examples button{max-width:100%;overflow-wrap:break-word;padding:2px 8px!important;font-size:11px!important;border-radius:6px!important}
+.attention-actions,.attention-inline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}
+.attention-row button{display:inline-flex;align-items:center;padding:4px 10px!important;font-size:11.5px!important;line-height:1.4!important;border:1px solid var(--ge-sidebar-control-border)!important;border-radius:8px!important;background:transparent!important;color:var(--ge-sidebar-text)!important;cursor:pointer;text-align:left}
+.attention-row button:hover,.attention-row button[aria-expanded=true]{background:var(--ge-sidebar-control-hover)!important}
+.attention-row button.attention-primary{background:var(--ge-go)!important;border-color:var(--ge-go-border)!important;color:var(--ge-go-ink)!important}
+.attention-row button:disabled{opacity:.45;cursor:default}
+.attention-row button:focus-visible{outline:1px solid var(--ge-sidebar-focus,var(--ge-sidebar-control-border));outline-offset:1px}
+.attention-inline textarea{flex:1 1 220px;min-width:0;resize:vertical;padding:6px 9px;font:inherit;font-size:12px;color:var(--ge-sidebar-text);background:var(--ge-sidebar-input);border:1px solid var(--ge-sidebar-control-border);border-radius:8px}
+.attention-inline textarea:focus,.attention-inline textarea:focus-visible{outline:none;box-shadow:none;border-color:var(--ge-sidebar-control-border);background:var(--ge-sidebar-input)}
+.attention-row [role=alert]{color:#d9a0a0}
+.attention-list>footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--ge-sidebar-muted);font-size:11px}
+.attention-list>footer button{padding:4px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;background:transparent;color:var(--ge-sidebar-text);font-size:11.5px;cursor:pointer}
+.attention-list>footer button:hover{background:var(--ge-sidebar-control-hover)}
+.attention-empty{margin:0;color:var(--ge-sidebar-muted);font-size:12px}
+.attention-list.is-compact .attention-row{padding:8px 10px}
+.attention-list.is-compact .attention-row>strong{display:block;overflow-wrap:break-word}
+
+/* Record dossier: facts, journey, history. */
+.record-dossier{display:grid;gap:15px}
+.record-dossier-facts ul,.record-dossier-journey ol,.record-dossier-history ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.record-dossier-facts li{display:grid;grid-template-columns:minmax(110px,32%) minmax(0,1fr);gap:10px;padding:4px 0;border-bottom:1px solid var(--ge-sidebar-divider)}
+.record-dossier-facts li:last-child{border-bottom:0}
+.record-dossier-facts li>span:first-child{color:var(--ge-sidebar-muted)}
+.record-dossier-facts li>span:last-child{overflow-wrap:anywhere;color:var(--ge-sidebar-text)}
+.record-dossier-facts li[data-missing=true]>span:last-child{color:var(--ge-sidebar-muted)}
+.record-dossier-facts li[data-missing=true][data-need=required]>span:last-child{color:#d9c08a}
+.record-dossier-facts .record-dossier-type{color:var(--ge-sidebar-muted);font-size:11px;margin:0}
+.record-dossier-journey li{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:10px;align-items:start;padding:5px 0;border-bottom:1px solid var(--ge-sidebar-divider)}
+.record-dossier-journey li:last-child{border-bottom:0}
+.record-dossier-journey time,.record-dossier-journey .record-dossier-when{color:var(--ge-sidebar-muted);font-size:11px;font-variant-numeric:tabular-nums;padding-top:6px}
+.record-dossier-journey li[data-milestone=true] time{color:var(--ge-sidebar-text);font-weight:600}
+.record-dossier-journey time small{display:block;font-size:11px;font-weight:400;color:var(--ge-sidebar-muted)}
+.canonical-record-details .record-dossier-journey li>button:first-of-type{padding:4px 8px!important;border-color:transparent!important;background:transparent!important}
+.canonical-record-details .record-dossier-journey li>button:first-of-type:hover{background:var(--ge-sidebar-control-hover)!important}
+.canonical-record-details .record-dossier-journey li>button.record-dossier-mark{padding:3px 8px!important;font-size:11px!important;color:var(--ge-sidebar-muted)!important;border-radius:8px!important;white-space:nowrap}
+.record-dossier-journey li[data-milestone=true]>button.record-dossier-mark{color:var(--ge-sidebar-text)!important;background:var(--ge-sidebar-selection)!important}
+.record-dossier-journey h5{margin:10px 0 2px;font-size:11px;font-weight:600;color:var(--ge-sidebar-muted)}
+.record-dossier-history li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:4px 0;border-bottom:1px solid var(--ge-sidebar-divider)}
+.record-dossier-history li:last-child{border-bottom:0}
+.record-dossier-history time{color:var(--ge-sidebar-muted);font-size:11px;font-variant-numeric:tabular-nums}
+.record-dossier-history li small{display:block;color:var(--ge-sidebar-muted);overflow-wrap:anywhere}
+.record-dossier-note{display:flex;gap:6px;align-items:flex-start}
+.record-dossier-note textarea{flex:1;min-width:0;resize:vertical;padding:6px 9px;font:inherit;font-size:12px;color:var(--ge-sidebar-text);background:var(--ge-sidebar-input);border:1px solid var(--ge-sidebar-control-border);border-radius:8px}
+.record-dossier-note textarea:focus,.record-dossier-note textarea:focus-visible{outline:none;box-shadow:none;border-color:var(--ge-sidebar-control-border);background:var(--ge-sidebar-input)}
+.canonical-record-details .record-dossier-note button{padding:6px 10px!important;white-space:nowrap}
+
+/* Overview strip: the top three side by side, short, above the overview's columns. Each card is one compact row: label
+   and title on the left, its action on the right (no empty space under a short title). */
+.attention-list.is-strip>ul{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.attention-list.is-strip .attention-row{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;align-content:center;padding:9px 12px;background:var(--ge-inset);border-color:rgba(255,255,255,.05)}
+.attention-list.is-strip .attention-row>.attention-row-head,.attention-list.is-strip .attention-row>strong{grid-column:1}
+.attention-list.is-strip .attention-row>strong{display:block;overflow-wrap:break-word;font-size:12.5px}
+.attention-list.is-strip .attention-row>.attention-actions{grid-column:2;grid-row:1/span 2;margin:0}
+.attention-list.is-strip>footer{align-items:center}
+@container (max-width:760px){.attention-list.is-strip>ul{grid-template-columns:minmax(0,1fr)}}
+
+/* In Unified Files the list stays short enough to leave the record beneath it readable; it scrolls inside. */
+.unified-library-quality .unified-library-attention{max-height:min(34vh,300px)}
+/* Suggested links waiting for review (23 Nov): same card material as attention rows; the quote is the evidence. */
+.record-dossier-suggested>ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.record-suggested-link{display:grid;gap:5px;min-width:0;padding:10px 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-sidebar-card,transparent);font-size:12px;color:var(--ge-sidebar-copy)}
+.record-suggested-link>p{margin:0;color:var(--ge-sidebar-text);line-height:1.45;overflow-wrap:anywhere}
+.record-suggested-link>p em{font-style:normal;color:var(--ge-sidebar-muted)}
+.record-suggested-link>p button{padding:0;border:0;background:none;color:var(--ge-sidebar-text);font:inherit;text-decoration:underline;text-decoration-color:var(--ge-sidebar-control-border);text-underline-offset:2px;cursor:pointer}
+.record-suggested-link>small{color:var(--ge-sidebar-muted);line-height:1.45}
+.record-suggested-link>blockquote{margin:0;padding:7px 10px;border-radius:9px;background:var(--ge-inset);color:var(--ge-sidebar-copy);overflow-wrap:anywhere}
+/* Identity decisions (23 Nov): one status per pair, the steps as a quiet chain. */
+.record-dossier-identity>ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.record-dossier-identity>ul>li{display:grid;gap:4px;padding:9px 11px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-sidebar-card,transparent);font-size:12px}
+.record-dossier-identity p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;color:var(--ge-sidebar-text)}
+.record-dossier-identity p button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-color:var(--ge-sidebar-control-border);text-underline-offset:2px;cursor:pointer}
+.record-identity-state{flex:none;padding:1px 7px;border:1px solid var(--ge-sidebar-control-border);border-radius:999px;font-size:11px;color:var(--ge-sidebar-muted)}
+.record-dossier-identity li[data-state=merged] .record-identity-state,.record-dossier-identity li[data-state=merged-again] .record-identity-state{color:var(--ge-sidebar-text);border-color:var(--ge-sidebar-hover-border,var(--ge-sidebar-control-border))}
+.record-dossier-identity ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 0;color:var(--ge-sidebar-muted);font-size:11px}
+.record-dossier-identity ol li+li::before{content:'→';margin:0 6px;color:var(--ge-sidebar-control-border)}

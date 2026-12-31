@@ -1,0 +1,62 @@
+{
+ "module": "src/platform/memory/server/catalog/readCatalog.ts",
+ "originCommit": "b885b506",
+ "sha256": "baf26bd83761bf624ebe13312d0d374ef58216346bb2d28522fec02894171778",
+ "beforeSha256": "0f886cd50954b5e96a3b43b9d61c348291e3191a4fe2a33cdf7d7dcd4d273997",
+ "reason": "Reviewed edits merged on main after the last recorded catalog version (b885b506), recorded 7 November so the frozen chain reverses exactly. Blocks apply in order.",
+ "commits": [
+  "e9d9abdd fix(memory): copies keep their parent's absolute retention expiry (F-043/F-076)",
+  "3788393a fix(memory): one Memory record per publication across revisions (F-095)",
+  "a535efce fix(memory): model context honours record sensitivity and model-processing policy",
+  "5d6f4552 fix(memory): Unified Files meaning search on the shared path, interactive priority, record-type scopes, truthful news classes",
+  "e766d789 Fix Library collection ownership and indexed canonical record reads",
+  "f9b91216 Make identity review usable and share typed Memory presentation",
+  "2a1f5166 Consolidate canonical library and retain complete source enrichments"
+ ],
+ "replacements": [
+  {
+   "after": "      const order='ORDER BY o.updated_at DESC, o.display_label COLLATE NOCASE, o.id DESC';\n      let index='';\n      if(input.objectIds||input.collection&&['topics','events','places'].includes(input.collection))index='INDEXED BY sqlite_autoindex_intel_world_memory_objects_1';\n      else if(input.collection==='people'&&!input.includeDeleted)index='INDEXED BY idx_memory_library_subtype';\n      else if(!input.includeDeleted&&(!input.collection||['all','sources'].includes(input.collection)))index='INDEXED BY idx_world_memory_objects_live_updated';\n      if(!anchors.length)return reader.db.prepare(`${select} FROM intel_world_memory_objects o ${index} ${where} ${order} LIMIT ? OFFSET ?`).all(...params,limit+1,offset) as any[];",
+   "before": "      const order='ORDER BY o.updated_at DESC, o.display_label COLLATE NOCASE, o.id DESC';\n      const index=input.objectIds?'INDEXED BY sqlite_autoindex_intel_world_memory_objects_1':!input.includeDeleted?'INDEXED BY idx_world_memory_objects_live_updated':'';\n      if(!anchors.length)return reader.db.prepare(`${select} FROM intel_world_memory_objects o ${index} ${where} ${order} LIMIT ? OFFSET ?`).all(...params,limit+1,offset) as any[];"
+  },
+  {
+   "after": "      'canonicalRevisionNumber', coalesce(json_extract(o.metadata_json, '$.canonicalRevisionNumber'), (SELECT r.revision_number FROM intel_news_article_revisions r INDEXED BY idx_news_revision_display WHERE r.id=json_extract(o.metadata_json, '$.canonicalRevisionId'))),\n      'shortLabel', substr(json_extract(o.metadata_json, '$.shortLabel'),1,80),\n      'canonicalTopicSlug', json_extract(o.metadata_json, '$.canonicalTopicSlug'),\n      'canonicalTopicFacet', json_extract(o.metadata_json, '$.canonicalTopicFacet'),\n      'originSourceId', json_extract(o.metadata_json, '$.originSourceId')",
+   "before": "      'canonicalRevisionNumber', coalesce(json_extract(o.metadata_json, '$.canonicalRevisionNumber'), (SELECT r.revision_number FROM intel_news_article_revisions r INDEXED BY idx_news_revision_display WHERE r.id=json_extract(o.metadata_json, '$.canonicalRevisionId'))),\n      'originSourceId', json_extract(o.metadata_json, '$.originSourceId')"
+  },
+  {
+   "after": "      'mediaBasis', CASE WHEN json_extract(o.metadata_json, '$.canonicalRevisionId') IS NOT NULL THEN 'retained_canonical_revision' ELSE NULL END,\n      'publicSourceImageUrl', CASE WHEN o.kind = 'evidence' AND json_extract(o.metadata_json, '$.upstreamId') IN ('canonical-news-revision:' || json_extract(o.metadata_json, '$.canonicalRevisionId'), 'canonical-news-article:' || json_extract(o.metadata_json, '$.canonicalArticleId')) THEN substr((SELECT r.image_url FROM intel_news_article_revisions r INDEXED BY idx_news_revision_display WHERE r.id = json_extract(o.metadata_json, '$.canonicalRevisionId')), 1, 4000) ELSE NULL END,\n      'sourceUrl', json_extract(o.metadata_json, '$.sourceUrl'),",
+   "before": "      'mediaBasis', CASE WHEN json_extract(o.metadata_json, '$.canonicalRevisionId') IS NOT NULL THEN 'retained_canonical_revision' ELSE NULL END,\n      'publicSourceImageUrl', CASE WHEN o.kind = 'evidence' AND json_extract(o.metadata_json, '$.upstreamId') = 'canonical-news-revision:' || json_extract(o.metadata_json, '$.canonicalRevisionId') THEN substr((SELECT r.image_url FROM intel_news_article_revisions r INDEXED BY idx_news_revision_display WHERE r.id = json_extract(o.metadata_json, '$.canonicalRevisionId')), 1, 4000) ELSE NULL END,\n      'sourceUrl', json_extract(o.metadata_json, '$.sourceUrl'),"
+  },
+  {
+   "after": "    if (input.datasetId) { clauses.push('o.dataset_id = ?'); params.push(input.datasetId); }\n    if (input.subtypes?.length) {\n      clauses.push(`o.subtype IN (${input.subtypes.map(() => '?').join(',')})`);\n      params.push(...input.subtypes.slice(0, 16));\n    }\n    if (input.kinds?.length) {",
+   "before": "    if (input.datasetId) { clauses.push('o.dataset_id = ?'); params.push(input.datasetId); }\n    if (input.kinds?.length) {"
+  },
+  {
+   "after": "    // latest admitted revision per article, not one publication per feed receipt.\n    if(!input.objectIds) clauses.push(\"NOT (o.subtype='research_analysis' AND coalesce(json_extract(o.metadata_json,'$.policy'),'')='canonical-reader-analysis/v1')\");\n    if(!input.objectIds && !input.provenance?.sourceId) clauses.push(currentArticleRevisionSql('o',{policy,params,provenance:input.provenance,sourceIds:input.sourceIds}));",
+   "before": "    // latest admitted revision per article, not one publication per feed receipt.\n    if(!input.objectIds && !input.provenance?.sourceId) clauses.push(currentArticleRevisionSql('o',{policy,params,provenance:input.provenance,sourceIds:input.sourceIds}));"
+  },
+  {
+   "after": "    appendWorldMemoryObjectReadPolicy(clauses, params, 'o', policy);\n    if (input.modelUse) clauses.push(worldMemoryModelUseSql('o', input.modelUse));\n    // Revisions remain addressable by exact ID. Ordinary discovery presents one",
+   "before": "    appendWorldMemoryObjectReadPolicy(clauses, params, 'o', policy);\n    // Revisions remain addressable by exact ID. Ordinary discovery presents one"
+  },
+  {
+   "after": "    const params: unknown[] = [];\n    if(input.collection){\n      if(!(MEMORY_LIBRARY_COLLECTIONS as readonly string[]).includes(input.collection))throw Object.assign(Error('Unknown Library collection.'),{statusCode:400});\n      const subtype=librarySubtypeSql('o');\n      const expressions:Partial<Record<MemoryLibraryCollection,string>>={\n        sources:\"o.kind IN ('evidence','source','investigation_run')\",\n        people:\"o.kind='entity' AND \"+subtype+\" IN ('person','organization','company')\",\n      };\n      if(['topics','events','places'].includes(input.collection)){\n        const wanted=input.collection==='topics'?MEMORY_TOPIC_SUBTYPES:input.collection==='events'?['event','article-event']:['location','place','article-place'];\n        const kind=input.collection==='topics'?'tag':input.collection==='events'?'event':'location';\n        const live=input.includeDeleted?'':'candidate.deleted_at IS NULL AND ';\n        const subtypeIndex=input.includeDeleted?'':'INDEXED BY idx_memory_library_subtype';\n        // Sparse type tabs must seek subtype/kind IDs before touching wide\n        // object bodies. A chronological scan was still expensive on a cold\n        // store when only two Events existed among thousands of publications.\n        expressions[input.collection]=`o.id IN (\n          SELECT candidate.id FROM intel_world_memory_objects candidate ${subtypeIndex}\n          WHERE ${live}${librarySubtypeSql('candidate')} IN (${wanted.map(()=>'?').join(',')}) ${input.collection==='topics'?\"AND candidate.kind='entity'\":''}\n          UNION SELECT candidate.id FROM intel_world_memory_objects candidate INDEXED BY idx_world_memory_objects_kind WHERE ${live}candidate.kind='${kind}'\n        )`;\n        params.push(...wanted);\n      }\n      if(expressions[input.collection])clauses.push('('+expressions[input.collection]+')');\n    }\n    if (!input.includeDeleted) {",
+   "before": "    const params: unknown[] = [];\n    if (!input.includeDeleted) {"
+  },
+  {
+   "after": "  };\nexport type WorldMemoryModelUse = 'cloud' | 'local';\n/** Model-context eligibility. A cloud model needs every live supporting source to\n * allow model processing; a local model also accepts 'local_only'. Restricted\n * records never enter model context. Fails closed: one restricting source hides\n * the record (a public entity also named in a private file is withheld too). */\nexport function worldMemoryModelUseSql(alias: string, use: WorldMemoryModelUse) {\n  const blocked = use === 'cloud' ? \"('prohibited','local_only')\" : \"('prohibited')\";\n  return `(${alias}.sensitivity<>'restricted' AND NOT EXISTS (SELECT 1 FROM intel_world_memory_object_sources model_use_link JOIN intel_world_memory_sources model_use_source ON model_use_source.id=model_use_link.source_id WHERE model_use_link.object_id=${alias}.id AND model_use_source.deleted_at IS NULL AND (model_use_source.sensitivity='restricted' OR COALESCE(json_extract(model_use_source.metadata_json,'$.policyEnvelope.modelProcessing'),'allowed') IN ${blocked} OR julianday(json_extract(model_use_source.metadata_json,'$.policyEnvelope.expiresAt'))<=julianday('now'))))`;\n}\nexport interface WorldMemoryCatalogReader{",
+   "before": "  };\nexport interface WorldMemoryCatalogReader{"
+  },
+  {
+   "after": "    policyProfile?: WorldMemoryReadPolicyProfile;\n    /** Records that will be placed in model context. Narrows only. */\n    modelUse?: WorldMemoryModelUse;\n  };",
+   "before": "    policyProfile?: WorldMemoryReadPolicyProfile;\n  };"
+  },
+  {
+   "after": "    kinds?: WorldMemoryObjectKind[];\n    /** Exact record subtypes (e.g. memo, report); applied before ranking/paging. */\n    subtypes?: string[];\n    collection?: MemoryLibraryCollection;\n    projectId?: string | null;",
+   "before": "    kinds?: WorldMemoryObjectKind[];\n    projectId?: string | null;"
+  },
+  {
+   "after": "import {MEMORY_LIBRARY_COLLECTIONS,MEMORY_TOPIC_SUBTYPES,type MemoryLibraryCollection} from '../../../../shared/memoryRecordPresentation';\nimport {librarySubtypeSql} from './librarySubtypeSql';\nimport {currentArticleRevisionSql} from '../currentArticleRevisionSql';",
+   "before": "import {currentArticleRevisionSql} from '../currentArticleRevisionSql';"
+  }
+ ]
+}

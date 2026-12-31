@@ -1,0 +1,47 @@
+[
+  {
+    "source": "src/features/tactical-tools/ui/PlanningCanvas.tsx",
+    "archive": "reference/tactical-tools-retired/PlanningCanvas.tsx.txt",
+    "sha256": "9c09f44a200b43145455f7cd8c033c5cca1e19a7acf941332f25615acf6eb6b7"
+  },
+  {
+    "source": "src/features/tactical-tools/ui/creators/AgentSettingsPane.tsx",
+    "archive": "reference/tactical-tools-retired/AgentSettingsPane.tsx.txt",
+    "sha256": "c3340ce65bee4f2735885a190bfe1ea72582ef57f28dc8043e0d9aa9644593f8"
+  },
+  {
+    "source": "src/features/echo-memos/ui/services/gemini.ts",
+    "archive": "reference/echo-memos-retired/gemini.ts.txt",
+    "sha256": "a812c804e3e28dac9bc8fb791e6e9c81d46159f9368bd5f02e34bc38bb31985e"
+  },
+  {
+    "source": "src/features/stock-desk/ui/components/StrategiesView.tsx",
+    "archive": "reference/stock-desk-retired/StrategiesView.tsx.txt",
+    "sha256": "7bc39290aabdab3e6e941b4187fc066903a704f5451911ff32807571aa463ada"
+  },
+  {
+    "source": "src/features/stock-desk/ui/lib/strategy-utils.ts",
+    "archive": "reference/stock-desk-retired/strategy-utils.ts.txt",
+    "sha256": "e2ba1a4d187a127ffb62f5bf4790ca262c3f91c810278e5128752a59818a14d0"
+  },
+  {
+    "source": "src/features/stock-desk/ui/components/ui/input.tsx",
+    "archive": "reference/stock-desk-retired/input.tsx.txt",
+    "sha256": "295effd20ca18e8b70531304a4d719893056d04e1e47c03753d049389c43888c"
+  },
+  {
+    "source": "src/features/stock-desk/ui/hooks/useDebounce.ts",
+    "archive": "reference/stock-desk-retired/useDebounce.ts.txt",
+    "sha256": "56258cd9b4f7f25cc50b19321214fe1a29bd318e36232de0aabc08a7e334a418"
+  },
+  {
+    "source": "src/features/stock-desk/ui/lib/ai-router.ts",
+    "archive": "reference/stock-desk-retired/ai-router.ts.txt",
+    "sha256": "9ea93e11c3a1f1e07e8cfdea3da48137c93a2c07842e08fca9bfb30cab538713"
+  },
+  {
+    "source": "src/features/stock-desk/runtime/unifiedReasoningContext.ts",
+    "archive": "reference/stock-desk-retired/unifiedReasoningContext.ts.txt",
+    "sha256": "252cc524c56fccab80cca724884a1f29f81cbbd890259a778fe3a89bc6026fc8"
+  }
+]

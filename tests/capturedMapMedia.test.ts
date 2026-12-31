@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {mapPointSchema,mapSnapshotSchema} from '../src/shared/mapResearch';
+import {researchViewSchema,sceneViewPreview} from '../src/shared/researchView';
+import {geoFeedImage} from '../src/features/world-map/ui/newsPresentation';
+const point={id:'source',title:'Supplied record',lat:0,lng:0,layerId:'newsWorld',image:'https://publisher.example/image.jpg'};
+assert.equal(mapPointSchema.parse(point).image,point.image);
+for(const image of ['javascript:alert(1)','data:image/png;base64,AA','https://user:secret@publisher.example/image','file:///tmp/image'])assert.equal(mapPointSchema.safeParse({...point,image}).success,false);
+assert.equal(geoFeedImage('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80'),null,'Known app-supplied stock imagery is not publisher evidence');
+assert.equal(mapSnapshotSchema.parse({camera:null,layers:[],points:[point],notices:[]}).points[0].image,point.image);
+const view=researchViewSchema.parse({version:1,surface:'map',capturedAt:1,truncated:false,note:'Captured record',nodes:[],edges:[],points:[{...point,citationId:'C1'}]});
+assert.equal(view.points[0].image,point.image,'The host reading view retains the exact source image');
+assert.equal(JSON.stringify(sceneViewPreview(view)).includes(point.image),false,'Isolated model programs receive no raw source image URLs');
+console.log('Captured source media survives host views while unsafe schemes, credentials, stock fallbacks and scene URL exposure are rejected.');

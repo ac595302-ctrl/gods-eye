@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import express from 'express';
+import type { AddressInfo } from 'node:net';
+import type Database from 'better-sqlite3';
+import { IntelRuntimeStore } from '../src/platform/memory/server/intelRuntimeStore';
+import { registerVideoRoutes } from '../src/features/global-feed/server/video/videoRoutes';
+import { findRetainedVideo } from '../src/features/global-feed/server/video/videoMemory';
+import { cardFor } from '../src/features/global-feed/server/search/feedSearch';
+import { videoFromCard } from '../src/features/global-feed/ui/retainedMediaCards';
+import { CURATED_CHANNELS } from '../src/features/global-feed/shared/videoFeed';
+import { videoForResearch } from '../src/features/global-feed/shared/youtubeRetention';
+
+// Synthetic public Atom and Data API responses, a real Memory store, no network beyond loopback.
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'youtube-retention-'));
+const memory = new IntelRuntimeStore(':memory:');
+const db = (memory as unknown as { db: Database.Database }).db;
+const app = express(); app.use(express.json());
+const allow: express.RequestHandler = (_req, _res, next) => next();
+const channel = CURATED_CHANNELS[0], rssId = 'rssVideo123', apiId = 'apiVideo123', now = new Date().toISOString();
+const articleUrl = 'https://example.test/port-strike';
+const title = 'Port operators strike Recife';
+const article = memory.ingestCanonicalNewsObservation({ provider: 'fixture', producerId: 'fixture-video', url: articleUrl, title, summary: 'Port operators in Recife.', content: 'Synthetic article.', publisher: channel.name, publishedAt: now, topic: 'WORLD' });
+memory.reviewCanonicalNewsProjection(article.projection.id, { decision: 'approve', reason: 'Synthetic' });
+memory.promoteCanonicalNewsProjection(article.projection.id, { reason: 'Synthetic' });
+const articleId = memory.findCanonicalNewsArticleRecordId({ url: articleUrl })!;
+assert.ok(articleId);
+const feed = `<feed><entry><yt:videoId>${rssId}</yt:videoId><title>${title}</title><author><name>${channel.name}</name></author><published>${now}</published><media:description>Independent RSS evidence from Recife.</media:description><media:statistics views="42"/></entry></feed>`;
+const snippet = { channelId: channel.id, channelTitle: channel.name, title: 'Port operators strike Recife API_SECRET', description: 'API_SECRET body', publishedAt: now, liveBroadcastContent: 'live' };
+let key: string | undefined = 'synthetic-key', problem: 'quota' | 'missing' | null = null;
+const calls: string[] = [], places: unknown[] = [];
+registerVideoRoutes(app, { read: allow, mutate: allow, store: () => memory, getEnv: () => key,
+  channelsFile: path.join(root, 'channels.json'), settingsFile: path.join(root, 'settings.json'),
+  places: async items => { places.push(...items); return {}; },
+  safeFetch: async url => {
+    calls.push(url); const parsed = new URL(url);
+    if (parsed.hostname === 'www.youtube.com') return { response: new Response(parsed.searchParams.get('channel_id') === channel.id ? feed : '<feed/>') };
+    assert.equal(parsed.hostname, 'www.googleapis.com');
+    if (parsed.pathname.endsWith('/search')) return { response: Response.json({ items: [rssId, apiId].map(videoId => ({ id: { videoId }, snippet })) }) };
+    if (parsed.pathname.endsWith('/commentThreads')) return { response: Response.json({ items: [{ id: 'fake', snippet: { topLevelComment: { snippet: { authorDisplayName: 'Test', textDisplay: 'API_COMMENT_SECRET', publishedAt: now } } } }] }) };
+    assert.ok(parsed.pathname.endsWith('/videos'));
+    if (problem === 'quota') return { response: Response.json({ error: { errors: [{ reason: 'quotaExceeded' }] } }, { status: 403 }) };
+    return { response: Response.json({ items: problem === 'missing' ? [] : (parsed.searchParams.get('id') || '').split(',').map(id => ({ id, snippet, statistics: { viewCount: '999999' }, contentDetails: { duration: 'PT1M' }, liveStreamingDetails: { concurrentViewers: '500' } })) }) };
+  } });
+const server = app.listen(0), base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/global-feed/videos`;
+const get = async (url: string, body?: object) => { const response = await fetch(base + url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined); return { status: response.status, value: await response.json() as any }; };
+const lookup = (id: string) => findRetainedVideo(memory, `video:youtube:${id}`);
+try {
+  const collected = await get(`/channel/${channel.id}`);
+  assert.equal(collected.value.items[0].stats.views, 999999, 'current API count remains in the playable view');
+  const story = await get('/story', { articles: [{ title, publisher: channel.name, publishedAt: now, link: articleUrl }], search: true });
+  assert.ok(story.value.videos.some((item: any) => item.platformId === apiId), 'API-only search result remains available on the story');
+  const search = await get('/search?q=operators');
+  assert.deepEqual(search.value.items.map((item: any) => [item.platformId, item.retention]), [[rssId, 'listing'], [apiId, 'reference']]);
+  assert.match(search.value.items[1].description, /API_SECRET/);
+  const seen = await get('/seen', { ids: search.value.items.map((item: any) => item.key) });
+  assert.deepEqual([seen.value.accepted, seen.value.queued], [2, 1]);
+  for (let i = 0; i < 80 && !lookup(rssId); i++) await new Promise(resolve => setTimeout(resolve, 25));
+  const rss = lookup(rssId)!; assert.ok(rss);
+  assert.equal(lookup(apiId), null, 'visibility alone never persists API-only observations');
+  assert.equal((rss.metadata.stats as any).views, 42);
+  assert.doesNotMatch(JSON.stringify(places), /API_SECRET|apiVideo123/, 'only independent listing words can go to geolocation');
+  const comments = await get(`/${apiId}/comments`);
+  assert.equal(comments.value.items[0].text, 'API_COMMENT_SECRET');
+  assert.equal(comments.value.objectId, null);
+  const saved = await get(`/${apiId}/save`, { title: 'API_SECRET spoof', comments: comments.value.items });
+  const link = memory.getWorldMemoryObject(saved.value.objectId)!;
+  assert.equal(link.metadata.videoRetention, 'link');
+  assert.equal(link.metadata.channel, undefined);
+  assert.equal(link.metadata.stats, undefined);
+  assert.equal(link.metadata.comments, undefined);
+  assert.equal(link.metadata.url, `https://www.youtube.com/watch?v=${apiId}`);
+  const replay = videoFromCard(cardFor(link).card)!;
+  assert.equal(replay.platformId, apiId);
+  assert.equal(replay.objectId, link.id);
+  assert.equal((await get(`/${apiId}/save`, {})).value.objectId, link.id);
+  assert.doesNotMatch(JSON.stringify(videoForResearch(search.value.items[1])), /API_SECRET/);
+  const relations = db.prepare("SELECT source_object_id, target_object_id, description FROM intel_world_memory_relations WHERE relation_type = 'linked_to'").all() as Array<{ source_object_id: string; target_object_id: string; description: string }>;
+  assert.ok(relations.some(row => row.source_object_id === rss.id && row.target_object_id === articleId), 'independent RSS match links to the existing article');
+  assert.ok(!relations.some(row => row.source_object_id === link.id), 'API-only matching text does not create an article relation');
+  assert.doesNotMatch(JSON.stringify(relations), /API_SECRET/);
+  assert.doesNotMatch(JSON.stringify(db.prepare("SELECT * FROM intel_world_memory_objects WHERE subtype IN ('video', 'organization')").all()), /API_SECRET|API_COMMENT_SECRET|999999/);
+  const reopened = await get(`/${apiId}/details`);
+  assert.equal(reopened.value.objectId, link.id);
+  assert.equal(reopened.value.stats.views, 999999);
+  key = undefined;
+  assert.equal((await get(`/${apiId}/details`)).value.problem, 'no_key');
+  assert.equal((await get(`/${apiId}/comments`)).value.problem, 'no_key');
+  key = 'second-synthetic-key'; problem = 'quota';
+  assert.equal((await get(`/${apiId}/details`)).value.problem, 'quota_exceeded');
+  problem = 'missing';
+  assert.equal((await get(`/${apiId}/details`)).status, 404);
+  assert.equal(memory.getWorldMemoryObject(link.id)!.metadata.url, link.metadata.url, 'provider refusal does not erase the durable locator');
+  assert.ok(calls.every(url => !url.includes('synthetic-key')));
+  console.log('Synthetic YouTube preview, exact RSS evidence, link save/reopen, comments, story links and provider refusals passed.');
+} finally { await new Promise<void>(resolve => server.close(() => resolve())); memory.close?.(); fs.rmSync(root, { recursive: true, force: true }); }

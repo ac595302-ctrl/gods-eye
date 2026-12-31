@@ -1,0 +1,18 @@
+/* Saving into the original file (21 Dec 2026): the line beside the save state, and the dialog's choices. */
+.ge-original-line { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 8px; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.ge-studio-editor .ge-sheet-save:has(> .ge-original-line) { min-width: 0; }
+.ge-original-line[data-tone="warn"] { color: #e0b45c; text-align: left; }
+.ge-studio-editor .ge-sheet-save > .ge-original-line[data-tone="warn"]::before { content: none; }
+.ge-original-dialog { width: min(460px, calc(100% - 24px)); }
+.ge-original-choices { display: grid; gap: 8px; margin-top: 12px; }
+.ge-original-choice { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--ge-studio-control-border); border-radius: 10px; background: var(--ge-studio-control); color: var(--ge-ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.ge-original-choice:hover:not(:disabled), .ge-original-choice:focus-visible { background: var(--ge-studio-hover); border-color: var(--ge-studio-hover-border); outline: none; }
+.ge-original-choice strong { font-weight: 600; }
+.ge-original-choice span, .ge-original-losses span { color: var(--ge-sidebar-muted); font-size: 12px; line-height: 1.45; }
+.ge-original-choice:disabled { opacity: .5; cursor: default; }
+.ge-original-losses { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; }
+.ge-original-losses li { display: grid; gap: 2px; }
+.ge-original-losses strong { font-weight: 600; }
+.ge-original-join { width: min(560px, calc(100% - 24px)); }
+.ge-original-bulk { display: flex; gap: 12px; margin: 8px 0; font-size: 12px; }
+.ge-original-both { margin-left: auto; color: #e0b45c; font-size: 12px; }

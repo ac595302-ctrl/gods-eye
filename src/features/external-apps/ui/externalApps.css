@@ -1,0 +1,150 @@
+/* External Apps (owner, 18 Dec 2026 repaint): one row of app tabs with the actions on the right, on the page itself.
+   An app's own search and reading controls take a second row only once its account is connected. */
+.external-apps {
+  --external-border: var(--ge-sidebar-control-border);
+  --external-muted: var(--ge-ink-3);
+  container: external-shell / inline-size;
+  overflow: hidden;
+}
+.external-apps .flash-wire-header {
+  position: relative; z-index: 10; display: flex; flex: none; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 12px 16px; padding: 14px 24px 12px;
+}
+html body .external-provider-strip { flex: 0 1 auto; flex-wrap: nowrap; gap: 2px; min-width: 0; }
+.external-provider-tabs { display: contents; }
+html body .external-provider-strip .ge-tab { padding: 0 10px; gap: 7px; font-size: 13px; }
+html body .external-provider-strip .ge-tab svg { width: 17px; height: 17px; }
+.external-provider-glyph { height: 18px; width: 18px; flex-shrink: 0; }
+.external-chat-glyph { display: grid; place-items: center; }
+.external-tab-count { min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--ge-go); color: var(--ge-go-ink); font-size: 11.5px; font-weight: 600; line-height: 19px; text-align: center; }
+.external-x-glyph { display: grid; place-items: center; font-size: 17px; line-height: 1; color: #fff; }
+.external-actions { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto; }
+.external-header-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 32px; padding: 0 12px; border: 1px solid var(--external-border, var(--ge-sidebar-control-border));
+  border-radius: 10px; background: var(--ge-sidebar-control); color: var(--ge-ink); font-size: 12.5px; font-weight: 550;
+  transition: background .16s ease, border-color .16s ease;
+}
+.external-header-action svg { width: 15px; height: 15px; flex: none; }
+.external-header-action:hover { border-color: var(--ge-sidebar-hover-border); background: var(--ge-sidebar-control-hover); }
+.external-header-action:disabled { opacity: .4; }
+.external-tools { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 10px; }
+.external-tools[hidden] { display: none; }
+.external-apps .external-search {
+  display: flex; flex: 1 1 260px; align-items: center; min-width: 0; height: 38px; padding: 0 5px 0 14px;
+  border: 1px solid var(--external-border); border-radius: 14px; background: var(--ge-field); color: var(--ge-ink-3);
+}
+.external-apps .external-search input, .external-apps .external-search input:focus { border: 0; outline: 0; background: transparent; box-shadow: none; color: var(--ge-ink); font-size: 13.5px; }
+.external-apps .external-search input::placeholder { color: var(--ge-ink-3); opacity: 1; }
+.external-apps .external-search button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ge-ink-2); }
+.external-apps .external-search button:hover:not(:disabled) { background: var(--ge-sidebar-control-hover); color: var(--ge-ink); }
+.external-header-controls { min-width: 0; }
+.external-header-controls:empty { display: none; }
+.external-workspace-controls { display: flex; flex-direction: column; gap: 9px; flex-shrink: 0; }
+.external-workspace-controls-header { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+.external-workspace-controls-header .external-workspace-toolbar { order: 2; }
+.external-workspace-controls-header .external-workspace-toolbar button { min-height: 34px; padding: 0 12px; border: 1px solid var(--external-border); border-radius: 10px; background: var(--ge-sidebar-control); color: var(--ge-ink); font-size: 12.5px; font-weight: 550; }
+.external-workspace-controls-header .external-workspace-toolbar button:hover:not(:disabled) { background: var(--ge-sidebar-control-hover); }
+.external-workspace-controls-header .external-access-settings { padding: 0; background: var(--ge-sidebar-control); }
+.external-workspace-controls-header .external-access-settings > summary { display: flex; align-items: center; min-height: 32px; padding: 0 12px; flex-wrap: nowrap; gap: 8px; white-space: nowrap; }
+.external-workspace-controls-header .external-access-panel {
+  position: absolute; top: calc(100% - 2px); right: 24px; z-index: 20;
+  width: min(440px, calc(100% - 48px)); max-height: min(65vh, 480px); overflow-y: auto;
+  padding: 18px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 16px;
+  background: var(--ge-popover); box-shadow: var(--ge-menu-depth);
+}
+/* Less room: the actions keep their icons, then only the open app keeps its name. Names stay readable to a screen reader
+   and in the tooltips. */
+@container external-shell (max-width: 1380px) {
+  .external-actions .external-header-action { width: 32px; padding: 0; }
+  .external-actions .external-header-action span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* An app's own colour mark says which app it is, so those names go first; the app's own sections keep their names. */
+@container external-shell (max-width: 1480px) {
+  html body .external-provider-strip .external-provider-tab:not([aria-selected="true"]) { width: 38px; padding: 0; justify-content: center; }
+  .external-provider-strip .external-provider-tab:not([aria-selected="true"]) .external-tab-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container external-shell (max-width: 960px) {
+  html body .external-provider-strip .ge-tab:not([aria-selected="true"]) { width: auto; min-width: 38px; padding: 0 8px; justify-content: center; }
+  .external-provider-strip .ge-tab:not([aria-selected="true"]) .external-tab-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container external-shell (max-width: 799px) {
+  .external-apps .flash-wire-header { gap: 10px; padding: 12px; }
+  html body .external-provider-strip { flex-wrap: wrap; }
+  .external-workspace-controls-header .external-access-panel { right: 12px; width: calc(100% - 24px); }
+}
+.external-apps :is(button, a, select, summary):focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+.external-workspace {
+  container: external-workspace / inline-size;
+  display: flex; flex: 1; min-height: 0; min-width: 0; flex-direction: column;
+  padding: 0 24px 22px; gap: 12px; overflow: auto;
+}
+.external-workspace-toolbar { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; min-height: 32px; }
+.external-workspace-toolbar h2 { font-size: 13px; font-weight: 650; }
+.external-workspace-toolbar :is(p, span) { font-size: 11px; }
+.external-access-settings { flex-shrink: 0; border: 1px solid var(--external-border); border-radius: 10px; background: var(--ge-sidebar-control); padding: 8px 12px; }
+.external-access-settings > summary { cursor: pointer; color: var(--ge-ink); font-size: 12.5px; font-weight: 550; list-style: none; }
+.external-access-settings > summary::-webkit-details-marker { display: none; }
+.external-access-settings > summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 2px 0 4px; border-right: 1.5px solid var(--ge-ink-3); border-bottom: 1.5px solid var(--ge-ink-3); transform: rotate(45deg); }
+.external-access-settings[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.external-provider-body { display: grid; grid-template-columns: 180px minmax(290px, .95fr) minmax(340px, 1.2fr); gap: 10px; flex: 1; min-width: 0; min-height: 440px; }
+.external-provider-body[data-full-reader="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.external-provider-body > :is(.external-provider-nav, .external-provider-list, .external-provider-detail) {
+  min-width: 0; min-height: 0; border: 1px solid var(--ge-card-border); border-radius: 20px;
+  background: var(--ge-sidebar-card); box-shadow: var(--ge-card-depth);
+}
+.external-provider-nav { overflow-y: auto; }
+.external-provider-nav nav button { font-size: 13px; padding: 12px 11px; }
+.external-provider-nav nav button[aria-current="page"], .external-provider-nav button[aria-selected="true"] {
+  background: var(--ge-sidebar-selection); color: var(--ge-sel-ink);
+  border: 1px solid var(--ge-sel-border);
+}
+.external-avatar { display: inline-flex; height: 38px; width: 38px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--ge-hair); background: var(--ge-inset); color: var(--ge-ink-2); font-size: 12px; font-weight: 600; }
+.external-list-row { border-radius: 0; margin: 0; width: 100%; padding: 15px 13px; border: 0; border-bottom: 1px solid var(--ge-hair); background: transparent; }
+.external-list-row:hover { background: rgba(255, 255, 255, .045); }
+.external-list-row:is([aria-current="true"], [aria-pressed="true"]) { background: rgba(255, 255, 255, .09); }
+.external-list-row :is(p, div) { font-size: 13px; line-height: 1.5; }
+.external-list-row time { color: var(--external-muted); font-size: 11px; }
+.external-reader { padding: 20px; overflow-wrap: anywhere; }
+.external-reader :is(p, article p) { font-size: 14px; line-height: 1.75; }
+.external-reader h3 { font-size: 20px; line-height: 1.35; font-weight: 650; }
+.external-gmail-rich-body { overflow-wrap: anywhere; }
+.external-gmail-rich-body :is(table, tbody, thead, tr, td, th) { max-width: 100%; }
+.external-gmail-rich-body table { border-collapse: collapse; }
+.external-gmail-rich-body :is(td, th) { vertical-align: top; }
+.external-gmail-rich-body img { height: auto; object-fit: contain; }
+.external-gmail-rich-body a { overflow-wrap: anywhere; }
+.external-gmail-reader-mode { color: var(--ge-ink); background: transparent; }
+.external-gmail-reader-mode :is(div, section, article, p, span, h1, h2, h3, h4, h5, h6) { background: transparent !important; color: inherit !important; max-width: 100%; }
+.external-gmail-reader-mode :is(h1, h2, h3) { color: var(--ge-ink) !important; font-weight: 700; line-height: 1.3; margin-block: 1.25rem .6rem; }
+.external-gmail-reader-mode :is(p, div) { line-height: 1.65; }
+.external-gmail-reader-mode img { display: block; max-height: 34rem; width: auto; margin: 1rem auto; border-radius: .5rem; }
+.external-gmail-reader-mode a { color: var(--ge-accent) !important; }
+.external-privacy-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(216, 74, 104, .4); border-radius: 7px; padding: 7px 10px; color: #f6a0b3; background: rgba(84, 20, 41, .25); font-size: 11px; font-weight: 700; }
+.external-back { display: none; }
+@container external-workspace (max-width: 1079px) {
+  .external-provider-body { grid-template-columns: minmax(0, 1fr); min-height: 440px; grid-template-rows: auto minmax(0, 1fr); }
+  .external-provider-nav { max-height: 90px; padding: 8px; }
+  .external-provider-nav nav, nav.external-provider-nav { display: flex; flex-direction: row; overflow-x: auto; align-items: center; gap: 5px; }
+  .external-provider-nav :is(nav button, button) { width: auto; flex-shrink: 0; white-space: nowrap; padding: 8px 11px; }
+  .external-provider-nav > :is(p, div):not(nav) { display: none; }
+  .external-provider-body[data-detail-open="false"] > .external-provider-detail { display: none; }
+  .external-provider-body[data-detail-open="true"] { grid-template-rows: minmax(0, 1fr); }
+  .external-provider-body[data-detail-open="true"] > :is(.external-provider-nav, .external-provider-list) { display: none; }
+  .external-back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 10px; color: var(--ge-ink-2); font-size: 12px; }
+}
+@container external-shell (max-width: 549px) {
+  .external-workspace-controls-header .external-action-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .external-workspace { padding: 0 9px 9px; }
+  .external-reader { padding: 15px; }
+}
+/* Not connected yet: one card with the app's mark, what connecting does, and the button. */
+.external-connect-empty { display: flex; flex: none; flex-direction: column; align-items: center; width: min(560px, 100%); margin: auto; gap: 12px; padding: 44px 40px 40px; border: 1px solid var(--ge-card-border); border-radius: 26px; background: var(--ge-sidebar-card); box-shadow: var(--ge-card-depth); text-align: center; }
+.external-connect-empty > .external-provider-glyph { box-sizing: border-box; width: 72px; height: 72px; margin-bottom: 8px; padding: 17px; border: 1px solid var(--ge-card-border); border-radius: 24px; background: var(--ge-inset); font-size: 36px; }
+.external-connect-empty h2 { color: var(--ge-ink); font-size: 24px; font-weight: 600; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.02em); }
+.external-connect-empty p { max-width: 420px; margin-bottom: 10px; color: var(--ge-ink-2); font-size: 14px; line-height: 1.65; }
+
+/* The sign-in button of an app's first page */
+.connections-launcher-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; }
+.connections-launcher-message { max-width: 340px; color: var(--ge-ink-2); font-size: 12.5px; line-height: 1.5; }
+.connections-launcher-message[role="alert"] { color: #ffc0ca; }

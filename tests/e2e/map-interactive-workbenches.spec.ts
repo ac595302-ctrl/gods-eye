@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/**', route => route.fulfill({ json: { engines: [{ id: 'codex', installed: true, authenticated: true, models: [{ id: 'fixture', name: 'Fixture', efforts: ['low'] }] }], scope: { gmail: { granted: false, labelIds: [] }, x: { granted: false } }, projects: [], conversations: [], text: '', enabled: false } }));
+});
+test('Ask Map opens its full view without remounting the chat, and each view of the map is reachable', async ({ page }, info) => {
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tests/e2e/fixtures/feed-research.html?map');
+  await page.getByRole('button', { name: 'Ask Map', exact: true }).click();
+  const input = page.getByRole('textbox', { name: 'Research question' });
+  await input.fill('Unsent map draft');
+  await page.getByRole('button', { name: 'Expand research chat', exact: true }).click();
+  const view = page.getByRole('region', { name: 'Ask Map view of the map' });
+  await expect(view).toBeVisible();
+  await expect(input, 'the chat is the same one, with its unsent question').toHaveValue('Unsent map draft');
+  await expect(view.getByRole('tab')).toHaveText(['Map', 'Layers', 'Relations', 'Timeline', /^Analysis/]);
+  await expect(view.getByRole('region', { name: 'On the map' })).toBeVisible();
+  await view.getByRole('tab', { name: 'Layers' }).click();
+  await expect(view.getByRole('switch', { name: 'World News layer' })).toHaveAttribute('aria-checked', 'true');
+  await view.getByRole('switch', { name: 'World News layer' }).click();
+  await expect(page.getByTestId('map-action')).toHaveText('map-layer');
+  await view.getByRole('tab', { name: 'Timeline' }).click();
+  await expect(view.getByRole('region', { name: 'Timeline' })).toBeVisible();
+  await view.getByRole('tab', { name: 'Map', exact: true }).click();
+  await page.screenshot({ path: info.outputPath('synthetic-ask-map-full-view.jpg') });
+  await page.getByRole('button', { name: 'Dock research sidebar', exact: true }).click();
+  await expect(input).toHaveValue('Unsent map draft');
+  await expect(view).toHaveCount(0);
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: info.outputPath('map-dock-restored.jpg') });
+});
+test('Neural Research expands to a contextual workbench and keeps draft/source scope', async ({ page }, info) => {
+  await page.goto('/tests/e2e/fixtures/feed-research.html?neural');
+  const input = page.getByRole('textbox', { name: 'Research question' }); await input.fill('Preserve focused entity draft');
+  await page.getByRole('button', { name: 'Expand research chat', exact: true }).click();
+  await expect(page.locator('.neural-research-workbench.ask-document-workspace')).toBeVisible();
+  await expect(input).toHaveValue('Preserve focused entity draft');
+  await page.screenshot({ path: info.outputPath('neural-interactive-expanded.jpg') });
+  await page.getByRole('button', { name: 'Dock research sidebar', exact: true }).click();
+  await expect(input).toHaveValue('Preserve focused entity draft');
+  await expect(page.locator('.neural-focus-chip')).toContainText('Alpha');
+  await page.screenshot({ path: info.outputPath('neural-dock-restored.jpg') });
+});

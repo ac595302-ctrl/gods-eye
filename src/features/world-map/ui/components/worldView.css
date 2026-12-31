@@ -1,0 +1,280 @@
+@import "../worldMapMaterial.css";
+.world-conditions-panel,.world-camera-tray{position:absolute;z-index:24;pointer-events:auto;color:var(--ge-sidebar-copy);font-size:12px;border-radius:22px;overflow:hidden}
+.world-view-dock{position:absolute;top:0;bottom:0;pointer-events:none}
+.world-conditions-panel{left:0;bottom:88px;width:min(330px,100%);max-height:max(110px,calc(100% - var(--world-camera-bottom,0px) - 110px));overflow:auto}
+.world-view-dock:has(.world-gmail-panel) .world-conditions-panel{width:min(330px,calc(50% - 8px))}
+.world-conditions-panel header,.world-camera-tray>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ge-sidebar-control-border)}
+.world-conditions-panel button,.world-camera-tray button{display:inline-flex;align-items:center;gap:6px;color:inherit;cursor:pointer;border-radius:10px;padding:4px}
+.world-conditions-panel button:focus-visible,.world-camera-tray button:focus-visible{outline:2px solid #8cabc7;outline-offset:2px}
+.world-conditions-panel header{flex-wrap:wrap}.world-conditions-panel header span{display:flex;align-items:center;gap:5px;color:var(--ge-ink-3);font-size:11px}
+.world-conditions-body{padding:12px 14px;display:grid;gap:10px}.world-conditions-body p{display:flex;align-items:center;gap:5px;line-height:1.5}.world-conditions-body small{color:var(--ge-ink-3);line-height:1.6;font-size:11px}
+.world-time-tabs{display:flex;gap:6px}.world-time-tabs button{border:1px solid var(--ge-sidebar-control-border);padding:6px 10px}.world-time-tabs button[aria-pressed=true]{background:#142a40}
+.world-weather-values{display:flex;align-items:center;justify-content:space-between;gap:8px}.world-weather-values strong{font-size:28px;font-weight:500;color:var(--ge-ink)}.world-weather-values span{font-size:11px;color:var(--ge-ink-3)}
+.world-time-slider{display:flex;gap:8px;align-items:center}.world-time-slider input{flex:1;min-width:0;accent-color:#769fbd}
+.world-conditions-body label{display:flex;align-items:center;justify-content:space-between;gap:8px}.world-conditions-body input[type=date]{background:#081524;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;padding:6px;color:var(--ge-ink-2);color-scheme:dark}
+.world-traffic-status{display:grid;gap:4px;border-top:1px solid var(--ge-sidebar-control-border);padding-top:9px}
+.world-camera-tray{left:50%;top:80px;transform:translateX(-50%);width:max-content}
+.world-gmail-panel{position:absolute;right:0;bottom:88px;z-index:26;pointer-events:auto;width:min(300px,calc(50% - 8px));max-height:max(110px,calc(100% - var(--world-camera-bottom,0px) - 110px));overflow:auto;border-radius:20px;padding:14px;font-size:11px;color:var(--ge-ink-2)}.world-gmail-panel header,.world-gmail-panel footer{display:flex;justify-content:space-between;gap:8px}.world-gmail-panel p,.world-gmail-panel small{font-size:11px;color:var(--ge-ink-3);line-height:1.6}.world-gmail-panel article{display:grid;gap:4px;border-top:1px solid var(--ge-sidebar-control-border);padding:10px 0}.world-gmail-panel button{text-align:left;border-radius:8px;padding:3px}.world-gmail-panel button:disabled{opacity:.3}.world-gmail-selection{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);max-width:50%;z-index:27;padding:12px;border-radius:12px;font-size:11px;color:var(--ge-ink-2)}
+@media(max-width:900px){.world-camera-tray{top:130px;max-height:30%}.world-conditions-panel{width:min(270px,100%)}}
+.world-memory-panel{position:absolute;z-index:65;left:50%;top:78px;transform:translateX(-50%);width:min(690px,calc(100% - 48px));max-height:calc(100% - 170px);overflow:auto;display:flex;flex-direction:column;padding:16px 18px;color:var(--ge-ink-2);pointer-events:auto}
+.world-memory-panel header,.world-memory-panel h3,.world-memory-panel footer{display:flex;align-items:center;gap:12px;justify-content:space-between}.world-memory-panel h3{justify-content:flex-start;font-size:14px;margin:0;color:var(--ge-ink)}
+.world-memory-panel p,.world-memory-panel small{font-size:11px;line-height:1.6;color:var(--ge-ink-3)}.world-memory-panel button{border:1px solid var(--ge-sidebar-control-border);border-radius:10px;padding:7px 10px;background:#081422;color:var(--ge-ink-2);font-size:11px}.world-memory-panel>*{flex-shrink:0}.world-memory-panel>.world-memory-records{flex-shrink:1}.world-memory-panel input{width:100%;padding:10px 12px;background:#050e1a;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;color:var(--ge-ink-2);margin:10px 0 4px;font-size:12px}
+.world-memory-metrics{display:flex;gap:10px}.world-memory-metrics strong{flex:1;background:#091626;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;padding:12px;font-size:20px}.world-memory-metrics small,.world-memory-records small,.world-memory-detail small{display:block;font-weight:400;font-size:11px}.world-memory-records{flex:1 1 auto;min-height:96px;max-height:320px;overflow:auto}.world-memory-records:empty{display:none}.world-memory-records article{border-bottom:1px solid var(--ge-sidebar-control-border);padding:10px 0}.world-memory-records article>button:first-child{border:0;background:none;padding:0;text-align:left;font-size:12px}.world-memory-panel footer{margin-top:12px;justify-content:flex-start;flex-wrap:wrap}.world-memory-panel footer button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.world-memory-detail{border-top:1px solid var(--ge-sidebar-control-border);margin-top:12px;padding-top:14px}.world-memory-detail strong{font-size:13px}
+
+.world-conditions-panel[data-expanded=false]{width:max-content;max-width:100%;border-radius:28px}.world-conditions-panel[data-expanded=false] header{border:0;flex-wrap:nowrap;padding:10px 14px}.world-conditions-panel[data-expanded=false] header>span{display:none}.world-conditions-panel[data-expanded=false] header button{font-size:12px;white-space:nowrap}.world-conditions-panel[data-expanded=true] header button svg:last-child{transform:rotate(180deg)}
+
+.world-conditions-panel[data-expanded=false]{left:50%;transform:translateX(-50%)}.world-view-dock:has(.world-gmail-panel) .world-conditions-panel[data-expanded=false]{left:0;transform:none;max-width:calc(50% - 8px)}
+
+/* World Map timeline: compact glass bar in the dock, sidebar materials, no glow. */
+.world-timeline{pointer-events:auto}
+.world-timeline-row{display:flex;align-items:center;gap:10px}
+.world-timeline-row input[type=range]{flex:1;min-width:120px}
+.world-timeline-live,.world-timeline-icon{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:32px;padding:0 8px;border:1px solid transparent;border-radius:11px;color:var(--ge-ink-2);font-size:12.5px;font-weight:550;cursor:pointer;transition:background 160ms ease,color 160ms ease}
+.world-timeline-live{padding:0 12px}
+:is(.world-timeline-live,.world-timeline-icon):hover{background:rgba(255,255,255,.07);color:var(--ge-ink)}
+.world-timeline-live[data-active]{border-color:var(--ge-sel-border);background:var(--ge-sidebar-selection);color:var(--ge-sel-ink)}
+.world-timeline-time{min-width:132px;font-size:12.5px;color:var(--ge-ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.world-timeline-time strong{color:var(--ge-ink);font-weight:600}
+.world-timeline select{height:32px;font-size:12.5px}
+.world-timeline-note{margin:8px 4px 2px;font-size:12px;color:var(--ge-ink-3);line-height:1.5}
+@media (max-width:640px){.world-timeline-row{flex-wrap:wrap}.world-timeline-row input[type=range]{flex-basis:100%;order:5}}
+
+/* Around this point: a quiet list under the forecast, same type as the panel's other notes. */
+.world-condition-exposure{margin-top:10px;padding-top:9px;border-top:1px solid var(--ge-hair)}
+.world-condition-exposure strong{display:block;margin-bottom:4px;font-size:11.5px;font-weight:600;color:var(--ge-ink)}
+.world-condition-exposure ul{display:grid;gap:2px;margin:0;padding:0;list-style:none;font-size:11.5px;line-height:1.5;color:var(--ge-ink-2)}
+.world-condition-exposure small{display:block;margin-top:4px;color:var(--ge-ink-3);font-size:11px}
+/* Expanded: the header stays, the body scrolls, and a soft fade says there is more below (no visible scrollbars). The
+ * bottom padding keeps fully scrolled content clear of the fade. The island popover (askMap.css) scrolls its body too. */
+.world-conditions-panel[data-expanded=true]{display:flex;flex-direction:column;overflow:hidden}
+.world-conditions-panel[data-expanded=true]>header{flex:none}
+.world-conditions-panel[data-expanded=true] .world-conditions-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:18px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+
+/* Keep Close, Back and Save outside the scrolling fields and saved records. */
+.world-scenes-panel.world-memory-panel {
+  container: world-scenes / inline-size;
+  max-height: calc(100% - 162px);
+  overflow: hidden;
+  padding: 14px 18px 8px;
+}
+.world-scenes-panel.world-scenes-panel.world-memory-panel {
+  top: var(--scenes-top, 78px);
+  max-height: calc(100% - var(--scenes-top, 78px) - 14px - max(96px, var(--ask-map-occupied, 0px))) !important;
+}
+.world-scenes-panel header { padding-bottom: 8px; flex: none; }
+/* The panel is the containing block, so this row stays in reach even when the form scrolls. */
+.world-scenes-action {
+  position: absolute;
+  inset-inline: 18px;
+  bottom: 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 9px 0 4px;
+  border-top: 1px solid var(--ge-sidebar-control-border);
+}
+.world-scenes-action span { font-size: 12px; line-height: 1.4; color: var(--ge-sidebar-copy); }
+.world-scenes-action button:first-child { min-height: 38px; }
+@container world-scenes (max-width: 480px) {
+  .world-scenes-action { grid-template-columns: auto minmax(0, 1fr); gap: 6px; }
+  .world-scenes-action span { grid-column: 1 / -1; grid-row: 1; }
+}
+.world-scenes-panel .world-scenes-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-inline: -4px;
+  margin-bottom: var(--scenes-actions-height, 0px);
+  padding: 0 4px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scroll-padding: 8px;
+}
+.world-scenes-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.world-scenes-panel header button { width: 34px; padding: 0; }
+.world-scenes-panel button svg { flex: none; }
+.world-scenes-panel .world-scenes-body :is(p, small) { margin: 0; font-size: 12px; line-height: 1.45; }
+.world-scenes-panel .world-scenes-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "name";
+  align-items: end;
+  gap: 10px 14px;
+  margin-block: 10px 14px;
+}
+.world-scenes-form .world-scenes-name { grid-area: name; }
+.world-scenes-form .world-scenes-question { grid-area: question; }
+.world-scenes-form .world-scenes-terms { grid-area: terms; }
+.world-scenes-form .world-scenes-note { grid-area: note; align-self: center; }
+.world-scenes-panel .world-scenes-form[data-watch] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "name name" "places places" "question terms" "area area" "note note";
+  align-items: start;
+}
+.world-scenes-form label { min-width: 0; color: var(--ge-sidebar-copy); font-size: 12.5px; font-weight: 550; }
+.world-scenes-panel .world-scenes-form label small { margin-left: 4px; font-size: 11.5px; font-weight: 400; }
+.world-scenes-form label :is(input:not([type=checkbox]), textarea) {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 11px;
+  margin: 5px 0 0;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 11px;
+  background: var(--ge-sidebar-input);
+  color: var(--ge-ink);
+  font: inherit;
+  font-weight: 400;
+  line-height: 18px;
+}
+.world-scenes-form label textarea { resize: vertical; field-sizing: content; overflow-wrap: anywhere; }
+.world-scenes-form :is(.world-scenes-terms, .world-scenes-question) { display: flex; flex-direction: column; align-self: stretch; }
+.world-scenes-form label:is(.world-scenes-terms, .world-scenes-question) textarea { flex: 1 0 auto; }
+.world-scenes-form .world-scenes-name textarea { resize: none; }
+.world-scenes-form label :is(input:not([type=checkbox]), textarea):focus { background: var(--ge-sidebar-control-hover); caret-color: var(--ge-ink); outline: none; box-shadow: none; }
+.world-scenes-form label :is(input, textarea)::placeholder { color: var(--ge-sidebar-muted); }
+.world-scenes-panel button:focus-visible, .world-scenes-form input[type=checkbox]:focus-visible {
+  outline: 2px solid var(--ge-sidebar-focus);
+  outline-offset: 1px;
+}
+html body .world-scenes-panel .world-scenes-action .ge-btn-primary {
+  grid-column: -2;
+  min-width: 0;
+  justify-self: end;
+  align-self: center;
+  height: auto;
+  min-height: 38px;
+  white-space: normal;
+  background: var(--ge-go);
+  color: var(--ge-go-ink);
+  border-color: var(--ge-go-border);
+  box-shadow: var(--ge-go-depth);
+}
+html body .world-scenes-panel .world-scenes-action .ge-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(var(--ge-go-veil), var(--ge-go-veil)), var(--ge-go);
+}
+.world-scenes-feedback { display: flex; align-items: center; gap: 10px; margin-block: 8px; }
+.world-scenes-feedback p { flex: 1; min-width: 0; }
+.world-scenes-panel .world-scenes-feedback[role=alert] p { color: var(--ge-ink); }
+.world-scenes-panel .world-memory-detail { margin: 8px 0 12px; padding-top: 12px; }
+.world-scenes-panel .world-memory-records { min-height: 0; max-height: none; overflow: visible; border-top: 1px solid var(--ge-hair); }
+.world-scenes-panel .world-memory-records article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 12px;
+  padding: 12px 0;
+}
+.world-scenes-panel .world-memory-records article:last-child { border-bottom: 0; }
+.world-scenes-panel .world-memory-records strong { color: var(--ge-sidebar-text); font-size: 13.5px; font-weight: 600; }
+.world-scenes-panel .world-memory-records small { grid-column: 1; font-size: 11.5px; }
+.world-scenes-panel article[data-situation] small:first-of-type:not(:last-of-type) { color: var(--ge-ink-2); font-size: 12.5px; }
+.world-scenes-panel .world-memory-records article > div { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.world-scenes-panel .world-memory-records article:is([data-situation], [data-unconfirmed]) { grid-template-columns: minmax(0, 1fr); }
+.world-scenes-panel .world-memory-records article:is([data-situation], [data-unconfirmed]) > div { grid-column: 1; grid-row: auto; margin-top: 6px; }
+.world-scenes-panel .world-scenes-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 8px;
+  color: var(--ge-sidebar-muted);
+  font-size: 11px;
+  font-weight: 550;
+  vertical-align: 1px;
+}
+.world-map-glass.world-scenes-panel .world-scenes-body button[aria-pressed=true],
+.world-scenes-panel article[data-watching] .world-scenes-tag {
+  background: var(--ge-sidebar-selection);
+  color: var(--ge-sel-ink);
+  border-color: var(--ge-sel-border);
+}
+@container world-scenes (max-width: 605px) {
+  .world-scenes-panel .world-scenes-form[data-watch] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "places" "question" "terms" "area" "note";
+    gap: 10px;
+  }
+  .world-scenes-panel .world-memory-records article { grid-template-columns: minmax(0, 1fr); }
+  .world-scenes-panel .world-memory-records article > div { grid-column: 1; grid-row: auto; margin-top: 6px; }
+}
+@container world-scenes (max-width: 375px) {
+  .world-scenes-panel .world-memory-records article > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.world-scenes-note { min-width: 0; overflow-wrap: anywhere; }
+.world-scenes-panel .world-scenes-note > * + * { margin-top: 5px; }
+
+.world-situation-find {
+  display: grid;
+  gap: 9px;
+  margin: 2px 0 14px;
+}
+.world-situation-find label { color: var(--ge-sidebar-copy); font-size: 13px; font-weight: 550; }
+.world-situation-query {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 12px 4px;
+  background: var(--ge-sidebar-input);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 12px;
+  color: var(--ge-sidebar-muted);
+}
+.world-situation-query:focus-within { border-color: var(--ge-sidebar-muted); }
+.world-situation-query input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  min-height: 40px;
+  background: transparent;
+  color: var(--ge-ink);
+  font-size: 13px;
+  outline: none;
+  border: 0;
+  box-shadow: none;
+}
+.world-situation-query input::placeholder { color: var(--ge-sidebar-muted); }
+.world-situation-find [role=listbox]:not([hidden]) { display: grid; gap: 3px; }
+.world-situation-find [role=option] { justify-content: start; text-align: left; min-height: 38px; }
+.world-situation-find [role=option] span { flex: 1; min-width: 0; }
+.world-situation-find [role=option] small { max-width: 48%; text-align: right; color: var(--ge-sidebar-muted); }
+.world-situation-find [role=option]:is([aria-selected=true],:hover) { background: var(--ge-sidebar-control-hover); }
+.world-situation-choices { display: flex; gap: 6px; flex-wrap: wrap; }
+.world-situation-choices button { flex: 1 0 min(100%, 148px); border: 1px solid var(--ge-sidebar-control-border); }
+.world-situation-choices button:first-child { background: var(--ge-sidebar-control-hover); }
+.world-situation-choices button:hover, .world-comparison button:hover { color: var(--ge-ink); border-color: var(--ge-sidebar-muted); }
+.world-scenes-panel .world-comparison { margin-block: 8px; display: grid; gap: 5px; padding: 12px; }
+.world-comparison button { justify-self: start; border: 1px solid var(--ge-sidebar-control-border); }
+
+.world-scenes-form .world-situation-locations { grid-area: places; min-width: 0; display: grid; gap: 8px; }
+.world-situation-locations .world-situation-find { margin: 0; }
+.world-situation-locations p, .world-situation-pair-hint { color: var(--ge-sidebar-muted); font-size: 12px; line-height: 1.5; }
+.world-scenes-form .world-situation-pair-hint { grid-area: area; }
+.world-situation-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.world-situation-tags > span {
+  display: inline-flex; gap: 6px; align-items: center;
+  background: var(--ge-sidebar-control-hover); border-radius: 11px; padding: 0 10px;
+  color: var(--ge-sidebar-copy); min-width: 0; max-width: 100%; min-height: 34px;
+  font-size: 13px; font-weight: 550; overflow-wrap: anywhere;
+}
+.world-situation-tags > span:has(button) { padding-right: 1px; gap: 3px; }
+.world-situation-tags > span svg { flex: none; }
+.world-situation-tags > span > span { padding: 5px 0; min-width: 0; }
+.world-situation-tags small { color: var(--ge-sidebar-muted); font-size: 12px; }
+.world-situation-tags > span > button { flex: none; min-width: 32px; min-height: 32px; padding: 0; border: none; background: transparent; }
+.world-situation-tags > span > button:hover { background: var(--ge-sidebar-input); }
+.world-situation-locations .world-situation-find [role=listbox] { max-height: 184px; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }

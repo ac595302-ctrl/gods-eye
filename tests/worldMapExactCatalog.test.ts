@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {IntelRuntimeStore} from '../src/platform/memory/server/intelRuntimeStore';
+import {worldMapCatalogCandidates} from '../src/features/world-map/runtime/worldMemorySearchCandidates';
+const store=new IntelRuntimeStore(':memory:');
+try{
+  store.upsertWorldMemoryObject({id:'older-exact',kind:'entity',displayLabel:'Harbor Laboratory',reviewStatus:'verified',epistemicClass:'reviewed_fact'});
+  store.upsertWorldMemoryObject({id:'place',kind:'location',displayLabel:'Synthetic place',reviewStatus:'verified',epistemicClass:'reviewed_fact'});
+  store.upsertWorldMemoryRelation({id:'recorded-location',sourceObjectId:'older-exact',targetObjectId:'place',relationType:'located_in',status:'verified',epistemicStatus:'observed',validationStatus:'valid'});
+  for(let i=0;i<12;i++)store.upsertWorldMemoryObject({id:'broad-'+i,kind:'entity',displayLabel:'Harbor Laboratory report '+i,reviewStatus:'verified',epistemicClass:'reviewed_fact'});
+  const db=(store as any).db;
+  db.prepare("UPDATE intel_world_memory_objects SET updated_at='2020-01-01' WHERE id='older-exact'").run();
+  const query={query:'Harbor Laboratory',limit:8,includeTotal:false,includeRelations:true,relationLimit:20,policyProfile:'factual-default' as const};
+  const original=store.listWorldMemoryObjects(query);
+  assert.ok(!original.objects.some(object=>object.id==='older-exact'));
+  const ranked=store.listWorldMemoryObjects({...query,includeExactLabelMatches:true});
+  assert.deepEqual(ranked.objects,original.objects,'ordinary chronological page is not reordered');
+  assert.equal(ranked.hasMore,original.hasMore);
+  assert.equal(ranked.total,original.total);
+  assert.deepEqual(ranked.exactMatches?.map(object=>object.id),['older-exact']);
+  assert.ok(ranked.relations.some(relation=>relation.id==='recorded-location'),'exact lane shares bounded relation projection');
+  const candidates=worldMapCatalogCandidates(ranked);
+  assert.equal(candidates.length,8);assert.equal(candidates[0].id,'older-exact');assert.equal(new Set(candidates.map(object=>object.id)).size,8);
+  assert.equal(worldMapCatalogCandidates({exactMatches:[...ranked.exactMatches!,...ranked.exactMatches!],objects:original.objects}).length,8);
+  const tail=ranked.objects.at(-1)!;
+  const after={updatedAt:tail.updatedAt,displayLabel:tail.displayLabel,id:tail.id};
+  assert.deepEqual(store.listWorldMemoryObjects({...query,after,includeExactLabelMatches:true}).exactMatches,[],'no exact-lane replay on continuation');
+  store.upsertWorldMemoryObject({id:'unreviewed-exact',kind:'entity',displayLabel:'Harbor Laboratory',reviewStatus:'unreviewed',epistemicClass:'asserted_claim'});
+  store.upsertWorldMemoryObject({id:'other-dataset-exact',kind:'entity',displayLabel:'Harbor Laboratory',reviewStatus:'verified',epistemicClass:'reviewed_fact',datasetId:'other'});
+  const scoped=store.listWorldMemoryObjects({...query,datasetId:'only',includeExactLabelMatches:true});
+  assert.deepEqual(scoped.exactMatches,[],'exact matches cannot bypass dataset/policy filters');
+  assert.ok(!store.listWorldMemoryObjects({...query,includeExactLabelMatches:true}).exactMatches?.some(object=>object.id==='unreviewed-exact'));
+  const plan=db.prepare('EXPLAIN QUERY PLAN SELECT o.id FROM intel_world_memory_objects o INDEXED BY idx_world_memory_objects_label WHERE o.normalized_label=lower(?) LIMIT 8').all('Harbor Laboratory') as {detail:string}[];
+  assert.ok(plan.some(row=>/SEARCH.*idx_world_memory_objects_label/.test(row.detail)));
+  assert.ok(plan.every(row=>!/TEMP B-TREE/.test(row.detail)));
+}finally{store.close();}
+console.log('Map exact-name lane preserves shared cursor pages, indexed bounds, admission policy, same-snapshot related evidence and eight deduplicated suggestions.');

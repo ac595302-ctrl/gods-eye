@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import express from 'express';
+import Database from 'better-sqlite3';
+import { once } from 'node:events';
+import { normalizeWeather,normalizeTrafficFlow,normalizeTrafficIncidents,registerWorldViewProviderRoutes,reserveTrafficRequest,validUtcCalendarDate } from '../src/features/world-map/server/providers';
+import { parseWorldCoordinate,normalizedViewTopics,safeWorldMediaUrl } from '../src/shared/worldView';
+
+for(const bad of ['',null,true,[],{},Infinity,'1junk'])assert.throws(()=>parseWorldCoordinate(bad,0));
+assert.deepEqual(parseWorldCoordinate('0','0'),{lat:0,lng:0});
+assert.deepEqual(normalizedViewTopics(['#AI','ai','United States','direct-rss','gmail']),['ai','united-states']);
+assert.equal(safeWorldMediaUrl('javascript:alert(1)'),null);
+assert.equal(safeWorldMediaUrl('https://user:pass@host.test/video'),null);
+assert.equal(validUtcCalendarDate('2026-02-30'),false);assert.equal(validUtcCalendarDate('2024-02-29'),true);
+const weather={hourly:{time:['2026-10-04T00:00','2026-10-04T01:00'],temperature_2m:[22,null],precipitation:[0,2],wind_speed_10m:[12,15],wind_direction_10m:[0,10],pressure_msl:[1013,1012],weather_code:[0,61]}};
+const series=normalizeWeather(weather,{lat:30,lng:-97},'forecast',0);
+assert.equal(series.frames[1].temperatureC,null);assert.equal(series.frames[0].windDirection,0);assert.equal(series.runAt,null);assert.equal(series.frames[0].validAt,'2026-10-04T00:00:00Z');
+assert.throws(()=>normalizeWeather({...weather,hourly:{...weather.hourly,precipitation:[0]}},{lat:0,lng:0},'forecast'));
+assert.throws(()=>normalizeWeather({...weather,hourly:{...weather.hourly,time:['2026-02-30T00:00','2026-10-04T01:00']}},{lat:0,lng:0},'forecast'));
+const incident={incidents:[{type:'Feature',geometry:{type:'LineString',coordinates:[[-97,30],[-97.001,30.001]]},properties:{id:'official-v2-id',iconCategory:'roadClosed',events:[{description:'Closed road'}],delayInSeconds:45}}]};
+assert.equal(normalizeTrafficIncidents(incident)[0].id,'official-v2-id');assert.equal(normalizeTrafficIncidents(incident)[0].delaySeconds,45);assert.equal(normalizeTrafficIncidents(incident)[0].closed,true);
+assert.deepEqual(normalizeTrafficIncidents({incidents:[{geometry:{type:'Point',coordinates:[null,null]},properties:{id:'bad'}}]}),[]);
+const flow={flowSegmentData:{currentSpeed:0,freeFlowSpeed:50,confidence:0,roadClosure:true,coordinates:{coordinate:[{latitude:30,longitude:-97},{latitude:30.01,longitude:-97.01}]}}};
+assert.equal(normalizeTrafficFlow(flow)[0].confidence,0);assert.equal(normalizeTrafficFlow(flow)[0].currentSpeedKmh,0);
+const db=new Database(':memory:');assert.equal(reserveTrafficRequest(db,2,new Date('2026-01-01')),1);assert.equal(reserveTrafficRequest(db,2,new Date('2026-01-01')),0);assert.throws(()=>reserveTrafficRequest(db,2,new Date('2026-01-01')),/ceiling/);assert.equal(reserveTrafficRequest(db,2,new Date('2026-02-01')),1);
+const app=express();let calls=0,key='secret-fixture-key',limit='20',gate:(()=>void)|null=null,aborts=0,lastHeaders:any,lastUrl='';
+registerWorldViewProviderRoutes(app,{db,env:name=>name==='TOMTOM_API_KEY'?key:limit,guard:(_q,_s,next)=>next(),limiter:(_q,_s,next)=>next(),fetch:async(url,init)=>{
+  calls++;lastUrl=String(url);lastHeaders=init?.headers;init?.signal?.addEventListener('abort',()=>aborts++,{once:true});
+  if(String(url).includes('latitude=31'))await new Promise<void>(resolve=>{gate=resolve;init?.signal?.addEventListener('abort',()=>resolve(),{once:true});});
+  init?.signal?.throwIfAborted();return {response:Response.json(String(url).includes('open-meteo')?weather:String(url).includes('incidents')?incident:flow),finalUrl:String(url)} as any;
+}});
+const server=app.listen(0,'127.0.0.1');await once(server,'listening');const base=`http://127.0.0.1:${(server.address() as any).port}`;
+try{
+  assert.equal((await fetch(`${base}/api/world-view/weather?lat=0&lng=0&mode=reanalysis&date=2026-02-30`)).status,400);
+  assert.equal((await fetch(`${base}/api/world-view/weather?lat=0&lng=0&date=2026-01-01`)).status,400);assert.equal(calls,0);
+  key='';assert.equal((await fetch(`${base}/api/world-view/traffic?lat=0&lng=0&kind=flow`)).status,503);assert.equal(calls,0);key='secret-fixture-key';
+  const one=await fetch(`${base}/api/world-view/traffic?lat=30&lng=-97&kind=incidents`);assert.equal(one.status,200);assert.equal((await one.json()).features[0].id,'official-v2-id');
+  assert.ok(lastUrl.includes('apiVersion=2'));assert.ok(!lastUrl.includes(key));assert.match(lastHeaders.Attributes,/properties\(id/);
+  await fetch(`${base}/api/world-view/traffic?lat=30&lng=-97&kind=incidents`);assert.equal(calls,1,'warm reads spend no quota');
+  await fetch(`${base}/api/world-view/traffic?lat=30.0001&lng=-97&kind=incidents`);assert.equal(calls,2,'exact location keys avoid cross-location snapshots');
+  limit='0';assert.equal((await fetch(`${base}/api/world-view/traffic?lat=32&lng=-97&kind=flow`)).status,429);assert.equal(calls,2);
+  const a=new AbortController(),b=new AbortController();
+  const first=fetch(`${base}/api/world-view/weather?lat=31&lng=1`,{signal:a.signal}).catch(error=>error);
+  const second=fetch(`${base}/api/world-view/weather?lat=31&lng=1`,{signal:b.signal});
+  for(let i=0;i<100&&!gate;i++)await new Promise(resolve=>setTimeout(resolve,2));
+  assert.ok(gate);await new Promise(resolve=>setTimeout(resolve,10));a.abort();await first;assert.equal(aborts,0,'one subscriber must not cancel another');gate!();assert.equal((await second).status,200);assert.equal(calls,3,'concurrent identical reads coalesce');
+  gate=null;const final=new AbortController();const abandoned=fetch(`${base}/api/world-view/weather?lat=31&lng=2`,{signal:final.signal}).catch(error=>error);
+  for(let i=0;i<100&&!gate;i++)await new Promise(resolve=>setTimeout(resolve,2));final.abort();await abandoned;
+  for(let i=0;i<100&&!aborts;i++)await new Promise(resolve=>setTimeout(resolve,2));assert.equal(aborts,1,'final-owner disconnect retires transport');
+}finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));db.close();}
+console.log('World View provider contracts, exact scopes, persistent ceilings and shared cancellation passed.');

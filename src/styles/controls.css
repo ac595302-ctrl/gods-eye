@@ -1,0 +1,236 @@
+@layer theme, base, components, utilities;
+
+/* Shared form controls in the sidebar material (4 Dec 2026).
+ *
+ * Dropdowns: Chromium 135+ (Electron 44) can draw a <select> and its open list with page styles
+ * (appearance: base-select). Every single-choice select keeps its native keyboard, form and test behaviour, but the
+ * list is no longer the system menu. Feature rules that set a select's own size, border or background still apply.
+ * A full-width select uses display:flex, not block: with block the arrow wraps onto its own line under the choice.
+ * Date fields: src/components/ui/DateField.tsx (typed ISO date + calendar in the top layer).
+ * No glow, focus ring or changing border on fields (owner rule); keyboard focus shows as a soft fill. */
+@supports (appearance: base-select) {
+  /* Unlayered, so a feature rule or utility that sets appearance: none cannot bring back the system menu. */
+  select:not([multiple]):not([size]) { appearance: base-select; }
+  select:not([multiple]):not([size])::picker-icon {
+    color: rgba(186, 230, 253, 0.62);
+    font-size: 0.78em;
+    transition: rotate 120ms ease;
+  }
+  select:not([multiple]):not([size]):open::picker-icon { rotate: 180deg; }
+  select:not([multiple]):not([size]):focus-visible { outline: none; }
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+    margin-block: 4px;
+    padding: 4px;
+    min-inline-size: anchor-size(inline);
+    max-block-size: min(22rem, 70vh);
+    border: 1px solid var(--ge-sidebar-border);
+    border-radius: 10px;
+    background: var(--ge-sidebar-surface);
+    background-color: #040d1b; /* the surface gradient is 98% opaque: keep text behind a menu fully hidden */
+    color: var(--ge-sidebar-text);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    scrollbar-width: none;
+  }
+  select:not([multiple]):not([size]) option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 28px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ge-sidebar-copy);
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  select:not([multiple]):not([size]) option::checkmark { display: none; }
+  select:not([multiple]):not([size]) option:hover,
+  select:not([multiple]):not([size]) option:focus-visible {
+    outline: none;
+    background: var(--ge-sidebar-control-hover);
+    color: var(--ge-sidebar-text);
+  }
+  select:not([multiple]):not([size]) option:checked {
+    background: var(--ge-sidebar-selection);
+    color: var(--ge-ink);
+  }
+  select:not([multiple]):not([size]) option:disabled { opacity: 0.45; cursor: default; }
+  select:not([multiple]):not([size]) optgroup {
+    padding-block-start: 4px;
+    color: rgba(148, 163, 184, 0.9);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Select defaults sit in the components layer (the same layer order as Tailwind): above Tailwind's reset, below
+ * utilities and every unlayered feature rule, so a feature's own size, font, colour, border and padding still win. */
+@layer components {
+  @supports (appearance: base-select) {
+    :where(select:not([multiple]):not([size])) {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-inline-size: 100%;
+      padding: 4px 8px;
+      border: 1px solid var(--ge-sidebar-border);
+      border-radius: 8px;
+      background-color: transparent;
+      font: inherit;
+      color: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: pointer;
+    }
+  }
+}
+
+/* Time fields keep the system field but in the dark scheme, so its digits and clock icon match the panel. */
+input[type="time"],
+input[type="datetime-local"] { color-scheme: dark; }
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
+
+.ge-date-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 9.5rem;
+  max-inline-size: 100%;
+}
+.ge-date-field > input[data-date-field] {
+  inline-size: 100%;
+  padding-inline-end: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.ge-date-field[data-invalid] > input[data-date-field] { color: #fca5a5; }
+.ge-date-field-icon {
+  position: absolute;
+  inset-inline-end: 9px;
+  color: rgba(186, 230, 253, 0.6);
+  pointer-events: none;
+}
+.ge-date-popover {
+  position: fixed;
+  inset: auto;
+  top: anchor(bottom);
+  left: anchor(left);
+  position-try-fallbacks: flip-block, flip-inline;
+  margin: 6px 0 0;
+  inline-size: 16.5rem;
+  padding: 10px;
+  border:1px solid var(--ge-sidebar-control-border);
+  border-radius:16px;
+  background:var(--ge-popover);
+    background-color: #040d1b; /* the surface gradient is 98% opaque: keep text behind a menu fully hidden */
+  color: var(--ge-sidebar-text);
+  box-shadow:var(--ge-menu-depth);
+  font-size: 12.5px;
+}
+.ge-date-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 8px;
+}
+.ge-date-head strong { font-size: 13px; font-weight: 600; color: var(--ge-sidebar-text); }
+.ge-date-popover button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ge-date-popover button:focus-visible { outline: none; }
+.ge-date-nav {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 7px;
+  color: rgba(186, 230, 253, 0.75);
+}
+.ge-date-nav:hover,
+.ge-date-nav:focus-visible { background: var(--ge-sidebar-control-hover); }
+.ge-date-grid { display: grid; gap: 2px; }
+.ge-date-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.ge-date-row > span[role="columnheader"] {
+  padding-block: 2px 4px;
+  text-align: center;
+  color: rgba(148, 163, 184, 0.85);
+  font-size: 11px;
+}
+.ge-date-row > span[role="gridcell"] { display: grid; }
+.ge-date-row button[data-day] {
+  block-size: 30px;
+  border-radius: 7px;
+  color: var(--ge-sidebar-copy);
+  font-variant-numeric: tabular-nums;
+}
+.ge-date-row button[data-day]:hover,
+.ge-date-row button[data-day]:focus-visible { background: var(--ge-sidebar-control-hover); color: var(--ge-ink); }
+.ge-date-row button[data-day][aria-current="date"] { color: var(--ge-accent); font-weight: 600; }
+.ge-date-row button[data-day][aria-pressed="true"] { background: var(--ge-sidebar-selection); color: var(--ge-ink); }
+.ge-date-row button[data-day]:disabled { opacity: 0.3; cursor: default; background: transparent; }
+.ge-date-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 8px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--ge-sidebar-divider);
+}
+.ge-date-foot button {
+  padding: 4px 9px;
+  border-radius: 7px;
+  color: rgba(186, 230, 253, 0.85);
+}
+.ge-date-foot button:hover:not(:disabled),
+.ge-date-foot button:focus-visible { background: var(--ge-sidebar-control-hover); }
+.ge-date-foot button:disabled { opacity: 0.35; cursor: default; }
+/* Follow a record (src/features/unified-memory/ui/attention/FollowControl.tsx, 4 Dec 2026). Shared by record details
+ * and Stock Desk's issuer card, so it lives with the shared controls. Sidebar material: thin border, soft fills. */
+.record-follow { display: grid; gap: 8px; margin-block: 10px; }
+.record-follow-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-inline-size: 0; }
+.record-follow-toggle,
+.record-follow-action {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-block-size: 28px; padding: 4px 11px;
+  border: 1px solid var(--ge-sidebar-border); border-radius: 8px;
+  background: transparent; color: var(--ge-sidebar-copy);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.record-follow-toggle:hover:not(:disabled),
+.record-follow-action:hover:not(:disabled),
+.record-follow-toggle:focus-visible,
+.record-follow-action:focus-visible { outline: none; background: var(--ge-sidebar-control-hover); color: var(--ge-sidebar-text); }
+.record-follow-toggle[aria-pressed="true"] { background: var(--ge-sidebar-selection); border-color: transparent; color: var(--ge-ink); }
+.record-follow-toggle:disabled,
+.record-follow-action:disabled { opacity: 0.5; cursor: default; }
+.record-follow-summary { min-inline-size: 0; color: rgba(186, 230, 253, 0.78); font-size: 12px; overflow-wrap: anywhere; }
+.record-follow-list { display: grid; gap: 2px; margin: 0; padding: 6px; list-style: none;
+  border: 1px solid var(--ge-sidebar-divider); border-radius: 10px; }
+.record-follow-list li { display: grid; gap: 1px; padding: 5px 8px; border-radius: 7px; min-inline-size: 0; }
+.record-follow-list li > button { justify-self: start; max-inline-size: 100%; padding: 0; border: 0; background: none; color: var(--ge-sidebar-text);
+  font: inherit; font-size: 12.5px; font-weight: 600; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.record-follow-list li > button:hover,
+.record-follow-list li > button:focus-visible { outline: none; color: var(--ge-accent); }
+.record-follow-list li > span { color: var(--ge-sidebar-text); font-size: 12.5px; overflow-wrap: anywhere; }
+.record-follow-list small { color: rgba(148, 163, 184, 0.92); font-size: 11px; }
+.record-follow-error { margin: 0; color: #fca5a5; font-size: 12px; }
+.record-follow.compact { margin-block: 6px 2px; }
+/* Record details style every button with !important (canonicalRecordDetails.css); the dossier's own rows match it the
+ * same way, so the Follow control does too: a filled selection when followed, plain text links in the new list. */
+.canonical-record-details .record-follow-toggle,
+.canonical-record-details .record-follow-action { padding: 4px 11px !important; border-radius: 8px !important; }
+.canonical-record-details .record-follow-toggle[aria-pressed="true"] { background: var(--ge-sidebar-selection) !important; border-color: var(--ge-sidebar-selection) !important; color: var(--ge-ink); }
+.canonical-record-details .record-follow-list li > button { padding: 1px 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 12.5px !important; }
+.canonical-record-details .record-follow-list li > button:hover,
+.canonical-record-details .record-follow-list li > button:focus-visible { background: transparent !important; box-shadow: none; color: var(--ge-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  select::picker-icon { transition: none; }
+}

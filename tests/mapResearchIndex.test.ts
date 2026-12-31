@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { indexMapResearchPoints } from '../src/shared/mapResearchIndex';
+const points=Array.from({length:12000},(_,i)=>({id:String(i),title:`Event ${i}`,layerId:`layer${i%100}`,lat:0,lng:0}));
+const changed={...points[2],layerId:'replacement',summary:'Full retained source context'};
+const result=indexMapResearchPoints([...points,changed]);
+assert.equal(result.points.length,12000);
+assert.equal(result.points[2],changed);
+assert.equal(result.counts.get('layer2'),119);
+assert.equal(result.counts.get('replacement'),1);
+for(const layer of new Set(result.points.map(p=>p.layerId))) assert.equal(result.counts.get(layer),result.points.filter(p=>p.layerId===layer).length);
+console.log('Map point index preserves all events, ordering, overwrite semantics and exact layer counts.');

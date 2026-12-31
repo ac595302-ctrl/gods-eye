@@ -1,0 +1,239 @@
+/* Connections, Inbox, the chat pages and Agent access (owner, 20 Dec 2026: the approved drawings). The shared parts are
+   in styles/hubParts.css; every colour is a shared token. Widths follow the page's own box, not the screen. */
+.hub-scroll { flex: 1; min-width: 0; min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.hub-page-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; height: 0; padding: 0 22px; }
+/* Moved by `top`, not by a transform: a pressed button has a transform of its own, so it jumped away under the pointer and the click was lost. */
+.hub-page-bar > * { position: relative; top: 30px; }
+.hub-page-bar > span { visibility: hidden; }
+html body .hub-page-bar .ge-btn { background: var(--ge-popover); }
+/* One app's page: the buttons stand above the scrolling part, and what scrolls up fades out below them. */
+.hub-app { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; height: 100%; }
+.hub-app > .hub-page-bar { position: absolute; inset: 0 0 auto; }
+.hub-app > .hub-scroll { -webkit-mask-image: linear-gradient(transparent 46px, #000 62px); mask-image: linear-gradient(transparent 46px, #000 62px); }
+/* A page with no picture at its head starts below the back button. */
+.hub-agent-details { padding-top: 56px; }
+/* Both columns start on one line: the second column's title stands beside the tabs or the first title. */
+.hub-columns > aside > .ge-section-head:first-child { margin-top: 20px; }
+.hub-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 26px; align-items: start; }
+@container ge-hub (min-width: 1000px) { .hub-columns { grid-template-columns: minmax(0, 1.62fr) minmax(300px, 1fr); } }
+.hub-note { margin: 14px 12px 0; color: #ffd0c8; font-size: 13.5px; line-height: 1.45; }
+.hub-note[role="status"] { color: var(--ge-ink-2); }
+/* The title starts below the button that goes back. */
+/* Two class names, because the shared page rule can load after this file and has the same weight. */
+.ge-hub-page.hub-sites { padding-top: 66px; }
+.hub-small { margin: 10px 14px 0; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.45; text-wrap: pretty; }
+.hub-warm { color: #f2b877; }
+html body .hub-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--ge-accent); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+html body .hub-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+html body button.hub-link.hub-small { margin: 8px 14px 0; color: var(--ge-ink-2); }
+.ge-section-head > .hub-link { margin-left: auto; color: var(--ge-ink-2); }
+.hub-trouble { color: #ffc2b8 !important; }
+
+/* The list of apps */
+.hub-open-row { transition: background .15s ease; }
+.hub-open-row:hover { background: var(--ge-hover); }
+html body .hub-open-row strong > button { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.hub-open-row strong > button::after { content: ""; position: absolute; inset: 0; }
+.hub-agents { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 10px 8px; }
+html body .hub-agents button { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; height: 100%; min-height: 0; padding: 10px 4px; border: 0; border-radius: 16px; background: none; color: var(--ge-ink-2); text-align: center; cursor: pointer; }
+html body .hub-agents button:hover { background: var(--ge-hover); }
+.hub-agents img { width: 46px; height: 46px; margin-bottom: 4px; border-radius: 12px; }
+.hub-agents strong { color: var(--ge-ink); font-size: 13px; font-weight: 550; line-height: 1.25; }
+.hub-agents small { color: var(--ge-ink-3); font-size: 12px; line-height: 1.3; }
+
+/* One app's steps */
+.hub-title { display: flex; align-items: center; gap: 18px; padding: 62px 12px 20px; }
+.hub-title .ge-row-tile { width: 66px; height: 66px; border-radius: 20px; }
+.hub-title .ge-row-tile :is(svg, img) { width: 37px; height: 37px; }
+.hub-title .ge-row-tile [data-bare] { width: 66px; height: 66px; border-radius: 18px; }
+.hub-title h2 { margin: 0; color: var(--ge-ink); font-size: 30px; font-weight: 640; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.022em); line-height: 1.1; text-wrap: balance; overflow-wrap: anywhere; }
+.hub-title p { margin: 7px 0 0; color: var(--ge-ink-2); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.hub-guide > .ge-step-bar { margin: 0 12px 18px; }
+.hub-guide > .hub-connected + .ge-step-bar { margin-top: 20px; }
+.hub-guide .ge-step[data-state="now"] { background: linear-gradient(180deg, color-mix(in srgb, var(--ge-accent) 11%, transparent), transparent); }
+.hub-key { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+.hub-key > .ge-field { flex: 1 1 230px; height: 42px; min-height: 42px; }
+.hub-key > .ge-btn { min-height: 42px; }
+.hub-sixteen { display: grid; gap: 10px; margin-top: 12px; }
+.hub-sixteen > .ge-field { height: 44px; }
+.hub-sixteen > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hub-sixteen > div .ge-field { height: 48px; padding: 0 6px; }
+.hub-sixteen > div input { text-align: center; letter-spacing: .28em; font-size: 16px; }
+.hub-sixteen > button { justify-self: start; }
+.hub-page-drawing { margin: 14px 0 0; padding: 15px 18px 16px; border-radius: 14px; background: #f6f8fc; color: #1f2733; box-shadow: 0 14px 30px rgba(0, 0, 0, .38); }
+.hub-page-drawing figcaption { color: #5e6877; font-size: 12px; font-weight: 500; }
+.hub-page-drawing b { display: block; margin: 5px 0 10px; font-size: 16.5px; font-weight: 500; }
+.hub-page-drawing div { display: flex; align-items: center; gap: 10px; }
+.hub-page-drawing span { display: flex; flex: 1; align-items: center; min-width: 0; height: 40px; padding: 0 12px; border: 1.5px solid #1a73e8; border-radius: 6px; font-size: 15px; }
+.hub-page-drawing i { display: flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 20px; background: #1a73e8; color: #fff; font-size: 14.5px; font-style: normal; font-weight: 500; }
+.hub-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+html body .hub-chips .ge-tab { border: 1px solid var(--ge-sidebar-control-border); }
+.hub-option { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.hub-option > span { flex: 1; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.45; }
+.hub-option strong { display: block; color: var(--ge-ink); font-weight: 600; }
+.hub-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; padding: 11px 12px 11px 16px; border-radius: 14px; background: var(--ge-field); }
+.hub-code span { color: var(--ge-ink-3); font-size: 12.5px; }
+.hub-code code { flex: 1 1 240px; color: var(--ge-ink); font: 500 12.5px/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.hub-connected { padding: 18px 20px; }
+.hub-connected strong { color: var(--ge-ink); font-size: 15.5px; font-weight: 600; }
+.hub-connected p { margin: 4px 0 0; color: var(--ge-ink-2); font-size: 14px; line-height: 1.45; }
+.hub-connected-choice { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ge-hair); }
+.hub-people { margin-top: 12px; }
+.hub-people ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hub-people p { margin: 0; color: var(--ge-ink-3); font-size: 13px; line-height: 1.45; }
+html body .hub-people .ge-tab { gap: 8px; height: auto; min-height: 36px; padding: 4px 12px 4px 5px; border: 1px solid var(--ge-sidebar-control-border); white-space: normal; text-align: left; overflow-wrap: anywhere; }
+.hub-people .hub-person, .hub-people .hub-person > span { width: 26px; height: 26px; font-size: 10.5px; }
+
+/* Help with the setup */
+.hub-ask { margin-top: 14px; }
+.hub-guide .hub-ask { margin-top: 22px; }
+.hub-talk { margin: 0 12px 14px; }
+.hub-question { width: fit-content; max-width: 82%; margin: 12px 0 0 auto; padding: 10px 15px; border: 1px solid var(--ge-sidebar-selected-border); border-radius: 19px; background: var(--ge-sidebar-selected); color: var(--ge-ink); font-size: 14.5px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hub-answer { margin: 12px 0 10px; color: var(--ge-ink); font-size: 14.5px; line-height: 1.52; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hub-ask-scope { display: inline-flex; align-items: center; gap: 7px; padding: 0 8px; color: var(--ge-ink-2); font-size: 13px; }
+
+/* A person, with the app the message came through */
+.hub-person { position: relative; display: block; flex: none; width: 44px; height: 44px; }
+.hub-person > span { position: relative; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 50%; color: #fff; font-size: 15px; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24); }
+.hub-person > span > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hub-person > i { position: absolute; right: -6px; bottom: -5px; display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid var(--ge-card-border); border-radius: 8px; background: #0a172b; }
+html.theme-dark .hub-person > i { background: #161617; }
+.hub-person > i :is(svg, img) { width: 14px; height: 14px; }
+.hub-person > .hub-alert-mark { background: var(--ge-go); color: var(--ge-go-ink); }
+
+/* The inbox */
+.hub-tabs { margin: 4px 0 14px; }
+.hub-inbox, .hub-messages, .hub-log { margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.hub-item { display: flex; gap: 15px; padding: 15px 20px; }
+.hub-item + .hub-item { border-top: 1px solid var(--ge-hair); }
+.hub-item[data-read] { opacity: .64; }
+.hub-item > div { flex: 1; min-width: 0; }
+.hub-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
+html body .hub-item-head > button { min-height: 0; padding: 0; border: 0; background: none; color: var(--ge-ink); font: inherit; font-size: 15.5px; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+html body .hub-item-head > button:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ge-ink-3); }
+.hub-item-head em { color: var(--ge-ink-3); font-size: 13.5px; font-style: normal; overflow-wrap: anywhere; }
+.hub-item-head time { margin-left: auto; color: var(--ge-ink-3); font-size: 13px; white-space: nowrap; }
+.hub-item > div > strong { display: block; margin-top: 3px; color: var(--ge-ink); font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
+/* An alert opens where it stands: the whole of its two lines is the press. */
+html body .hub-alert-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hub-alert-open b { color: var(--ge-ink); font-size: 15.5px; font-weight: 600; }
+.hub-alert-open strong { display: block; margin-top: 3px; color: var(--ge-ink); font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
+.hub-alert-open:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ge-ink-3); }
+.hub-alert-decided { align-items: center; justify-content: space-between; }
+.hub-alert-decided p { margin: 0; color: var(--ge-ink-3); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.hub-alert-decided b { margin-right: 4px; color: var(--ge-ink); font-weight: 600; }
+.hub-item-text { margin: 4px 0 0; color: var(--ge-ink-2); font-size: 14.5px; line-height: 1.46; text-wrap: pretty; white-space: pre-line; overflow-wrap: anywhere; }
+.hub-item-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+/* Only the newest message shows its answers at once; the others show them when the row is in use. */
+@media (hover: hover) { .hub-item-actions:not([data-first]) { display: none; } .hub-item:is(:hover, :focus-within) .hub-item-actions { display: flex; } }
+.hub-item .hub-reply { margin-top: 12px; }
+.hub-interrupt { padding: 16px 18px 18px; }
+/* Two and two, so no choice is left alone on a line at any width. */
+.hub-interrupt .hub-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+html body .hub-interrupt .hub-chips .ge-tab { justify-content: center; text-align: center; }
+.hub-interrupt > p { margin: 14px 0 0; color: var(--ge-ink-3); font-size: 13px; line-height: 1.45; text-wrap: pretty; }
+.hub-empty { display: grid; justify-items: start; gap: 8px; padding: 26px 24px; }
+.hub-empty strong { color: var(--ge-ink); font-size: 16px; font-weight: 600; }
+.hub-empty p { margin: 0 0 6px; max-width: 60ch; color: var(--ge-ink-2); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.hub-empty-tall { margin-top: 34px; }
+/* While the inbox opens there is no card yet: what comes can be a list or a message, each with its own height. */
+.hub-wait { margin: 0; padding: 26px 24px; color: var(--ge-ink-2); font-size: 14px; }
+.hub-more { margin: 14px 0 0; }
+
+/* Discord, Telegram and Slack */
+.hub-servers { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; padding: 22px 6px 4px; }
+html body .hub-server { position: relative; display: grid; place-items: center; width: 54px; height: 54px; min-height: 0; padding: 0; border: 0; border-radius: 18px; color: #fff; font-size: 17px; font-weight: 650; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 8px 18px rgba(0, 0, 0, .35); cursor: pointer; }
+.hub-server > img { width: 54px; height: 54px; border-radius: 18px; object-fit: cover; }
+html body .hub-server[aria-pressed="true"] { outline: 2px solid var(--ge-ink); outline-offset: 3px; }
+.hub-server > i, .hub-directs > i { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #e0473f; color: #fff; font-size: 12.5px; font-style: normal; font-weight: 650; }
+.hub-server > i { position: absolute; right: -7px; bottom: -7px; box-shadow: 0 0 0 3px var(--ge-bg-1); }
+html body .hub-server-add { border: 1px solid var(--ge-sidebar-control-border); background: var(--ge-sidebar-control); color: var(--ge-ink-2); }
+html body .hub-directs { gap: 8px; margin-left: auto; border: 1px solid var(--ge-sidebar-control-border); }
+.hub-place { margin: 20px 8px 10px; }
+.hub-place h2 { margin: 0; color: var(--ge-ink); font-size: 27px; font-weight: 640; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.02em); line-height: 1.15; overflow-wrap: anywhere; }
+.hub-place p { max-width: 70ch; margin: 6px 0 0; color: var(--ge-ink-3); font-size: 13.5px; line-height: 1.45; }
+.hub-message { display: flex; gap: 14px; padding: 11px 20px; }
+.hub-messages > :first-child { padding-top: 18px; }
+.hub-messages > :last-child { padding-bottom: 18px; }
+.hub-message > div { flex: 1; min-width: 0; }
+.hub-message > .hub-person, .hub-message > .hub-person > span { width: 40px; height: 40px; }
+.hub-message-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
+.hub-message-head strong { color: var(--ge-ink); font-size: 15px; font-weight: 600; }
+.hub-message-head time { color: var(--ge-ink-3); font-size: 12.5px; }
+.hub-message p:not([class]) { margin: 3px 0 0; color: var(--ge-ink); font-size: 14.5px; line-height: 1.47; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hub-message a { color: var(--ge-accent); overflow-wrap: anywhere; }
+.hub-message-quote { margin: 4px 0 0; padding: 7px 11px; border-radius: 10px; background: var(--ge-hover); color: var(--ge-ink-3); font-size: 13px; line-height: 1.4; }
+.hub-message-file { display: flex; align-items: center; gap: 7px; margin: 7px 0 0; color: var(--ge-ink-2); font-size: 13.5px; }
+.hub-message-images { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.hub-message-images img { display: block; max-width: min(340px, 100%); max-height: 260px; border-radius: 14px; background: var(--ge-hover); object-fit: cover; }
+html body .hub-story { display: flex; align-items: stretch; gap: 14px; width: 100%; max-width: 620px; min-height: 0; margin-top: 10px; padding: 0; overflow: hidden; border: 1px solid var(--ge-hair); border-radius: 16px; background: var(--ge-hover); color: var(--ge-ink); text-align: left; text-decoration: none; cursor: pointer; }
+.hub-story > img { flex: none; width: 150px; min-height: 104px; object-fit: cover; }
+.hub-story > span { display: block; padding: 12px 14px; }
+.hub-story > img + span { padding-left: 0; }
+.hub-story strong { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.34; }
+.hub-story small { display: block; margin-top: 6px; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.4; }
+.hub-message-marks { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0 0; }
+.hub-message-marks span { display: inline-flex; align-items: center; height: 27px; padding: 0 10px; border-radius: 14px; background: var(--ge-hover); color: var(--ge-ink-2); font-size: 13px; }
+.hub-messages-day { padding: 14px 20px 5px; color: var(--ge-ink-3); font-size: 12.5px; }
+.hub-messages-earlier { padding: 14px 20px 4px; }
+.hub-messages-none { padding: 24px 20px; color: var(--ge-ink-3); font-size: 14px; }
+/* The write box stays in reach; nothing shows through it, and the list fades out below its top edge. */
+.hub-write-dock { position: sticky; bottom: 0; z-index: 2; margin: 12px -6px 0; padding: 0 6px 12px; background: linear-gradient(180deg, transparent, var(--ge-bg-1) 34px); }
+.hub-write-dock .ge-composer { background: var(--ge-composer), var(--ge-bg-1); }
+
+/* The write box */
+.hub-attached { display: flex; align-items: center; gap: 12px; margin: 12px 14px 0; padding: 7px 7px 7px 8px; border: 1px solid var(--ge-hair); border-radius: 14px; background: var(--ge-hover); }
+.hub-attached img { flex: none; width: 58px; height: 42px; border-radius: 9px; object-fit: cover; }
+.hub-attached strong { flex: 1; min-width: 0; color: var(--ge-ink); font-size: 13.5px; font-weight: 550; line-height: 1.35; overflow-wrap: anywhere; }
+.hub-write { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 14px 0; padding: 10px 12px 10px 14px; border-radius: 14px; background: var(--ge-hover); }
+.hub-write p { flex: 1 1 220px; margin: 0; color: var(--ge-ink-2); font-size: 13px; line-height: 1.4; }
+.hub-stories { margin: 4px 14px 0; padding: 10px; border-radius: 14px; background: var(--ge-hover); }
+.hub-stories .ge-field { height: 38px; }
+.hub-stories > p { margin: 10px 6px 4px; color: var(--ge-ink-2); font-size: 13px; }
+.hub-stories ul { max-height: 260px; margin: 6px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+html body .hub-stories li button { display: block; width: 100%; min-height: 0; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--ge-ink); text-align: left; cursor: pointer; }
+html body .hub-stories li button:hover { background: var(--ge-hover); }
+.hub-stories strong { display: block; font-size: 13.5px; font-weight: 550; line-height: 1.35; }
+.hub-stories small { color: var(--ge-ink-3); font-size: 12.5px; }
+.hub-reply > .hub-trouble, .hub-reply > .hub-count { margin: 8px 18px 0; font-size: 13px; line-height: 1.4; }
+.hub-count { color: var(--ge-ink-3); font-variant-numeric: tabular-nums; }
+
+/* Agent access */
+.hub-numbered { display: flex; align-items: center; gap: 12px; margin: 26px 10px 12px; color: var(--ge-ink); font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.hub-numbered b { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--ge-go-border); border-radius: 50%; background: var(--ge-go); color: var(--ge-go-ink); font-size: 14px; font-weight: 600; }
+.hub-columns > div > .hub-numbered:first-child { margin-top: 18px; }
+.hub-agent-apps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+html body .hub-agent-apps button { display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 108px; padding: 16px 6px 12px; border: 1px solid var(--ge-card-border); border-radius: 20px; background: var(--ge-card); color: var(--ge-ink-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09); cursor: pointer; }
+html body .hub-agent-apps button[aria-checked="true"] { border-color: var(--ge-sidebar-selected-border); background: var(--ge-sidebar-selected); box-shadow: var(--ge-sidebar-selected-shadow, inset 0 1px 0 rgba(255, 255, 255, .24)); }
+.hub-agent-apps img { width: 46px; height: 46px; margin-bottom: 5px; border-radius: 12px; }
+.hub-agent-apps strong { color: var(--ge-ink); font-size: 14px; font-weight: 550; }
+.hub-agent-apps small { min-height: 16px; color: var(--ge-ink-3); font-size: 12px; line-height: 1.3; }
+.hub-add { padding: 18px 20px 20px; }
+.hub-add > strong { color: var(--ge-ink); font-size: 15.5px; font-weight: 600; }
+.hub-add > p { margin: 5px 0 0; color: var(--ge-ink-2); font-size: 14px; line-height: 1.47; text-wrap: pretty; overflow-wrap: anywhere; }
+.hub-asks { margin: 0; padding: 0; list-style: none; }
+.hub-asks > li { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px; }
+.hub-asks > li + li { border-top: 1px solid var(--ge-hair); }
+.hub-asks p { flex: 1; min-width: 0; margin: 0; color: var(--ge-ink); font-size: 14px; line-height: 1.42; text-wrap: pretty; }
+.hub-asks button { flex: none; }
+.hub-log > li { display: flex; align-items: center; gap: 13px; padding: 12px 18px; color: var(--ge-ink-2); font-size: 14px; line-height: 1.4; }
+.hub-log > li + li { border-top: 1px solid var(--ge-hair); }
+.hub-log li > span { flex: none; width: 28px; height: 28px; }
+.hub-log img { width: 28px; height: 28px; border-radius: 8px; }
+.hub-log p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.hub-log b { color: var(--ge-ink); font-weight: 600; }
+.hub-log time { flex: none; color: var(--ge-ink-3); font-size: 12.5px; }
+
+@container ge-hub (max-width: 560px) {
+  .hub-page-bar { padding: 0 12px; }
+  .hub-title { gap: 14px; padding: 58px 4px 18px; }
+  .hub-title .ge-row-tile { width: 54px; height: 54px; border-radius: 16px; }
+  .hub-title h2 { font-size: 24px; }
+  .hub-agents { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hub-agent-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub-item, .hub-message { gap: 12px; padding-right: 14px; padding-left: 14px; }
+  .hub-story > img { width: 104px; }
+  .hub-directs { margin-left: 0; }
+}
+.ge-hub .ge-row-tile .external-x-glyph { width: auto; height: auto; font-size: 23px; }
+.hub-title .ge-row-tile .external-x-glyph { font-size: 34px; }

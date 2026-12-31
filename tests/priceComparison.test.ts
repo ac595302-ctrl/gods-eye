@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {comparePrices,priceEvidence,rebasedSeries,priceCalendar} from '../src/features/stock-desk/shared/priceComparison';
+const day=(d:number,close:number,h=15)=>({time:Date.UTC(2026,0,d,h)/1000,close});
+const input=(symbol:string,rows:ReturnType<typeof day>[],zone?:string)=>({symbol,rows,
+  evidence:priceEvidence(symbol,{exchangeTimezone:zone},{received:rows.length,invalid:0,duplicates:0,conflicts:0})});
+const a=input('AAA',[day(9,80),day(5,50),day(6,100),day(8,90),day(7,20)]);
+const b=input('BTC-USD',[day(6,1,0),day(8,3,0),day(9,2,0),day(10,4,0)]);
+const result=comparePrices(a,[b])!;
+assert.deepEqual(result.lines[1].points.map(p=>p.date),['2026-01-06','2026-01-08','2026-01-09']);
+assert.equal(result.lines[1].points[0].time,day(6,100).time);
+assert.equal(result.lines[1].points[0].at,day(6,1,0).time);
+assert.equal(result.lines[0].shared,3);
+assert.equal(result.lines[0].available,5);
+assert.equal(result.lines[1].percent,100);
+assert.ok(Math.abs(result.lines[0].drawdown+20)<1e-9);
+assert.ok(Math.abs(result.lines[1].drawdown+100/3)<1e-9);
+assert.equal(a.evidence.retrievedAt,null);
+const conflict=input('BBB',[day(6,6),day(6,9,14),day(7,7),day(8,8)]);
+const extra=input('CCC',[day(7,1),day(8,2),day(9,3)]);
+assert.equal(comparePrices(a,[conflict])!.lines[0].since,'2026-01-07');
+assert.deepEqual(comparePrices(a,[b,conflict,extra])!.excluded,['BBB']);
+assert.deepEqual(comparePrices(a,[extra,b,conflict])!.excluded,['BBB']);
+assert.equal(rebasedSeries(a.rows,[[day(6,4),day(5,0)]]),null);
+assert.equal(comparePrices(a,[]),null);
+assert.equal(priceCalendar('Asia/Tokyo')(day(3,1,16).time),'2026-01-04');
+assert.throws(()=>input('BAD',[],'Planet/Earth'));
+assert.throws(()=>comparePrices(a,[a,b,conflict,extra]));
+console.log('Verified local-date intersections, conflicting sessions, partial peers, price changes and drawdowns.');

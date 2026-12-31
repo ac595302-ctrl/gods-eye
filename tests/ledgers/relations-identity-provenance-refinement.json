@@ -1,0 +1,12 @@
+{
+  "originCommit": "f49a019",
+  "module": "src/platform/memory/server/relations/readRelations.ts",
+  "sha256": "e4a40a1e574678961c1ec1cb527b4ba69bf9e26ecc0a54a8e534ac0fee50115d",
+  "reason": "Explicit source provenance, source-receipt intersection and eligible current-publication reads; read-only policy/snapshot/timing ownership retained.",
+  "runtimeTests": [
+    "surfaceRemediation.test.ts",
+    "memoryProvenanceContinuity.test.ts",
+    "worldMemoryReadPathPerf.test.ts",
+    "worldMemoryGraphV2.test.ts"
+  ]
+}

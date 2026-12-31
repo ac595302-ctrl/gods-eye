@@ -1,0 +1,6 @@
+import {build} from 'vite';import react from '@vitejs/plugin-react';import {createServer} from 'node:http';import {mkdtempSync,readFileSync,existsSync,statSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';
+// Compiled (production) bundle of the category-model fixture, served on 127.0.0.1:3143. Synthetic globe, no Google SDK.
+const root=mkdtempSync(path.join(tmpdir(),'world-category-models-compiled-'));
+const stop=()=>{rmSync(root,{recursive:true,force:true});process.exit(0);};process.on('SIGINT',stop);process.on('SIGTERM',stop);
+await build({configFile:false,envFile:false,plugins:[react()],build:{outDir:root,target:'esnext',rollupOptions:{input:['tests/e2e/fixtures/world-category-models.html']}},logLevel:'warn'});
+createServer((req,res)=>{const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!file.startsWith(root+'/')||!existsSync(file)||!statSync(file).isFile()){res.writeHead(404);return res.end();}res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'application/octet-stream');res.end(readFileSync(file));}).listen(3143,'127.0.0.1');

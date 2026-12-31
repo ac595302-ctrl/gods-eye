@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+import express from 'express';
+import {get as httpGet} from 'node:http';
+import {registerNewsRoutes} from '../src/features/global-feed/server/newsRoutes';
+import {classifyArticleTopics,normalizeArticleTopicResult} from '../src/features/global-feed/runtime/canonical-news/canonicalArticleTopics';
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'godseye-feed-canonical-'));
+Object.assign(process.env,{GODS_EYE_DATA_DIR:root,GODS_EYE_WORKSPACE_DB:path.join(root,'workspace.sqlite'),GODS_EYE_WORLD_MEMORY_DIR:path.join(root,'world')});
+const {IntelRuntimeStore}=await import('../src/platform/memory/server/intelRuntimeStore');
+const {FeedResearchSourceIndex}=await import('../src/features/ask-ai/server/research/feedSources');
+const store=new IntelRuntimeStore(path.join(root,'workspace.sqlite')),indexPath=path.join(root,'feed-cache.sqlite');
+let index=new FeedResearchSourceIndex(indexPath,()=>store);
+const now=Date.parse('2026-10-24T17:00:00Z'),from=Date.parse('2026-10-24T00:00:00Z'),to=Date.parse('2026-10-25T00:00:00Z');
+const observe=(suffix:string,title:string,summary:string,metadata:Record<string,unknown>={},content?:string)=>store.ingestCanonicalNewsObservation({provider:'rss',producerId:'fixture-public-feed',externalId:suffix,url:'https://example.test/'+suffix,title,summary,content,publisher:'Harbor Gazette',publishedAt:'2026-10-24T10:00:00Z',imageUrl:'https://example.test/'+suffix+'.jpg',topic:'WORLD',metadata});
+const promote=(item:ReturnType<typeof observe>)=>{store.reviewCanonicalNewsProjection(item.projection.id,{decision:'approve',reason:'Synthetic public evidence.'});store.promoteCanonicalNewsProjection(item.projection.id);};
+try{
+ const title='Harbor inspection completed in Gaza',summary='Canonical source body for the first inspection.';
+ const topics=classifyArticleTopics({title,snippet:summary});assert.ok(topics.displayCoverage>0);
+ const annotated=structuredClone(topics) as any;annotated.unrelatedPrivateField='NEVER FORWARD';
+ for(const item of [...annotated.evidence,...annotated.assignments])item.unrelatedPrivateField='NEVER FORWARD';
+ const presentation={sourceId:'fixture-public-feed',category:'WORLD',language:'en',tags:['Gaza'],feedScopeTags:['WORLD'],articleTopics:annotated,
+   publisherDisplayName:'Harbor Gazette',publisherResolution:'registered-feed',biasRating:'center',factualityRating:'high',sourceRatingBasis:'registered-source',sourceRatingStatus:'rated',sourceRatingScope:'source',sourceRatingConfidence:0.9,owner:'Fixture publisher',ownership:'Synthetic public fixture',unrelatedPrivateField:'NEVER FORWARD'};
+ const first=observe('first',title,summary,presentation,'Longer retained publisher text is not the original topic-classification snippet.'),second=observe('second','Harbor authority opens pier','Canonical source body for the second inspection.',presentation);
+ promote(first);promote(second);
+ const stale=(id:string)=>({id:'provider-'+id,title:'Harbor stale cache headline',contentSnippet:'Stale cache body must not override the canonical source.',source:'Old cache publisher',link:'https://www.example.test/'+id+'?utm_source=cache',pubDate:'2026-10-24T09:00:00Z',image:'https://example.test/stale.jpg'});
+ index.register([stale('first'),stale('second')]);
+ const articleCount=store.listCanonicalNewsArticles().total;
+ // Disk-backed Feed reads must not fall back to synchronous canonical scans
+ // on Express's writer, even during first worker startup.
+ store.resolveCanonicalFeedReferences=()=>{throw Error('Main-thread reference read');};
+ store.listCanonicalNewsArticles=()=>{throw Error('Main-thread discovery/count scan');};
+ let ticks=0;const timer=setInterval(()=>ticks++,1);
+ const selected=(await index.get('provider-first'))!;
+ clearInterval(timer);assert.ok(ticks>0,'worker startup/validation leaves the main event loop available');
+ assert.equal(selected.title,first.revision.title);assert.equal(selected.summary,first.revision.content);assert.equal(selected.image,first.revision.imageUrl);
+ assert.equal(selected.canonicalArticleId,first.article.id);assert.equal(selected.canonicalRevisionId,first.revision.id);assert.equal(selected.retention,'canonical-news');
+ assert.deepEqual(selected.presentation?.articleTopics,topics,'the retained evidence envelope survives the worker boundary');
+ assert.equal(selected.presentation?.biasRating,'center');assert.equal(selected.presentation?.sourceRatingScope,'source');
+ assert.equal(JSON.stringify(selected).includes('NEVER FORWARD'),false,'unrelated revision and nested topic fields never enter the card adapter');
+ assert.equal((await index.get(first.article.id))?.canonicalArticleId,first.article.id,'canonical IDs work without a cache alias');
+ assert.equal((await index.search('Harbor',10,false,false)).length,2);
+ assert.equal((await index.search('inspection completed',10,true,false))[0].canonicalArticleId,first.article.id,'canonical discovery uses the read worker even without an FTS candidate');
+ assert.equal((await index.scope({queries:[],urls:['https://example.test/first'],limit:20})).sources[0].canonicalRevisionId,first.revision.id);
+ assert.equal((await index.overview(from,to,0,24,'',now)).sources.length,2);
+ const app=express();app.use(express.json());const pass=(_req:any,_res:any,next:any)=>next();
+ registerNewsRoutes(app,{newsApiLimiter:pass,searchApiLimiter:pass,requireSensitiveRead:pass,feedResearchSources:index}as any);
+ const server=app.listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));
+ try{
+  const origin='http://127.0.0.1:'+(server.address()as any).port;
+  const response=await fetch(origin+'/api/news/feed/articles/search?q=Harbor'),body=await response.json();
+  assert.equal(response.headers.get('cache-control'),'no-store','a cached search must not replay a later withdrawal');
+  const article=body.articles.find((article:any)=>article.id==='provider-first');
+  assert.equal(article.canonicalArticleId,first.article.id);assert.equal(article.canonicalRevisionId,first.revision.id);assert.notEqual(article.id,article.canonicalArticleId,'a provider handle is never mislabeled as canonical identity');
+  assert.deepEqual(article.tags,['Gaza']);assert.deepEqual(article.feedScopeTags,['WORLD']);assert.equal(article.owner,'Fixture publisher');assert.equal(article.biasRating,'center');
+  assert.deepEqual(normalizeArticleTopicResult(article.articleTopics,{title:article.originalTitle,snippet:article.originalContentSnippet}),topics,'Feed reuses the retained envelope and its original source text instead of discarding provenance');
+  assert.equal(JSON.stringify(article).includes('NEVER FORWARD'),false);
+  const scoped=await fetch(origin+'/api/news/feed/articles/scope',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({queries:[],urls:['https://example.test/first'],limit:20})});
+  const scopedArticle=(await scoped.json()).articles[0];assert.equal(scopedArticle.canonicalRevisionId,first.revision.id);assert.deepEqual(scopedArticle.articleTopics,topics);assert.equal(scopedArticle.biasRating,'center');
+  assert.equal('worldMemorySourceId' in article,false);assert.equal('mapMemorySourceId' in scopedArticle,false);
+  const dateQuery='/api/news/feed/articles/published?asOf=2026-10-24&days=1&timeZone=UTC';
+  const normal=(await (await fetch(origin+dateQuery)).json()).articles.find((entry:any)=>entry.id==='provider-first');
+  assert.ok(normal);assert.equal('mapMemorySourceId' in normal,false,'the ordinary Feed response carries no map authority identifier');
+  const map=(await (await fetch(origin+dateQuery+'&mapInvalidation=1')).json()).articles.find((entry:any)=>entry.id==='provider-first');
+  const source=(store as any).db.prepare('SELECT world_memory_source_id sourceId FROM intel_news_memory_projections WHERE id=?').get(first.projection.id).sourceId;
+  assert.ok(source);assert.equal(map.mapMemorySourceId,source,'the protected map request gets the checked current revision source');
+  // Node's fetch replaces the Host header with the URL authority. Send a real HTTP request to
+  // the loopback fixture and verify both the Host and Origin branches of the local access guard.
+  const remoteBody=await new Promise<string>((resolve,reject)=>{
+    httpGet(origin+dateQuery+'&mapInvalidation=1',{headers:{host:'external.example'}},res=>{
+      let body='';res.setEncoding('utf8');res.on('data',part=>{body+=part;});res.on('end',()=>resolve(body));res.on('error',reject);
+    }).on('error',reject);
+  });
+  const outside=JSON.parse(remoteBody).articles.find((entry:any)=>entry.id==='provider-first');
+  const cross=(await (await fetch(origin+dateQuery+'&mapInvalidation=1',{headers:{origin:'https://external.example'}})).json()).articles.find((entry:any)=>entry.id==='provider-first');
+  assert.ok(cross);assert.equal('mapMemorySourceId' in cross,false);
+  assert.ok(outside);assert.equal('mapMemorySourceId' in outside,false,'a remote authority cannot request a local-only source locator');
+ }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+ index.close();index=new FeedResearchSourceIndex(indexPath,()=>store);
+ assert.equal((await index.get('provider-first'))?.image,first.revision.imageUrl,'a reopened projection revalidates canonical imagery');
+ assert.deepEqual((await index.get('provider-first'))?.presentation?.articleTopics,topics,'presentation comes from retained SQLite after index restart');
+ store.reviewCanonicalNewsProjection(first.projection.id,{decision:'revoke',reason:'Synthetic withdrawal.'});
+ assert.equal((await index.get('provider-first')),null);assert.equal((await index.get(first.article.id)),null);
+ assert.deepEqual((await index.search('Harbor',10,false,false)).map(s=>s.id),['provider-second']);
+ assert.equal((await index.scope({queries:['Harbor'],urls:['https://example.test/first'],limit:20})).sources.some(s=>s.canonicalArticleId===first.article.id),false);
+ assert.equal((await index.overview(from,to,0,24,'',now)).sources.some(s=>s.canonicalArticleId===first.article.id),false);
+ index.register([stale('first')]);assert.equal((await index.get('provider-first')),null,'registering an old provider cache cannot resurrect a canonical withdrawal');
+ await assert.rejects(index.read(selected,new AbortController().signal),/canonical review or access policy/,'withdrawal is checked again before publisher acquisition');
+ const changed=observe('second','Coastal reopening bulletin','The current publication no longer matches the old harbor query.');promote(changed);
+ assert.equal((await index.get('provider-second'))?.canonicalRevisionId,changed.revision.id);
+ assert.equal((await index.get('provider-second'))?.presentation?.owner,undefined,'metadata absent on the current revision cannot leak from an older cache entry');
+ assert.equal((await index.search('stale cache',10,false,false)).length,0,'fresh canonical text controls relevance');
+ const object=store.listWorldMemoryObjects({objectIds:[store.readerAnalysisSources({revisionId:changed.revision.id})[0].articleObjectId],includeTotal:false}).objects[0];
+ store.deleteWorldMemoryObject(object.id,{reason:'Synthetic publication removal.'});
+ assert.equal((await index.get('provider-second')),null,'deleted publication objects cannot return via their still-live source index');
+ index.register([{id:'unmigrated',title:'Legacy unbound article',source:'Legacy publisher',link:'https://example.test/unmigrated',contentSnippet:'Migration remains explicit.'}]);
+ assert.equal((await index.get('unmigrated'))?.retention,'legacy-index-only','unmigrated legacy fallback is labeled, never claimed as canonical retention');
+ assert.equal((store as any).db.prepare('SELECT COUNT(*) n FROM intel_news_articles').get().n,articleCount,'reads and cache updates create no additional canonical publication');
+ const missing=store.ingestCanonicalNewsObservation({provider:'rss',producerId:'fixture-public-feed',url:'https://example.test/media',title:'Pier source image',summary:'The retained article has no source photo yet.',publisher:'Harbor Gazette',topic:'WORLD'});promote(missing);
+ const mediaSource=(await index.get(missing.article.id))!,image='https://example.test/pier-photo.jpg';
+ assert.equal(await index.retainImage(mediaSource,image),image);
+ assert.equal((await index.get(missing.article.id))?.image,image,'recovered media survives canonical revalidation');
+ const mediaObject=store.readerAnalysisSources({revisionId:missing.revision.id})[0].articleObjectId;
+ const record=store.readMemoryRecord({id:mediaObject})!;
+ assert.equal(record.object.metadata.imageUrl,image);assert.equal(record.selectedSourceRecord?.metadata.imageUrl,image,'Library/map detail share the retained source image');
+ assert.equal(await index.retainImage(mediaSource,'https://example.test/replacement.jpg'),image,'a retained source photo is not overwritten by a later discovery');
+ assert.equal((store as any).db.prepare('SELECT COUNT(*) n FROM intel_news_article_revisions WHERE article_id=?').get(missing.article.id).n,1,'photo recovery updates the same publication revision');
+ store.reviewCanonicalNewsProjection(missing.projection.id,{decision:'revoke',reason:'Withdraw after media recovery.'});
+ assert.equal(await index.retainImage(mediaSource,'https://example.test/withdrawn.jpg'),'','withdrawn media cannot be resurrected through cache registration');
+ const third=observe('third','Pier archive record','Current retained evidence.');promote(third);
+ index.close();
+ let duringRead=()=>{};
+ index=new FeedResearchSourceIndex(indexPath,()=>store,async()=>{duringRead();return {text:'Publisher result',coverage:'publisher_page_excerpt'};});
+ const thirdSource=(await index.get(third.article.id))!;
+ duringRead=()=>{store.reviewCanonicalNewsProjection(third.projection.id,{decision:'revoke',reason:'Withdrawal while acquisition is active.'});};
+ await assert.rejects(index.read(thirdSource,new AbortController().signal),(error:any)=>error.statusCode===409,'a response arriving after withdrawal never becomes evidence');
+ const cancelled=new AbortController();cancelled.abort();
+ await assert.rejects(index.get('unmigrated',cancelled.signal),(error:any)=>error.name==='AbortError');
+ const abandoned=index.search('Legacy',10,false,false);index.close();
+ await assert.rejects(abandoned,/closed|abort/i,'retiring the Feed index settles its active reader');
+ console.log('Feed canonical precedence: get/search/scope/overview, exact IDs/revisions/media, restart, withdrawal, replay refusal, before-acquisition recheck and no read-side admission passed. Legacy-only migration remains explicit.');
+}finally{index.close();store.close();fs.rmSync(root,{recursive:true,force:true});}

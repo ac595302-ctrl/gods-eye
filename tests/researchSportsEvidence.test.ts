@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {scopedSportsRequest,sportsReadRequest,selectedSportsContext,sportsDeskContext} from '../src/features/global-feed/contracts/researchSports';
+import {sportsRosterProjection} from '../src/features/global-feed/server/sports/researchEvidence';
+import {researchDeskSchema} from '../src/shared/researchMarket';
+import {ResearchService} from '../src/features/ask-ai/server/research/researchService';
+import {FeedResearchSourceIndex} from '../src/features/ask-ai/server/research/feedSources';
+import type {ResearchEngine,ResearchEvent} from '../src/shared/externalResearch';
+assert.deepEqual(selectedSportsContext('HOME'),{desk:'sports'});
+assert.deepEqual(selectedSportsContext('PL',{id:'123',league:'PL'}),{desk:'sports',league:'PL',matchId:'123'});
+assert.deepEqual(selectedSportsContext('CUSTOM',{id:'url',league:'CUSTOM'}),{desk:'sports'});
+assert.deepEqual(selectedSportsContext('NBA',null,{id:'10'}),{desk:'sports',league:'NBA',teamId:'10'});
+assert.equal(sportsDeskContext.safeParse({desk:'sports',league:'PL',matchId:'https://private.test'}).success,false);
+const roster=sportsRosterProjection([{id:'1',name:'Synthetic player',position:'FW',jersey:'9'},{id:'2',name:'Observed starter flag',starter:true},{id:'3',name:'Observed reserve flag',starter:false}],'home');assert.equal('starter'in roster[0],false);assert.match(roster[0].note,/starting status.*not supplied/);assert.equal(roster[1].starter,true);assert.equal(roster[2].starter,false);
+assert.equal(sportsReadRequest.safeParse({kind:'match',league:'PL',id:'https://private.test'}).success,false);assert.equal(sportsReadRequest.safeParse({kind:'team',league:'CUSTOM',id:'1'}).success,false);assert.equal(researchDeskSchema.safeParse({desk:'sports'}).success,true);assert.equal(researchDeskSchema.safeParse({desk:'sports',symbol:'SPY'}).success,false);
+const desk=selectedSportsContext('PL',{id:'123',league:'PL'},null,'2026-02-26');
+assert.deepEqual(scopedSportsRequest({kind:'match',league:'PL',id:'123'},desk),{kind:'match',league:'PL',id:'123',date:'2026-02-26'});
+assert.deepEqual(scopedSportsRequest({kind:'match',league:'PL',id:'124'},desk),{kind:'match',league:'PL',id:'124'});
+assert.deepEqual(scopedSportsRequest({kind:'team',league:'PL',id:'123'},desk),{kind:'team',league:'PL',id:'123'});
+assert.deepEqual(scopedSportsRequest({kind:'scoreboard',league:'NBA'},desk),{kind:'scoreboard',league:'NBA'});
+assert.deepEqual(scopedSportsRequest({kind:'scoreboard',league:'PL'},desk),{kind:'scoreboard',league:'PL',date:'2026-02-26'});
+assert.ok(!sportsDeskContext.safeParse({desk:'sports',matchId:'123'}).success);
+assert.ok(!sportsDeskContext.safeParse({...desk,teamId:'123'}).success);
+assert.ok(!sportsReadRequest.safeParse({kind:'match',league:'PL',id:'123',date:'2026-02-29'}).success);
+const index=new FeedResearchSourceIndex(':memory:');let problem:unknown,reads=0;
+const engine:ResearchEngine={id:'codex',status:async()=>({id:'codex',installed:true,authenticated:true,models:[{id:'fixture',name:'Fixture',efforts:[]}]}),login:async()=>({status:'unsupported'}),dispose:async()=>{},run:async input=>{try{assert.ok(input.tools.some(tool=>tool.name==='sports_read'));assert.ok(!input.tools.some(tool=>tool.name==='market_history'||tool.name==='market_read'));assert.match(input.prompt,/Roster membership is NOT/);const result=await input.callTool('sports_read',{kind:'match',league:'PL',id:'123'}) as any;assert.ok(result.citationId);
+const reread=await input.callTool('feed_read',{id:result.citationId}) as any;
+assert.match(reread.error,/sports_read/);assert.equal(result.evidence.data.roster.length,3);const denied=await input.callTool('research_ui',{action:'market-symbol',symbol:'SPY'}) as any;assert.match(denied.error,/Stock Desk context/);return `These source roster members are not a confirmed tactical formation [${result.citationId}].`;}catch(error){problem=error;throw error;}}};
+const service=new ResearchService({engines:[engine],feedSources:index,sportsRead:async(_args,signal)=>{signal.throwIfAborted();assert.deepEqual(_args,{kind:'match',league:'PL',id:'123',date:desk.date});reads++;return {kind:'match',league:'PL',title:'Synthetic roster',url:'https://example.test/sports',source:'Synthetic provider qualification',capturedAt:Date.now(),data:{id:'123',roster,truncated:false},note:'Synthetic evidence only; no live provider call'};},scope:()=>({gmail:{granted:false,labelIds:[]},x:{granted:false}}),policyBinding:()=> 'fixture',invoke:async()=>{throw Error('No private sources');}});
+const native=(deskContext?:unknown)=>(service as any).feedNativeBinding({surface:'feed',engine:'codex',model:'fixture',deskContext});
+assert.equal(new Set([native(),native({desk:'sports'}),native(desk),native({...desk,date:'2026-02-27'}),
+  native({...desk,league:'UCL'}),native({...desk,matchId:'124'}),native({desk:'sports',league:'PL',teamId:'123'})]).size,7);
+try{const events:ResearchEvent[]=[];await service.runFeed({surface:'feed',engine:'codex',model:'fixture',question:'Explain this source roster',selectedIds:[],requestKey:crypto.randomUUID(),deskContext:desk,allowUiControl:true},event=>events.push(event),new AbortController().signal);assert.ifError(problem);assert.equal(reads,1);assert.ok(events.some(event=>event.type==='completed'&&event.state==='completed'));const view=events.filter(event=>event.type==='view').at(-1);assert.equal(view?.type==='view'&&view.view.surface,'sports');assert.equal(view?.type==='view'&&view.view.nodes.length,3);assert.match(view?.type==='view'?view.view.nodes[0].status:'',/starting status unknown/);assert.equal(events.filter(event=>event.type==='ui').length,0);}finally{index.close();await service.dispose();}
+console.log('Sports Desk reads qualified roster/scoreboard evidence only, preserves unknown starter/formation state, rejects arbitrary provider URLs and cannot change stock symbols.');

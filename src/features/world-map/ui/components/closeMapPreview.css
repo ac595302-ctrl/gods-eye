@@ -1,0 +1,60 @@
+.world-close-preview-layer { position:absolute; inset:0; z-index:3; pointer-events:none; }
+.close-preview-leaders { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; }
+.close-preview-leaders g { color:#72dbd0; }
+.close-preview-leaders g[data-kind=news] { color:#ffc37d; }
+.close-preview-leaders line { stroke:currentColor; stroke-width:1.6; opacity:.9; }
+.close-preview-leaders circle { fill:currentColor; stroke:#ecfbff; stroke-width:2; filter:drop-shadow(0 0 5px #000); }
+.close-preview-card,.close-preview-marker,.close-preview-toolbar,.close-preview-area,.close-preview-comparison { pointer-events:auto; color:#edf5ff; box-sizing:border-box; border:1px solid #90b8df59; background:linear-gradient(145deg,#142740f8,#081424f9); box-shadow:0 8px 24px #0007, inset 0 1px 0 #ffffff09; }
+.close-preview-card { position:absolute; display:flex; flex-direction:column; justify-content:center; min-width:0; gap:4px; padding:9px 11px; text-align:left; border-radius:15px; overflow:hidden; cursor:pointer; font:inherit; }
+.close-preview-card:hover,.close-preview-marker:hover,.close-preview-area:hover { border-color:#a8dbfa; box-shadow:0 8px 28px #0009,0 0 0 1px #a8dbfa44; }
+.close-preview-card:focus-visible,.close-preview-marker:focus-visible,.close-preview-toolbar button:focus-visible,.close-preview-area:focus-visible,.close-preview-comparison :is(button,a,select):focus-visible { outline:2px solid #9bdaf9; outline-offset:2px; }
+.close-preview-card strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:14px; font-weight:650; line-height:1.24; overflow-wrap:anywhere; }
+.close-preview-card small { display:flex; align-items:center; gap:6px; flex:none; min-width:0; font-size:11px; line-height:1.2; color:#acc2d9; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.close-preview-card small > span { min-width:0; text-overflow:ellipsis; overflow:hidden; }
+.close-preview-camera { justify-content:flex-start; padding:6px 7px 9px; }
+.close-preview-camera > :is(strong,small) { margin-inline:4px; }
+.close-preview-camera > strong { flex:none; -webkit-line-clamp:1; font-size:13px; }
+.close-preview-camera > small svg { flex:none; color:#82e0d1; }
+.close-preview-picture { display:grid; place-items:center; min-height:0; flex:1 1 0; width:100%; margin-bottom:3px; overflow:hidden; border-radius:10px; background:#020b15; }
+.close-preview-picture img,.close-preview-compare-media img { width:100%; height:100%; min-height:0; object-fit:contain; display:block; }
+.close-preview-empty { display:flex; height:100%; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-width:0; font-size:11px; color:#b2c4d8; }
+.close-preview-empty svg { color:#7a9db6; }
+.close-preview-time { font-variant-numeric:tabular-nums; }
+.close-preview-news { padding:11px 13px; gap:9px; }
+.close-preview-news strong { -webkit-line-clamp:3; line-height:1.22; }
+.close-preview-news .close-preview-kicker { color:#ffc682; font-size:11px; text-transform:uppercase; font-weight:650; letter-spacing:.07em; }
+.close-preview-kicker svg { flex:none; }
+.close-preview-kicker svg:last-child { margin-left:auto; }
+.close-preview-marker { position:absolute; display:grid; place-items:center; width:31px; height:31px; transform:translate(-50%,-50%); border-radius:50%; background:#102a44f2; padding:0; color:#8bd4fa; cursor:pointer; }
+.close-preview-marker[data-kind=news] { color:#ffc682; border-color:#ffc68277; }
+.close-preview-marker[data-offline=true] { color:#a3adba; }
+.close-preview-toolbar { position:absolute; display:flex; align-items:center; gap:6px; min-height:33px; padding:3px; border-radius:12px; white-space:nowrap; z-index:2; max-width:100%; overflow-x:auto; scrollbar-width:none; }
+.close-preview-toolbar > div { display:flex; align-items:center; gap:1px; flex:none; }
+.close-preview-toolbar button,.close-preview-toolbar > span { display:flex; align-items:center; gap:5px; border-radius:8px; border:0; padding:6px 8px; font:inherit; font-size:11px; white-space:nowrap; background:transparent; color:#bdd0e5; flex:none; }
+.close-preview-toolbar button { cursor:pointer; }
+.close-preview-toolbar button:hover,.close-preview-toolbar button[aria-pressed=true] { color:#edf7ff; background:#24547bbd; }
+.close-preview-area { position:absolute; display:flex; align-items:center; gap:6px; border-radius:10px; padding:7px 10px; font-size:11px; cursor:pointer; color:#ffd099; }
+.close-preview-area > span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.close-preview-area > svg { flex:none; }
+.close-preview-comparison { width:min(850px,calc(100vw - 36px)); max-width:calc(100vw - 36px); max-height:calc(100vh - 36px); padding:0; margin:auto; border-radius:19px; overflow:auto; }
+.close-preview-comparison::backdrop { background:#020916b8; backdrop-filter:blur(6px); }
+.close-preview-comparison-inner { padding:20px; }
+.close-preview-comparison header { display:flex; align-items:center; gap:12px; padding:0 0 16px; }
+.close-preview-comparison h2 { margin:0; display:flex; gap:9px; align-items:center; font-size:19px; font-weight:650; flex:1; }
+.close-preview-comparison header small { color:#9be4d4; border:1px solid #93d7d54d; padding:6px 8px; border-radius:9px; font-size:11px; }
+.close-preview-comparison header button { display:grid; place-items:center; border:0; background:none; color:#dceaff; cursor:pointer; }
+.close-preview-comparison-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.close-preview-comparison-grid article { min-width:0; }
+.close-preview-comparison-grid label { display:flex; flex-direction:column; gap:4px; font-size:11px; color:#acc2d9; margin-bottom:9px; }
+.close-preview-comparison-grid select { width:100%; min-width:0; background:#101e32; color:#e6f0ff; padding:8px; border:1px solid #7197bc63; border-radius:8px; }
+.close-preview-compare-media { aspect-ratio:4/3; background:#020b15; border-radius:12px; overflow:hidden; margin-bottom:10px; }
+.close-preview-comparison article strong { display:block; color:#eef5ff; font-size:16px; }
+.close-preview-comparison article p,.close-preview-comparison footer { color:#acc2d9; font-size:12px; line-height:1.4; margin:6px 0; }
+.close-preview-compare-actions { display:flex; flex-wrap:wrap; gap:8px; padding:4px 0; }
+.close-preview-compare-actions :is(button,a) { display:inline-flex; align-items:center; gap:5px; color:#a7d5f8; background:transparent; border:0; font-size:11px; text-decoration:none; cursor:pointer; }
+.close-preview-comparison footer { border-top:1px solid #90b8df27; padding-top:12px; margin-top:15px; }
+@media(max-width:570px) { .close-preview-comparison-grid { grid-template-columns:1fr; } .close-preview-comparison header small { display:none; } }
+/* A transient camera picture may have provider-specific reuse terms. The map picture workflow
+   suppresses the entire preview layer; authorized evidence retention has its own explicit action. */
+main[data-snapping] .world-close-preview-layer { visibility:hidden!important; opacity:0!important; }
+.close-preview-camera .close-preview-license { color:#b9d4e9; font-size:10px; }

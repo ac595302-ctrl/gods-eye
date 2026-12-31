@@ -1,0 +1,30 @@
+{
+  "originCommit": "206966b",
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "beforeSha256": "7aba7da004a299c29db9895bd46cf4dd8891905d8385015a7f665ae01e541d87",
+  "sha256": "3dcf5f80ea8fc63979edc945ef0fe51bfb1ff5956fcf5f5b90333df144093c23",
+  "reason": "Materialize the same eligible receipt intersection once per statement; preserve source withdrawal, publication supersession, exact IDs and relation provenance.",
+  "replacements": [
+    {
+      "before": "import {memoryProvenanceSql,relationProvenanceSql,objectSourceMembershipSql,liveObjectSourceCountSql} from '../memoryProvenanceSql';",
+      "after": "import {memoryProvenanceSql,relationProvenanceSql,objectIdsInSourceScopeSql,liveObjectSourceCountSql} from '../memoryProvenanceSql';",
+      "count": 1
+    },
+    {
+      "before": "    if (input.sourceIds) {\n      const ids = [...new Set(input.sourceIds)];\n      clauses.push(ids.length ? `EXISTS (SELECT 1 FROM intel_world_memory_sources s INDEXED BY sqlite_autoindex_intel_world_memory_sources_1 WHERE s.deleted_at IS NULL AND ${objectSourceMembershipSql('o','s')} AND s.id IN (${ids.map(() => '?').join(',')}))` : '0');\n      params.push(...ids);\n    }\n    if(input.provenance){const sourceParams:unknown[]=[];let predicate=memoryProvenanceSql(input.provenance,'provenance_source',sourceParams);if(input.sourceIds){predicate+=input.sourceIds.length?` AND provenance_source.id IN (${input.sourceIds.map(()=>'?').join(',')})`:' AND 0';sourceParams.push(...input.sourceIds);}clauses.push(`EXISTS(SELECT 1 FROM intel_world_memory_sources provenance_source INDEXED BY sqlite_autoindex_intel_world_memory_sources_1 WHERE provenance_source.deleted_at IS NULL AND ${objectSourceMembershipSql('o','provenance_source')} AND ${predicate})`);params.push(...sourceParams);}\n",
+      "after": "    if(input.sourceIds || input.provenance) clauses.push(`o.id IN (${objectIdsInSourceScopeSql(input.provenance,input.sourceIds,params)})`);\n",
+      "count": 1
+    },
+    {
+      "before": "      if (input.sourceIds) {\n        const ids = [...new Set(input.sourceIds)];\n        for (const alias of ['source_object', 'target_object']) {\n          relationClauses.push(ids.length ? `EXISTS (SELECT 1 FROM intel_world_memory_sources scope_source INDEXED BY sqlite_autoindex_intel_world_memory_sources_1 WHERE scope_source.deleted_at IS NULL AND ${objectSourceMembershipSql(alias,'scope_source')} AND scope_source.id IN (${ids.map(() => '?').join(',')}))` : '0');\n          relationParams.push(...ids);\n        }\n      }\n      if(input.provenance){for(const alias of ['source_object','target_object']){const values:unknown[]=[];let predicate=memoryProvenanceSql(input.provenance,'scope_source',values);if(input.sourceIds){predicate+=input.sourceIds.length?` AND scope_source.id IN (${input.sourceIds.map(()=>'?').join(',')})`:' AND 0';values.push(...input.sourceIds);}relationClauses.push(`EXISTS(SELECT 1 FROM intel_world_memory_sources scope_source INDEXED BY sqlite_autoindex_intel_world_memory_sources_1 WHERE scope_source.deleted_at IS NULL AND ${objectSourceMembershipSql(alias,'scope_source')} AND ${predicate})`);relationParams.push(...values);}}\n",
+      "after": "      if(input.sourceIds || input.provenance){\n        for(const alias of ['source_object','target_object']) relationClauses.push(`${alias}.id IN (${objectIdsInSourceScopeSql(input.provenance,input.sourceIds,relationParams)})`);\n      }\n",
+      "count": 1
+    }
+  ],
+  "runtimeTests": [
+    "worldMemoryPublicationReadPlan.test.ts",
+    "memoryProvenanceContinuity.test.ts",
+    "surfaceRemediation.test.ts",
+    "worldMemoryReadService.test.ts"
+  ]
+}

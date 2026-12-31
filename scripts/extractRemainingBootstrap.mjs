@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import ts from 'typescript';
+const file='src/server/bootstrap/application.ts',source=fs.readFileSync(file,'utf8');
+const setupAt=source.indexOf('dotenv.config('),startAt=source.indexOf('async function startServer() {');
+if(setupAt<0||startAt<0||fs.existsSync('src/server/bootstrap/createApplicationRuntime.ts'))throw Error('Expected the reviewed pre-extraction composition.');
+const imports=source.slice(0,setupAt),construction=source.slice(setupAt,startAt),appStart=source.indexOf('  const app = express();',startAt),mountAt=source.indexOf('  app.set(',appStart),serveAt=source.indexOf('  await serveApplication(app,',mountAt),endAt=source.indexOf('\n}',serveAt),tail=source.slice(source.indexOf('startServer().catch',endAt));
+const mounted=source.slice(mountAt,serveAt),serve=source.slice(serveAt,endAt).trim(),serveDeps=serve.slice(serve.indexOf('{'),serve.lastIndexOf('}')+1);
+const ast=ts.createSourceFile('construction.ts',construction,ts.ScriptTarget.Latest,true),names=[];
+const binding=node=>{if(ts.isIdentifier(node))names.push(node.text);else if(ts.isObjectBindingPattern(node)||ts.isArrayBindingPattern(node))node.elements.forEach(element=>{if(ts.isBindingElement(element))binding(element.name);});};
+for(const statement of ast.statements){if(ts.isVariableStatement(statement))statement.declarationList.declarations.forEach(declaration=>binding(declaration.name));else if(ts.isFunctionDeclaration(statement)&&statement.name)names.push(statement.name.text);}
+const consumer=ts.createSourceFile('mounted.ts',mounted+'\n'+serve,ts.ScriptTarget.Latest,true),used=new Set();const visit=node=>{if(ts.isIdentifier(node))used.add(node.text);ts.forEachChild(node,visit);};visit(consumer);
+const fields=[...new Set(names)].filter(name=>used.has(name));
+const runtime=imports+'export function createApplicationRuntime() {\n  // BEGIN PRESERVED APPLICATION CONSTRUCTION\n'+construction+'  // END PRESERVED APPLICATION CONSTRUCTION\n  return { '+fields.join(', ')+' };\n}\nexport type ApplicationRuntime=ReturnType<typeof createApplicationRuntime>;\n';
+const routes=imports+"import type {ApplicationRuntime} from './createApplicationRuntime';\nexport function mountFeatureRoutes(app: express.Express,runtime:ApplicationRuntime) {\n  const { "+fields.join(', ')+' } = runtime;\n  // BEGIN PRESERVED FEATURE MOUNTS\n'+mounted+'  // END PRESERVED FEATURE MOUNTS\n  // BEGIN PRESERVED SERVING DEPENDENCIES\n  return '+serveDeps+';\n  // END PRESERVED SERVING DEPENDENCIES\n}\n';
+const entry="import express from 'express';\nimport {createApplicationRuntime} from './createApplicationRuntime';\nimport {mountFeatureRoutes} from './mountFeatureRoutes';\nimport {serveApplication} from './serveApplication';\n\n// Exactly one owned runtime, route mount and lifetime per server process.\nconst runtime=createApplicationRuntime();\nasync function startServer() {\n  const app = express();\n  const lifetime=mountFeatureRoutes(app,runtime);\n  await serveApplication(app,lifetime);\n}\n\n"+tail;
+console.log(JSON.stringify({runtimeFields:fields.length,constructionLines:construction.split('\n').length,mountLines:mounted.split('\n').length,entryLines:entry.split('\n').length}));
+if(!process.argv.includes('--apply'))process.exit(0);
+for(const target of ['src/server/bootstrap/createApplicationRuntime.ts','src/server/bootstrap/mountFeatureRoutes.ts'])if(fs.existsSync(target))throw Error('Collision '+target);
+if(fs.readFileSync(file,'utf8')!==source)throw Error('Composition changed during extraction');
+fs.writeFileSync('src/server/bootstrap/createApplicationRuntime.ts',runtime);fs.writeFileSync('src/server/bootstrap/mountFeatureRoutes.ts',routes);fs.writeFileSync(file,entry);

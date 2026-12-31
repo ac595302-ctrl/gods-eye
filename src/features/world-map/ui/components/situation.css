@@ -1,0 +1,284 @@
+/* One compact brief in the existing Geo Feed. The evidence opens in its own row, leaving the answer and actions in place. */
+.map-situation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin: 0 10px 10px;
+  padding: 8px 12px 6px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 15px;
+  background: var(--ge-sidebar-card);
+  box-shadow: inset 0 1px 0 var(--ge-sidebar-highlight);
+  color: var(--ge-ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.map-situation > * { min-width: 0; }
+.map-situation-head { display: flex; align-items: center; gap: 9px; }
+.map-situation-head strong { flex: 1; min-width: 0; color: var(--ge-ink); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.map-situation-eyebrow { display: inline-flex; flex: none; align-items: center; gap: 5px; color: var(--ge-sidebar-muted); font-size: 11.5px; font-weight: 550; }
+.map-situation :is(button, svg) { flex-shrink: 0; }
+.map-situation button { border-radius: 9px; color: var(--ge-ink-2); cursor: pointer; }
+.map-situation button:hover:not([aria-disabled=true]) { background: var(--ge-sidebar-control-hover); color: var(--ge-ink); }
+.map-situation button[aria-disabled=true], .world-situation-menu button[aria-disabled=true] { opacity: .58; cursor: wait; }
+.map-situation :is(.map-situation-stop, li > button) { display: grid; place-items: center; width: 30px; height: 30px; margin-right: -5px; color: var(--ge-ink-3); }
+.map-situation-question { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.map-situation-question p { margin: 0; color: var(--ge-ink); font-size: 13.5px; font-weight: 550; }
+.map-situation small { color: var(--ge-sidebar-muted); font-size: 11.5px; line-height: 1.4; }
+.map-situation-answer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.map-situation :is(.map-situation-answer, .map-situation-actions) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  background: var(--ge-sidebar-control);
+  box-shadow: var(--ge-sidebar-control-depth);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.3;
+  white-space: normal;
+}
+.map-situation :is(.map-situation-answer, .map-situation-actions) button:is([aria-checked=true], [aria-pressed=true]),
+.map-situation :is(.map-situation-answer, .map-situation-actions) button:is([aria-checked=true], [aria-pressed=true]):hover {
+  border-color: var(--ge-sel-border);
+  background: var(--ge-sidebar-selection);
+  color: var(--ge-sel-ink);
+}
+.map-situation-checked { display: flex; align-items: center; justify-content: space-between; min-height: 30px; gap: 6px; margin: -5px 0; }
+.map-situation-checked small { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.map-situation-checked button { flex: none; min-width: 30px; min-height: 30px; padding: 0 7px; font-size: 11.5px; }
+.map-situation-actions { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6px; }
+.map-situation-actions button span { font-variant-numeric: tabular-nums; }
+.map-situation-known { border-top: 1px solid var(--ge-sidebar-control-border); padding-top: 3px; }
+.map-situation-disclosure { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 0 4px; text-align: left; }
+.map-situation-disclosure strong { flex: 1; font-weight: 600; }
+.map-situation-disclosure span { color: var(--ge-sidebar-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.map-situation-disclosure[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.map-situation-evidence:not([hidden]) { display: grid; gap: 7px; padding: 4px 3px 6px; }
+.map-situation-evidence p { margin: 0; color: var(--ge-ink-2); font-size: 12px; }
+.map-situation-evidence ul { margin: 0; padding: 0; list-style: none; }
+.map-situation-evidence li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 7px; align-items: start; padding: 7px 0; border-bottom: 1px solid var(--ge-hair); }
+.map-situation-evidence li > svg { margin-top: 2px; }
+.map-situation-evidence li div { display: grid; gap: 3px; min-width: 0; color: var(--ge-ink); }
+.map-situation-evidence li a { display: flex; align-items: center; min-height: 30px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ge-sidebar-muted); }
+.map-situation-evidence li a:hover { text-decoration-color: currentColor; }
+.map-situation-notice { margin: 0; padding: 0 2px 4px; color: var(--ge-ink-2); font-size: 12px; }
+.map-situation:focus-visible, .map-situation :is(button, a):focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 1px; }
+
+@container geo-feed (min-width: 620px) {
+  .map-situation { grid-template-columns: minmax(0, 1fr) minmax(290px, .9fr); align-items: center; gap: 7px 16px; padding: 9px 14px; }
+  .map-situation-head, .map-situation-notice { grid-column: 1 / -1; }
+  .map-situation-question { grid-row: 2 / span 2; }
+  .map-situation:has(.map-situation-evidence:not([hidden])) .map-situation-known { grid-column: 1 / -1; }
+  .map-situation:has(.map-situation-evidence:not([hidden])) .map-situation-question { grid-row: 2; }
+  .map-situation:not(:has(.map-situation-question)) .map-situation-known { border-top: 0; padding-top: 0; }
+}
+@container geo-feed (max-width: 305px) {
+  .map-situation { padding-inline: 9px; }
+  .map-situation-actions { grid-template-columns: minmax(0, 1fr); }
+  .map-situation-answer button { padding-inline: 2px; }
+}
+
+/* The mark stays visible. Reported and verified each have a symbol as well as a word. */
+.map-geo-status { display: inline-flex; align-items: center; gap: 4px; color: var(--ge-sidebar-muted); }
+.map-geo-status svg { flex: none; }
+.map-geo-status[data-status=verified] { color: var(--ge-ink); font-weight: 550; }
+.map-geo-card[data-verifiable] .map-geo-actions { opacity: 1; }
+.map-geo-actions button.map-geo-verify { color: var(--ge-ink-2); }
+.map-geo-actions button.map-geo-verify[aria-pressed=true] { color: var(--ge-sel-ink); background: var(--ge-sidebar-selection); border: 1px solid var(--ge-sel-border); }
+.map-geo-actions button.map-geo-verify[aria-disabled=true] { opacity: .58; cursor: wait; }
+
+/* Full names wrap, including a single long word. At compact widths the menu retains the name. */
+.world-situation-chip { position: relative; display: flex; }
+html body .world-situation-chip .world-bar-button { height: auto; padding-block: 3px; }
+.world-situation-chip .world-bar-button > span { min-width: 0; max-width: 16em; white-space: normal; text-align: left; line-height: 1.2; overflow-wrap: anywhere; }
+.world-situation-chip .world-situation-short { display: none; }
+.world-situation-chip .world-bar-button > svg.world-situation-caret { width: 13px; height: 13px; opacity: .75; }
+.world-situation-chip .world-situation-menu {
+  left: 0;
+  right: auto;
+  width: min(284px, calc(100cqw - 16px));
+  max-height: min(460px, calc(100dvh - 160px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.world-situation-menu-title { display: flex; align-items: center; gap: 10px; margin: 0 5px 5px; padding: 8px 6px 12px; border-bottom: 1px solid var(--ge-sidebar-control-border); color: var(--ge-accent); }
+.world-situation-menu-title svg { flex: none; }
+.world-situation-menu-title strong { min-width: 0; color: var(--ge-ink); font-size: 15px; font-weight: 640; letter-spacing: -.015em; }
+.world-situation-menu button.world-theme-option {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center;
+  padding: 7px 9px; gap: 9px; min-height: 36px; width: 100%; cursor: pointer;
+}
+.world-situation-menu button.world-theme-option[role=menuitemcheckbox] { grid-template-columns: 20px minmax(0, 1fr) auto; }
+.world-situation-menu button.world-theme-option > span { min-width: 0; white-space: normal; }
+.world-situation-menu button.world-theme-option:is(:last-child, :nth-last-child(4)) { margin-top: 5px; }
+.world-situation-menu button.world-theme-option:not([aria-disabled=true]):hover { background: var(--ge-sidebar-control-hover); }
+.world-situation-menu .world-theme-option .map-situation-switch {
+  display: flex; align-items: center; width: 26px; height: 15px; padding: 2px;
+  border-radius: 10px; background: var(--ge-sidebar-muted);
+}
+.map-situation-switch::after { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--ge-sidebar-surface-color, #0a1728); }
+.world-situation-menu .world-theme-option[aria-checked=true] .map-situation-switch { justify-content: flex-end; background: var(--ge-accent); }
+.world-situation-menu .world-theme-option > svg { justify-self: center; width: 16px; height: 16px; color: var(--ge-sidebar-muted); }
+.world-situation-menu .world-theme-option[aria-checked=true] > svg { color: var(--ge-sel-ink); }
+.world-situation-menu .world-theme-option:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: -2px; }
+@container world-bar (max-width: 1390px) {
+  .world-situation-chip .world-bar-button > span { display: none; }
+}
+@container world-bar (max-width: 1390px) {
+  .world-situation-chip .world-bar-button > .world-situation-short { display: inline; }
+}
+@container world-bar (max-width: 780px) {
+  .world-situation-chip .world-bar-button > svg.world-situation-caret { display: none; }
+  .world-situation-chip { position: static; }
+  .world-situation-chip .world-situation-menu { left: max(8px, calc(50% - 142px)); }
+}
+
+.map-situation-tools { display: flex; align-items: center; gap: 12px; }
+.map-situation-alert, .map-situation-recovery button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding-inline: 8px;
+  gap: 5px; font-size: 12px; font-weight: 560; border: 1px solid var(--ge-sidebar-control-border);
+}
+.map-situation-recovery { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+.map-situation-recovery button:first-child { background: var(--ge-sidebar-selection); color: var(--ge-sel-ink); }
+.map-situation-head > svg, .map-situation-disclosure > svg:first-child { color: var(--ge-accent); }
+.map-situation-disclosure > svg:first-child { width: 15px; }
+.map-situation .map-situation-head strong { font-size: 15px; letter-spacing: -.015em; }
+.map-situation-tools .map-situation-disclosure { flex: 1; min-width: 0; }
+.map-situation-tracked:not([hidden]) { display: grid; gap: 5px; padding: 4px; }
+.map-situation-sensor { padding-block: 3px; border-bottom: 1px solid var(--ge-sidebar-control-border); }
+.map-situation-sensor :is(button, span) { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 30px; padding-inline: 4px; text-align: left; }
+.map-situation-sensor strong { min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric: tabular-nums; }
+.map-situation-sensor summary { min-height: 30px; padding: 6px 4px; font-size: 11.5px; color: var(--ge-sidebar-muted); cursor: pointer; }
+.map-situation-sensor summary:focus-visible { outline: 2px solid var(--ge-sidebar-focus); border-radius: 8px; }
+
+/* Keep layer status beside its count. The explanation opens underneath across both columns. */
+.map-situation-sensor { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); align-items: center; gap: 4px; }
+.map-situation-sensor summary { overflow-wrap: anywhere; }
+.map-situation-sensor:has(details[open]) { grid-template-columns: minmax(0, 1fr); }
+.map-situation-sensor details[open] { padding: 0 4px 4px; }
+@container geo-feed (max-width: 420px) {
+  .map-situation { gap: 4px; padding-block: 5px; margin-bottom: 4px; }
+  .map-situation-question { gap: 5px; }
+  .map-situation-known { padding-top: 0; }
+  .map-situation-head strong { font-size: 13px; }
+  .map-situation-checked { margin: -2px 0; }
+  .map-situation-actions { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
+  .map-situation-actions button > svg { display: none; }
+}
+@container geo-feed (max-width: 315px) {
+  .map-situation-eyebrow { font-size: 0; gap: 0; }
+  .map-situation .map-situation-actions button { padding-inline: 3px; font-size: 11.5px; gap: 3px; }
+}
+
+.map-situation-checks { display: contents; }
+@container geo-feed (max-height: 500px) and (max-width: 619px) {
+  .map-situation-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 4px;
+    border-top: 1px solid var(--ge-sidebar-control-border);
+  }
+  .map-situation-checks :is(.map-situation-known, .map-situation-tools, .map-situation-observations) { display: contents; }
+  .map-situation-checks .map-situation-tools > button { grid-area: 1 / 1; }
+  .map-situation-checks .map-situation-disclosure { font-size: 11.5px; padding-inline: 2px; gap: 3px; }
+  .map-situation-checks .map-situation-known > button { grid-area: 1 / 2; }
+  .map-situation-checks .map-situation-disclosure .map-situation-unit { display: none; }
+  .map-situation-checks .map-situation-disclosure > svg:first-child { display: none; }
+  .map-situation-checks .map-situation-disclosure strong { white-space:normal; line-height:1.15; }
+  .map-situation-checks :is(.map-situation-evidence, .map-situation-tracked) { grid-column: 1 / -1; }
+  .map-situation-checks .map-situation-disclosure > svg { width: 12px; }
+  .map-situation { margin-block: 0 2px; padding-block: 3px; gap: 3px; }
+  .map-situation-question { gap: 4px; }
+  .map-situation-question p { font-size: 13px; }
+  .map-situation-checked { margin: -4px 0; }
+  .map-geo-panel:has(.map-situation) .map-geo-open-feed { min-height: 32px; }
+}
+
+.map-geo-panel :is(.map-source-links, .map-suggestions) {
+  grid-column: 1 / -1;
+  margin: 0 10px 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ge-ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.map-coverage-buttons, .map-coverage-summary {
+  display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; justify-content: space-between;
+}
+.map-geo-panel :is(.map-source-links, .map-suggestions) button {
+  min-width: 0; min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px;
+  color: var(--ge-ink-2); text-align: left; cursor: pointer; border-radius: 10px; font-weight: 550;
+}
+.map-geo-panel :is(.map-source-links, .map-suggestions) button:hover { color: var(--ge-ink); background: var(--ge-sidebar-control-hover); }
+.map-coverage-recovery {
+  display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-block: 3px 6px;
+}
+.map-geo-panel .map-source-links .map-coverage-recovery button {
+  flex: none; padding-inline: 10px; border: 1px solid var(--ge-sidebar-control-border);
+  color: var(--ge-ink); background: var(--ge-sidebar-card);
+}
+.map-geo-panel .map-source-links .map-coverage-recovery button:disabled { opacity: .6; cursor: progress; }
+.map-geo-panel .map-source-links .map-coverage-recovery button:enabled:hover { background: var(--ge-sidebar-selection); }
+.map-coverage-buttons [aria-expanded=true] .lucide-chevron-right { transform: rotate(90deg); }
+.map-graph-choose{
+  display:grid;flex-basis:100%;width:100%;min-width:0;grid-template-columns:minmax(0,1fr);
+  gap:9px;font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:var(--ge-ink-2);
+  padding:12px 10px;border-radius:14px;border:1px solid var(--ge-sidebar-divider);background:var(--ge-sidebar-card)
+}
+.map-graph-choose>div{display:flex;align-items:center;justify-content:space-between}
+.map-graph-choose strong{color:var(--ge-ink);font-size:13px}
+.map-graph-choose p{margin:0}
+.map-graph-choose fieldset,.map-graph-choose ol{min-width:0;margin:0;padding:0;border:0;max-height:min(224px,32vh);overflow:auto;overscroll-behavior:contain}
+.map-graph-choose label,.map-graph-choose li{display:flex;align-items:flex-start;gap:8px;padding:8px;color:var(--ge-ink);border-radius:9px;font-weight:550}
+.map-graph-choose small{display:block;margin-top:3px}
+.map-graph-choose li{display:block;border-top:1px solid var(--ge-sidebar-divider)}
+.map-graph-choose details{font-size:11.5px;color:var(--ge-ink-2)}
+.map-graph-choose summary,.map-graph-choose label{cursor:pointer}
+.map-graph-choose label:has(input:disabled){cursor:default;color:var(--ge-ink-2)}
+.map-graph-choose label[data-selected]{background:var(--ge-sidebar-selection)}
+.map-graph-choose input[type=checkbox]{margin-top:2px;width:15px;height:15px;flex:none;accent-color:var(--ge-sel-border)}
+.map-graph-choose input[type=search]{background:var(--ge-sidebar-control);padding:7px 9px;min-width:0;border-radius:10px;border:1px solid var(--ge-sidebar-control-border)}
+.map-geo-panel .map-source-links .map-graph-choose>button{justify-content:center;padding:7px 9px;background:var(--ge-sidebar-selection);border:1px solid var(--ge-sel-border);color:var(--ge-sel-ink)}
+.map-graph-choose button:disabled{opacity:.6;cursor:default}
+.map-graph-choose :is(input,summary,button):focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:-1px}
+.map-coverage-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding-block: 5px; }
+.map-coverage-more button, .map-suggestions .map-start-suggestion { width: 100%; }
+.map-coverage-more img, .map-suggestions img { width: 56px; height: 52px; border-radius: 9px; object-fit: cover; flex: none; }
+.map-geo-panel :is(.map-source-links, .map-suggestions) small, .map-context-label, .map-coverage-summary {
+  font-size: 11.5px; color: var(--ge-sidebar-muted); line-height: 1.4; font-weight: 500;
+}
+.map-coverage-more small, .map-suggestions small { display: flex; align-items: center; gap: 4px; }
+.map-suggestions .map-start-suggestion span { display: grid; gap: 3px; min-width: 0; }
+.map-geo-panel .map-suggestions .map-start-suggestion {
+  border: 1px solid var(--ge-sidebar-control-border); background: var(--ge-sidebar-card);
+  padding: 9px 10px; gap: 10px; margin-bottom: 4px; color: var(--ge-ink);
+}
+
+/* Short window: keep the core disclosures in reach before longer question text.
+   Let the details scroll without pushing the media tabs off the panel. */
+@container geo-feed (max-height: 480px) and (max-width: 619px) {
+  .map-situation-head { order: -3; }
+  .map-situation-actions { order: -2; }
+  .map-situation-checks { order: -1; }
+  .map-situation-head > strong { font-size: 13px; }
+  .map-situation-alert { padding-inline: 4px; }
+  /* Reserve one full row for Widgets after a two-line checked question.
+     Keep the story pane scrollable and every target at least 30px tall. */
+  .map-geo-panel:has(.map-situation) .map-panel-heading { min-height:40px; padding-block:4px; }
+  .map-geo-panel:has(.map-situation) .map-geo-open-feed { min-height:32px; }
+  .map-geo-panel:has(.map-situation) .map-geo-scroll { flex-basis:90px; }
+  .map-geo-panel .map-situation { gap:2px; margin-bottom:0; }
+  .map-geo-panel .map-situation-question { gap:3px; }
+  .map-geo-panel .map-situation :is(.map-situation-disclosure, .map-situation-answer button, .map-situation-actions button) { min-height:30px; }
+  .map-geo-panel .map-geo-controls { scrollbar-width: thin; }
+  .map-geo-controls:not(:empty) + .map-geo-navigation { max-height: 28%; }
+}

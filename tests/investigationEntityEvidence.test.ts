@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import express from 'express';
+import type { AddressInfo } from 'node:net';
+import { investigationEntityEvidenceSchema } from '../src/shared/investigationLens';
+
+const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'investigation-entity-evidence-'));
+process.env.GODS_EYE_DATA_DIR = directory;
+process.env.GODS_EYE_WORLD_MEMORY_DIR = path.join(directory, 'memory');
+const { IntelRuntimeStore } = await import('../src/platform/memory/server/intelRuntimeStore');
+const { registerIntelRuntimeRoutes } = await import('../src/features/intel-search/server/runtime/intelRuntimeRoutes');
+const store = new IntelRuntimeStore(path.join(directory, 'runtime.sqlite'));
+const app = express();
+app.use(express.json());
+registerIntelRuntimeRoutes(app, { store, requireLocalMutation: (_req, _res, next) => next(), requireSensitiveRead: (_req, _res, next) => next() });
+const server = app.listen(0, '127.0.0.1');
+await new Promise<void>(resolve => server.once('listening', resolve));
+const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+const source = (id: string, metadata: Record<string, unknown>) => store.ingestWorldMemoryPacket({ id, title: 'Harbor source ' + id, sourceApp: 'global-feed', sourceKind: 'feed_item', text: 'Synthetic harbor coverage ' + id + '.', metadata } as any).source.id;
+try {
+  const canonical = source('src-canonical', { normalizedUrl: 'https://example.com/harbor/reopens' });
+  const tracked = source('src-tracked', { url: 'https://WWW.Example.com/harbor/inspection/?utm_source=feed#top' });
+  const removed = source('src-removed', { url: 'https://example.com/harbor/retracted' });
+  const local = source('src-local', { url: 'file:///Users/someone/private.txt' });
+  store.upsertWorldMemoryObject({ id: 'harbor', kind: 'entity', displayLabel: 'Harbor North Authority', aliases: ['HNA', 'Harbor North'], identifiers: { ticker: 'hnax' }, reviewStatus: 'verified' }, { sourceId: canonical, role: 'mentioned_by' });
+  for (const sourceId of [tracked, removed, local]) store.upsertWorldMemoryObject({ id: 'harbor', kind: 'entity', displayLabel: 'Harbor North Authority' }, { sourceId, role: 'mentioned_by' });
+  store.deleteWorldMemorySource(removed, { reason: 'fixture removal' });
+  store.upsertWorldMemoryObject({ id: 'harbor-dup', kind: 'entity', displayLabel: 'Harbor North Port Authority', reviewStatus: 'verified' }, { sourceId: source('src-dup', { url: 'https://example.com/harbor/dup' }), role: 'mentioned_by' });
+  store.mergeWorldMemoryObjects({ primaryObjectId: 'harbor', secondaryObjectId: 'harbor-dup', reason: 'fixture duplicate' });
+  store.upsertWorldMemoryObject({ id: 'gone', kind: 'entity', displayLabel: 'Removed record' });
+  store.deleteWorldMemoryObject('gone', { reason: 'fixture' });
+
+  const legacy=source('legacy-relation',{url:'https://example.com/legacy'});
+  store.upsertWorldMemoryObject({id:'place',kind:'location',displayLabel:'Saudi Arabia'});
+  store.upsertWorldMemoryObject({id:'legacy-document',kind:'evidence',displayLabel:'Retained legacy reporting'});
+  store.upsertWorldMemoryRelation({sourceObjectId:'legacy-document',targetObjectId:'place',relationType:'tagged_with',originSourceId:legacy});
+  const place=store.readWorldMemoryEntityEvidence(['place']).entities[0];
+  assert.equal(place.sourceCount,1,'explicit relation provenance counts when a legacy object_sources membership is absent');
+  assert.deepEqual(place.urls,['https://example.com/legacy']);
+  store.deleteWorldMemorySource(legacy,{reason:'fixture'});
+  assert.equal(store.readWorldMemoryEntityEvidence(['place']).entities[0].sourceCount,0,'removed relation provenance stays excluded');
+
+  const expected = store.readWorldMemoryEntityEvidence(['harbor', 'harbor-dup', 'gone', 'missing']);
+  store.readWorldMemoryEntityEvidence = () => { throw Error('Main-thread entity evidence read is forbidden in this fixture.'); };
+  const response = await fetch(`${origin}/api/world-memory/entity-evidence?ids=harbor,harbor-dup,gone,missing`);
+  assert.equal(response.status, 200);
+  const body = investigationEntityEvidenceSchema.parse(await response.json());
+  assert.deepEqual(body, JSON.parse(JSON.stringify(expected)), 'worker read matches the in-process snapshot');
+  const [harbor, merged, gone, missing] = body.entities;
+  assert.equal(harbor.state, 'active');
+  assert.equal(harbor.symbol, 'HNAX');
+  assert.deepEqual(new Set(harbor.aliases), new Set(['HNA', 'Harbor North', 'Harbor North Port Authority']), 'aliases include the label absorbed by the merge');
+  assert.deepEqual(new Set(harbor.urls), new Set(['https://example.com/harbor/reopens', 'https://example.com/harbor/inspection', 'https://example.com/harbor/dup']), 'normalized public URLs, merged sources included, deleted and local sources excluded');
+  assert.equal(harbor.sourceCount, 4, 'counts live linked sources, not deleted ones');
+  assert.equal(harbor.truncated, false);
+  assert.equal(merged.state, 'merged');
+  assert.equal(merged.requestedId, 'harbor-dup');
+  assert.equal(merged.objectId, 'harbor', 'a merged selection resolves to its surviving record');
+  assert.deepEqual(merged.urls, harbor.urls);
+  assert.equal(gone.state, 'deleted');
+  assert.deepEqual(gone.urls, [], 'removed records contribute no evidence');
+  assert.equal(missing.state, 'missing');
+  assert.equal(body.graphRevision, store.getWorldMemoryGraphRevision());
+  assert.equal((await fetch(`${origin}/api/world-memory/entity-evidence`)).status, 400);
+  assert.equal((await fetch(`${origin}/api/world-memory/entity-evidence?ids=${Array.from({ length: 9 }, (_, i) => 'id' + i).join(',')}`)).status, 400);
+} finally {
+  server.closeAllConnections();
+  await new Promise<void>(resolve => server.close(() => resolve()));
+  store.close();
+  fs.rmSync(directory, { recursive: true, force: true });
+}
+console.log('Investigation entity evidence resolves merges, live linked sources and bounds on the read worker.');

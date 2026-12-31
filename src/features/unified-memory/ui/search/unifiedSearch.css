@@ -1,0 +1,76 @@
+/* The shared Unified Memory search bar (owner, 20 Nov 2026): one asset in every search host. */
+.unified-search{position:relative;display:grid;gap:6px;min-width:0}
+.unified-search-field{display:flex;align-items:center;gap:7px;min-width:0;height:32px;padding:0 4px 0 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-sidebar-input);color:var(--ge-sidebar-text)}
+.unified-search-field>svg{flex:none;color:var(--ge-ink-3)}
+.unified-search-field input{flex:1;min-width:0;height:100%;border:0;outline:none;background:transparent;color:inherit;font:inherit;font-size:12.5px}
+.unified-search-field input:focus,.unified-search-field input:focus-visible{outline:none;box-shadow:none;background:transparent}
+.unified-search-field input::placeholder{color:var(--ge-sidebar-subtle)}
+.unified-search-spinner{flex:none;color:var(--ge-ink-3);animation:unified-search-spin 1s linear infinite}
+@keyframes unified-search-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.unified-search-spinner{animation:none}}
+.unified-search-clear,.unified-search-file{display:grid;place-items:center;flex:none;width:24px;height:24px;border:0;border-radius:7px;background:transparent;color:var(--ge-sidebar-muted);cursor:pointer}
+.unified-search-clear:hover,.unified-search-file:hover{background:#ffffff0f;color:var(--ge-sidebar-text)}
+.unified-search-scopes{display:flex;flex-wrap:wrap;gap:4px}
+.unified-search-scopes button{height:22px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ge-sidebar-muted);font-size:11px;cursor:pointer}
+.unified-search-scopes button[aria-pressed=true]{border-color:var(--ge-sidebar-control-border);background:var(--ge-sidebar-selection);color:var(--ge-sidebar-text)}
+.unified-search-popover{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:120;min-width:300px;max-height:min(460px,62vh);overflow-y:auto;padding:6px;border:1px solid var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}
+.unified-search-popover ul{display:grid;gap:1px;margin:0;padding:0;list-style:none}
+.unified-search-group{padding:8px 9px 4px;color:var(--ge-sidebar-muted);font-size:11px;font-weight:600;letter-spacing:.03em}
+.unified-search-option{display:flex;align-items:center;gap:9px;min-height:38px;padding:6px 8px;border-radius:9px;color:var(--ge-sidebar-text);cursor:pointer}
+.unified-search-option[aria-selected=true]{background:var(--ge-sidebar-selection)}
+.unified-search-icon{display:grid;place-items:center;flex:none;width:18px;color:var(--ge-ink-2)}
+.unified-search-icon:empty{display:none}
+.unified-search-text{display:grid;gap:2px;flex:1;min-width:0}
+.unified-search-text strong{font-size:12.5px;font-weight:500;overflow-wrap:break-word}
+.unified-search-text small{color:var(--ge-sidebar-muted);font-size:11px;overflow-wrap:break-word}
+.unified-search-option em{flex:none;padding:1px 6px;border:1px solid var(--ge-sidebar-control-border);border-radius:6px;color:var(--ge-sidebar-muted);font-size:11px;font-style:normal}
+.unified-search-option.is-submit strong{color:var(--ge-ink-2)}
+.unified-search-actions{display:flex;gap:2px;flex:none;opacity:0;transition:opacity .12s ease}
+.unified-search-option[aria-selected=true] .unified-search-actions,.unified-search-option:focus-within .unified-search-actions{opacity:1}
+.unified-search-actions button{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:7px;background:transparent;color:var(--ge-sidebar-muted);cursor:pointer}
+.unified-search-actions button:hover{background:#ffffff14;color:var(--ge-sidebar-text)}
+.unified-search-actions button:disabled{opacity:.4}
+.unified-search-note{margin:6px 8px;color:var(--ge-sidebar-muted);font-size:11.5px;line-height:1.5}
+.unified-search-note.quiet{font-size:11px}
+/* Recent searches (search history): the row runs the search again; Opened names the record opened from it. */
+.unified-search-option.is-recent .unified-search-icon{color:var(--ge-sidebar-muted)}
+.unified-search-option.is-recent:hover .unified-search-actions{opacity:1}
+.unified-search-recent-record{padding:0;border:0;background:none;color:var(--ge-ink-2);font:inherit;text-align:left;overflow-wrap:break-word;cursor:pointer;text-decoration:underline;text-decoration-color:#9fd2ea55;text-underline-offset:2px}
+.unified-search-recent-record:hover{color:var(--ge-ink)}
+.unified-search-history{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;padding:8px 8px 3px;border-top:1px solid var(--ge-sidebar-divider)}
+.unified-search-history small{color:var(--ge-sidebar-muted);font-size:11px}
+.unified-search-history>div{display:flex;flex-wrap:wrap;gap:4px}
+.unified-search-history button,.unified-search-note-action{height:24px;padding:0 9px;border:1px solid var(--ge-sidebar-control-border);border-radius:7px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:11px;cursor:pointer}
+.unified-search-history button:hover,.unified-search-note-action:hover{background:var(--ge-sidebar-control-hover)}
+/* Inside a host's existing search box the shared field drops its own frame. */
+.global-search-box .global-unified-search{flex:1;min-width:0}
+.global-search-box .global-unified-search .unified-search-field{height:auto;padding:0;border:0;background:transparent}
+.global-search-box .global-unified-search .unified-search-field input{font-size:13.5px}
+.unified-search-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:8px;border-top:1px solid var(--ge-sidebar-divider)}
+.unified-search-footer>span{display:grid;gap:2px;min-width:0}
+.unified-search-footer strong{font-size:12px;font-weight:550;overflow-wrap:break-word}
+.unified-search-footer small{color:var(--ge-sidebar-muted);font-size:11px}
+.unified-search-footer>div{display:flex;flex-wrap:wrap;gap:5px;flex:none}
+.unified-search-footer button{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:11px;cursor:pointer}
+.unified-search-footer button:hover:not(:disabled){background:var(--ge-sidebar-control-hover)}
+.unified-search-footer button:disabled{opacity:.4;cursor:default}
+.world-unified-search .unified-search-field{height:40px;padding-left:12px;border:0;background:transparent}
+.world-unified-search .unified-search-field input{font-size:13.5px}
+.unified-search-tabs{display:flex;gap:4px;padding:2px 2px 6px}
+.unified-search-tabs button{height:24px;padding:0 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ge-sidebar-muted);font-size:11px;cursor:pointer}
+.unified-search-tabs button[aria-selected=true]{border-color:var(--ge-sidebar-control-border);background:var(--ge-sidebar-selection);color:var(--ge-sidebar-text)}
+.unified-search-option:focus{outline:none;background:var(--ge-sidebar-selection)}
+.unified-library-search .library-unified-search{flex:1;min-width:0}
+.unified-library-search .library-unified-search .unified-search-field{height:auto;padding:0;border:0;background:transparent}
+.unified-library-search .library-unified-search .unified-search-field>svg{width:18px;height:18px}
+.intel-context-search .intel-unified-search{flex:1;min-width:0}
+.intel-context-search-error{margin:6px 4px 0;color:#efb7b1;font-size:11.5px}
+.neural-search-box .neural-unified-search{flex:1;min-width:0}
+.neural-search-box .neural-unified-search .unified-search-field{height:auto;padding:0;border:0;background:transparent}
+.neural-search-box .neural-unified-search .unified-search-popover{min-width:420px}
+/* A popover with nothing to show is not drawn (it was an empty outlined box under the field, F-323). */
+.unified-search-popover:not(:has(li,p,footer,[role=tablist],.unified-search-scopes)){display:none}
+
+.unified-search-records{margin-top:4px;color:var(--ge-sidebar-muted);font-size:11px}
+.unified-search-records summary{cursor:pointer}
+.unified-search-record{display:flex;align-items:center;gap:3px;padding:3px 0}.unified-search-record>span{flex:1;min-width:0}.unified-search-record small{display:block;overflow-wrap:anywhere}.unified-search-record button{border:0;background:transparent;color:inherit;cursor:pointer;padding:4px}

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {memorySourcePresentation} from '../src/features/neural-map/runtime/memorySourcePresentation';
+const source={kind:'evidence' as const,sensitivity:'internal' as const,metadata:{mediaBasis:'retained_canonical_revision',publicSourceImageUrl:'https://images.nasa.gov/source.jpg',imageUrl:'https://private.test/fake.jpg',publishedAt:'2026-10-12T15:00:00Z',publisher:'NASA'}};
+assert.equal(memorySourcePresentation(source).image,'https://images.nasa.gov/source.jpg');
+assert.equal(memorySourcePresentation({...source,sensitivity:'restricted'}).image,undefined);
+assert.equal(memorySourcePresentation({...source,metadata:{...source.metadata,sourceApp:'gmail'}}).image,undefined);
+assert.equal(memorySourcePresentation({...source,kind:'entity'}).image,undefined);
+assert.equal(memorySourcePresentation({...source,metadata:{imageUrl:'https://images.nasa.gov/source.jpg'}}).image,undefined);
+assert.equal(memorySourcePresentation({...source,metadata:{...source.metadata,publicSourceImageUrl:'http://127.0.0.1/private',publishedAt:'bogus'}}).image,undefined);
+assert.equal(memorySourcePresentation(source).date,source.metadata.publishedAt);
+console.log('Research media admits exact retained public-news photos only; private/arbitrary metadata stays out.');

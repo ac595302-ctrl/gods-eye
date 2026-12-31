@@ -1,0 +1,92 @@
+/* Dark, the hand-set part (owner, 18 Dec 2026: "Don't use blue in dark mode, use white").
+   The build writes a Dark rule for every blue-family colour (scripts/themeCss.ts): the same lightness, no hue. That is
+   right for surfaces and text. It is not enough for the three things that carry the look, so they are set here:
+   selection is clear white glass, the one primary action is solid white with dark ink, and secondary text is a step
+   brighter than its Blue lightness so it stays easy to read on neutral black.
+   The build leaves every rule that names theme-dark as written. */
+html.theme-dark {
+  --ge-bg-0: #020203;
+  --ge-bg-1: #060607;
+  --ge-bg-2: #0b0b0d;
+  --ge-text: #f7f7f4;
+  --ge-muted: #9a9c9f;
+  --ge-cyan: #f4f4f1;
+  --ge-cyan-soft: #e2e2df;
+  --ge-blue: #d9d9d6;
+  --ge-accent: #ffffff;
+  --ge-accent-line: #ffffff;
+  --ge-accent-text: #ffffff;
+  --ge-border: rgba(255, 255, 255, 0.14);
+  --ge-border-strong: rgba(255, 255, 255, 0.30);
+  --ge-sidebar-surface:
+    linear-gradient(180deg, rgba(19, 20, 22, 0.98), rgba(8, 8, 10, 0.985)),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05), transparent 26%);
+  --ge-sidebar-card:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0, rgba(255, 255, 255, 0.10) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.045), transparent 30%),
+    linear-gradient(145deg, rgba(25, 26, 28, 0.90), rgba(7, 7, 9, 0.94));
+  --ge-stage-ink: #0f1012;
+  --ge-stage: var(--ge-stage-ink);
+  --ge-stage-card-ink: #1b1c1f;
+  --ge-stage-card: var(--ge-stage-card-ink);
+  --ge-stage-line: rgba(255, 255, 255, 0.4);
+  --ge-stage-edge: rgba(255, 255, 255, 0.17);
+  --ge-card-border: rgba(255, 255, 255, 0.13);
+  --ge-card-depth: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 18px 48px rgba(0, 0, 0, 0.5);
+  --ge-popover:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent 34%),
+    linear-gradient(170deg, #1d1e21, #121315 55%, #0b0b0d);
+  --ge-menu-depth: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 24px 64px rgba(0, 0, 0, 0.66), 0 4px 14px rgba(0, 0, 0, 0.4);
+  --ge-window:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.04), transparent 26%),
+    linear-gradient(170deg, #17181a, #0c0c0e 45%, #070708);
+  --ge-sidebar-control: linear-gradient(145deg, rgba(36, 37, 40, 0.78), rgba(12, 12, 14, 0.88));
+  --ge-sidebar-control-hover: linear-gradient(145deg, rgba(70, 71, 76, 0.60), rgba(24, 24, 27, 0.86));
+  --ge-sidebar-selection:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08)),
+    radial-gradient(circle at 32% 0%, rgba(255, 255, 255, 0.22), transparent 42%);
+  --ge-sel-border: rgba(255, 255, 255, 0.42);
+  --ge-sel-ink: #ffffff;
+  --ge-go: linear-gradient(180deg, #ffffff, #d9d9d5);
+  --ge-go-ink: #0b0b0c;
+  --ge-go-border: #ffffff;
+  --ge-go-veil: rgba(0, 0, 0, 0.08);
+  --ge-go-depth: inset 0 1px 0 #ffffff, 0 8px 22px rgba(0, 0, 0, 0.4);
+  --ge-sidebar-border: rgba(255, 255, 255, 0.17);
+  --ge-sidebar-divider: rgba(255, 255, 255, 0.085);
+  --ge-sidebar-control-border: rgba(255, 255, 255, 0.14);
+  --ge-sidebar-hover-border: rgba(255, 255, 255, 0.30);
+  --ge-sidebar-text: #f7f7f4;
+  --ge-sidebar-copy: #d2d3d4;
+  --ge-sidebar-muted: #a2a4a7;
+  --ge-sidebar-subtle: #74767a;
+  --ge-sidebar-focus: #cfd0d2;
+  --ge-sidebar-input: rgba(8, 8, 10, 0.90);
+  --ge-sidebar-media: #020203;
+  --ge-sidebar-rim: rgba(255, 255, 255, 0.07);
+  --ge-sidebar-edge-reflection: linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent 18%, transparent 82%, rgba(255, 255, 255, 0.03));
+  --ge-sidebar-reflection: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 16%);
+  --ge-check: #f4f4f1;
+  --ge-check-ink: #0b0b0c;
+  --ge-check-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230b0b0c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.7l4.6-5.2'/%3E%3C/svg%3E");
+  --ge-check-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230b0b0c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 6h6'/%3E%3C/svg%3E");
+  --ge-ink: #f7f7f4;
+  --ge-ink-2: #c6c7c9;
+  --ge-ink-3: #9a9c9f;
+  --ge-ink-4: #63656a;
+  --ge-hair: rgba(255, 255, 255, 0.10);
+  --ge-track: rgba(255, 255, 255, 0.2);
+  --ge-field: #030304;
+  --ge-composer: linear-gradient(160deg, rgba(30, 32, 37, 0.95), rgba(8, 9, 11, 0.97));
+  --ge-composer-depth: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 26px 64px rgba(0, 0, 0, 0.6);
+  --ge-control-border: rgba(255, 255, 255, 0.16);
+  --ge-control-border-strong: rgba(255, 255, 255, 0.30);
+  --ge-glass-border: rgba(255, 255, 255, 0.13);
+  --ge-text-muted: #a2a4a7;
+}
+
+/* The app's own mark is a cyan picture. Dark has its own drawing of it, black glass with a silver eye (owner, 19 Dec 2026:
+   the same picture without its hue "looks ugly"). A picture the owner chose stays as it is. */
+html.theme-dark img[data-app-mark=""] { content: url('/mark-dark-256.png'); filter: none; }
+html.theme-dark img[data-app-mark="large"] { content: image-set(url('/mark-dark-512.png') 1x, url('/mark-dark-1024.png') 2x); filter: none; }

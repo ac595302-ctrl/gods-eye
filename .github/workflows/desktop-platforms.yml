@@ -1,0 +1,104 @@
+name: Desktop platforms
+# Builds the installer on each desktop OS and opens each sidebar feature with an empty profile. Started by hand; no schedule
+# and no run on push. Code and fixtures only: no copy of anyone's data, no keys and no paid model calls; one step downloads
+# the open speech model and runs it on the runner. Not a signed release.
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_run_id:
+        description: 'Optional completed private desktop-platforms run ID supplying previous installers for profile upgrade'
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: desktop-platforms-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run desktop:install
+      - run: npm run desktop:build
+      - run: npx playwright install --with-deps chromium
+      - run: node desktop/prepareAssets.mjs
+        env:
+          GODS_EYE_ASSET_BROWSER_CHANNEL: chromium
+      - run: npm --prefix desktop run rebuild
+      - if: runner.os == 'Windows'
+        run: npm run desktop:installer:windows
+      - if: runner.os == 'Linux'
+        run: npm run desktop:installer:linux
+      - if: runner.os == 'macOS'
+        run: npm run desktop:installer:mac
+      - uses: actions/download-artifact@v4
+        if: inputs.baseline_run_id != ''
+        with:
+          name: app-${{ matrix.os }}
+          path: baseline-installer
+          run-id: ${{ inputs.baseline_run_id }}
+          github-token: ${{ github.token }}
+      - name: Qualify installed application (Windows and macOS)
+        if: runner.os != 'Linux'
+        env:
+          GODS_EYE_UPGRADE_ARTIFACT_DIRECTORY: ${{ inputs.baseline_run_id != '' && 'baseline-installer' || '' }}
+        run: node scripts/qualifyInstalledPayload.mjs platform-report
+      - name: Qualify installed application (Linux virtual display)
+        if: runner.os == 'Linux'
+        env:
+          GODS_EYE_UPGRADE_ARTIFACT_DIRECTORY: ${{ inputs.baseline_run_id != '' && 'baseline-installer' || '' }}
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1440x940x24" node scripts/qualifyInstalledPayload.mjs platform-report
+      - name: Install, exercise and remove the Debian package on the disposable VM
+        if: runner.os == 'Linux' && !cancelled() && hashFiles('desktop/out/*.deb') != ''
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1440x940x24" node scripts/qualifyDebian.mjs platform-report/debian --install
+      - name: Exercise the keyless map and isolated map fixtures
+        if: runner.os == 'Linux' && !cancelled() && hashFiles('desktop/out/linux-unpacked/gods-eye-preview') != ''
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1440x940x24" node scripts/checkPackagedMap.mjs platform-report/map
+      - name: Verify that layers still work when the 3D overlay cannot create a context
+        if: runner.os == 'Linux' && !cancelled() && hashFiles('desktop/out/linux-unpacked/gods-eye-preview') != ''
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1440x940x24" node scripts/checkPackagedMap.mjs platform-report/map-fallback --no-overlay-webgl
+      # Speech to text with the real, pinned model (80 MB from its public repository): a sentence said by the runner's own
+      # speech tool must come back as text through the packaged app's button and route.
+      - name: Speech tool of the runner (Linux)
+        if: always() && runner.os == 'Linux'
+        run: sudo apt-get install -y espeak-ng
+      - name: Write speech with the downloaded model (Windows)
+        if: always() && runner.os == 'Windows'
+        run: node scripts/checkPackagedSpeech.mjs platform-report
+      - name: Write speech with the downloaded model (Linux virtual display)
+        if: always() && runner.os == 'Linux'
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1440x940x24" node scripts/checkPackagedSpeech.mjs platform-report
+      - if: always()
+        # A full storage quota must not hide the check's own result; the report is in the log too.
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.os }}
+          path: platform-report/
+          retention-days: 10
+      - if: always()
+        # A full storage quota must not hide the check's own result; the report is in the log too.
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.os }}
+          path: |
+            desktop/out/*.dmg
+            desktop/out/*.exe
+            desktop/out/*.AppImage
+            desktop/out/*.deb
+          retention-days: 10

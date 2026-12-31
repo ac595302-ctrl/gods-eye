@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {createProviderModelCatalog} from '../src/features/ask-ai/server/providerModelCatalog';
+import {readerAnalysisPreferences,readerAnalysisRoute} from '../src/shared/readerAnalysis';
+import {configuredAIModelRoute} from '../src/platform/ai/runtime/aiModelRoutes';
+let calls=0;
+const load=createProviderModelCatalog((async(url,init)=>{calls++;assert.equal(init?.redirect,'error');assert.ok(init?.signal);const provider=String(url).includes('googleapis')?'gemini':'openrouter';return Response.json(provider==='gemini'?{models:[{name:'models/current',displayName:'Current Gemini',supportedGenerationMethods:['generateContent']},{name:'models/embedding',supportedGenerationMethods:['embedContent']}]}:{data:[{id:'current/model',name:'Current Model',architecture:{output_modalities:['text']}},{id:'image/model',architecture:{output_modalities:['image']}}]});}) as typeof fetch);
+await assert.rejects(()=>load('gemini',''));
+const [a,b]=await Promise.all([load('gemini','fixture-key'),load('gemini','fixture-key')]);assert.deepEqual(a,b);assert.deepEqual(a,[{id:'current',name:'Current Gemini'}]);assert.equal(calls,1);
+await load('gemini','fixture-key');assert.equal(calls,1);
+await load('gemini','rotated-fixture-key');assert.equal(calls,2);
+assert.deepEqual(await load('openrouter','fixture-key'),[{id:'current/model',name:'Current Model'}]);
+const fail=createProviderModelCatalog((async()=>new Response('private failure',{status:401})) as typeof fetch);await assert.rejects(()=>fail('groq','fixture'),/HTTP 401/);
+const oversized=createProviderModelCatalog((async()=>new Response('x'.repeat(4_000_001))) as typeof fetch);await assert.rejects(()=>oversized('gemini','fixture'),/size limit/);
+const choice=readerAnalysisPreferences({provider:'openrouter',model:'codex-saved',effort:'medium',apiModel:'chosen/model'});assert.equal(choice.provider,'openrouter');assert.equal(readerAnalysisRoute(choice,{}),'openrouter:chosen/model');assert.equal(readerAnalysisPreferences({...choice,provider:'codex'}).model,'codex-saved');
+assert.equal(readerAnalysisRoute(readerAnalysisPreferences({provider:'gemini'}),{geminiModel:'current'}),'gemini:current');
+assert.equal(configuredAIModelRoute({aiProvider:'openrouter',openrouterModel:'chosen/model'}),'openrouter:chosen/model');
+assert.equal(configuredAIModelRoute({aiProvider:'groq',groqModel:'chosen-model'}),'groq:chosen-model');
+console.log('Live model metadata filtering, coalescing, key rotation, transport bounds, saved provider and execution routes passed.');

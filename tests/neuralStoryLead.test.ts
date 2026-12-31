@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {storyLead} from '../src/features/neural-map/ui/neuralStorySelection';
+import {deriveNeuralClusters} from '../src/features/neural-map/ui/neuralCommunityDetection';
+const source=(id:string)=>({id,name:id,entity:{id,name:id,type:'document' as const,description:'',createdAt:0,updatedAt:0}});
+const nodes=[source('b'),source('a'),source('c')];
+assert.equal(storyLead(nodes,['c','b'])?.id,'c');
+assert.equal(storyLead(nodes.slice().reverse(),['c','b'])?.id,'c','Story chooser and graph focus agree despite different member ordering');
+assert.equal(storyLead(nodes)?.id,storyLead(nodes.slice().reverse())?.id,'fallback is stable across rehydration');
+assert.equal(storyLead([]),undefined);
+const analysis={...source('0-analysis'),entity:{...source('0-analysis').entity,metadata:{worldMemoryRecordType:'analysis'}}};
+assert.equal(storyLead([analysis,...nodes],['0-analysis','c'])?.id,'c','a model answer never leads a Story, even as the top representative');
+assert.equal(storyLead([analysis]),undefined,'and a lone analysis is not a Story source');
+const member=(id:string,extra:Record<string,unknown>={})=>({id,name:'Harbor report '+id,entity:{id,name:'Harbor report '+id,type:'document' as const,description:'',createdAt:0,updatedAt:0,metadata:{worldMemoryKind:'evidence',canonicalEventKey:'harbor',...extra}}});
+const link=(source:string,target:string)=>({source,target,connection:{id:source+target,source,target,label:'same event',createdAt:0,relationType:'same_event_as',confidence:.95,status:'verified',metadata:{}}});
+const articles=['a','b','c','d'].map(id=>member(id)),answer=member('answer',{worldMemoryRecordType:'analysis'});
+const clustered=deriveNeuralClusters({nodes:[answer,...articles],links:[...articles.map(a=>link('answer',a.id)),link('a','b'),link('b','c'),link('c','d'),link('a','c')]} as any);
+assert.ok(clustered.length>0,'the articles still form a Story without the analysis');
+for(const cluster of clustered){assert.equal(cluster.nodeIds.includes('answer'),false,'an analysis does not join a Story');assert.equal((cluster.representativeNodeIds||[]).includes('answer'),false);}
+assert.deepEqual(deriveNeuralClusters({nodes:[answer,member('e',{canonicalEventKey:'one'}),member('f',{canonicalEventKey:'two'})],links:[link('answer','e'),link('answer','f')]} as any),[],'links through an analysis alone do not bind records into a Story');
+console.log('Story source selection is stable and honors representative priority.');

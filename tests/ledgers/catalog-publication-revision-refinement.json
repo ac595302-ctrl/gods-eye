@@ -1,0 +1,14 @@
+{
+  "originCommit": "94c7e34",
+  "implementationCommit": "4e7743b",
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "sha256": "1d40cbbbeec27ec0f6ea77b4b1cda85dd8c93b7a2b90f3439a0f718cda62d07e",
+  "before": "'canonicalRevisionNumber', json_extract(o.metadata_json, '$.canonicalRevisionNumber'),",
+  "after": "'canonicalRevisionNumber', coalesce(json_extract(o.metadata_json, '$.canonicalRevisionNumber'), (SELECT r.revision_number FROM intel_news_article_revisions r WHERE r.id=json_extract(o.metadata_json, '$.canonicalRevisionId'))),",
+  "reason": "Qualify the existing exact-retained-revision-number read adapter from 4e7743b. Its independent surfaceRemediation and publicationConsumerContinuity tests preserve old saved publications without rewriting evidence. This explicit reversal retains the previous catalog proof hash.",
+  "runtimeTests": [
+    "surfaceRemediation.test.ts",
+    "publicationConsumerContinuity.test.ts",
+    "neuralCatalogMedia.test.ts"
+  ]
+}

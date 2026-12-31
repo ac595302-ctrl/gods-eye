@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {EventEmitter} from 'node:events';import {createRequire} from 'node:module';
+const {createDesktopVisibility}=createRequire(import.meta.url)('../desktop/visibility.cjs');
+let visible=true,minimized=false,destroyed=false;const window=new EventEmitter() as any,contents=new EventEmitter() as any,sent:boolean[]=[],handlers=new Map<string,(event:unknown)=>boolean>();
+Object.assign(contents,{isDestroyed:()=>false,send:(_channel:string,value:boolean)=>sent.push(value)});Object.assign(window,{webContents:contents,isDestroyed:()=>destroyed,isVisible:()=>visible,isMinimized:()=>minimized});
+const owned={},ipc={handle:(name:string,handler:(event:unknown)=>boolean)=>handlers.set(name,handler),removeHandler:(name:string)=>handlers.delete(name)},owner=createDesktopVisibility(window,ipc,(event:unknown)=>event===owned);
+assert.equal(handlers.get('desktop-visibility:read')!(owned),true);assert.throws(()=>handlers.get('desktop-visibility:read')!({}),/sender/);
+visible=false;window.emit('hide');assert.equal(sent.at(-1),false);visible=true;window.emit('show');assert.equal(sent.at(-1),true);
+minimized=true;window.emit('minimize');assert.equal(sent.at(-1),false);minimized=false;window.emit('restore');assert.equal(sent.at(-1),true);
+contents.emit('did-finish-load');assert.equal(sent.at(-1),true);destroyed=true;Object.defineProperty(window,'webContents',{get(){throw Error('Object has been destroyed');}});assert.doesNotThrow(()=>owner.dispose());assert.doesNotThrow(()=>owner.dispose());const count=sent.length;window.emit('hide');contents.emit('did-finish-load');assert.equal(sent.length,count);assert.equal(handlers.size,0);
+console.log('Native show/hide/minimize/restore state, owned read, initial load and listener retirement pass.');

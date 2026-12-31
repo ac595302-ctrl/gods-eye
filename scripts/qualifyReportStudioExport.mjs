@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { buildReportPdf } from '../src/features/report-studio/runtime/exportReport.ts';
+import { studioReportSchema } from '../src/features/report-studio/contracts/report.ts';
+const report = studioReportSchema.parse(JSON.parse(fs.readFileSync('tests/fixtures/report-studio-example.json', 'utf8')));
+const output = path.resolve('output/pdf/report-studio-fixture.pdf');
+const pdf = await buildReportPdf(report,undefined,{regular:fs.readFileSync('public/fonts/source-serif/SourceSerif4-Regular.ttf'),bold:fs.readFileSync('public/fonts/source-serif/SourceSerif4-Bold.ttf')});
+fs.mkdirSync(path.dirname(output), { recursive: true });
+fs.writeFileSync(output, Buffer.from(pdf.output('arraybuffer')));
+console.log(JSON.stringify({ output, pages: pdf.getNumberOfPages(), bytes: fs.statSync(output).size, scope: 'Synthetic qualification only' }));

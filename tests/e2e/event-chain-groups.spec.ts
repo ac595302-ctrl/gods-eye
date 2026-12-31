@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+// Groups in the chain of events (owner, 24 Dec 2026: the approved drawings). SYNTHETIC story; no model runs.
+const day = (id: string, label: string, iso: string) => ({ id, label, kind: 'event', subtype: '', revision: 1, time: { value: iso, iso, precision: 'day', basis: 'occurrence' }, challenges: [] });
+const nodes = [day('queue', 'Ships wait outside the port', '2026-03-11'), day('pay', 'Union rejects the pay offer', '2026-03-03'), day('storm', 'Storm closes the north channel', '2026-03-05'), day('s1', 'Work stops at the north terminal', '2026-03-09'), day('s2', 'Two more terminals join', '2026-03-10'),
+  day('s3', 'Talks end with no result', '2026-03-12'), day('s4', 'Work starts again', '2026-03-14'), day('carrier', 'A carrier moves its calls south', '2026-03-24'), day('stores', 'Stores run low on fruit', '2026-03-27')];
+const edge = (from: string, to: string, relationType: string, review: string) => ({ id: `${from}-${to}`, relationType, edgeClass: relationType === 'precedes' ? 'sequence' : 'causal', from, to, review, status: 'draft', epistemicStatus: review === 'reviewed' ? 'operator_confirmed' : 'reported', mechanism: 'As the source says.',
+  sources: [{ sourceId: 'x', title: 'Synthetic source', excerpts: ['A synthetic passage.'] }], independentSources: 1, withdrawnSources: 0, namedAlternatives: [] });
+const chain = { contract: 'gods-eye.event-chain/v1', subject: { id: 'queue', label: 'Ships wait outside the port', kind: 'event' }, direction: 'both', depth: 3, nodes,
+  edges: [edge('pay', 's1', 'causes', 'reviewed'), edge('storm', 'queue', 'contributes_to', 'reported'), edge('s1', 's2', 'precedes', 'reported'), edge('s2', 'queue', 'causes', 'reported'), edge('queue', 'carrier', 'results_in', 'reported'), edge('queue', 'stores', 'causes', 'hypothesized')],
+  paths: [], explanations: [], associations: [], gaps: [], groups: [{ id: 'part-of:strike', label: 'Strike at three terminals', why: 'part-of', nodeIds: ['s1', 's2', 's3', 's4'] }], truncated: { nodes: false, edges: false, paths: false }, limits: [] };
+for (const [width, dark] of [[1440, false], [1440, true], [1000, false], [390, false]] as const) test(`events stand as a group, open in place, and a person makes and undoes groups at ${width}px${dark ? ' in the dark look' : ''}`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: 900 });
+  if (dark) await page.addInitScript(() => { localStorage.setItem('ge-app-look', 'dark'); new MutationObserver(() => document.documentElement?.classList.add('theme-dark')).observe(document, { childList: true, subtree: true }); });
+  await page.route('**/api/**', route => {
+    const url = new URL(route.request().url()), id = decodeURIComponent(url.pathname.split('/').pop()!);
+    if (url.pathname === '/api/world-memory/analysis/chain') return route.fulfill({ json: chain });
+    if (url.pathname.startsWith('/api/world-memory/records/')) return route.fulfill({ json: { schema: 'gods-eye.memory-record/v1', object: { id, kind: 'event', subtype: '', canonicalKey: 'event:' + id, displayLabel: nodes.find(node => node.id === id)?.label || 'Synthetic event', description: 'Synthetic fixture.', aliases: [], identifiers: {}, epistemicClass: 'raw_observation', reviewStatus: 'unreviewed', sensitivity: 'internal', updatedAt: '2026-11-22T12:00:00Z', metadata: {} }, sources: [], selectedSource: '', sourceHasMore: false, chunks: [], chunkHasMore: false, relations: [], neighbours: [], relationHasMore: false, graphRevision: 7, analysis: null } });
+    return route.fulfill({ status: 503, json: { error: 'Outside isolated qualification' } });
+  });
+  const shot = (name: string) => page.screenshot({ path: `${process.env.GE_SHOTS || info.outputDir}/groups-${width}-${dark ? 'dark' : 'blue'}-${name}.png` });
+  await page.goto('/tests/e2e/fixtures/event-chain.html'); await page.getByRole('region', { name: 'Event chain' }).getByRole('button', { name: 'Open path view' }).click();
+  const view = page.getByRole('dialog', { name: /Event chain path view/ }), side = view.getByRole('complementary', { name: 'Details' }), stage = view.getByRole('group', { name: /events and 6 recorded steps/ }), list = side.getByRole('region', { name: 'Events in order of time' });
+  const pile = stage.getByRole('button', { name: /^Strike at three terminals, 9 to 14 March 2026, a group of 4 events/ }); await expect(pile).toBeAttached(); await expect(stage.locator('.ec-card')).toHaveCount(6);
+  expect((await list.locator('.ec-row strong').allTextContents())).toEqual(['Union rejects the pay offer', 'Storm closes the north channel', 'Strike at three terminals', 'Ships wait outside the port', 'A carrier moves its calls south', 'Stores run low on fruit']);
+  await shot('closed');
+  // The chosen group keeps its lines clear; the rest goes pale, and its own page opens in the list.
+  await pile.click(); await expect(stage.locator('.ec-lines g[data-on]')).toHaveCount(2); await expect(stage.locator('.ec-lines g[data-dim]')).toHaveCount(3); await expect(stage.locator('button.ec-card[data-dim]')).toHaveCount(3);
+  const group = side.getByRole('region', { name: 'Group' }); await expect(group).toContainText('every event stays its own record'); await expect(group.getByRole('button', { name: /^Caused by, confirmed/ })).toContainText('Union rejects the pay offer'); await shot('chosen');
+  // It opens where it stands, and what one event led to inside it is said between them.
+  await group.getByRole('button', { name: 'Open in the drawing' }).click(); const opened = stage.getByRole('region', { name: 'Strike at three terminals' }); await expect(opened.locator('.ec-card')).toHaveCount(4); await expect(opened.locator('.ec-within')).toHaveText('before reported'); await page.waitForTimeout(250); await shot('open');
+  const faults = await stage.evaluate(root => { const out: string[] = [], box = (node: Element) => node.getBoundingClientRect(), hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, words = [...root.querySelectorAll('.ec-step')], cards = [...root.querySelectorAll('.ec-col > *')];
+    words.forEach((word, i) => { words.slice(i + 1).forEach(other => { if (hit(box(word), box(other))) out.push(`${word.textContent} on ${other.textContent}`); }); }); cards.forEach(card => { if (card.scrollWidth > card.clientWidth + 1) out.push(`${card.textContent} is cut`); }); return out; }); expect(faults).toEqual([]);
+  await opened.getByRole('button', { name: /^Close the group/ }).click(); await expect(opened).toHaveCount(0);
+  // One event is taken out, and comes back with Undo.
+  await group.getByRole('button', { name: 'Take one out' }).click(); await group.getByRole('button', { name: 'Take “Work starts again” out of the group' }).click(); await expect(stage.getByRole('button', { name: /a group of 3 events/ })).toBeAttached(); await expect(stage.getByRole('button', { name: /^Work starts again, / })).toBeAttached();
+  await side.getByRole('button', { name: 'Undo', exact: true }).click(); await expect(pile).toBeAttached();
+  // A person groups two events; it holds after the view opens again, and can be undone.
+  await view.getByRole('button', { name: 'Group events' }).click(); const form = side.getByRole('form', { name: 'Group events' }); await expect(form.getByRole('button', { name: 'Choose two or more' })).toBeDisabled();
+  for (const name of [/^A carrier moves/, /^Stores run low/]) await list.getByRole('button', { name }).click(); await form.getByLabel('Name of the group').fill('What the wait led to'); await shot('making'); await form.getByRole('button', { name: 'Group 2 events' }).click();
+  const own = stage.getByRole('button', { name: /^What the wait led to, 24 to 27 March 2026/ }); await expect(own).toBeAttached(); await expect(stage.getByRole('button', { name: /^2 steps from Ships wait outside the port to What the wait led to\. The weakest: Hypothesis/ })).toBeAttached();
+  await view.getByRole('button', { name: 'Close path view' }).click(); await page.getByRole('button', { name: 'Open path view' }).click(); await expect(own).toBeAttached(); await own.click(); await side.getByRole('button', { name: 'Undo the group' }).click(); await expect(own).toHaveCount(0); await expect(side.getByText('The group is gone.')).toBeVisible();
+  const event = list.getByRole('button', { name: /^Ships wait outside/ }); await event.click(); await expect(event).toHaveAttribute('aria-expanded', 'true'); await expect(side.getByRole('region', { name: 'Event', exact: true }).getByRole('button', { name: /^Led to, reported/ })).toContainText('A carrier moves its calls south'); await shot('event');
+});

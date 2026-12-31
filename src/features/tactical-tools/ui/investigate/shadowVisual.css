@@ -1,0 +1,12 @@
+/* The sun's day, in Tactical Tools and in Lens. */
+.inv-sun{display:block;width:100%;touch-action:none}
+.inv-sun line{stroke:var(--ge-hair)}
+.inv-sun text{fill:var(--ge-ink-3);font-size:12px}
+.inv-sun>path{fill:none;stroke:var(--ge-accent);stroke-width:2.5}
+.inv-sun-wanted line{stroke:#e6b870;stroke-dasharray:5 5}
+.inv-sun .inv-sun-wanted text{fill:#e6c48f}
+.inv-sun-time circle{fill:var(--ge-accent);stroke:var(--tool-sheet,var(--ge-field));stroke-width:2}
+.inv-sun .inv-sun-time text{fill:var(--ge-ink);font-weight:600}
+.inv-sun-cursor line{stroke:var(--ge-ink-3)}
+.inv-sun-cursor circle{fill:var(--ge-ink)}
+.inv-sun .inv-sun-cursor text{fill:var(--ge-ink)}

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {newsCoverageLabel,newsPublicationLabel,newsResearchStories} from '../src/features/global-feed/runtime/newsResearchModel';
+import {researchViewSchema,sceneViewPreview} from '../src/shared/researchView';
+import {sceneProgramSource} from '../src/features/ask-ai/runtime/sceneProgram';
+const article={id:'a',canonicalArticleId:'canonical-a',title:'Source report',source:'Desk',pubDate:'2022-11-16',image:'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400',link:'https://example.test/a',contentSnippet:'Loaded excerpt.'};
+assert.equal(newsResearchStories([article,article],[article],[]).length,1);
+assert.equal(newsResearchStories([article],[article],[])[0].attached,true);
+assert.equal(newsResearchStories([article],[],[])[0].image,undefined,'retired stock fallbacks never masquerade as source media');
+assert.match(newsPublicationLabel(article.pubDate),/Nov 16, 2022 UTC/);assert.match(newsPublicationLabel('missing'),/unavailable/);
+assert.match(newsCoverageLabel('indexed_article_excerpt'),/not inspected/);assert.match(newsCoverageLabel('feed_excerpt_only_publisher_unavailable'),/Feed excerpt only/);
+const story={id:'a',citationId:'C1',title:'Source report',publisher:'Desk',date:'2022-11-16',excerpt:'Inspected source text',coverage:'publisher_page_excerpt',hasImage:false};
+const view=researchViewSchema.parse({version:1,surface:'feed',capturedAt:1,truncated:false,note:'Source receipts, not proof.',nodes:[],edges:[],points:[],stories:[story]});
+assert.equal(newsResearchStories([article],[],[{id:'C1',provider:'news',remoteId:'a',title:'Source report'}],view)[0].excerpt,story.excerpt);
+assert.equal(newsResearchStories([article],[],[{id:'C1',provider:'memory',remoteId:'a',title:'Source report'}],view).length,0,'memory citations do not become news evidence');
+assert.equal(researchViewSchema.safeParse({...view,stories:[{...story,url:'https://private.test'}]}).success,false,'no unqualified URLs in worker evidence');
+const huge={...view,stories:Array.from({length:30},(_,i)=>({...story,id:'source-'+i,title:'漢'.repeat(400),excerpt:'漢'.repeat(900)}))};
+assert.equal(sceneViewPreview(huge)!.truncated,true);assert.ok(Buffer.byteLength(sceneProgramSource('return {html:"<p>News</p>",state:{}}',[],'feed',{},null,undefined,huge))<32000);assert.equal(huge.stories.length,30);
+console.log('News reconstruction: provenance, coverage labels, source immutability, date precision, no stock-photo substitutions and bounded multilingual Worker input passed.');

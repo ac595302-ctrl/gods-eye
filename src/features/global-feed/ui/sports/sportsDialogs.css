@@ -1,0 +1,97 @@
+.sports-command-shell { position:relative; container-type:inline-size; }
+.sports-detail-overlay { position:absolute; inset:0; padding:18px; background:rgba(3,9,19,.85); z-index:70; }
+/* Opaque under the sidebar material: the desk behind must not show through the dialog. */
+.sports-detail-dialog { width:min(960px,100%); height:min(760px,100%); max-height:100%; background:var(--ge-sidebar-card),#030c18; border-color:var(--ge-sidebar-control-border); }
+.sports-match-hero { flex:none; padding:14px 18px 16px; border-bottom:1px solid var(--ge-sidebar-control-border); }
+.sports-match-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }.sports-match-actions>span:not([class]) { flex:1; }
+.sports-detail-dialog .overflow-y-auto { overscroll-behavior:contain; }.sports-detail-dialog>.flex-1 { min-height:0; }
+@container (max-width:650px) { .sports-detail-overlay { padding:8px; }.sports-match-hero { padding:10px 12px; } }
+/* Headlines (SportsHeadlines.tsx): sidebar cards and controls, plain case, no glow. */
+.sports-headline-story { display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--ge-sidebar-control-border); border-radius:.85rem; background:var(--ge-sidebar-card); }
+.sports-headline-story:hover { border-color:var(--ge-sidebar-hover-border); }
+.sports-headline-image { display:block; flex-shrink:0; height:150px; overflow:hidden; background:#06111f; border:0; padding:0; cursor:pointer; }
+.sports-headline-image img { width:100%; height:100%; object-fit:cover; object-position:center 22%; opacity:.9; }
+.sports-headline-story.is-lead .sports-headline-image { height:210px; }
+.sports-headline-story .sports-headline-image.is-mark,.sports-headline-story.is-lead .sports-headline-image.is-mark { align-self:flex-start; width:64px; height:64px; margin:12px 16px 0; padding:6px; border-radius:8px; background:var(--ge-inset); }
+.sports-headline-image.is-mark img { object-fit:contain; object-position:center; }
+.sports-headline-title { text-align:left; font-weight:600; line-height:1.3; color:var(--ge-sidebar-text); cursor:pointer; }
+.sports-headline-title:hover { color:var(--ge-ink-2); }
+.sports-headline-panel { border:1px solid var(--ge-sidebar-control-border); border-radius:.85rem; background:var(--ge-sidebar-card); padding:14px 16px; }
+.sports-headline-team { display:inline-flex; align-items:center; max-width:100%; min-width:0; overflow:hidden; border:1px solid var(--ge-sidebar-control-border); border-radius:.55rem; background:var(--ge-sidebar-control); }
+.sports-headline-team .sports-headline-chip { flex-shrink:0; border:0; border-radius:0; }
+.sports-headline-chip { display:inline-flex; align-items:center; gap:6px; min-height:24px; padding:2px 8px; border:1px solid var(--ge-sidebar-control-border); border-radius:.55rem; background:var(--ge-sidebar-control); font-size:11.5px; color:var(--ge-sidebar-copy); }
+.sports-headline-chip:hover { color:var(--ge-sidebar-text); background:var(--ge-sidebar-control-hover); }
+.sports-headline-game { min-width:0; min-height:24px; padding:2px 8px; border-left:1px solid var(--ge-sidebar-control-border); font-size:11.5px; color:var(--ge-sidebar-muted); overflow-wrap: break-word; }
+.sports-headline-game:hover { color:var(--ge-sidebar-text); background:var(--ge-sidebar-control-hover); }
+.sports-headline-game.is-live { color:var(--ge-ink-2); }
+.sports-headline-cite { margin:0 2px; padding:0 5px; border:1px solid var(--ge-sidebar-control-border); border-radius:.4rem; font-size:11px; line-height:16px; color:var(--ge-sidebar-muted); vertical-align:1px; }
+.sports-headline-cite:hover { color:var(--ge-sidebar-text); border-color:var(--ge-sidebar-hover-border); }
+/* Headlines: on wide layouts the side column (briefing, injuries, moves) holds its place and scrolls by itself while the
+ * stories scroll. 100cqh plus the area's 3rem bottom padding is the visible height of the desk's scroll area; below 1280 px the column stacks under the
+ * stories and scrolls with them. */
+@media (min-width:1280px) {
+  .sports-command-scroll:has(> * > .sports-headlines) { container-type:size; }
+  .sports-headlines-side { position:sticky; top:0; align-self:start; max-height:calc(100cqh + 3rem); overflow-y:auto; overscroll-behavior:contain; }
+  .sports-headlines-side[data-more="true"] { mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent); }
+}
+
+/* Team and player dialogs respond to the desk, including narrow macOS windows. */
+.sports-detail-overlay .sports-detail-overlay { z-index:80; padding:0; }
+.sports-detail-dialog .sports-section-times,
+.sports-detail-dialog .sports-check-issue,
+.sports-detail-dialog .sports-form {
+  display:flex; align-items:center; gap:6px 16px; flex-wrap:wrap; font-size:12px;
+  font-variant-numeric:tabular-nums; color:var(--ge-ink-2);
+}
+.sports-section-times,.sports-check-issue { margin-bottom:16px; }
+.sports-section-times span::first-letter { text-transform:uppercase; }
+.sports-section-times span { display:block; }
+.sports-section-times time,.sports-form span:last-child { color:var(--ge-ink-3); }
+.sports-form>span:last-child { margin-left:auto; }
+.sports-form small { font-size:11px; color:var(--ge-ink-3); }
+.sports-player.sports-detail-dialog { height:auto; max-height:min(760px,100%); }
+.sports-form { border-block:1px solid var(--ge-hair); padding:12px 0; }
+.sports-form>div { display:flex; flex-wrap:wrap; gap:5px; min-width:0; }
+.sports-form button {
+  display:grid; place-items:center; width:29px; min-height:29px;
+  font-weight:650; color:var(--ge-ink-2); background:var(--ge-inset);
+  border:1px solid var(--ge-sidebar-control-border); border-radius:8px;
+}
+.sports-form [data-result="W"] { color:#8ce6cd; background:rgb(38 153 131 / .16); }
+.sports-form [data-result="L"] { color:#ffb9ab; background:rgb(220 98 84 / .13); }
+.sports-form button:hover,.sports-form button:focus-visible { border-color:var(--ge-accent); }
+.sports-fixture[data-chosen] { background:var(--ge-inset); box-shadow:inset 3px 0 var(--ge-accent); }
+.sports-person-head,.sports-person-tabs { flex:none; }
+.sports-person-tabs button[aria-pressed="true"] { color:var(--ge-accent); }
+.sports-person-head>button,.sports-team [aria-label="Close team details"] { z-index:2; }
+.sports-team .sports-stat-pill>div,.sports-player .sports-stat-pill>div { flex-wrap:wrap; overflow-wrap:anywhere; }
+@container (max-width:740px) {
+  .sports-team>div:first-child,.sports-player>.sports-person-head { padding:14px; }
+  .sports-person-head { display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; }
+  .sports-person-head>div:nth-last-child(2) { padding-right:30px; }
+  .sports-person-head>div:last-child { grid-column:1/-1; margin:0; flex-flow:row wrap; }
+  .sports-person-head h2 { font-size:18px; }
+  .sports-person-tabs button { padding:12px 3px; }
+  .sports-team>.overflow-y-auto,.sports-player>.overflow-y-auto { padding:14px; }
+  .sports-team .grid:not(button),.sports-player .grid:not(button) { grid-template-columns:minmax(0,1fr); }
+  .sports-team .grid:has(>.sports-stat-pill),.sports-player .grid:has(>.sports-stat-pill) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .sports-team dl { grid-template-columns:minmax(0,1fr); }
+  .sports-team .grid.sports-fixture { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 12px; padding:14px; }
+  .sports-fixture>div:first-child { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
+  .sports-fixture>div:last-child { grid-column:2; grid-row:1 / span 2; text-align:right; }
+  .sports-fixture>div:last-child>div { margin:0; display:block; text-align:center; }
+  .sports-fixture>div:last-child>div:nth-child(2) { margin-top:5px; }
+  .sports-fixture img { width:28px; height:28px; }
+  .sports-form>span:last-child { display:none; }
+}
+@container (max-width:470px) {
+  .sports-person-tabs button svg { display:none; }
+  .sports-team .grid:has(>.sports-stat-pill) { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-height:620px) {
+  .sports-team>div:first-child,.sports-player>.sports-person-head { max-height:35%; overflow:auto; flex:none; }
+}
+
+.sports-keep-failed { font-size:12px; line-height:1.45; color:var(--ge-ink-2); }
+.sports-game-failure { display:flex; gap:12px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin:8px 0 16px; padding:10px 14px; border:1px solid var(--ge-sidebar-control-border); background:var(--ge-inset); border-radius:12px; color:var(--ge-ink-2); font-size:13px; line-height:1.45; }
+.sports-game-failure>span { flex:1 1 180px; }

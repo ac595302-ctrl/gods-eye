@@ -1,0 +1,15 @@
+/* Timelapse export inside the Build island. The card and buttons use the shared sidebar material (ge-panel, ge-btn);
+ * this file only lays them out. Directly under the header, above the composer: the island is height-limited and scrolls. */
+.node-timelapse{order:1;flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 12px;font-size:12px;min-width:0;}
+.node-timelapse>header{display:flex;align-items:center;gap:7px;}
+.node-timelapse>header>button{margin-left:auto;display:inline-flex;padding:4px;border:0;border-radius:7px;background:transparent;color:var(--ge-sidebar-muted);cursor:pointer;}
+.node-timelapse>header>button:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-sidebar-text);}
+.node-timelapse-options{display:flex;flex-wrap:wrap;gap:8px 12px;}
+.node-timelapse-options label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ge-sidebar-muted);}
+/* The Build island's own select style. */
+.node-timelapse-options select{min-height:30px;padding:3px 8px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-sidebar-input);color:var(--ge-sidebar-copy);font:inherit;font-variant-numeric:tabular-nums;}
+.node-timelapse-note,.node-timelapse-result p{margin:0;line-height:1.5;color:var(--ge-sidebar-muted);}
+.node-timelapse-actions,.node-timelapse-result>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.node-timelapse progress{flex:1;min-width:120px;height:6px;accent-color:#5fb4d8;}
+.node-timelapse-result{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--ge-sidebar-control-border);}
+.node-timelapse-result strong{color:var(--ge-sidebar-text);overflow-wrap:anywhere;}

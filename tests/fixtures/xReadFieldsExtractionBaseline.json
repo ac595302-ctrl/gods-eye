@@ -1,0 +1,9 @@
+{
+  "contracts": [
+    {
+      "id": "immutable-x-fields",
+      "path": "src/features/external-apps/contracts/xReadFields.ts",
+      "digest": "f83e32952ff43c32abf7cb9bb34021d9be4073feaf2f6603e49429a8de6ba6df"
+    }
+  ]
+}

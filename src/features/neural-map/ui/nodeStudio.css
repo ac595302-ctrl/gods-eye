@@ -1,0 +1,306 @@
+/* Build shares the sidebar material; one island, one composer, one library. */
+.node-studio{position:absolute;inset:auto auto calc(18px + var(--build-dock-offset, 0px)) 50%;transform:translateX(-50%);width:min(720px,calc(100% - 112px));max-height:calc(var(--build-stage-height, 100%) - 26px);z-index:35;padding:0;border:1px solid var(--ge-sidebar-border);border-radius:24px;background:var(--ge-sidebar-surface);box-shadow:inset 0 1px #ffffff0d,0 12px 36px #0005;color:var(--ge-sidebar-text);font-size:13px;transition:border-radius .18s ease;}
+/* The drawing stops above Build across the whole width, so the band beside the bar is empty map (owner, 26 Nov 2026:
+   "a lot of real estate that isn't used in the sides of build"). The collapsed bar sizes to its summary instead of
+   cutting it off; the open bar (below) spans the band. Both stay below the camera controls, which sit in the drawing. */
+.node-studio:not([data-open]),.node-studio[data-line]{width:min(600px,calc(100% - 28px));}
+.node-studio[data-open]{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:22px;}
+.node-studio>header{display:flex;align-items:center;gap:9px;flex-wrap:nowrap;flex:none;min-width:0;}
+.node-studio h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:600;}
+.node-studio>header>p{flex:1 1 100px;min-width:90px;margin:0;color:var(--ge-sidebar-muted);font-size:11px;overflow-wrap:break-word;}
+.node-studio>header>button{display:grid;place-items:center;width:28px;height:28px;flex:none;border:0;border-radius:8px;background:transparent;color:var(--ge-sidebar-muted);cursor:pointer;}
+.node-studio>header>button:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-sidebar-text);}
+.node-build-island{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 15px 7px 17px;border:0;border-radius:18px;background:transparent;color:inherit;text-align:left;cursor:pointer;}
+.node-build-island strong{font-size:13px;font-weight:600;}
+.node-build-island>span{flex:1;min-width:0;overflow-wrap:break-word;font-size:11px;color:var(--ge-sidebar-muted);}
+.node-build-island>svg{color:var(--ge-sidebar-focus);}
+.node-build-body>footer{order:2;display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:8px;padding:13px 13px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-sidebar-input);}
+.node-build-body>footer textarea{order:0;flex:1 1 100%;flex-shrink:0;min-width:0;min-height:44px;max-height:none;padding:2px 1px 8px;border:0;outline:none;resize:none;background:transparent;color:var(--ge-ink);font:inherit;line-height:1.6;}
+.node-build-body>footer textarea:focus{outline:none;box-shadow:none;background:transparent;}
+/* A file held over Build: the whole island takes it (F-449). A filled surface only, like the shared hover. */
+.node-studio[data-dropping],.node-studio[data-dropping] .node-build-body>footer{background:var(--ge-sidebar-control-hover);}
+.node-studio textarea::placeholder{color:var(--ge-sidebar-subtle);}
+.node-studio-icon,.node-studio-send{display:grid;place-items:center;flex:none;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--ge-sidebar-copy);cursor:pointer;}
+.node-studio-icon:hover{background:var(--ge-sidebar-control-hover);}
+.node-build-body>footer>.node-studio-icon,.node-build-body>footer>.node-studio-chip{order:1;}
+.node-build-body>footer>.node-studio-toggle{order:2;}
+.node-build-body>footer>.ge-btn{order:3;padding:5px 9px;min-height:30px;font-size:11px;}
+.node-build-body>footer>.node-studio-send{order:4;margin-left:auto;}
+.node-studio-toggle{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ge-sidebar-muted);white-space:nowrap;}
+.node-studio-chip{display:inline-flex;align-items:center;gap:5px;max-width:180px;padding:4px 8px;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-copy);font-size:11px;cursor:pointer;overflow-wrap:break-word;}
+.node-studio-file{position:relative;overflow:hidden;}
+.node-studio-file>input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.node-studio-file:has(input:disabled){opacity:.4;cursor:default;}
+/* Build settings and scene edits (owner, 5 Dec 2026: "refine and align/better size this part"): one 30 px control
+   height, one radius and the sidebar control material across both rows. Each setting's label sits inside its chip,
+   and a chip's menu opens from anywhere on it. Native menu arrows are replaced by the model picker's own chevron. */
+.node-build-options{order:3;display:flex;flex:none;align-items:center;flex-wrap:wrap;gap:8px;padding-inline:2px;font-size:11px;color:var(--ge-sidebar-muted);}
+.node-build-options .research-catalog-trigger{min-height:30px;height:auto;padding:4px 9px 4px 11px;border-radius:10px;font-size:12px;}
+.node-build-field{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 0 0 11px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-muted);font-size:11px;white-space:nowrap;cursor:pointer;}
+.node-build-options>.node-build-field:first-of-type{margin-left:auto;}
+.node-build-field:hover:not(:has(:disabled)),.node-build-field:has(select:focus-visible){background:var(--ge-sidebar-control-hover);}
+.node-build-field:has(:disabled){opacity:.45;cursor:default;}
+.node-build-field select,.node-build-field input{align-self:stretch;min-width:0;margin:0;border:0;border-radius:0 10px 10px 0;background:transparent;color:var(--ge-sidebar-text);font:inherit;font-size:12px;font-variant-numeric:tabular-nums;outline:none;box-shadow:none;}
+/* The shared select draws its own list (controls.css); the chip shows the model picker's chevron in place of its small icon. */
+.node-build-field select{padding:0 28px 0 0;overflow:visible;cursor:inherit;}
+.node-build-field select::picker-icon{display:none;}
+.node-build-field>svg{position:absolute;top:50%;right:10px;transform:translateY(-50%);color:var(--ge-sidebar-muted);pointer-events:none;transition:rotate 120ms ease;}
+.node-build-field:has(select:open)>svg{rotate:180deg;}
+.node-build-field input{width:10.5ch;padding:0 11px 0 0;cursor:text;}
+.node-build-field input:focus{outline:none;box-shadow:none;background:transparent;}
+.node-scene-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--ge-sidebar-divider);color:var(--ge-sidebar-copy);font-size:11px;}
+.node-scene-bar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.node-scene-bar .ge-btn{height:30px;padding:0 11px;border-radius:10px;font-size:11.5px;}
+.node-scene-bar .ge-btn.node-scene-icon{width:30px;padding:0;justify-content:center;}
+.node-scene-target{display:inline-flex;align-items:baseline;gap:6px;color:var(--ge-sidebar-muted);font-size:11px;}
+.node-scene-target strong{color:var(--ge-sidebar-copy);font-weight:500;}
+.node-build-foot{order:4;display:flex;flex:none;align-items:center;gap:10px;min-height:30px;padding-inline:2px;}
+.node-build-count{color:var(--ge-sidebar-muted);font-size:11px;font-variant-numeric:tabular-nums;}
+.node-library-trigger{display:flex;flex:none;align-items:center;gap:8px;height:30px;margin-left:auto;padding:0 9px 0 10px;border:0;border-radius:10px;background:transparent;color:var(--ge-sidebar-muted);text-align:left;font-size:11px;cursor:pointer;}
+.node-library-trigger small{color:var(--ge-sidebar-subtle);font-size:11px;white-space:nowrap;}
+.node-library-trigger:hover{color:var(--ge-sidebar-text);background:var(--ge-sidebar-control-hover);}
+.node-build-library{display:flex;flex-direction:column;gap:12px;min-height:0;}
+.node-library-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--ge-sidebar-muted);}
+.node-library-back{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 6px;border:0;border-radius:7px;background:transparent;color:var(--ge-sidebar-copy);font:inherit;cursor:pointer;}
+.node-library-back:hover{background:var(--ge-sidebar-control-hover);}
+.node-library-tabs{display:flex;gap:4px;border-bottom:1px solid var(--ge-sidebar-divider);padding-bottom:8px;}
+.node-library-tabs button{padding:7px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ge-sidebar-muted);font:inherit;font-size:12px;cursor:pointer;}
+.node-library-tabs button[aria-selected=true]{background:var(--ge-sidebar-control-hover);border-color:var(--ge-sidebar-control-border);color:var(--ge-sidebar-text);}
+.node-studio-stage{min-height:0;max-height:min(42vh,360px);overflow:auto;overscroll-behavior:contain;}
+.node-library-description{margin:0 0 12px;color:var(--ge-sidebar-muted);font-size:11px;}
+fieldset.node-studio-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;border:0;min-width:0;}
+.node-studio-examples button{display:grid;gap:5px;padding:12px;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-sidebar-card);color:var(--ge-sidebar-text);text-align:left;cursor:pointer;}
+.node-studio-examples button:hover:not(:disabled){background:var(--ge-sidebar-control-hover);border-color:var(--ge-sidebar-hover-border);}
+.node-studio-examples b{font-size:12px;font-weight:600;}
+.node-studio-examples span{font-size:11px;line-height:1.45;color:var(--ge-sidebar-muted);}
+.node-studio-examples:disabled{opacity:.55;}
+.node-studio-kept{display:flex;flex-direction:column;gap:6px;}
+.node-studio-kept>button{display:flex;align-items:center;gap:9px;min-height:42px;padding:9px 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-sidebar-card);color:var(--ge-sidebar-copy);font-size:12px;text-align:left;cursor:pointer;}
+.node-studio-kept>button>span{flex:1;}
+.node-studio-kept>button:hover{background:var(--ge-sidebar-control-hover);}
+.node-studio-kept p{margin:0;padding:16px 4px;color:var(--ge-sidebar-muted);font-size:12px;line-height:1.5;}
+.node-studio-problem,.node-studio-note{order:1;margin:0;font-size:12px;line-height:1.5;}
+.node-studio-problem{color:#e8b09c;}
+.node-studio-note{color:var(--ge-sidebar-muted);}
+.node-studio-confirm{order:5;display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-sidebar-card);}
+.node-build-offer{order:1;}
+.node-studio-confirm p{flex:1 1 300px;margin:0;font-size:12px;line-height:1.5;}
+.node-build-diagnostic{order:6;font-size:11px;max-height:120px;overflow:auto;color:var(--ge-sidebar-muted);}
+.node-build-diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;}
+.node-build-save{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none;}
+.node-build-save>span{font-size:11px;color:var(--ge-sidebar-muted);}
+.node-build-save>button.ge-btn{width:auto;min-height:30px;padding:6px 9px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:11px;}
+.node-build-save>button:disabled{opacity:.5;cursor:default;}
+/* Export sits beside Save at its own size, so the header stays one row with the collapse chevron on the right. */
+.node-build-save>select.node-build-export{width:104px;flex:none;min-height:30px;height:30px;padding:0 24px 0 9px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background-color:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:11px;font-weight:600;cursor:pointer;}
+.node-build-save>select.node-build-export:disabled{opacity:.5;cursor:default;}
+.node-build-live{order:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11px;padding:5px 2px;color:var(--ge-sidebar-copy);}
+.node-build-live strong{font-weight:500;flex:1;}
+.node-build-live time{font-variant-numeric:tabular-nums;}
+.node-build-live small{font-size:11px;color:var(--ge-sidebar-muted);}
+.node-build-live details{width:100%;color:var(--ge-sidebar-muted);}
+.node-build-live ol{padding-left:16px;margin:5px 0;line-height:1.65;max-height:118px;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent);}
+/* The updates list stays a short, fading list (owner, 25 Nov 2026: an expanded list pushed the request box and the options
+   off the bottom of the map). */
+.node-build-live ol::-webkit-scrollbar{display:none;}
+/* The Build's real stages (buildStages.ts): plain text in the panel's own type, the active one in the selection colour. */
+.node-build-live .node-build-stages{max-height:none;-webkit-mask-image:none;mask-image:none;}
+.node-build-stages{width:100%;display:flex;flex-wrap:wrap;gap:3px 14px;margin:0;padding:0;list-style:none;font-size:11px;line-height:1.5;color:var(--ge-sidebar-muted);}
+.node-build-stages li{display:flex;gap:5px;min-width:0;}
+.node-build-stages strong{font-weight:500;color:var(--ge-sidebar-copy);}
+.node-build-stages li[data-state="active"] strong{color:var(--ge-sidebar-focus);}
+.node-build-stages li[data-state="waiting"],.node-build-stages li[data-state="skipped"]{opacity:.62;}
+.node-build-pulse{width:6px;height:6px;flex:none;border-radius:50%;background:var(--ge-sidebar-focus);animation:build-breathe 1.5s ease-in-out infinite;}
+.node-studio[data-expanded-prompt]{width:min(900px,calc(100% - 48px));}
+@keyframes build-breathe{50%{opacity:.35;}}
+@media(max-width:700px){.node-studio{width:calc(100% - 32px);bottom:calc(12px + var(--build-dock-offset, 0px));}}
+@media(max-width:460px){.node-studio>header{flex-wrap:wrap;}fieldset.node-studio-examples{grid-template-columns:1fr;}.node-studio[data-open]{padding:12px;}.node-library-heading>span{display:none;}.node-build-save{order:2;width:100%;justify-content:space-between;}.node-studio>header>button{margin-left:auto;}}
+@media(prefers-reduced-motion:reduce){.node-studio{transition:none;}.node-build-pulse{animation:none;}.node-build-field>svg{transition:none;}}
+
+.neural-build-presentation{position:absolute;inset:0;pointer-events:none;z-index:24}.neural-build-arrangements{display:flex;align-items:center;flex-wrap:wrap;gap:6px;position:absolute;left:14px;top:12px;max-width:calc(100% - 28px);padding:4px;border-radius:17px;background:var(--ge-sidebar-surface);pointer-events:auto}p.neural-build-arrangements{padding:8px 14px}.neural-build-arrangements small{font-size:11px;color:var(--ge-ink-3);max-width:420px}.neural-build-presentation .node-engine-picked{pointer-events:auto}.neural-build-arrangements .ge-btn{height:32px;min-height:32px;padding:0 11px;font-size:12px}.neural-build-arrangements .neural-build-play{width:32px;padding:0}
+
+/* Names of a construct's named nodes (F-160, 7 Dec 2026), in the map's own caption style (neuralFocusLabels.css):
+   whole names that wrap, never cut; placed by the map's collision rules, under the Build controls. */
+.neural-build-names{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.neural-build-names>span{position:absolute;left:0;top:0;width:max-content;max-width:170px;padding:1px 5px;font-size:11.5px;font-weight:550;line-height:1.5;letter-spacing:.005em;color:var(--ge-ink);-webkit-text-stroke:2.6px var(--neural-stage,#050f1a);paint-order:stroke fill;overflow-wrap:break-word}
+
+.neural-build-provenance{position:relative;font-size:12px;color:var(--ge-ink-2)}.neural-build-provenance>summary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:32px;min-height:32px;padding:0 10px;border-radius:10px;cursor:pointer;list-style:none}.neural-build-provenance[data-plain]>summary{padding:0}.neural-build-provenance>summary::-webkit-details-marker{display:none}.neural-build-provenance>summary:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}.neural-build-provenance>div{position:absolute;left:0;top:calc(100% + 6px);z-index:2;width:min(380px,70cqw);padding:10px 14px;border:1px solid var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}.neural-build-provenance p{margin:6px 0;line-height:1.5}.neural-build-provenance summary{cursor:pointer}.neural-build-presentation .node-engine-picked{top:100px}.neural-build-arrangements label{display:flex;align-items:center;gap:8px}.neural-build-arrangements{max-width:calc(100% - 88px)}
+
+.neural-build-step {
+  min-height:30px;
+  padding:0 9px;
+  border:1px solid var(--ge-control-border, var(--ge-sidebar-control-border));
+  border-radius:8px;
+  background:var(--ge-control-surface, #0a1726);
+  color:var(--ge-ink-2);
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+}
+.neural-build-step input {width:clamp(70px, 10vw, 142px); accent-color:#76a6d3;}
+.neural-build-step span {min-width:3.6em; text-align:right;}
+
+/* Build owns space below the drawing, including floating hosts. It never paints
+   across a record or construct; the same camera remains in the drawing above. */
+.node-studio[data-open]{max-height:min(max(54%,270px),calc(var(--build-stage-height, 100%) - 180px));overflow-y:auto;overscroll-behavior:contain;}
+.node-studio[data-open]>header{position:sticky;top:-14px;z-index:2;padding-block:3px;background:var(--ge-sidebar-surface);}
+
+.node-studio[data-expanded-prompt]{max-height:calc(var(--build-stage-height, 100%) - 26px);}
+/* Placing a construct needs the panel and the composer together: the island may use the stage height. */
+.node-studio[data-open][data-placing]{max-height:calc(var(--build-stage-height, 100%) - 26px);}
+.neural-graph-viewport{container-type:inline-size;}
+@container(max-width:720px){.node-studio,.node-studio:not([data-open]){width:calc(100% - 24px);}.node-studio[data-open]{padding:10px 12px;gap:8px;}.node-studio[data-open]>header{top:-10px;}}
+/* Between a wide and a phone-size map the header kept every word and pushed Collapse out of the island (21 Dec 2026).
+   The Save button itself shows saved or not, so its words stay for a screen reader; with Place on World Map beside it, the actions take a row of their own. */
+@container(max-width:720px){.node-build-save>span[role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}.node-studio>header:has(>.node-build-save>button[aria-expanded]){flex-wrap:wrap;}.node-studio>header>.node-build-save:has(>button[aria-expanded]){order:2;width:100%;justify-content:flex-end;}.node-studio>header:has(>.node-build-save>button[aria-expanded])>button{margin-left:auto;}}
+@container(max-width:560px){.node-studio>header{flex-wrap:wrap;}}
+@container(max-width:460px){.node-build-save{order:2;width:100%;justify-content:space-between;}.node-studio>header>button{margin-left:auto;}.node-build-options{gap:6px;}.node-build-field{gap:5px;padding-left:9px;}.node-build-field input{width:9.5ch;padding-right:9px;}}
+
+/* A hint is secondary: keep the free drawing centre clear while Build is expanded. */
+.node-capture-status{order:1;margin:0;padding:9px 12px;border:1px solid var(--ge-sidebar-divider);border-radius:10px;background:var(--ge-sidebar-card);color:var(--ge-sidebar-muted);font-size:11px;line-height:1.5}
+.node-capture-details{display:grid;gap:8px;color:var(--ge-sidebar-muted);font-size:11px;line-height:1.5}.node-capture-details label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.node-capture-details select{padding:5px 8px;min-height:30px;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;background:var(--ge-sidebar-input);color:var(--ge-sidebar-copy);font:inherit}
+
+/* Build grows across the map, not up into it (owner, 20 Nov 2026). The open island uses the
+   width beside it: the composer on the left, the model, limits, scene edits and library on the
+   right. A narrow stage stacks the same body in the earlier order. */
+.node-build-body{order:2;display:flex;flex-direction:column;gap:12px;min-width:0;}
+.node-build-side{display:contents;}
+.node-build-side>.node-scene-outliner{order:-1;}
+.node-build-body>footer{order:0;}
+.node-build-side>.node-build-options{order:1;}
+.node-build-side>.node-build-foot{order:2;}
+/* A narrow stage (F-320): the settings and the library share rows, so a small window or a docked panel keeps every
+   control in view above a usable map. The box and the scene list keep their own full-width rows. */
+@container(max-width:819px){
+ .node-build-body{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 8px;}
+ .node-build-body>footer,.node-build-side>.node-scene-outliner{flex:1 1 100%;}
+ .node-build-side>.node-build-options{display:contents;}
+ .node-build-side>.node-build-options>*{order:1;}
+ .node-build-side>.node-build-foot{margin-left:auto;}
+}
+/* With a scene, its node count and the library share the scene-parts row while that list is closed and the row is wide
+   enough for both. */
+@container(min-width:681px) and (max-width:819px){
+ .node-build-side:has(>.node-scene-outliner)>.node-build-foot{order:-1;}
+ .node-build-side>.node-scene-outliner:not(:has([aria-expanded="true"])){flex:0 1 auto;}
+}
+.node-studio[data-open][data-more-below]{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),#0004);mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),#0004);}
+@container(min-width:820px){
+ .node-studio[data-open]{width:min(1480px,calc(100% - 32px));}
+ /* The message box comes first (owner, 5 Dec 2026: "the message bar has no room"): the settings column takes at most
+    40 percent and 500 px. It stretches to the box's height, with its last row level with the box's actions. */
+ .node-build-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,min(500px,40%));gap:12px 16px;align-items:stretch;}
+ .node-build-side{display:flex;flex-direction:column;gap:10px;min-width:0;}
+ .node-build-side>.node-scene-outliner{order:0;}
+ .node-build-side>.node-scene-outliner>.node-scene-bar{border-top:0;padding:0;}
+ /* Two even columns: every chip has the same width and the column's edges stay straight at any width. */
+ .node-build-side>.node-build-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;}
+ .node-build-side>.node-build-options>*{min-width:0;}
+ .node-build-side>.node-build-options>.node-build-field:first-of-type{margin-left:0;}
+ .node-build-side .research-catalog-trigger{width:100%;justify-content:space-between;}
+ /* The value fills the rest of its chip, so the open list is as wide as the value side and opens from all of it. */
+ .node-build-side .node-build-field select,.node-build-side .node-build-field input{flex:1;justify-content:flex-end;text-align:right;}
+ .node-build-side>.node-build-foot{margin:auto 0 12px;padding:0;}
+ fieldset.node-studio-examples{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));}
+}
+/* The wider library shows more examples per row, so it needs less of the map's height. */
+@container(min-width:820px){.node-studio[data-open]:not([data-expanded-prompt]):not([data-placing]){max-height:min(42%,calc(var(--build-stage-height, 100%) - 180px));}}
+
+/* Construct placement on World Map (owner, 20 Nov 2026). */
+.construct-placement{order:1;display:grid;gap:8px;padding:12px;border:1px solid var(--ge-sidebar-control-border);border-radius:14px;background:var(--ge-sidebar-card);font-size:12px}
+.construct-placement>header{display:flex;align-items:center;gap:8px}
+.construct-placement>header svg{color:var(--ge-ink-2)}
+.construct-placement>header strong{font-size:12.5px;font-weight:600}
+.construct-placement>header button{margin-left:auto;display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:7px;background:transparent;color:var(--ge-sidebar-muted);cursor:pointer}
+.construct-placement>p{margin:0;color:var(--ge-sidebar-muted);font-size:11px;line-height:1.5}
+.construct-placement h4{margin:4px 0 0;color:var(--ge-sidebar-muted);font-size:11px;font-weight:600;letter-spacing:.03em}
+.construct-placement ul{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+/* About three places at a time; the list scrolls on its own (no visible bar) and fades where more continue. */
+.construct-placement ul{max-height:132px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+.construct-placement-opening{margin:0;color:var(--ge-sidebar-muted);font-size:11px}
+.construct-placement li button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:var(--ge-sidebar-text);text-align:left;cursor:pointer}
+.construct-placement li button:hover:not(:disabled){background:#ffffff0d}
+.construct-placement li button svg{flex:none;color:var(--ge-ink-2)}
+.construct-placement li span{display:grid;gap:2px;min-width:0}
+.construct-placement li strong{font-weight:500;overflow-wrap:break-word}
+.construct-placement li small{color:var(--ge-sidebar-muted);font-size:11px}
+.construct-placement-search{display:flex;align-items:center;gap:7px;height:30px;padding:0 9px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-sidebar-input);color:var(--ge-sidebar-muted)}
+.construct-placement-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--ge-sidebar-text);font:inherit}
+.construct-placement-search input:focus{outline:none;box-shadow:none;background:transparent}
+.construct-placement-quiet{margin:0;color:var(--ge-sidebar-muted);font-size:11px}
+.construct-placement-problem{margin:0;padding:7px 9px;border-radius:8px;background:#3a1d1d66;color:#efb7b1;font-size:11px}
+
+/* Whole Memory replaces the record map; the Build scene's overlays (provenance, arrangements, picks) wait for it. */
+[data-whole-memory] :is(.neural-build-presentation,.neural-focus-labels),.neural-graph-viewport:has([data-whole-memory]) .neural-build-presentation{display:none}
+/* The record map's camera controls move the hidden map; Whole Memory has its own navigation. */
+[data-whole-memory] .neural-camera-controls{display:none}
+/* The record inspector never moves Build (owner, 26 Nov 2026): it ends above the Build bar instead (index.tsx measures
+   the drawing), so it cannot cover the bar's model, agents and saved-constructs controls (native check, 25 Nov). */
+/* Groups in a construct: select parts, group them, move a group as one (owner, 25 Nov 2026). Sidebar material,
+   thin borders, restrained selection, no visible scrollbar. */
+.construct-params{display:grid;gap:8px;padding:10px 0 2px;border-top:1px solid var(--ge-sidebar-border);color:var(--ge-sidebar-copy);font-size:11px;}
+.construct-params-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.construct-params h4{margin:0;font-size:12px;font-weight:600;color:var(--ge-sidebar-text);}
+.construct-params>p{margin:0;color:var(--ge-sidebar-muted);line-height:1.45;}
+.construct-params>ul{display:grid;gap:9px;margin:0;padding:0;list-style:none;}
+.construct-param label{display:grid;gap:5px;}
+.construct-param.is-toggle label{display:flex;align-items:center;gap:7px;}
+.construct-param-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.construct-param-row strong{font-weight:600;color:var(--ge-sidebar-text);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.construct-param input[type=range]{width:100%;height:16px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;}
+.construct-param input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:#bed4ee40;}
+.construct-param input[type=range]::-webkit-slider-thumb{width:12px;height:12px;margin-top:-5px;border-radius:50%;background:#cfe4f2;appearance:none;-webkit-appearance:none;}
+.construct-param input[type=range]:disabled{cursor:default;opacity:.5;}
+.construct-params-reset{padding:0;border:0;background:none;color:var(--ge-ink-2);font-size:11px;cursor:pointer;}
+.construct-params-reset:disabled{color:var(--ge-sidebar-muted);cursor:default;}
+.construct-params-problem{margin:0;color:#e3b3a5;line-height:1.45;}
+.construct-params-notes{margin:0;padding:0 0 0 14px;color:var(--ge-sidebar-muted);line-height:1.45;}
+.construct-groups{display:grid;gap:8px;padding:10px 0 2px;border-top:1px solid var(--ge-sidebar-border);color:var(--ge-sidebar-copy);font-size:11px;}
+.construct-groups h4{margin:0;font-size:12px;font-weight:600;color:var(--ge-sidebar-text);}
+.construct-groups p{margin:0;color:var(--ge-sidebar-muted);}
+.construct-group-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;}
+.construct-group-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:7px 8px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-sidebar-control);}
+.construct-group-list strong{font-weight:600;overflow-wrap:break-word;}
+.construct-group-list small{color:var(--ge-sidebar-muted);}
+.construct-group-list [role=group]{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;}
+.construct-group-picker{display:grid;gap:6px;}
+.construct-group-picker input[type=search],.construct-group-make input{min-height:28px;padding:3px 9px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-sidebar-input);color:var(--ge-sidebar-copy);font:inherit;outline:none;box-shadow:none;}
+.construct-group-picker ul{display:grid;gap:1px;max-height:150px;margin:0;padding:0;list-style:none;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);}
+.construct-group-picker ul::-webkit-scrollbar{display:none;}
+.construct-group-picker label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:4px 6px;border-radius:7px;cursor:pointer;}
+.construct-group-picker label:hover{background:var(--ge-sidebar-control-hover);}
+.construct-group-picker label span{overflow-wrap:break-word;}
+.construct-group-picker label small{color:var(--ge-sidebar-muted);}
+.construct-group-make{display:flex;gap:6px;align-items:center;}
+.construct-group-make input{flex:1;min-width:0;}
+.construct-group-problem{color:#e8b4a0;}
+
+/* Build at rest (owner, 18 Dec 2026): its name, the message box, the model and Build, in one 50 px line. The same panel
+   and the same box: touching it opens the rest around the caret. */
+.node-studio:is([data-line],:not([data-open])){border-color:var(--ge-card-border);background:var(--ge-composer);box-shadow:var(--ge-composer-depth);}
+.node-studio[data-line],.node-studio:not([data-open]){width:min(600px,calc(100% - 28px));}
+.node-studio[data-line]{bottom:calc(11px + var(--build-dock-offset, 0px));display:flex;flex-direction:row;align-items:center;gap:8px;max-height:none;overflow:visible;padding:8px 8px 8px 16px;border-radius:18px;}
+.node-studio:not([data-open]){bottom:calc(11px + var(--build-dock-offset, 0px));border-radius:18px;}
+.node-studio[data-line] :is(header,.node-build-body,.node-build-side,.node-build-options){display:contents;}
+.node-studio[data-line] :is(header>p,header>.node-build-save,.node-scene-outliner,.node-build-foot,.node-build-field){display:none;}
+.node-studio[data-line] .node-build-body>footer>:not(textarea,.node-studio-send){display:none;}
+.node-studio[data-line] h2{flex:none;font-size:13.5px;}
+.node-studio-access{display:flex;flex-wrap:wrap;gap:8px;}
+.node-studio[data-line]>p{flex:1 1 auto;min-width:0;margin:0;color:var(--ge-sidebar-muted);font-size:12.5px;}
+.node-studio[data-line]>.node-studio-access{flex-wrap:nowrap;flex:none;}
+.node-studio[data-line]>header>button{order:5;width:28px;height:34px;}
+.node-studio[data-line] .node-build-body>footer{display:contents;}
+.node-studio[data-line] textarea{order:1;flex:1 1 auto;min-width:0;height:34px;min-height:0;margin:0;padding:7px 4px;border:0;outline:none;resize:none;background:none;color:var(--ge-ink);font:inherit;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;}
+.node-studio[data-line] .node-build-side .research-catalog-trigger{width:auto;min-height:32px;border-color:transparent;background:none;white-space:nowrap;}
+.node-studio[data-line] .node-build-options>:first-child{order:2;flex:none;}
+.node-studio[data-line] .node-build-body>footer>.node-studio-send{order:3;margin:0;}
+@container(max-width:560px){.node-studio[data-line] .node-build-options>:first-child{display:none;}}
+.neural-build-arrangements:has(.ge-tabs button:nth-child(4)){max-width:min(590px,calc(100% - 28px))}
+.neural-build-arrangements .ge-tabs:has(button:nth-child(4)){max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.neural-build-arrangements .ge-tabs:has(button:nth-child(4)) .ge-tab{flex:none}
+.neural-build-arrangements .record-view-key{order:3;flex-basis:100%;margin:0 9px 4px;font-variant-numeric:tabular-nums}
+@container (min-width:761px) and (max-width:1360px){
+ .neural-graph-viewport:has(.neural-build-arrangements .ge-tab:nth-child(4)) .neural-type-legend{max-width:calc(100% - 645px)}
+}
+@container (max-width:760px){
+ .neural-graph-viewport:has(.neural-build-arrangements .record-view-key) .neural-type-legend{top:98px}
+}

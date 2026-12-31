@@ -1,0 +1,7 @@
+.publisher-access { min-width:0; padding:20px 0; border-top:1px solid var(--ge-hair); color:var(--ge-ink-2); }
+.publisher-access h2 { margin:0 0 4px; color:var(--ge-ink); font-size:15px; font-weight:600; }
+.publisher-access p { max-width:58ch; margin:0; color:var(--ge-ink-3); font-size:12.5px; line-height:1.5; }
+.publisher-access-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.publisher-access-links a, .publisher-access-article { min-height:32px; white-space:normal; text-align:left; }
+.publisher-access-links a:focus-visible, .publisher-access-article:focus-visible { outline:2px solid var(--ge-sel-ink); outline-offset:3px; }
+.global-feed-settings .publisher-access { margin:0 22px; padding:16px 0 20px; }

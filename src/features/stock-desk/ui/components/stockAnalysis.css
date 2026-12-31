@@ -1,0 +1,82 @@
+.stock-analysis-head{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 22px 0}
+.stock-analysis-head small{color:var(--ge-ink-3);font-size:11px}
+.stock-analysis-opinion{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.4fr);gap:24px 36px;align-items:start}
+.stock-analysis-opinion p,.stock-analysis-targets p{margin:0}
+.stock-analysis-kicker{color:var(--ge-ink-2);font-size:13px;font-weight:600}
+.stock-analysis-verdict{margin-top:2px!important;font-size:46px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.stock-analysis-line{margin-top:6px!important;color:var(--ge-ink-2);font-size:13.5px;line-height:1.5}
+.stock-analysis-line strong{font-weight:650;color:var(--ge-ink);font-variant-numeric:tabular-nums}
+.stock-analysis-targets{padding-top:4px}
+@media (max-width:760px){.stock-analysis-opinion{grid-template-columns:1fr}}
+:is(.stock-analysis,.stock-peers)>:not(.stock-analysis-head){padding-left:22px;padding-right:22px}
+.stock-analysis-holders{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px 40px;padding-top:6px;border-top:1px solid var(--ge-hair)}
+.stock-analysis-holders p{margin:0}
+.stock-analysis-owned{display:grid;gap:10px;align-content:start}
+.stock-analysis-activity{display:grid;gap:5px;margin:4px 0 0;padding:0;list-style:none;font-size:12px}
+.stock-analysis-activity li{display:grid;grid-template-columns:76px minmax(60px,1fr) 44px 92px;align-items:center;gap:10px;color:var(--ge-ink-2)}
+.stock-analysis-activity-bar{display:block;height:6px;border-radius:3px;background:#bed4ee14;overflow:hidden}
+.stock-analysis-activity-bar i{display:block;height:100%;border-radius:3px;background:#68b3d6}
+.stock-analysis-activity-bar i[data-kind*=decreas],.stock-analysis-activity-bar i[data-kind*=sold]{background:#e89078}
+.stock-analysis-activity strong{font-weight:600;color:var(--ge-ink);text-align:right;font-variant-numeric:tabular-nums}
+.stock-analysis-activity small{color:var(--ge-ink-3);font-size:11px;font-variant-numeric:tabular-nums}
+.stock-analysis-table{width:100%;margin-top:6px;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.stock-analysis-table :is(th,td){padding:5px 0;border-top:1px solid var(--ge-hair);text-align:right;font-weight:400;color:var(--ge-ink);white-space:nowrap}
+.stock-analysis-table thead th{border-top:0;color:var(--ge-ink-3);font-size:11px}
+.stock-analysis-table :is(thead th,tbody th):first-child{width:62%;text-align:left;overflow-wrap:break-word}
+.stock-analysis-table td[data-tone=up]{color:#7cb9d6}
+.stock-analysis-table td[data-tone=down]{color:#e8a184}
+.stock-analysis-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px 18px;margin:8px 0 0}
+.stock-analysis-facts dt{color:var(--ge-ink-3);font-size:11px}
+.stock-analysis-facts dd{margin:0;color:var(--ge-ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.stock-analysis-actions{display:grid;margin:6px 0 0;padding:0;list-style:none;font-size:12.5px}
+.stock-analysis-actions li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px;gap:10px;padding:5px 0;border-top:1px solid var(--ge-hair);color:var(--ge-ink-2)}
+.stock-analysis-actions strong{font-weight:500;color:var(--ge-ink);overflow-wrap:break-word}
+.stock-analysis-actions small{color:var(--ge-ink-3);font-size:11px;text-align:right}
+.stock-analysis-owned .ge-units-grid{max-width:420px;gap:3px}
+/* Reported EPS against consensus: the quarter column stays left; the surprise carries a quiet tone. */
+.stock-analysis-surprises :is(thead th,tbody td):first-child{width:auto;text-align:left}
+.stock-analysis-surprises td[data-tone=up]{color:#8fd3b0}.stock-analysis-surprises td[data-tone=down]{color:#e09aa5}
+.stock-analysis-note{margin:6px 0 0;font-size:11px;line-height:1.5;color:var(--ge-ink-3)}
+/* Peers (F-331): the company and its peers, each in its own currency. Names and labels wrap in full. */
+.stock-peers-scroll{overflow-x:auto}
+/* Peers is the size container for its figures: in a narrow column (the company column, a docked window) the table would
+   need a hidden sideways scroll, so each company becomes a block with its figures in labelled cells. The roles on the
+   table keep its rows and cells for assistive technology when the display changes; the hidden header row still names
+   the columns, and the visible labels are not read twice. */
+.stock-peers{container:stock-peers/inline-size}
+@container stock-peers (max-width:619px){
+  .stock-peers-scroll{overflow-x:visible}
+  .stock-peers-table,.stock-peers-table tbody{display:block;width:100%}
+  .stock-peers-table thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stock-peers-table tbody tr{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px;padding:10px 0;border-top:1px solid var(--ge-hair)}
+  .stock-peers-table tbody tr:first-child{border-top:0}
+  .stock-peers-table tbody tr[role]>*{padding:0;border-top:0;text-align:left;white-space:normal;background:none}
+  .stock-peers-table tbody tr[data-subject]{margin:0 -10px;padding:10px;border-radius:12px;background:rgba(123,169,222,.06)}
+  .stock-peers-table tbody th{grid-column:1/-1;width:auto;min-width:0;padding-right:30px}
+  .stock-peers-table tbody td::before{content:attr(data-label) / "";display:block;margin-bottom:1px;color:var(--ge-ink-3);font-size:11px}
+  .stock-peers-table tbody td:last-child{position:absolute;top:7px;right:0}
+  .stock-peers-table tbody tr[data-subject] td:last-child{right:10px}
+  .stock-peers-table tbody td:last-child:empty{display:none}
+}
+.stock-peers-table{table-layout:auto}
+.stock-peers-table :is(th,td){padding:7px 0 7px 12px;vertical-align:top}
+.stock-peers-table :is(th,td):first-child{padding-left:0}
+.stock-peers-table thead th{white-space:normal;vertical-align:bottom}
+.stock-peers-table :is(thead th,tbody th):first-child{width:auto;min-width:160px}
+.stock-peers-table tbody th :is(strong,.stock-peers-open){display:block;font-weight:600;color:var(--ge-ink)}
+.stock-peers-table tbody th span{display:block;color:var(--ge-ink-2);white-space:normal}
+.stock-peers-table tbody th small{display:block;color:var(--ge-ink-3);font-size:11px;white-space:normal}
+.stock-peers-table tr[data-subject]>*{background:rgba(123,169,222,.06)}
+.stock-peers-open{padding:0;background:none;border:0;color:var(--ge-ink-2);cursor:pointer;text-align:left;font:inherit}
+.stock-peers-open:hover{text-decoration:underline}
+.stock-peers-remove{display:inline-flex;padding:4px;border:0;border-radius:7px;background:none;color:var(--ge-ink-3)}
+.stock-peers-remove:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+.stock-peers-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;justify-content:space-between}
+.stock-peers-actions .stock-inline-form{flex:1 1 220px;max-width:320px}
+.stock-peers-actions .stock-inline-form input{min-width:0;padding:8px 11px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-input);color:var(--ge-sidebar-text);font-size:12px}
+.stock-peers-actions .stock-inline-form .stock-action{padding:7px 11px;align-self:stretch}
+.stock-peers-actions .stock-inline-form .stock-action:disabled{opacity:.55;cursor:default}
+.stock-peers-chip{display:inline-flex;gap:6px;align-items:center;margin-right:6px;padding:4px 9px;border:1px solid var(--ge-sidebar-control-border);border-radius:999px;background:var(--ge-sidebar-control);color:var(--ge-ink-2);font-size:11px}
+.stock-peers-officers ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}
+.stock-peers-officers li strong{display:block;font-size:12.5px;font-weight:550;color:var(--ge-ink)}
+.stock-peers-officers li span{display:block;font-size:11.5px;color:var(--ge-ink-3)}

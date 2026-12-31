@@ -1,0 +1,5 @@
+/* Questions about this view, in the Analysis tab's empty conversation (AskMapQuestions). Choosing one fills the bar. */
+.ask-map-questions { display: grid; gap: 4px; margin: 14px -8px 0; padding: 0; list-style: none; }
+.ask-map-questions button { width: 100%; padding: 9px 10px; border-radius: 10px; text-align: left; font-size: 13px; line-height: 1.4; color: var(--ge-ink); transition: background 140ms ease; }
+.ask-map-questions button:hover { background: rgba(140, 190, 230, .12); }
+.ask-map-questions li + li button { box-shadow: 0 -1px 0 rgba(152, 185, 222, .1); }

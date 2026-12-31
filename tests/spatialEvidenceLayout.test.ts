@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {spatialEvidenceLayout} from '../src/features/neural-map/runtime/spatialEvidenceLayout';
+const nodes=Array.from({length:7},(_,i)=>({id:'n'+i,citationId:'C'+i,label:'Record '+i,detail:'',status:'draft',kind:'record'}));
+const edges=Array.from({length:10},(_,i)=>({id:'e'+i,source:'n'+(i<5?0:1),target:'n'+(2+i%5),label:i%5===4?'mentions':'tagged_with',status:'draft'}));
+const input={nodes,edges},before=JSON.stringify(input),points=spatialEvidenceLayout(input);
+assert.equal(points.length,7);assert.deepEqual(points[0],[37,48]);assert.deepEqual(points[1],[65,54]);assert.equal(new Set(points.map(point=>point.join(','))).size,7);assert.ok(points.every(p=>p.every(n=>n>=0&&n<=100)));assert.equal(JSON.stringify(input),before);assert.deepEqual(spatialEvidenceLayout(input),points);assert.deepEqual(spatialEvidenceLayout({nodes:[],edges:[]}),[]);
+assert.ok(new Set(points.slice(2).map(point=>point[0])).size>=4,'Shared records spread around anchors, not a repeated relationship column');
+for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++)assert.ok(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])>14,'Small neighborhoods leave room for symbols and labels');
+const invalid={...input,edges:[...edges,{...edges[0],source:'outside'},{...edges[0],target:'n0'}]};assert.deepEqual(spatialEvidenceLayout(invalid),points,'private/dangling/self links cannot alter layout');
+for(const hubs of [1,2]){const largeNodes=Array.from({length:40},(_,n)=>({...nodes[0],id:'large-'+n})),largeEdges=Array.from({length:(40-hubs)*hubs},(_,n)=>({...edges[0],id:'large-edge-'+n,source:'large-'+Math.floor(n/(40-hubs)),target:'large-'+(hubs+n%(40-hubs))})),large={nodes:largeNodes,edges:largeEdges},original=JSON.stringify(large),positions=spatialEvidenceLayout(large);assert.equal(positions.length,40);for(let a=0;a<40;a++)for(let b=a+1;b<40;b++)assert.ok(Math.hypot((positions[a][0]-positions[b][0])*10.2,(positions[a][1]-positions[b][1])*4.6)>36,'All compact node cores remain disjoint in the 1020×460 canvas');assert.equal(JSON.stringify(large),original);assert.deepEqual(spatialEvidenceLayout(large),positions);}
+console.log('Spatial asset: stable bounded node positions, unchanged real edges and no runtime simulation.');

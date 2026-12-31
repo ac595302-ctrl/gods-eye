@@ -1,0 +1,37 @@
+.ai-dictation { position:relative; display:flex; align-items:center; flex:0 0 auto; color:var(--ge-ink-2); }
+.ai-dictation button { display:inline-grid; place-items:center; width:38px; height:38px; flex:none; border:1px solid var(--ge-sidebar-control-border); border-radius:50%; background:var(--ge-sidebar-control); color:inherit; cursor:pointer; }
+.ai-dictation button:hover { background:rgba(47,82,116,.35); color:var(--ge-ink); }
+.ai-dictation button:disabled { opacity:.4; cursor:default; }
+.ai-dictation button:focus-visible { outline:2px solid #8eb9df; outline-offset:3px; }
+.ai-dictation-listening { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:5px 8px; border:1px solid var(--ge-sidebar-control-border); border-radius:24px; background:linear-gradient(130deg,rgba(39,65,92,.5),rgba(8,20,35,.75)); }
+.ai-dictation-listening canvas { width:112px; height:28px; }
+.ai-dictation-listening span { font-size:12px; white-space:nowrap; }
+.ai-dictation-listening small { display:none; }
+.ai-dictation-error { position:absolute; z-index:40; bottom:calc(100% + 12px); right:0; width:min(330px,75vw); display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border:1px solid rgba(183,156,127,.3); border-radius:14px; background:var(--ge-popover); box-shadow:0 12px 24px #0005; font-size:12px; line-height:1.5; }
+.ai-dictation-error button { width:24px; height:24px; }
+.ai-dictation-spin { animation:ai-dictation-spin 1s linear infinite; }
+@keyframes ai-dictation-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .ai-dictation-spin { animation:none; } }
+@container research-panel (max-width:650px) { .ai-dictation[data-state]:not([data-state="idle"]) { flex-basis:100%; justify-content:flex-end; } }
+/* Speech setup: under a microphone, in Echo, in the call room, beside a station or a clip, and in Settings. */
+.speech-setup { display:grid; gap:10px; min-width:0; color:var(--ge-ink-2); font-size:12px; line-height:1.55; }
+.speech-setup p { margin:0; overflow-wrap:anywhere; }
+.speech-setup .speech-problem { color:var(--ge-ink); }
+.speech-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.speech-language { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-left:auto; }
+.speech-language select { max-width:180px; font-size:12px; }
+.speech-progress { display:flex; align-items:center; gap:10px; font-variant-numeric:tabular-nums; }
+.speech-progress span { white-space:nowrap; }
+.speech-progress progress { flex:1; min-width:80px; height:4px; appearance:none; border:0; border-radius:2px; overflow:hidden; background:var(--ge-hair); }
+.speech-progress progress::-webkit-progress-bar { background:var(--ge-hair); }
+.speech-progress progress::-webkit-progress-value { background:var(--ge-ink-2); }
+.speech-popover { position:fixed; z-index:var(--ge-z-popover,10050); box-sizing:border-box; width:min(360px,calc(100vw - 24px)); overflow-y:auto; scrollbar-width:none; padding:14px 16px; border:1px solid var(--ge-hair); border-radius:14px; background:var(--ge-popover); box-shadow:0 12px 24px #0005; }
+/* The first line leaves room for the close button; the language has a line of its own under a hairline. */
+.speech-popover .speech-setup > p:first-child { padding-right:34px; }
+.speech-popover .speech-language { flex:1 0 100%; justify-content:space-between; margin:2px 0 0; padding-top:10px; border-top:1px solid var(--ge-hair); }
+.speech-popover .speech-popover-close { position:absolute; top:8px; right:8px; }
+.echo-lede + .speech-setup { margin-top:14px; }
+.research-speech-setup { margin:0 0 8px; padding:12px 14px; border:1px solid var(--ge-hair); border-radius:14px; background:var(--ge-popover); }
+/* Inside a feature's own setting rows the language keeps its small, one-line form. */
+.speech-setup .speech-language label { display:inline; font-size:12px; color:var(--ge-ink-3); }
+.speech-setup .speech-language select { width:auto; padding:6px 10px; }

@@ -1,0 +1,18 @@
+import { DEFAULT_EXPERT_TEAM, defaultIntelWorkflow, type IntelWorkflow } from '../../../shared/intelWorkflow';
+import { DEFAULT_REPORT_STYLE, reportStyleInstructions, type ReportStyle, type ReportVoiceId } from './reportFormats';
+export type ReportResearchMode = 'standard' | 'expert-review';
+/** The report workflow for a research mode, a format and a voice (news program pass 3). A format other than the
+ * research report replaces the long-report shape; the voice and the accuracy rule apply to every format. */
+export function reportWorkflow(mode: ReportResearchMode = 'standard', style: ReportStyle = DEFAULT_REPORT_STYLE, voicePrompts: Partial<Record<ReportVoiceId, string>> = {}): IntelWorkflow {
+  const graph = defaultIntelWorkflow();
+  graph.name = 'Report Studio';
+  graph.deepThink = { ...DEFAULT_EXPERT_TEAM, enabled: mode === 'expert-review' };
+  graph.nodes[0].prompt = 'REPORT STUDIO DELIVERABLE: create a publication-quality research document, not an ordinary chat answer. Begin with a descriptive # title and a concise executive overview; use ## subject-specific sections with meaningful headings. Include a compact source-backed at-a-glance table when useful, substantive analysis, a dated chronology for historical subjects, and explicit open questions/coverage limitations. Preserve the rich structure of a professional report without imposing personal-profile fields on organizations or generic templates on every question. Use relevant source images only with inspected usable image URLs and nearby source-page links; never guess photos. Draw what words cannot show: each chapter with amounts, dates, places, a process or relations has its own godseye-scene, designed for that chapter from cited data as the REPORT DESIGN rules say. Drawings explain evidence, they do not decorate it. Do not promise a drawing: write its complete code. Keep prose dense but readable, with coherent paragraphs, clear units and restrained tables. Reconcile observed expert contributions when selected; retain failures and disagreements. Explicit context attachment IDs are available to relevant experts. Historical IDs in context are not current source receipts: inspect URLs or retrieve current evidence before citing. Never describe an unfinished batch or an unverified draft as a finished report.';
+  const styled = reportStyleInstructions(style, voicePrompts);
+  if (style.format !== 'report') graph.nodes[0].prompt = 'REPORT STUDIO DELIVERABLE: write the piece in the format below, not an ordinary chat answer and not a long research report. Use relevant source images only with inspected usable image URLs; never guess photos. Historical IDs in context are not current source receipts: inspect URLs or retrieve current evidence before citing. Never describe an unfinished draft as finished. ' + styled.format;
+  graph.nodes[2].prompt = 'Verify the report claims, dates, numeric values and source relevance. Distinguish observed evidence, inference and unknowns. Keep the answer free-form and readable; do not force mechanical evidence grades or a rigid overall output schema.';
+  graph.nodes[2].prompt += ' Chronology date fields preserve source precision: YYYY for a year, YYYY-MM for a month, YYYY-MM-DD for a day, or an observed ISO instant. Never invent January 1 or a month’s first day. An ordered chronology may omit dates only with a note explaining its missing precision and supplied ordering; the viewer labels these dates unspecified.';
+  // The voice and the accuracy rule: checked before delivery, whatever the format.
+  graph.nodes[2].prompt += ' Before delivery, check the draft against this voice and rule. ' + styled.voiceAndRule;
+  return graph;
+}

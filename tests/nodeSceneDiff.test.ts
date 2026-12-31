@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {describePartChanges,partChanges} from '../src/shared/nodeSceneDiff';
+const part=(id:string,at=[0,0,0],size=[1,1,1])=>({id,label:id,group:'g',shape:'box',size,at,count:100}) as never;
+const before={parts:[part('a'),part('b'),part('c'),part('d')]},after={parts:[part('a'),part('b',[0,1,0]),part('c',[0,0,0],[2,1,1]),part('e')]};
+const c=partChanges(before,after);
+assert.deepEqual(c,{before:4,kept:1,moved:1,changed:1,added:1,removed:1});
+assert.equal(describePartChanges(c),'This refinement kept 1 of 4 parts exactly; moved 1, changed 1, added 1, removed 1.');
+assert.equal(describePartChanges(partChanges(before,before)),'This refinement kept 4 of 4 parts exactly.');
+assert.equal(partChanges({parts:[{...(part('a') as object),details:undefined}] as never},{parts:[part('a')]}).kept,1,'an absent optional field is not a change');
+console.log('Refinement part changes are counted by id.');

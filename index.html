@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>God's Eye</title>
+    <style>html,body,#root{margin:0;min-height:100%;background:#01050d;color-scheme:dark}html.theme-dark,html.theme-dark body,html.theme-dark #root{background:#020203}</style>
+    <script>
+      // The kept look, before the first paint (src/platform/theme/appLook.ts owns the choice).
+      try { if (localStorage.getItem('ge-app-look') === 'dark') document.documentElement.classList.add('theme-dark'); } catch (error) {}
+    </script>
+    <link rel="icon" type="image/png" href="/logo-64.png" />
+    <script>
+      window.process = window.process || { env: {} };
+      window.process.env = window.process.env || {};
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

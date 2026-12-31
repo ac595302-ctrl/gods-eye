@@ -1,0 +1,69 @@
+/* Global Feed radio (4 Dec 2026; 22 Dec 2026: no boxes). One station large at the top, then the stations as a quiet list
+   divided by space and thin lines, and one slim player bar under the feed in every other view. */
+.radio-view { display: flex; flex-direction: column; gap: 30px; min-width: 0; max-width: 1180px; margin: 0 auto; padding: 0 0 24px; container-type: inline-size; container-name: radio; }
+.radio-link { margin-left: 10px; padding: 0; border: 0; background: none; color: var(--ge-accent); font: inherit; font-size: 13px; font-weight: 500; }
+.radio-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.radio-search-box svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--ge-sidebar-muted); }
+.radio-search-box input:focus, .radio-search-box input:focus-visible { outline: none; box-shadow: none; }
+.radio-heading { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--ge-ink); }
+.radio-scope { margin-bottom: -22px; }
+.radio-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ge-ink-3); }
+
+.radio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr)); column-gap: 28px; margin: 0; padding: 0; list-style: none; }
+.radio-card { display: flex; align-items: center; min-width: 0; border-bottom: 1px solid var(--ge-hair); }
+.radio-card-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 13px; min-height: 66px; padding: 9px 4px 9px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+/* Where stations will appear while the first list is read. */
+.radio-card-wait { gap: 13px; min-height: 66px; }
+.radio-card-wait > span:last-child { display: grid; flex: 1 1 auto; gap: 7px; }
+.radio-card-wait .ge-bone { border-radius: 6px; }
+.radio-card-logo { position: relative; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, 0.05); }
+.radio-card-logo img { width: 100%; height: 100%; display: block; object-fit: contain; }
+/* The control lies on the logo and shows for the row under the pointer and with the keyboard; the chosen station has the accent on its name. */
+.radio-card-play { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(3, 9, 18, 0.66); color: var(--ge-ink); opacity: 0; transition: opacity 120ms ease; }
+.radio-card-play svg { width: 17px; height: 17px; fill: currentColor; }
+.radio-card-main:hover .radio-card-play, .radio-card-main:focus-visible .radio-card-play { opacity: 1; }
+/* Full text, wrapped: no line clamps or ellipses (owner, 4 Dec 2026: cut-off text "looks cheap"). */
+.radio-card-text { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.radio-card-text strong { overflow-wrap: break-word; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ge-ink); }
+.radio-card-text small { overflow-wrap: break-word; font-size: 12.5px; line-height: 1.35; color: var(--ge-ink-3); }
+.radio-card-main:hover strong, .radio-card.is-current strong { color: var(--ge-accent); }
+/* A station seen to send a picture (or named with a video codec). */
+.radio-card-video { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: var(--ge-ink-2); white-space: nowrap; }
+.radio-card-video svg { width: 12px; height: 12px; }
+.radio-card-favourite { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ge-ink-4); cursor: pointer; }
+.radio-card-favourite svg { width: 15px; height: 15px; }
+.radio-card-favourite:hover { color: var(--ge-ink); background: var(--ge-inset); }
+.radio-card-favourite[aria-pressed="true"] { color: #f2d48a; }
+.radio-card-favourite[aria-pressed="true"] svg { fill: currentColor; }
+@media (hover: none) { .radio-card-play { opacity: 1; background: rgba(3, 9, 18, 0.4); } }
+
+.radio-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--ge-sidebar-divider);
+  background: var(--ge-sidebar-surface);
+}
+.radio-player img { width: 34px; height: 34px; flex: 0 0 auto; border-radius: 8px; object-fit: contain; background: rgba(255, 255, 255, 0.04); }
+.radio-player-text { display: flex; flex-direction: column; gap: 1px; flex: 1 1 auto; min-width: 0; }
+.radio-player-text strong { overflow-wrap: break-word; font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--ge-sidebar-text); }
+.radio-player-text small { overflow-wrap: break-word; font-size: 11.5px; color: var(--ge-sidebar-muted); }
+.radio-player-text small.is-error { color: #e6b8b8; }
+.radio-player .ge-btn svg { width: 14px; height: 14px; }
+/* The volume: a mute button and the app's thin slider (a filled track, a round thumb; the same as the feed's day window). */
+.radio-volume { display: inline-flex; align-items: center; gap: 4px; color: var(--ge-sidebar-muted); }
+.radio-volume-mute { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
+.radio-volume-mute:hover { background: var(--ge-sidebar-control-hover); color: var(--ge-ink); }
+.radio-volume-mute svg { width: 15px; height: 15px; }
+.radio-volume input { appearance: none; -webkit-appearance: none; width: 104px; height: 18px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.radio-volume input:focus, .radio-volume input:focus-visible { outline: none; box-shadow: none; }
+.radio-volume input::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(90deg, #4b9bc7 0 var(--radio-volume-fill, 80%), rgba(130, 170, 210, 0.22) var(--radio-volume-fill, 80%) 100%); }
+.radio-volume input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 0; border-radius: 50%; background: #eef5fa; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+.radio-volume input:focus-visible::-webkit-slider-thumb { box-shadow: inset 0 0 0 3px #3b78bd; }
+.radio-volume input::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(130, 170, 210, 0.22); }
+.radio-volume input::-moz-range-progress { height: 4px; border-radius: 999px; background: #4b9bc7; }
+.radio-volume input::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #eef5fa; }
+.radio-player .radio-volume input { width: 84px; }
+@container global-feed (max-width: 560px) { .radio-player .radio-volume { display: none; } }

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {mergeResearchCitation} from '../src/shared/researchCitationUpdates';
+import type {ResearchCitation} from '../src/shared/externalResearch';
+const first:ResearchCitation={id:'C1',provider:'news',remoteId:'story',title:'Publisher story',url:'https://publisher.example/story'};
+const base=[first], before=JSON.stringify(base), media='https://cdn.publisher.example/hero.jpg';
+const enriched=mergeResearchCitation(base,{...first,image:media});assert.equal(enriched.length,1);assert.equal(enriched[0].image,media);assert.equal(JSON.stringify(base),before);
+assert.equal(mergeResearchCitation(enriched,{...first,image:media}),enriched);
+for(const change of [{remoteId:'another'},{url:'https://other.example/story'},{image:'https://localhost/private.jpg'},{image:'file:///private/photo.jpg'}])assert.equal(mergeResearchCitation(base,{...first,image:media,...change}),base);
+const privateSources:ResearchCitation[]=[{...first,provider:'gmail'}];assert.equal(mergeResearchCitation(privateSources,{...privateSources[0],image:media}),privateSources);
+assert.equal(mergeResearchCitation(base,{...first,id:'C2'}).length,2);
+console.log('Citation enrichment preserves source identity, unique counts, immutable inputs and private-image policy.');

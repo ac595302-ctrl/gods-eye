@@ -1,0 +1,8 @@
+.event-chain-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.event-chain-row>span{color:var(--ge-sidebar-muted);font-size:11px}
+.event-chain-step blockquote small{display:block;margin-top:4px}
+.event-chain-status{display:block;margin-top:8px}
+.event-chain-status[data-review=hypothesized],.event-chain-status[data-review=disputed]{font-style:italic}
+.event-chain-date{white-space:nowrap}
+.event-chain-step{container-type:inline-size}
+@container (max-width:520px){.event-chain-row{flex-direction:column;align-items:flex-start;gap:6px}}

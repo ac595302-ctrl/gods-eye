@@ -1,0 +1,35 @@
+name: CI
+# Type check and unit tests for pull requests and the main branch. It runs by itself only while the repository is public
+# (GitHub Actions is free there); on a private copy, start it by hand. Code and fixtures only: no keys, no model calls and
+# nobody's data. A shallow checkout skips the few tests that compare the code with old commits; they say so in the log.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+jobs:
+  test:
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx tests/releaseValidationReferences.test.ts
+      - run: npm run lint
+      # A few unit tests start headless Chromium (sandboxed renderers, opaque frames).
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          GODS_EYE_TEST_JOBS: "4"

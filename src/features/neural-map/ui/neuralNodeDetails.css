@@ -1,0 +1,83 @@
+/* Record details (23 Nov 2026 redesign): sidebar navy material, one type chip, a readable title and meta line,
+   grouped actions, and a generous "What connects this record" list. No glow; restrained cyan for selection only. */
+.neural-node-details{position:absolute;top:12px;bottom:var(--neural-overlay-bottom,12px);right:var(--neural-overlay-right,12px);width:min(460px,calc(100% - var(--neural-overlay-right,12px) - 12px));z-index:30;display:flex;flex-direction:column;overflow:hidden;
+ border:1px solid var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth);color:var(--ge-sidebar-text)}
+.neural-node-details button{cursor:pointer;font-family:inherit;font-size:13px;color:inherit;background:none;border:0}
+.neural-node-details button:focus-visible,.neural-node-details a:focus-visible,.neural-node-details summary:focus-visible{outline:2px solid #8fc9e4;outline-offset:2px;border-radius:6px}
+
+.neural-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--ge-sidebar-divider);flex-shrink:0}
+.neural-detail-type{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ge-ink)}
+.neural-detail-head-actions{display:flex;gap:2px}
+.neural-detail-head-actions button{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:var(--ge-sidebar-muted)}
+.neural-detail-head-actions button:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-sidebar-text)}
+
+.neural-node-detail-scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1}
+.neural-node-details figure{margin:0;background:#030a12;border-bottom:1px solid var(--ge-sidebar-divider);position:relative}
+.neural-node-details figure img{width:100%;height:clamp(110px,20vh,180px);object-fit:cover;display:block}
+.neural-node-details figcaption{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.neural-detail-image-error{height:84px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--ge-sidebar-muted)}
+
+.neural-node-detail-copy{padding:18px 20px 22px}
+.neural-node-details h2{font-size:22px;line-height:1.25;letter-spacing:-.02em;font-weight:620;color:var(--ge-ink);margin:0}
+.neural-detail-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12.5px;color:var(--ge-sidebar-muted)}
+.neural-detail-aliases{margin:6px 0 0;font-size:12.5px;color:var(--ge-sidebar-muted)}
+.neural-detail-description{margin-top:12px}
+.neural-detail-summary{font-size:14px;line-height:1.6;color:var(--ge-ink-2);margin:0;display:block;overflow-wrap:break-word}
+.neural-detail-description>button{font-size:12px;color:var(--ge-ink-2);margin-top:6px;padding:2px 0}
+
+.neural-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.neural-detail-open-source{display:inline-flex;gap:7px;align-items:center;font-size:12.5px;font-weight:520;padding:7px 12px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border)!important;background:var(--ge-sidebar-control)!important;color:var(--ge-ink)!important}
+.neural-detail-open-source:hover{background:var(--ge-sidebar-control-hover)!important}
+.neural-detail-open-source.is-primary{background:var(--ge-go)!important;border-color:var(--ge-go-border)!important;color:var(--ge-go-ink)!important}
+.neural-node-details .neural-detail-actions button{font-size:12.5px;line-height:1.2}
+.neural-detail-actions>button:not(.neural-detail-open-source),.neural-detail-actions>*:not(.neural-detail-open-source)>button{display:inline-flex;gap:7px;align-items:center;font-weight:520;padding:7px 12px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink)}
+.neural-node-details .neural-detail-relation{font-size:12px}
+.neural-detail-original{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;color:var(--ge-ink-2);padding:7px 4px;text-decoration:none}
+.neural-detail-original:hover{text-decoration:underline}
+
+.neural-detail-story-reason{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--ge-sidebar-card)}.neural-detail-story-reason h3{font-size:12px;font-weight:600;color:var(--ge-ink-2);margin:0 0 4px}.neural-detail-story-reason p{font-size:13px;line-height:1.55;color:var(--ge-ink-2);margin:0}
+
+.neural-detail-connections{margin-top:22px;padding-top:18px;border-top:1px solid var(--ge-sidebar-divider)}
+.neural-detail-section-heading{display:flex;align-items:center;gap:9px}
+.neural-detail-section-heading h3{margin:0;font-size:16px;font-weight:620;color:var(--ge-ink);letter-spacing:-.01em}
+.neural-detail-count{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ge-ink-3)}
+.neural-detail-section-heading button{margin-left:auto;display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--ge-ink-2);padding:5px 8px;border-radius:8px}
+.neural-detail-section-heading button:hover{background:var(--ge-sidebar-control-hover)}
+.neural-relation-pages{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}
+.neural-relation-pages span{flex:1;font-size:12px;text-align:center;font-variant-numeric:tabular-nums;color:var(--ge-ink-2)}
+.neural-relation-pages button{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ge-sidebar-control)}
+.neural-relation-pages button[aria-disabled="false"]:hover{background:var(--ge-sidebar-control-hover)}
+.neural-relation-pages button[aria-disabled="true"]{opacity:.4;cursor:default}
+.neural-detail-relation-group{margin-top:14px}
+.neural-detail-relation-group h4{display:flex;align-items:baseline;gap:7px;margin:0 0 6px;font-size:12px;font-weight:600;color:var(--ge-ink-2);text-transform:none}
+.neural-detail-relation-group h4 span{font-weight:500;color:var(--ge-ink-3);font-variant-numeric:tabular-nums}
+.neural-detail-group-context{font-size:12px;line-height:1.5;color:var(--ge-ink-3);margin:0 0 8px}
+.neural-detail-relation-group ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.neural-detail-relation-group li{border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-sidebar-card);padding:10px 12px}
+.neural-detail-relation-group li[data-text-match]{background:transparent;border-style:dashed;padding:8px 12px}
+.neural-detail-related{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;color:var(--ge-ink);padding:0}
+.neural-detail-related strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.45;font-weight:550}
+.neural-detail-related>svg{flex-shrink:0;margin-top:2px;color:var(--ge-ink-3)}
+.neural-detail-related:hover strong{color:#ffffff;text-decoration:underline;text-decoration-color:#7ea6b966;text-underline-offset:3px}
+.neural-detail-relation-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.neural-detail-relation{font-size:12px;color:var(--ge-ink);padding:2px 8px;border-radius:7px;border:1px solid var(--ge-hair)!important;background:var(--ge-inset)!important}
+.neural-detail-relation:hover{background:var(--ge-sidebar-control-hover)!important}
+.neural-detail-review{font-size:12px;color:var(--ge-ink-3)}
+.neural-detail-relation-group blockquote{margin:8px 0 0;padding:0;font-size:12.5px;line-height:1.55;color:var(--ge-ink-2)}
+.neural-detail-relation-group cite{margin-left:8px;font-style:normal;font-size:11.5px;color:var(--ge-ink-3)}
+.neural-detail-empty{font-size:12.5px;line-height:1.6;color:var(--ge-ink-3);margin:12px 0 0}
+
+.neural-detail-disclosures{margin-top:22px;border-top:1px solid var(--ge-sidebar-divider)}
+.neural-detail-raw{border-bottom:1px solid var(--ge-sidebar-divider);font-size:12.5px;color:var(--ge-ink-3)}
+.neural-detail-raw summary{cursor:pointer;padding:11px 0;list-style-position:inside}
+.neural-detail-raw summary:hover{color:var(--ge-ink-2)}
+.neural-detail-raw dl>div{margin:10px 0}.neural-detail-raw dt{font-size:11.5px;color:var(--ge-ink-3);margin-bottom:3px}.neural-detail-raw dd{margin:0;overflow-wrap:anywhere;font-size:11.5px;color:var(--ge-ink-2);line-height:1.55}
+
+@media(max-width:700px){.neural-node-details{width:min(400px,calc(100% - var(--neural-overlay-right,12px) - 12px))}.neural-node-details h2{font-size:20px}.neural-node-detail-copy{padding:15px 16px 18px}}
+@container feature-window(max-height:650px){.neural-node-details figure img{height:96px}}
+/* The record's actions share one row and one height: the first is the one to take next. */
+.neural-detail-actions{gap:6px}
+.neural-node-details .neural-detail-actions :is(.neural-detail-open-source,.neural-detail-original),.neural-node-details .neural-detail-actions>*:not(.neural-detail-open-source)>button,.neural-node-details .neural-detail-actions>button{min-height:32px;padding:0 10px;border-radius:10px;font-weight:550}
+
+.neural-node-detail-copy > .ee-access{margin-top:14px}
+.neural-detail-relation-row{flex-wrap:wrap}

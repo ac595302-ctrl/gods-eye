@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import express from 'express';
+import { IntelRuntimeStore } from '../src/platform/memory/server/intelRuntimeStore';
+import { registerNewsActorRoutes } from '../src/features/global-feed/server/canonical/newsActorRoutes';
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'actor-routes-'));
+process.env.GODS_EYE_WORLD_MEMORY_DIR = path.join(root, 'world');
+const store = new IntelRuntimeStore(path.join(root, 'fixture.sqlite'));
+const app = express();
+app.use(express.json());
+let mutationAllowed = true;
+registerNewsActorRoutes(app, store, (_req, _res, next) => next(), (_req, res, next) => mutationAllowed ? next() : res.status(403).json({ error: 'Mutation denied.' }));
+const server = app.listen(0, '127.0.0.1');
+await new Promise<void>(resolve => server.once('listening', resolve));
+const address = server.address() as {
+    port: number;
+};
+const origin = `http://127.0.0.1:${address.port}`;
+const post = (route: string, body: unknown) => fetch(origin + route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+try {
+    const observed = store.ingestCanonicalNewsObservation({ provider: 'rss', producerId: 'actor-route-fixture', url: 'https://example.com/actor-route', title: 'Trump speaks at a local meeting', summary: 'The full identity needs source review.', publisher: 'Synthetic Fixture', topic: 'WORLD' });
+    store.reviewCanonicalNewsProjection(observed.projection.id, { decision: 'approve', reason: 'Synthetic source.' });
+    store.promoteCanonicalNewsProjection(observed.projection.id, {});
+    const entity = store.upsertWorldMemoryObject({ canonicalKey: 'fixture:route-person', kind: 'entity', subtype: 'person', displayLabel: 'Donald Trump', sensitivity: 'public' });
+    const restricted = store.upsertWorldMemoryObject({ canonicalKey: 'fixture:private-route-person', kind: 'entity', subtype: 'person', displayLabel: 'Donald Private', sensitivity: 'restricted' });
+    store.upsertWorldMemoryObject({ canonicalKey: 'fixture:other-scope-route-person', kind: 'entity', subtype: 'person', displayLabel: 'Donald Other', projectId: 'other-project', sensitivity: 'public' });
+    let response = await fetch(origin + '/api/news/canonical/actors/review?limit=8');
+    assert.equal(response.status, 200);
+    const queue = await response.json() as any;
+    assert.equal(queue.records[0].url, 'https://example.com/actor-route');
+    const mention = queue.records[0].mentions[0];
+    response = await fetch(origin + `/api/news/canonical/actors/${observed.projection.id}/targets?query=Donald`);
+    const choices = await response.json() as any;
+    assert.deepEqual(choices.targets.map((row: any) => row.id), [entity.id], 'review lookup cannot leak private or other-project targets');
+    for (const body of [{ limit: 1000 }, { limit: 0 }, { dryRun: 'false' }, { cursor: 'a'.repeat(257) }])
+        assert.equal((await post('/api/news/canonical/actors/repair', body)).status, 400);
+    assert.equal((await fetch(origin + '/api/news/canonical/actors/review?limit=-2')).status, 400);
+    const targetRoute = `/api/news/canonical/actors/${observed.projection.id}/review`;
+    assert.equal((await post(targetRoute, { decision: 'merge', mentionKey: mention.key, reason: 'invalid' })).status, 400);
+    assert.equal((await post(targetRoute, { decision: 'resolve', mentionKey: mention.key, objectId: restricted.id, reason: 'Not allowed.' })).status, 409);
+    mutationAllowed = false;
+    assert.equal((await post(targetRoute, { decision: 'reject', mentionKey: mention.key, reason: 'Denied fixture mutation.' })).status, 403);
+    mutationAllowed = true;
+    response = await post(targetRoute, { decision: 'resolve', mentionKey: mention.key, objectId: entity.id, reason: 'Explicit source mention reviewed against canonical record.' });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json() as any).links[0].objectId, entity.id);
+    response = await fetch(origin + '/api/news/canonical/actors/review');
+    assert.equal((await response.json() as any).records.length, 0);
+    const recorded=await (await fetch(origin+'/api/news/canonical/actors/review?includeResolved=true&query=Trump')).json() as any;assert.equal(recorded.records.length,1);assert.equal(recorded.records[0].mentions[0].status,'resolved');
+    const escaped=await (await fetch(origin+'/api/news/canonical/actors/review?includeResolved=true&query=%25')).json() as any;assert.equal(escaped.records.length,0,'literal wildcard search cannot expose the entire review store');
+    assert.equal((await post('/api/news/canonical/actors/repair', {})).status, 200);
+    const personSource=store.ingestCanonicalNewsObservation({provider:'rss',producerId:'actor-route-fixture',url:'https://example.com/new-person-route',title:'Nadia Vale explains her research',summary:'Nadia Vale presents a finding.',publisher:'Synthetic Fixture',topic:'WORLD'});
+    store.reviewCanonicalNewsProjection(personSource.projection.id,{decision:'approve',reason:'Synthetic source.'});store.promoteCanonicalNewsProjection(personSource.projection.id,{});
+    const name=store.projectCanonicalNewsActors(personSource.projection.id).mentions.find(m=>m.rawText==='Nadia Vale')!;
+    const personRoute=`/api/news/canonical/actors/${personSource.projection.id}/person`;
+    assert.equal((await post(personRoute,{mentionKey:name.key,reason:''})).status,400);
+    mutationAllowed=false;assert.equal((await post(personRoute,{mentionKey:name.key,reason:'Reviewed source.'})).status,403);mutationAllowed=true;
+    const created=await (await post(personRoute,{mentionKey:name.key,reason:'Confirmed a researcher named in this retained article.',approveFullName:true})).json() as any;
+    assert.equal(created.object.kind,'entity');assert.equal(created.object.subtype,'person');assert.equal(created.object.displayLabel,'Nadia Vale');
+    assert.equal((await (await post(personRoute,{mentionKey:name.key,reason:'Repeat click.'})).json() as any).object.id,created.object.id);
+    console.log('News identity HTTP validation, mutation gate, target scope and review tests passed.');
+}
+finally {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    store.close();
+    fs.rmSync(root, { recursive: true, force: true });
+    delete process.env.GODS_EYE_WORLD_MEMORY_DIR;
+}

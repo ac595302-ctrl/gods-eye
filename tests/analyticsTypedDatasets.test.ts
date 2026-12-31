@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {parseTypedDataset,profileDataset,computeDataset} from '../src/features/analytics/server/datasets';
+const dataset=parseTypedDataset({name:'Source.csv',format:'csv',text:'name,value,note\r\n"First, row",10,"line one\nline two"\r\nSecond,20,"escaped ""quote"""\r\nThird,,=HYPERLINK("example")\r\nFourth,not a number,text'});
+assert.equal(dataset.rows.length,4);assert.equal(dataset.rows[0][0],'First, row');assert.equal(dataset.rows[0][2],'line one\nline two');assert.equal(dataset.rows[1][2],'escaped "quote"');
+const profile=profileDataset(dataset);assert.equal(profile.formulaEvaluation,false);assert.equal(profile.columns[1].numeric,2);assert.equal(profile.columns[1].empty,1);
+const receipt=computeDataset(dataset,{datasetId:dataset.id,version:dataset.version,operation:'sum',column:1});assert.equal(receipt.result,30);assert.equal(receipt.usedRows,2);assert.equal(receipt.excludedRows,2);
+assert.deepEqual(receipt.sourceRecordSample,[2,4],'used sample excludes nonnumeric/missing source rows');
+assert.deepEqual(receipt.matchedRecordSample,[2,4,5,6]);
+const emptyRows=parseTypedDataset({name:'empty.csv',format:'csv',text:'a,b\n,\n"",\n\n1,2'});
+assert.equal(emptyRows.rows.length,3,'all-empty records are preserved; only a blank physical line is ignored');
+assert.equal(computeDataset(dataset,{datasetId:dataset.id,version:dataset.version,operation:'count',filters:[{column:1,operator:'gt',value:15}]}).result,1);
+assert.throws(()=>computeDataset(dataset,{datasetId:dataset.id,version:'a'.repeat(64),operation:'count'}),/version changed/);
+assert.throws(()=>parseTypedDataset({name:'bad.csv',format:'csv',text:'a,b\n"unterminated,2'}),/unterminated/);
+assert.throws(()=>parseTypedDataset({name:'bad.csv',format:'csv',text:'a,b\n1,2,3'}),/column counts/);
+assert.throws(()=>parseTypedDataset({name:'nested.json',format:'json',text:'[{"a":{"nested":1}}]'}),/Nested/);
+const json=parseTypedDataset({name:'data.json',format:'json',text:'[{"price":5,"name":"A"},{"price":15,"name":"B"}]'});assert.equal(computeDataset(json,{datasetId:json.id,version:json.version,operation:'mean',column:0}).result,10);
+console.log('Typed local datasets: quoted/newline fidelity, source records, explicit missingness, no formula execution, version-bound deterministic receipts and honest unsupported input passed.');

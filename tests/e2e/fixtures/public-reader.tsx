@@ -1,0 +1,4 @@
+import React from 'react';import {createRoot}from 'react-dom/client';
+import ReaderArticleBody from '../../../src/features/article-reader/ui/ReaderArticleBody';
+import './appStyles';import '../../../src/features/article-reader/ui/ArticleReader.css';
+createRoot(document.getElementById('root')!).render(<div className="article-reader-window"><div className="article-reader"><div className="reader-toolbar">Article Reader</div><div className="reader-article"><ReaderArticleBody className="prose" sourceUrl="https://example.com/report" html={'<h2>Source section</h2><p><img src="https://cdn.example.com/source.png" alt="Original source logo" width="110" height="110"> Source matchup</p><ul><li>Original point</li></ul><table><tr><td>Source cell</td></tr></table>'}/></div><aside className="reader-context">Reader Context</aside></div></div>);

@@ -1,0 +1,167 @@
+/* One composer for every Ask surface (owner, 18 Dec 2026: "Redesign every Ask AI or Ask Code, Ask Map, etc. surface
+   where you send the message ... they look a little cheap"). Intel Search, Ask Feed, Neural Map Ask AI, World Map Ask
+   Map, Report Studio and the app views all draw this same form (ResearchPanel.tsx).
+
+   The capsule is glass: a rim, a top highlight, a sheen, a deep shadow. Its controls are quiet: no boxes, only a soft
+   fill on hover. One round button is lit: send, or stop while a run is working. Blue lights it with the sidebar's
+   selection; Dark makes it white.
+
+   A focused capsule looks the same as a resting one (no ring, no fill change); the caret shows the focus.
+   A host may change only sizes, through the --composer-* values. The selectors are heavier than any host's, so the
+   material is the same in every host. */
+html body form.research-composer .research-composer-box {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  border: 1px solid var(--ge-card-border);
+  border-radius: var(--composer-radius, 24px);
+  background: var(--ge-composer);
+  box-shadow: var(--ge-composer-depth);
+  backdrop-filter: none;
+}
+html body form.research-composer .research-composer-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), transparent 26%), radial-gradient(circle at 94% 100%, rgba(60, 130, 255, 0.12), transparent 40%);
+}
+html.theme-dark body form.research-composer .research-composer-box::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), transparent 26%);
+}
+html body form.research-composer .research-composer-box textarea,
+html body form.research-composer .research-composer-box textarea:focus,
+html body form.research-composer .research-composer-box textarea:focus-visible {
+  display: block;
+  width: 100%;
+  min-height: var(--composer-min, 56px);
+  max-height: var(--composer-max, 190px);
+  padding: var(--composer-pad, 15px 20px 4px);
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--ge-ink);
+  font-size: var(--composer-font, 15px);
+  line-height: 1.45;
+  resize: none;
+  field-sizing: content;
+}
+html body form.research-composer .research-composer-box textarea::placeholder { color: var(--ge-ink-3); opacity: 1; }
+html body form.research-composer .research-composer-box textarea:disabled { cursor: not-allowed; opacity: 0.5; }
+html body form.research-composer .research-composer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 0;
+  padding: var(--composer-foot, 4px 9px 9px 11px);
+  border: 0;
+}
+/* Quiet controls: add, the source scope, the model and its reasoning. */
+html body form.research-composer .research-composer-footer :is(.research-composer-chip, .research-catalog-trigger, .research-attach-button, .research-scope-trigger) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  min-height: 32px;
+  min-width: 0;
+  max-width: none;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ge-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: none;
+  transition: background 180ms ease, color 180ms ease;
+}
+html body form.research-composer .research-composer-footer :is(.research-composer-chip, .research-catalog-trigger, .research-attach-button, .research-scope-trigger) svg { flex: none; color: var(--ge-ink-2); }
+html body form.research-composer .research-composer-footer :is(.research-composer-chip, .research-catalog-trigger, .research-attach-button, .research-scope-trigger):hover:not(:disabled),
+html body form.research-composer .research-composer-footer :is(.research-composer-chip, .research-catalog-trigger, .research-attach-button, .research-scope-trigger)[aria-expanded="true"] {
+  border: 0;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: none;
+  color: var(--ge-ink);
+  transform: none;
+}
+html body form.research-composer .research-composer-footer :is(.research-composer-chip, .research-catalog-trigger, .research-attach-button, .research-scope-trigger):focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 1px; }
+html body form.research-composer .research-composer-footer :is(.research-composer-chip, .research-catalog-trigger, .research-attach-button, .research-scope-trigger):disabled { opacity: 0.5; cursor: not-allowed; }
+/* A hairline after "add" separates it from what the question reads. */
+html body form.research-composer .research-composer-footer .research-attach-button { width: 32px; padding: 0; justify-content: center; margin-right: 11px; }
+html body form.research-composer .research-composer-footer .research-attach-button::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 1px;
+  height: 15px;
+  margin-top: -7.5px;
+  background: var(--ge-hair);
+}
+html body form.research-composer .research-character-count { display: none; }
+/* Dictation sits beside send, at the right end. */
+html body form.research-composer .research-composer-footer .ai-dictation { margin-left: auto; color: var(--ge-ink-2); }
+html body form.research-composer .research-composer-footer .ai-dictation button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+html body form.research-composer .research-composer-footer .ai-dictation button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); color: var(--ge-ink); }
+/* The one lit control. */
+html body form.research-composer .research-composer-footer :is(.research-run-button, .research-stop-button) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid var(--ge-go-border);
+  border-radius: 50%;
+  background: var(--ge-go);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 20px rgba(0, 0, 0, 0.4);
+  color: var(--ge-go-ink);
+  transition: filter 160ms ease, transform 160ms ease;
+}
+html body form.research-composer .research-composer-footer :is(.research-run-button, .research-stop-button):hover:not(:disabled) { filter: brightness(1.1); }
+html body form.research-composer .research-composer-footer :is(.research-run-button, .research-stop-button):active:not(:disabled) { transform: scale(0.95); }
+html body form.research-composer .research-composer-footer :is(.research-run-button, .research-stop-button):focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+html body form.research-composer .research-composer-footer .research-run-button:disabled {
+  border-color: var(--ge-sidebar-control-border);
+  background: var(--ge-sidebar-control);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--ge-ink-3);
+  cursor: not-allowed;
+}
+/* A narrow pane: less padding and no shield. A long model name takes a second line instead of going under send. */
+@container research-panel (max-width: 540px) {
+  html body form.research-composer .research-composer-footer :is(.research-composer-chip, .research-catalog-trigger) { gap: 5px; padding: 0 7px; font-size: 12px; }
+  html body form.research-composer .research-composer-footer .research-composer-chip > svg:first-child:not(:only-child) { display: none; }
+}
+/* A very narrow pane: the model has its own line, so send stays where it was. */
+@container research-panel (max-width: 350px) {
+  html body form.research-composer .research-composer-footer .research-catalog-control { order: 1; flex: 0 0 100%; }
+  html body form.research-composer .research-composer-footer .research-catalog-trigger { white-space: normal; text-align: left; }
+}
+/* With a microphone the row is 40 px longer: the same line of its own for the model, before send would drop under it. */
+@container research-panel (max-width: 430px) {
+  html body form.research-composer .research-composer-footer:has(.ai-dictation) .research-catalog-control { order: 1; flex: 0 0 100%; }
+  html body form.research-composer .research-composer-footer:has(.ai-dictation) .research-catalog-trigger { white-space: normal; text-align: left; }
+}
+/* With no dictation control, send takes the right end itself. */
+html body form.research-composer .research-composer-footer:not(:has(.ai-dictation)) :is(.research-run-button, .research-stop-button) { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) {
+  html body form.research-composer .research-composer-footer :is(.research-run-button, .research-stop-button):active:not(:disabled) { transform: none; }
+}

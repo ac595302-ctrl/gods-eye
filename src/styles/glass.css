@@ -1,0 +1,456 @@
+/* The launcher's glass language, shared across the app: one control size and style, tracked
+   uppercase titles, thin borders, restrained blue. Loaded after feature styles where it must win. */
+:root {
+  --ge-control-height: 32px;
+  --ge-control-radius: 12px;
+  --ge-control-border: #bddcef33;
+  --ge-control-border-strong: #bddcef50;
+  --ge-control-bg: linear-gradient(120deg, #16354a8c, #0b2233b3);
+  --ge-control-bg-hover: linear-gradient(120deg, #1d4258a6, #102a3dc4);
+  --ge-control-bg-active: linear-gradient(120deg, #26526aaf, #123047cf);
+  --ge-control-highlight: inset 0 1px #e2f3ff26;
+  --ge-glass-surface: linear-gradient(140deg, #0e243966, #06162499 50%, #030e1aa6);
+  --ge-glass-border: #c6e2f526;
+  --ge-glass-highlight: inset 0 1px #e7f5ff2e;
+  /* The launcher's settle: a slight overshoot, then rest. */
+  --ge-liquid: linear(0, 0.048, 0.1596, 0.2984, 0.4408, 0.5728, 0.687, 0.781, 0.8548, 0.9105, 0.9507, 0.9785, 0.9965, 1.0072, 1.0129, 1.015, 1.0149, 1.0136, 1.0116, 1.0094, 1.0073, 1.0055, 1.0039, 1.0027, 1.0017, 1.001, 1.0005, 1.0002, 1);
+  --ge-text: #dce8f2;
+  --ge-text-muted: #a0b5c6;
+}
+.ge-btn,
+html body .ge-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: var(--ge-control-height);
+  padding: 0 13px;
+  border-radius: var(--ge-control-radius);
+  /* The main sidebar's button material (owner, 26 Nov 2026: every feature's buttons match the sidebar). */
+  border: 1px solid var(--ge-sidebar-control-border);
+  background: var(--ge-sidebar-control, var(--ge-control-bg));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 22px rgba(0, 0, 0, 0.24);
+  color: var(--ge-sidebar-copy, var(--ge-text));
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+}
+/* Under the pointer: the same button on a lighter surface. No lift, no light around it (owner, 22 Dec 2026). */
+html body .ge-btn:hover:not(:disabled, [aria-pressed="true"]) {
+  color: var(--ge-ink);
+  background: var(--ge-sidebar-control-hover, var(--ge-control-bg-hover));
+}
+html body .ge-btn[aria-pressed="true"] {
+  color: var(--ge-sel-ink, #eef5ff);
+  background: var(--ge-sidebar-selection, var(--ge-control-bg-active));
+  border-color: var(--ge-sel-border, rgba(84, 160, 240, 0.54));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+/* The one primary action of a view: the selection material in Blue, white in Dark (the --ge-go tokens). */
+html body .ge-btn-primary,
+html body .ge-btn-primary:hover:not(:disabled) {
+  color: var(--ge-go-ink, #eef5ff);
+  background: var(--ge-go, var(--ge-control-bg-active));
+  border-color: var(--ge-go-border, rgba(84, 160, 240, 0.54));
+  box-shadow: var(--ge-go-depth, inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 22px rgba(0, 0, 0, 0.3));
+}
+html body .ge-btn-primary:hover:not(:disabled) { background: linear-gradient(var(--ge-go-veil), var(--ge-go-veil)), var(--ge-go, var(--ge-control-bg-active)); }
+html body .ge-btn-danger {
+  color: #f0b9b9;
+  border-color: #eea6a63d;
+  background: linear-gradient(120deg, #3a1c244d, #22121a80);
+}
+html body .ge-btn-danger:hover:not(:disabled) {
+  background: linear-gradient(120deg, #4a222c73, #2c1620a0);
+  border-color: #eea6a666;
+}
+html body .ge-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+html body .ge-btn-small {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+/* An action beside a title that must not compete with it: no box until it is pointed at or on. */
+html body .ge-btn-quiet:not(:hover, [aria-pressed="true"]) {
+  color: var(--ge-ink-3);
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+/* A button that is only an icon: the same 32 px control. */
+html body .ge-btn-icon {
+  width: var(--ge-control-height);
+  padding: 0;
+}
+/* A dialog or drawer body: solid, so the page behind never reads through it. */
+.ge-sheet-panel {
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 20px;
+  background: var(--ge-popover);
+  box-shadow: var(--ge-menu-depth);
+}
+/* A question before an action (askFirst.ts and the dialogs that list what stops). */
+.ge-ask {
+  position: fixed;
+  inset: 0;
+  width: min(27rem, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 22px;
+  overflow: auto;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 20px;
+  background: var(--ge-popover);
+  box-shadow: var(--ge-menu-depth);
+  color: var(--ge-ink);
+}
+.ge-ask::backdrop { background: rgba(0, 3, 10, 0.7); }
+.ge-ask h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+.ge-ask p { margin-top: 8px; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.55; }
+.ge-ask footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+/* The launcher's card surface, for a panel inside a screen. */
+.ge-panel {
+  border: 1px solid var(--ge-card-border, var(--ge-hair));
+  border-radius: 22px;
+  background: var(--ge-sidebar-card, var(--ge-glass-surface));
+  box-shadow: var(--ge-card-depth, 0 18px 48px rgba(0, 0, 0, 0.42));
+}
+/* A borderless field that reads as part of the page it sits on. */
+html body .ge-page-field {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ge-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.ge-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ge-ink-2);
+  font-size: 11px;
+  font-weight: 650;
+}
+/* Message bars: the launcher's glass, with no change on focus. */
+html body .research-composer-box {
+  border-radius: 18px;
+  border: 1px solid var(--ge-glass-border);
+  background: var(--ge-glass-surface);
+  box-shadow: var(--ge-glass-highlight), 0 12px 40px #0003;
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+/* No :focus-within rule: a focused bar keeps whatever look its context gives it at rest. */
+/* Report Studio: the mode is a plain line above the conversation, not a third panel. */
+html body .studio-research-mode {
+  gap: 12px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+}
+html body .studio-research-mode select {
+  height: var(--ge-control-height);
+  padding: 0 8px;
+  border-radius: var(--ge-control-radius);
+  border: 1px solid var(--ge-control-border);
+  background: var(--ge-control-bg);
+  font-size: 12px;
+}
+html body .studio-research-mode p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ge-text-muted);
+}
+html body .studio-research-mode small {
+  display: none;
+}
+/* Panels arrive like the launcher's glass. Transform and opacity only, so nothing lays out each frame. A panel that is
+   already open when its feature opens does not arrive (hooks/useArrives.ts): the first picture stands still. */
+@keyframes ge-glass-in {
+  from { opacity: 0; transform: translateX(12px) scale(0.994); }
+  to { opacity: 1; transform: none; }
+}
+html body .ask-feed-pane-slot[data-arrives='true'] > *,
+html body .neural-node-details,
+html body .intel-state-slot[data-arrives='true'] > * {
+  animation: ge-glass-in 320ms var(--ge-liquid) backwards;
+}
+/* Ask Map places itself with a transform, so it keeps its own transition and takes only the easing. */
+html body .ask-map-dock {
+  transition-timing-function: var(--ge-liquid);
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .ask-feed-pane-slot[data-arrives='true'] > *,
+  html body .neural-node-details,
+  html body .intel-state-slot[data-arrives='true'] > * {
+    animation: none;
+  }
+}
+
+/* Reads as one product, not a terminal: sentence-case labels at a size you can read, and real type
+   with aligned figures. Actual code keeps its own font, and brand marks sit outside this scope. */
+.ge-quiet .font-mono:not(code,pre,kbd,samp,textarea,.ge-keep-mono){font-family:inherit;font-variant-numeric:tabular-nums}
+.ge-quiet :is(.text-\[8px\],.text-\[9px\],.text-\[10px\]){font-size:11px}
+.ge-quiet .ge-title{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.tools-pane :is(.liquid-glass,.liquid-glass-strong){border:1px solid var(--ge-sidebar-divider)!important;border-radius:18px!important;background:var(--ge-sidebar-card)!important;box-shadow:none!important;backdrop-filter:none!important}
+.tools-pane :is(.liquid-glass,.liquid-glass-strong)::before,.tools-pane :is(.liquid-glass,.liquid-glass-strong)::after{display:none!important}
+
+/* ---- The repaint's shared parts (owner, 18 Dec 2026). One material for content, the sidebar's own:
+   a card is glass with a rim, a top highlight, a sheen and a shadow; tabs are pills that take the sidebar's
+   selection; a field is a dark well. Features compose these instead of drawing their own flat boxes. ---- */
+.ge-card {
+  position: relative;
+  border: 1px solid var(--ge-card-border);
+  border-radius: 22px;
+  background: var(--ge-sidebar-card);
+  box-shadow: var(--ge-card-depth);
+}
+/* A group inside a card: a quiet inset, so one screen never stacks raised cards on raised cards. */
+.ge-card-in {
+  border: 1px solid var(--ge-hair);
+  border-radius: 16px;
+  background: var(--ge-inset);
+}
+/* A screen with nothing in it yet: a name, one line and its actions, where the content begins later. No icon, no box. */
+.ge-start { display: grid; justify-items: start; gap: 4px; max-width: 680px; padding: 14px 4px; color: var(--ge-ink-3); font-size: 13.5px; line-height: 1.5; }
+html body .ge-start :is(h2, h3, strong) { margin: 0; color: var(--ge-ink); font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+html body .ge-start :is(p, span) { margin: 0; color: inherit; }
+.ge-start-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+/* A card that lets artwork or a picture show through it. */
+.ge-card-clear {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0, rgba(255, 255, 255, 0.085) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.04), transparent 30%),
+    linear-gradient(145deg, rgba(12, 28, 52, 0.34), rgba(3, 9, 20, 0.56));
+  backdrop-filter: blur(12px) saturate(150%);
+}
+html.theme-dark .ge-card-clear {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0, rgba(255, 255, 255, 0.10) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.045), transparent 30%),
+    linear-gradient(145deg, rgba(34, 36, 42, 0.34), rgba(8, 9, 11, 0.58));
+}
+html.ge-light-effects .ge-card-clear { backdrop-filter: none; }
+/* Section tabs: pills in one row; the selected one is the sidebar's selection. Use on a role=tablist / nav. */
+.ge-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+html body .ge-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  background: transparent;
+  color: var(--ge-ink-3);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+html body .ge-tab svg { width: 15px; height: 15px; flex: none; }
+/* Under the pointer the other tabs get a surface; the chosen one keeps its own. */
+html body .ge-tab:hover:not(:disabled, [aria-selected="true"], [aria-current="page"], [aria-current="true"], [aria-pressed="true"]) { color: var(--ge-ink); background: rgba(255, 255, 255, 0.045); }
+html body .ge-tab:is([aria-selected="true"], [aria-current="page"], [aria-current="true"], [aria-pressed="true"]) {
+  background: var(--ge-sidebar-selection);
+  color: var(--ge-sel-ink);
+  border-color: var(--ge-sel-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+html body .ge-tab:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+html body .ge-tab:disabled { opacity: 0.45; cursor: not-allowed; }
+/* A dark well for typed text. The well keeps the same look when its input has focus (no ring, no fill change). */
+.ge-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(6, 16, 32, 0.80), rgba(2, 8, 18, 0.90));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--ge-ink-3);
+  font-size: 12.5px;
+}
+.ge-field > svg { flex: none; }
+.ge-field :is(input, textarea) {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ge-ink);
+  font: inherit;
+}
+.ge-field :is(input, textarea)::placeholder { color: var(--ge-ink-3); opacity: 1; }
+/* Light artwork (shared/ui/LightArt.tsx) fills its positioned parent, behind the content. */
+.ge-light-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+/* Text over artwork or a picture never sits on the bright part: the hero's own content is above the art. */
+.ge-over-art { position: relative; z-index: 1; }
+/* A small line label for a count or a figure beside a heading. */
+.ge-figure { font-variant-numeric: tabular-nums; }
+
+/* ---- One composer (owner, 18 Dec 2026). The research form has its own sheet (ask-ai/ui/research/composer.css);
+   every other place where a person types a message or a question to the app composes these classes, so all of them
+   are the same capsule: glass, quiet controls, one lit round send.
+     <form class="ge-composer">            a capsule with a text area and a row of controls
+       <textarea/>
+       <div class="ge-composer-row"> <button class="ge-composer-quiet"/> <span class="ge-composer-sep"/> ...
+         <button class="ge-composer-send"/> </div>
+     </form>
+     <form class="ge-composer ge-composer-line">  one row: an input, optional quiet controls, send
+   A focused capsule looks the same as a resting one. ---- */
+.ge-composer {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--ge-card-border);
+  border-radius: 24px;
+  background: var(--ge-composer);
+  box-shadow: var(--ge-composer-depth);
+}
+/* A menu that opens from a composer is drawn above the cards that come after it on the page. */
+.ge-composer:is(:focus-within, :has([aria-expanded="true"])) {
+  z-index: 6;
+}
+.ge-composer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), transparent 26%), radial-gradient(circle at 94% 100%, rgba(60, 130, 255, 0.12), transparent 40%);
+}
+html.theme-dark .ge-composer::before { background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), transparent 26%); }
+html body .ge-composer :is(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])),
+html body .ge-composer :is(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])):is(:focus, :focus-visible) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--ge-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ge-composer textarea { display: block; min-height: 56px; max-height: 190px; padding: 15px 20px 4px; resize: none; field-sizing: content; }
+.ge-composer :is(textarea, input)::placeholder { color: var(--ge-ink-3); opacity: 1; }
+.ge-composer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 9px 9px 11px;
+}
+.ge-composer-row > .ge-composer-send:first-of-type, .ge-composer-row > .ge-composer-end { margin-left: auto; }
+.ge-composer-end { display: inline-flex; flex: none; align-items: center; gap: 4px; }
+.ge-composer-line {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 0 5px 0 16px;
+  border-radius: 23px;
+}
+html body .ge-composer-line :is(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])) { min-height: 0; height: 44px; padding: 0; font-size: 13.5px; }
+html body :is(.ge-composer-quiet, .ge-composer .research-catalog-trigger) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ge-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+html body :is(.ge-composer-quiet, .ge-composer .research-catalog-trigger) svg { flex: none; color: var(--ge-ink-2); }
+html body .ge-composer-quiet b { font-weight: 500; color: var(--ge-ink-3); }
+html body :is(.ge-composer-quiet, .ge-composer .research-catalog-trigger):is(:hover:not(:disabled), [aria-expanded="true"]) { background: rgba(255, 255, 255, 0.07); }
+/* A quiet switch: off reads as muted text, on as lit text on a soft fill. */
+html body .ge-composer-quiet[aria-pressed="false"] { color: var(--ge-ink-3); }
+html body .ge-composer-quiet[aria-pressed="true"] { background: rgba(255, 255, 255, 0.09); }
+html body .ge-composer-quiet[aria-pressed="true"] svg { color: var(--ge-accent); }
+html body :is(.ge-composer-quiet, .ge-composer .research-catalog-trigger):focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 1px; }
+html body :is(.ge-composer-quiet, .ge-composer .research-catalog-trigger):disabled { opacity: 0.5; cursor: not-allowed; }
+/* Dictation sits beside send, at the right end. */
+.ge-composer-row .ai-dictation { margin-left: auto; color: var(--ge-ink-2); }
+.ge-composer-row .ai-dictation ~ .ge-composer-send { margin-left: 4px; }
+html body .ge-composer .ai-dictation button { width: 36px; height: 36px; min-width: 36px; min-height: 36px; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: inherit; }
+html body .ge-composer .ai-dictation button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); color: var(--ge-ink); }
+.ge-composer-sep { flex: none; width: 1px; height: 15px; margin: 0 6px; background: var(--ge-hair); }
+html body .ge-composer-send {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid var(--ge-go-border);
+  border-radius: 50%;
+  background: var(--ge-go);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 20px rgba(0, 0, 0, 0.4);
+  color: var(--ge-go-ink);
+  cursor: pointer;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+html body .ge-composer-line .ge-composer-send { width: 36px; height: 36px; min-height: 36px; }
+html body .ge-composer-send:hover:not(:disabled) { filter: brightness(1.1); }
+html body .ge-composer-send:active:not(:disabled) { transform: scale(0.95); }
+html body .ge-composer-send:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+html body .ge-composer-send:disabled {
+  border-color: var(--ge-sidebar-control-border);
+  background: var(--ge-sidebar-control);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--ge-ink-3);
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) { html body .ge-composer-send:active:not(:disabled) { transform: none; } }

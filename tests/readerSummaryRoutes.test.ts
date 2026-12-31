@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';import path from 'node:path';import os from 'node:os';import {once} from 'node:events';import express from 'express';
+import type {ResearchEngine,ResearchEngineRun} from '../src/shared/externalResearch';
+const temp=await mkdtemp(path.join(os.tmpdir(),'gods-eye-reader-summary-route-'));
+process.env.GODS_EYE_DATA_DIR=path.join(temp,'data');process.env.GODS_EYE_WORKSPACE_DB=path.join(temp,'workspace.sqlite');process.env.GODS_EYE_WORLD_MEMORY_DIR=path.join(temp,'world');process.env.GODS_EYE_ENV_DIR=path.join(temp,'env');
+const [{ResearchService},{registerResearchRoutes},{IntelRuntimeStore},{ResearchMemoryRetention}]=await Promise.all([import('../src/features/ask-ai/server/research/researchService'),import('../src/features/ask-ai/server/research/routes'),import('../src/platform/memory/server/intelRuntimeStore'),import('../src/features/ask-ai/server/research/researchMemory')]);
+const memory=new IntelRuntimeStore(path.join(temp,'reader-memory.sqlite'));
+let calls=0,hold=false,cancelled=false;
+const status={id:'codex' as const,installed:true,authenticated:true,models:[{id:'fixture',name:'Fixture',efforts:['medium']}]};
+const engine={id:'codex',status:async()=>status,dispose:async()=>{},run:async(input:ResearchEngineRun)=>{
+ calls++;
+ if(hold)await new Promise<void>((_resolve,reject)=>input.signal.addEventListener('abort',()=>{cancelled=true;reject(Error('cancelled'));},{once:true}));
+ return JSON.stringify({strategicImpact:['A source-reported opening may affect access.'],entityRadar:[],chronology:[],threatMatrix:{riskLevel:'UNKNOWN',primaryVector:'Not assessed.',secondaryRisks:[],mitigation:'Verify the source.'},knowledge:{synopsis:'A source-reported opening.'}});
+}} as ResearchEngine;
+const service=new ResearchService({engines:[engine],memoryRetention:new ResearchMemoryRetention(memory),scope:()=>({gmail:{granted:false,labelIds:[]},x:{granted:false}}),policyBinding:()=>'',invoke:async()=>{throw Error('No connector calls allowed');}});
+const {BackgroundReaderAnalysis}=await import('../src/features/article-reader/server/backgroundAnalysis');
+const {ReaderAnalysisStore}=await import('../src/features/article-reader/server/analysisStore');
+const readerAnalysis=new BackgroundReaderAnalysis({service,memory,cache:new ReaderAnalysisStore(path.join(temp,'analysis.sqlite')),publisherText:async()=>''});
+service.registerBackgroundSourceWork(readerAnalysis);
+const app=express();app.use(express.json({limit:'120kb'}));
+const guard:express.RequestHandler=(req,res,next)=>req.get('x-fixture-operator')==='yes'?next():void res.status(401).end();
+registerResearchRoutes(app,{service,readerAnalysis,requireRead:guard,requireMutation:guard,assertOperator:actor=>{if((actor as express.Request).get('x-fixture-operator')!=='yes')throw Error('Denied');}});
+const server=app.listen(0,'127.0.0.1');await once(server,'listening');const address=server.address();assert.ok(address&&typeof address!=='string');
+const url=`http://127.0.0.1:${address.port}/api/connectors/research/reader-summary`,headers={'Content-Type':'application/json','x-fixture-operator':'yes'};
+const input={model:'fixture',effort:'medium',title:'Harbor opening',url:'https://example.test/harbor',publisher:'Fixture',content:'The harbor reopened after the inspection. '.repeat(12)};
+const send=(body:unknown,extra:RequestInit={})=>fetch(url,{method:'POST',headers,body:JSON.stringify(body),...extra});
+try{
+ assert.equal((await send(input,{headers:{'Content-Type':'application/json'}})).status,401);
+ assert.equal((await send(input,{headers:{...headers,authorization:'Bearer gek_v1.fixture'}})).status,403);
+ assert.equal((await send({...input,content:'x'.repeat(10001)})).status,400);assert.equal(calls,0);
+ const rootUrl=url.replace('/reader-summary','/reader-analysis');
+ assert.equal((await fetch(rootUrl+'/status',{headers})).status,200);assert.equal(calls,0);
+ assert.equal((await fetch(rootUrl+'/settings',{method:'PUT',headers,body:JSON.stringify({enabled:true,model:'gpt-6-astra',effort:'high',dailyCalls:100})})).status,400);assert.equal(calls,0,'background budget cannot select a costly unsupported model');
+ const response=await send(input);assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');const result=await response.json();assert.equal(result.knowledge.provenance.modelRoute,'codex:fixture');assert.equal(result.memoryRetention.status,'retained');assert.equal(memory.getWorldMemoryObject(result.memoryRetention.objectId)?.epistemicClass,'model_inference');assert.equal(memory.listWorldMemoryObjects({query:'Harbor opening',limit:10,policyProfile:'investigative'}).objects.length,2);
+ const cached=await send(input);assert.equal((await cached.json()).cache.hit,true);assert.equal(calls,1);
+ input.content+=' A new publisher revision.';
+ hold=true;const controller=new AbortController();const first=send(input,{signal:controller.signal}).catch(()=>null);
+ const deadline=Date.now()+3000;while(calls<2&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));assert.equal(calls,2);
+ assert.equal((await send(input)).status,409);controller.abort();await first;
+ while(!cancelled&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));assert.equal(cancelled,true);hold=false;
+ let retry:Response;do{retry=await send(input);if(retry.status===409)await new Promise(resolve=>setTimeout(resolve,10));}while(retry.status===409&&Date.now()<deadline);
+ assert.equal(retry.status,200);
+}finally{await service.dispose();server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));memory.close();await rm(temp,{recursive:true,force:true});}
+console.log('Reader summary routes enforce operator access, input limits, single-flight execution, cancellation and retry recovery.');

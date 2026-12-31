@@ -1,0 +1,21 @@
+/* Keep reading (owner, 18 Dec 2026): new stories wait in a pill over the list, older ones come in below it. */
+.feed-top{position:sticky;top:0;height:0;z-index:6;pointer-events:none}
+.feed-new-stories{position:absolute;inset:0 0 auto;display:flex;justify-content:center}
+html body .feed-new-stories>.ge-btn{background:var(--ge-go),#0a1b33;height:32px;min-height:0;padding:0 15px 0 11px;border-radius:16px;font-size:13px;font-weight:600;pointer-events:auto;box-shadow:0 10px 26px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.16)}
+/* At the top of the list the pill takes the place of "Checked"; in a narrow feed it stands on the first photo. */
+:is(.feed-top:has(.feed-new-stories>.ge-btn)~section,.lw-frame:has(.feed-new-stories>.ge-btn)) .feed-checked{visibility:hidden}
+.discovery-view .feed-new-stories{top:52px}
+@container global-feed (max-width:620px){.feed-new-stories{top:40px}}
+.feed-pull{position:absolute;inset:-6px 0 auto;margin:auto;width:max-content;max-width:100%;padding:8px 15px;border:1px solid var(--ge-sidebar-control-border);border-radius:999px;background:var(--ge-popover);color:var(--ge-ink-2);font-size:12px;opacity:0;transition:opacity .12s ease-out,transform .12s ease-out}
+.feed-checked{color:var(--ge-ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* A later part of the list: its days, how many stories it adds, and a hairline to the edge. */
+.feed-batch{margin-top:26px}
+.feed-batch .feed-day-group+.feed-day-group{margin-top:26px}
+.feed-end{margin-top:20px}
+.feed-end[data-mode=auto]{height:1px}
+.feed-end-wait{margin:16px 0 8px;text-align:center;font-size:12.5px;color:var(--ge-ink-3)}
+.feed-end-ask{display:flex;justify-content:center;padding:4px 0 12px}
+.feed-end-line{display:flex;align-items:center;gap:12px;padding:16px 4px 10px;border-top:1px solid var(--ge-hair);font-size:13px;color:var(--ge-ink-2)}
+.feed-end-line>svg{flex:none;color:var(--ge-ink-3)}
+.feed-end-line>span{flex:1;min-width:0;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.feed-pull{transition:none}}

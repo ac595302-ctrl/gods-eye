@@ -1,0 +1,763 @@
+/* Scoped: the app's global styles and this page must not affect each other. */
+.launcher-page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  color-scheme: dark;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #dce8f2;
+  background: #030c15;
+}
+.launcher-page * {
+  box-sizing: border-box;
+}
+.launcher-page .setup {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 70px 18px 40px;
+}
+.launcher-page .art {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #071526;
+}
+.launcher-page .art img {
+  position: absolute;
+  /* Beyond the app's global image cap. Placed so the logo and card read as a centered pair, and the open glass covers the logo. */
+  width: 133%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: translateX(-24.81%);
+  opacity: 0.95;
+}
+.launcher-page .art-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #020a1808, #020a1805 35%, #020a1844 62%, #030b15c9),
+    linear-gradient(0deg, #030b1570, transparent 38%, #030b1510);
+}
+.launcher-page .brand {
+  position: absolute;
+  top: 30px;
+  left: 38px;
+  font-size: 16px;
+  letter-spacing: 0.25em;
+  font-weight: 730;
+  color: #d5e4f0;
+}
+.launcher-page .setup-card {
+  --pane-width: min(420px, calc(100vw - min(480px, 40vw) - 36px));
+  --liquid: linear(0, 0.048, 0.1596, 0.2984, 0.4408, 0.5728, 0.687, 0.781, 0.8548, 0.9105, 0.9507, 0.9785, 0.9965, 1.0072, 1.0129, 1.015, 1.0149, 1.0136, 1.0116, 1.0094, 1.0073, 1.0055, 1.0039, 1.0027, 1.0017, 1.001, 1.0005, 1.0002, 1);
+  position: relative;
+  width: min(480px, 40vw);
+  /* Reserves Setup's room, so the two together are centered and the card never shifts on open. */
+  margin-left: var(--pane-width);
+}
+.launcher-page .details {
+  position: relative;
+  width: 100%;
+  padding: 22px 24px 16px;
+  border: 1px solid transparent;
+}
+/* One shape for the card and Setup: its real left edge travels, so the border, rounded
+   corners and blur stay on the moving edge. A mask over a finished panel cannot do that. */
+.launcher-page .setup-surface {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 26px;
+  border: 1px solid #c7dcf440;
+  background:
+    radial-gradient(ellipse at 10% 0%, #b4d1f326, transparent 65%),
+    linear-gradient(140deg, #0e243933, #06162470 50%, #030e1a82);
+  backdrop-filter: blur(22px) saturate(1.18);
+  box-shadow:
+    inset 0 1px #e8f2fe5c,
+    inset 1px 0 #d6e7fa20,
+    0 22px 80px #0004;
+  transition: left 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.launcher-page .setup-card.open .setup-surface {
+  left: calc(-1 * var(--pane-width));
+  transition: left 460ms var(--liquid);
+  animation: setup-liquid-edge 460ms ease-out;
+}
+.launcher-page .setup-card.closing .setup-surface {
+  animation: setup-liquid-edge 320ms ease-out;
+}
+/* Light caught on the moving lip, gone once it settles. */
+.launcher-page .setup-surface::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e8f2fe5e, #d0e5fe1c 12px, transparent 84px);
+  box-shadow: inset 2px 0 #e8f2fe8c;
+  opacity: 0;
+  pointer-events: none;
+}
+.launcher-page .setup-card.open .setup-surface::before {
+  animation: setup-liquid-light 460ms ease-out;
+}
+.launcher-page .setup-card.closing .setup-surface::before {
+  animation: setup-liquid-light 320ms ease-out;
+}
+/* Refraction ahead of the lip: what is behind bends as the edge reaches it. It sits under the
+   glass so the border stays clean, and it is narrow because this filter is expensive. */
+.launcher-page .setup-lens {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -44px;
+  z-index: -1;
+  width: 76px;
+  border-radius: 34px;
+  backdrop-filter: url(#setup-refraction) saturate(1.25) brightness(1.1);
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: left 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.launcher-page .setup-card.open .setup-lens {
+  left: calc(-1 * var(--pane-width) - 44px);
+  transition: left 460ms var(--liquid);
+  animation: setup-liquid-lens 460ms ease-out;
+}
+.launcher-page .setup-card.closing .setup-lens {
+  animation: setup-liquid-lens 320ms ease-out;
+}
+.launcher-page .setup-filters {
+  position: absolute;
+}
+/* Mid-travel the corners stretch along the motion, then relax. */
+@keyframes setup-liquid-edge {
+  0%, 100% {
+    border-top-left-radius: 26px;
+    border-bottom-left-radius: 26px;
+  }
+  40% {
+    border-top-left-radius: 74px 34px;
+    border-bottom-left-radius: 74px 34px;
+  }
+}
+@keyframes setup-liquid-light {
+  0%, 100% {
+    opacity: 0;
+  }
+  22%, 58% {
+    opacity: 1;
+  }
+}
+@keyframes setup-liquid-lens {
+  0%, 100% {
+    opacity: 0;
+    visibility: visible;
+  }
+  18%, 62% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.launcher-page .details:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d9eafe60, transparent);
+  pointer-events: none;
+}
+.launcher-page h1,
+.launcher-page .setup-pane h2 {
+  text-align: center;
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: 0.24em;
+  margin: 0 0 8px;
+  font-weight: 730;
+  text-transform: uppercase;
+  text-shadow: 0 2px 18px #7aaac515;
+}
+.launcher-page .lead {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #afc1d0;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.launcher-page .features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+  margin: 10px 0 12px;
+}
+.launcher-page article {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid #b5c7dc1b;
+}
+.launcher-page article:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+.launcher-page article svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  padding: 3.5px;
+  margin-top: 1px;
+  border-radius: 8px;
+  stroke: #a9c6d9;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  border: 1px solid #b4cae421;
+  background: linear-gradient(135deg, #abc6e40c, #07182755);
+  box-shadow: inset 0 1px #d3e2f412;
+}
+.launcher-page h2 {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 620;
+  margin: 0 0 3px;
+  color: #dce8f2;
+}
+.launcher-page article p {
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 0;
+  color: #a0b5c6;
+}
+.launcher-page button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 18px;
+  border: 1px solid #bed4ee50;
+  background: linear-gradient(120deg, #284668af, #132b46cf);
+  box-shadow:
+    inset 0 1px #e3f0fe3b,
+    inset 0 -1px #0003,
+    0 8px 26px #0003;
+  color: #e9f2f8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.launcher-page button:hover {
+  background: linear-gradient(120deg, #2d5078ac, #193554df);
+}
+.launcher-page button:focus-visible {
+  outline: 2px solid #a8d5e4;
+  outline-offset: 4px;
+}
+.launcher-page button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.launcher-page .foot,
+.launcher-page #status {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #8ba3b6;
+  margin: 9px 0 0;
+  text-align: center;
+}
+.launcher-page #status:empty {
+  display: none;
+}
+@media (max-width: 900px) {
+  .launcher-page .setup {
+    justify-content: center;
+    padding: 77px 22px 28px;
+  }
+  .launcher-page .setup-card {
+    width: min(520px, 100%);
+  }
+  .launcher-page .details {
+    padding: 22px;
+  }
+  .launcher-page .brand {
+    left: 25px;
+    top: 25px;
+    font-size: 13px;
+  }
+  .launcher-page .art img {
+    opacity: 0.72;
+  }
+  .launcher-page .features {
+    gap: 0 22px;
+  }
+  .launcher-page h1,
+  .launcher-page .setup-pane h2 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 540px) {
+  .launcher-page .features {
+    grid-template-columns: 1fr;
+    margin: 8px 0;
+  }
+  .launcher-page article {
+    padding: 8px 0;
+  }
+  .launcher-page article:nth-last-child(2) {
+    border-bottom: 1px solid #b5c7dc1b;
+  }
+  .launcher-page .details {
+    padding: 20px 18px;
+  }
+  .launcher-page h1,
+  .launcher-page .setup-pane h2 {
+    font-size: 17px;
+  }
+  .launcher-page .lead {
+    font-size: 11px;
+  }
+}
+@media (max-height: 760px) and (min-width: 901px) {
+  .launcher-page .setup {
+    padding-top: 55px;
+    padding-bottom: 25px;
+  }
+  .launcher-page .details {
+    padding: 18px 22px 13px;
+  }
+  .launcher-page .features {
+    margin: 8px 0 10px;
+  }
+  .launcher-page article {
+    padding: 8px 0;
+  }
+  .launcher-page h1,
+  .launcher-page .setup-pane h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  .launcher-page .lead {
+    font-size: 11px;
+  }
+  .launcher-page .brand {
+    top: 22px;
+  }
+}
+.launcher-page .setup-open {
+  margin-bottom: 7px;
+  padding: 8px 16px;
+  background: #0b1f3080;
+  font-weight: 620;
+}
+.launcher-page .setup-open span {
+  font-size: 11px;
+  font-weight: 400;
+  color: #9db4c6;
+}
+.launcher-page .setup-open:hover {
+  background: #152b4580;
+}
+/* The content rides the edge: the reveal grows from the seam, its content stays pinned to
+   the moving edge, and it trails by a little before settling. */
+.launcher-page .setup-pane-reveal {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  bottom: 0;
+  width: 0;
+  overflow: clip;
+  border-radius: 26px 0 0 26px;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  visibility: hidden;
+  transition: width 320ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 320ms;
+}
+.launcher-page .setup-card.open .setup-pane-reveal {
+  width: var(--pane-width);
+  visibility: visible;
+  transition: width 460ms var(--liquid);
+}
+.launcher-page .setup-pane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--pane-width);
+  padding: 22px 24px 16px;
+  opacity: 0;
+  transform: translateX(26px);
+  transition: opacity 120ms ease-in, transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.launcher-page .setup-pane.open {
+  opacity: 1;
+  transform: none;
+  transition: opacity 240ms ease-out 50ms, transform 460ms var(--liquid);
+}
+.launcher-page .details::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 1px;
+  background: #b5c7dc1b;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.launcher-page .setup-card.open .details::after {
+  opacity: 1;
+  transition: opacity 200ms ease 240ms;
+}
+.launcher-page .setup-open[aria-expanded="true"] {
+  background: #1b365480;
+}
+.launcher-page .setup-pane header {
+  position: relative;
+  margin-bottom: 10px;
+}
+.launcher-page .setup-pane h2 {
+  margin: 0;
+}
+.launcher-page .setup-pane button {
+  width: auto;
+  font-size: 12px;
+}
+.launcher-page .setup-pane .pane-close {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  padding: 7px;
+  border-radius: 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transform: translateY(-50%);
+}
+.launcher-page .setup-pane .pane-close:hover {
+  background: #1b365466;
+}
+.launcher-page .pane-close svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  stroke: #afc1d0;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+}
+.launcher-page .pane-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #b5c7dc1b;
+}
+.launcher-page .setup-pane .pane-tabs button {
+  padding: 5px 11px;
+  border-radius: 13px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: #a0b5c6;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.launcher-page .setup-pane .pane-tabs button:hover {
+  background: #152b4580;
+  color: #dce8f2;
+}
+.launcher-page .setup-pane .pane-tabs button[aria-selected="true"] {
+  background: #1b3654a8;
+  color: #dce8f2;
+}
+.launcher-page .pane-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 9px;
+}
+.launcher-page .pane-panel[hidden] {
+  display: none;
+}
+.launcher-page #keys-form {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.launcher-page #keys-list,
+.launcher-page #engines-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.launcher-page .pane-note {
+  margin: 0 0 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #a0b5c6;
+}
+.launcher-page .pane-input,
+.launcher-page .pane-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid #c7dcf426;
+  background: #030c1599;
+  color: #dce8f2;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.launcher-page .pane-input:focus,
+.launcher-page .pane-field select:focus {
+  outline: none;
+  border-color: #c7dcf426;
+  background: #030c1599;
+  box-shadow: none;
+}
+.launcher-page .pane-input::placeholder {
+  color: #7f95a6;
+}
+.launcher-page .key-group {
+  margin-top: 4px;
+  border-bottom: 1px solid #b5c7dc1b;
+}
+.launcher-page .key-group[hidden],
+.launcher-page .key-row[hidden] {
+  display: none;
+}
+.launcher-page .key-group summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 12px;
+  font-weight: 620;
+  color: #dce8f2;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.launcher-page .key-group summary small,
+.launcher-page .key-row small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #7f95a6;
+  white-space: nowrap;
+}
+.launcher-page .key-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 5px;
+  font-size: 11px;
+  color: #afc1d0;
+}
+.launcher-page .setup-pane .is-saved {
+  color: #8fcfe0;
+}
+.launcher-page .pane-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 8px;
+}
+.launcher-page .pane-actions p {
+  flex: 1;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #a0b5c6;
+}
+.launcher-page .setup-pane .pane-button {
+  flex: none;
+  padding: 7px 14px;
+  border-radius: 16px;
+  font-weight: 620;
+}
+.launcher-page .pane-field .pane-button {
+  justify-self: end;
+}
+.launcher-page .setup-pane .pane-button:disabled {
+  cursor: default;
+}
+.launcher-page .engine-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid #b5c7dc1b;
+}
+.launcher-page .engine-row h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 620;
+  color: #dce8f2;
+}
+.launcher-page .engine-row p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #a0b5c6;
+}
+.launcher-page .engine-row .engine-code {
+  margin: 5px 0;
+  font-family: ui-monospace, Menlo, monospace;
+  color: #dce8f2;
+  user-select: all;
+}
+.launcher-page .pane-field {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.4fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #dce8f2;
+}
+@media (max-height: 760px) and (min-width: 901px) {
+  .launcher-page .setup-pane {
+    padding: 18px 22px 13px;
+  }
+}
+/* No room beside a centered card, so Setup travels across it from the same edge. */
+@media (max-width: 900px) {
+  .launcher-page .setup-card {
+    --pane-width: min(520px, calc(100vw - 44px));
+    margin-left: 0;
+  }
+  .launcher-page .setup-card.open .setup-surface {
+    left: 0;
+  }
+  /* The surface stays put here, so nothing rides its edge. */
+  .launcher-page .setup-card .setup-surface,
+  .launcher-page .setup-card .setup-surface::before,
+  .launcher-page .setup-card .setup-lens {
+    animation: none !important;
+  }
+  .launcher-page .setup-card.open .setup-lens {
+    left: -44px;
+  }
+  .launcher-page .details::after {
+    display: none;
+  }
+  .launcher-page .setup-pane-reveal {
+    right: 0;
+    bottom: auto;
+    height: min(100%, calc(100vh - 105px));
+    border-radius: 26px;
+    background: #071524;
+    mask-image: none;
+  }
+  .launcher-page .setup-pane {
+    padding: 22px;
+  }
+  .launcher-page .key-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  .launcher-page .key-row .pane-input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launcher-page .setup-surface,
+  .launcher-page .setup-lens,
+  .launcher-page .setup-pane-reveal,
+  .launcher-page .setup-pane,
+  .launcher-page .details::after,
+  .launcher-page .setup-card.open .setup-surface,
+  .launcher-page .setup-card.open .setup-lens,
+  .launcher-page .setup-card.open .setup-pane-reveal,
+  .launcher-page .setup-pane.open,
+  .launcher-page .setup-card.open .details::after {
+    transition: none;
+  }
+  .launcher-page .setup-card .setup-surface,
+  .launcher-page .setup-card .setup-surface::before,
+  .launcher-page .setup-card .setup-lens {
+    animation: none !important;
+  }
+}
+/* The bar is hidden everywhere, so a soft fade shows there is more to scroll. */
+.launcher-page #keys-list[data-more="true"] {
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+}
+
+/* Setup: the checklist. */
+.launcher-page #panel-checklist,.launcher-page #panel-general{overflow-y:auto;scrollbar-width:none;padding-bottom:18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+.launcher-page .pane-heading{margin:14px 0 10px;padding-top:14px;border-top:1px solid #b5c7dc1b;font-size:13px;font-weight:620;color:#dce8f2}
+.launcher-page .checklist{display:flex;flex-direction:column;gap:12px}
+.launcher-page .check-progress{display:grid;gap:8px;font-size:12px;color:#a0b5c6}
+.launcher-page .check-progress strong{color:#e6f1f9;font-weight:620}
+.launcher-page .check-progress i{display:block;height:4px;border-radius:4px;background:#a1bddd1f;overflow:hidden}
+.launcher-page .check-progress b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2f8fd0,#7cd0ff);transition:width 420ms cubic-bezier(.22,1,.36,1)}
+.launcher-page .check-extras-heading{margin:4px 0 -4px;font-size:12px;font-weight:600;color:#a0b5c6}
+.launcher-page .checklist ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.launcher-page .checklist li{border:1px solid #c7dcf41c;border-radius:15px;background:#0a1d3038;transition:background-color 160ms,border-color 160ms}
+.launcher-page .checklist li[data-open=true]{background:#0e27404d;border-color:#c7dcf433}
+.launcher-page .setup-pane .check-head{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:11px 13px;border:0;border-radius:15px;background:transparent;box-shadow:none;text-align:left;font-size:13px;color:#dce8f2}
+.launcher-page .check-head strong{flex:1;min-width:0;font-weight:560}
+.launcher-page .check-head small{font-size:11px;color:#8ba3b6}
+.launcher-page li[data-done=true] .check-head strong{color:#a9bfd0}
+.launcher-page .check-mark{display:grid;place-items:center;width:21px;height:21px;flex:none;border:1.5px solid #91acca66;border-radius:7px;color:transparent;transition:background-color 220ms,border-color 220ms,color 220ms,transform 260ms cubic-bezier(.34,1.56,.64,1)}
+.launcher-page li[data-done=true] .check-mark{background:#1f7fc0;border-color:#6cc0f3;color:#fff;transform:scale(1.04)}
+.launcher-page .check-body{padding:0 14px 13px 46px;display:grid;gap:10px}
+.launcher-page .check-why{margin:0;font-size:12px;line-height:1.5;color:#a0b5c6}
+.launcher-page .check-steps{margin:0;padding:0;list-style:none;counter-reset:step;display:grid;gap:7px}
+.launcher-page .check-steps li{counter-increment:step;display:grid;grid-template-columns:18px minmax(0,1fr);justify-items:start;align-items:center;gap:5px 10px;border:0;border-radius:0;background:none;font-size:12px;line-height:1.45;color:#cbdbe8}
+.launcher-page .check-steps li::before{content:counter(step);display:grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;background:#a1bddd1c;font-size:11px;color:#9fbdd3}
+.launcher-page .check-steps .check-copy{grid-column:2}
+.launcher-page .check-steps a{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#8fd0f6;text-decoration:none}
+.launcher-page .check-steps a:hover{text-decoration:underline}
+.launcher-page .setup-pane .check-copy{display:inline-flex;align-items:center;gap:7px;max-width:100%;margin:0;padding:5px 9px;border:1px solid #c7dcf42b;border-radius:9px;background:#030c1580;box-shadow:none;font:500 11.5px ui-monospace,SFMono-Regular,monospace;color:#c4dcec}
+.launcher-page .check-copy span{overflow-wrap:break-word}
+.launcher-page .check-paste{display:flex;gap:8px}
+.launcher-page .check-paste .pane-input{flex:1;padding:8px 11px;border-radius:11px}
+.launcher-page .check-foot{display:flex;align-items:center;gap:6px;min-height:22px}
+.launcher-page .check-foot p{flex:1;margin:0;font-size:11.5px;line-height:1.4;color:#b7cfe0}
+.launcher-page .setup-pane .check-link{margin:0;padding:4px 8px;border:0;border-radius:8px;background:transparent;box-shadow:none;font-size:11.5px;color:#9cc7e3}
+.launcher-page .setup-pane .check-link:hover{background:#1b365466}
+.launcher-page .setup-pane .check-link.is-danger{color:#f0b3b3}
+.launcher-page .check-engine{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:9px 11px;border:1px solid #c7dcf41f;border-radius:12px}
+.launcher-page .check-engine>div{display:grid;gap:2px}
+.launcher-page .check-engine strong{font-size:12.5px;font-weight:560;color:#dce8f2}
+.launcher-page .check-engine small{font-size:11.5px;color:#93aabc}
+.launcher-page .check-engine[data-ready=true] small{color:#8fd0f6}
+.launcher-page .check-engine>p{grid-column:1/-1;margin:0}
+.launcher-page .check-commands{display:flex;flex-wrap:wrap;gap:6px}
+@media (prefers-reduced-motion: reduce) {
+  .launcher-page .check-progress b,
+  .launcher-page .checklist li,
+  .launcher-page .check-mark { transition: none; }
+}

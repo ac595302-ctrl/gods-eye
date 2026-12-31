@@ -1,0 +1,131 @@
+/* The findings beside the picture (owner, 23 Dec 2026). The menu says what is known of each question; a panel opens with
+   its one answer, large and beside the picture that proves it, and the rest follows in order of use. White carries the
+   accents; the pictures carry the colour. */
+.lens-menu-grid{display:grid;flex:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px;padding:6px;border:1px solid var(--ge-hair);border-radius:20px;background:var(--ge-field)}
+.lens-menu-grid button{display:flex;align-items:center;gap:11px;min-width:0;padding:9px 12px;border:1px solid transparent;border-radius:14px;background:none;color:var(--ge-ink-3);font:inherit;text-align:left;cursor:pointer;transition:background .16s ease,color .16s ease}
+.lens-menu-grid button:hover{background:rgba(255,255,255,.045);color:var(--ge-ink)}
+.lens-menu-grid button[aria-selected=true]{border-color:var(--ge-sel-border);background:var(--ge-sel-bg);color:var(--ge-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.lens-menu-grid svg{flex:none}
+.lens-menu-grid span{display:grid;min-width:0}
+.lens-menu-grid b{color:var(--ge-ink);font-size:13.5px;font-weight:590;line-height:1.3}
+.lens-menu-grid small{color:var(--ge-ink-3);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.lens-menu-grid [aria-selected=true] small{color:var(--ge-ink-2)}
+.lens-page .lens-panel :is(.lens-reading,.lens-places,.lens-file,.lens-text){gap:24px}
+.lens-page .lens-panel section{gap:10px}
+.lens-page .lens-panel section>h3{margin:0;color:var(--ge-ink);font-size:14px;font-weight:600}
+.lens-panel h3 svg{color:var(--ge-ink-3)}
+/* The one answer of a panel: the part of the picture, its name, why, and what to do with it. */
+.lens-page .lens-panel .lens-lead{display:grid;grid-template-columns:minmax(150px,38%) minmax(0,1fr);align-items:start;gap:18px}
+/* The whole picture stands on the left already: the answer takes the full width, as one card. */
+.lens-page .lens-panel .lens-lead[data-plain]{grid-template-columns:minmax(0,1fr);padding:20px 22px 22px;border:1px solid var(--ge-hair);border-radius:22px;background:var(--ge-sidebar-control)}
+.lens-lead>div:not(.lens-alike,.lens-or){display:grid;align-content:start;justify-items:start;gap:10px;min-width:0}
+.lens-page .lens-panel :is(.lens-lead,.lens-place,.lens-unknown) h2{color:var(--ge-ink);font-size:23px;font-weight:620;line-height:1.2;letter-spacing:-.015em;overflow-wrap:break-word;text-wrap:balance}
+.lens-lead p{color:var(--ge-ink-2);font-size:14px;line-height:1.5;text-wrap:pretty}
+.lens-lead .lens-actions{margin-top:4px}
+.lens-crop{position:relative;display:block;overflow:hidden;border-radius:18px;background:var(--ge-field)}
+.lens-crop::after{content:'';position:absolute;inset:0;border:1px solid rgba(255,255,255,.12);border-radius:inherit;pointer-events:none}
+.lens-crop img{display:block;width:100%;height:100%;object-fit:cover}
+.lens-lead>.lens-crop{aspect-ratio:1;max-height:260px;width:100%}
+.lens-lead[data-running]>.lens-crop::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 36%,rgba(255,255,255,.3) 50%,transparent 64%);translate:-100% 0;animation:lens-web-look 1.7s cubic-bezier(.45,0,.55,1) infinite}
+/* Three steps of certainty: filled bars, and the word. */
+.lens-sure{display:inline-flex;align-items:center;gap:4px;color:var(--ge-ink-2);font-size:12.5px}
+.lens-sure i{width:14px;height:4px;border-radius:2px;background:var(--ge-ink)}
+.lens-sure i:nth-of-type(3){margin-right:5px}
+.lens-sure[data-certainty=likely] i:nth-of-type(3),.lens-sure[data-certainty=possible] i:nth-of-type(n+2){background:var(--ge-hair)}
+.lens-alike,.lens-or{grid-column:1/-1;display:grid;gap:9px;min-width:0}
+.lens-page .lens-panel :is(.lens-alike,.lens-or,.lens-place-text) h3{color:var(--ge-ink-3);font-size:12.5px;font-weight:500}
+.lens-alike ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lens-alike button{display:grid;gap:6px;width:100%;padding:0;border:0;background:none;color:var(--ge-ink-3);font:inherit;text-align:left;cursor:pointer}
+.lens-alike img{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;object-fit:cover;background:var(--ge-field);transition:filter .16s ease}
+.lens-alike button:hover img{filter:brightness(1.12)}.lens-alike small{font-size:12px}
+/* Rows that lead somewhere: other names, other places, what the computer saw. */
+.lens-or ul,.lens-found,.lens-seen{display:grid;overflow:hidden;border:1px solid var(--ge-hair);border-radius:16px;background:var(--ge-sidebar-control)}
+:is(.lens-or,.lens-found,.lens-seen) li+li{border-top:1px solid var(--ge-hair)}
+:is(.lens-or,.lens-found,.lens-seen) :is(button,li>div){display:flex;align-items:center;gap:11px;width:100%;padding:10px 14px;border:0;background:none;color:var(--ge-ink-3);font:inherit;text-align:left}
+:is(.lens-or,.lens-found,.lens-seen) button{cursor:pointer}
+:is(.lens-or,.lens-found,.lens-seen) button:hover{background:rgba(255,255,255,.05);color:var(--ge-ink)}
+:is(.lens-or,.lens-found,.lens-seen) svg{flex:none}
+:is(.lens-or,.lens-found,.lens-seen) button>span,.lens-seen div>span{display:grid;flex:1;min-width:0;color:var(--ge-ink);overflow-wrap:anywhere}
+:is(.lens-found,.lens-seen) b{color:var(--ge-ink);font-size:13.5px;font-weight:560}
+:is(.lens-or,.lens-found,.lens-seen) small{color:var(--ge-ink-3);font-size:12.5px}
+.lens-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.lens-parts button{display:grid;align-content:start;gap:7px;width:100%;padding:0;border:0;background:none;color:var(--ge-ink-2);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.lens-parts .lens-crop{aspect-ratio:4/3;border-radius:14px;transition:filter .16s ease}
+.lens-parts button:hover .lens-crop{filter:brightness(1.12)}
+.lens-parts [aria-pressed=true] .lens-crop::after{border:2px solid #fff}
+.lens-parts span:not(.lens-crop){overflow-wrap:break-word}
+.lens-parts[data-named] span:not(.lens-crop){color:var(--ge-ink);font-weight:560}
+.lens-parts small{display:block;color:var(--ge-ink-3);font-size:12px;font-weight:400}
+.lens-steps{display:grid;gap:9px;width:100%}
+.lens-steps li{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:9px;color:var(--ge-ink-3);font-size:14px;line-height:1.4}
+.lens-steps li[data-state]{color:var(--ge-ink)}
+.lens-steps i{width:12px;height:12px;margin:4px 0 0 2px;border:1.6px solid var(--ge-hair);border-radius:50%}
+.lens-steps [data-state=now] i{border-color:var(--ge-ink-4);border-top-color:var(--ge-ink);animation:lens-web-turn .8s linear infinite}
+.lens-steps svg{width:15px;height:15px;margin-top:2px}
+.lens-steps small{display:block;color:var(--ge-ink-3);font-size:12.5px;overflow-wrap:anywhere}
+.lens-reading>.lens-summary{padding-top:0;color:var(--ge-ink-2);font-size:14.5px}
+.lens-when p{color:var(--ge-ink-2);font-size:14px}.lens-when b{color:var(--ge-ink);font-weight:600}
+.lens-pages{display:grid}.lens-pages li+li{border-top:1px solid var(--ge-hair)}
+.lens-page .lens-pages a{display:grid;gap:1px;padding:9px 0;color:var(--ge-ink)}
+.lens-page .lens-pages a:hover{text-decoration:none}.lens-pages a:hover b{text-decoration:underline}
+.lens-pages b{font-size:13.5px;font-weight:560;overflow-wrap:anywhere}.lens-pages small{color:var(--ge-ink-3);font-size:12.5px;overflow-wrap:anywhere}
+/* Where: the ground carries the place's name under it, as one piece. */
+.lens-page .lens-panel .lens-place{gap:0;overflow:hidden;border:1px solid var(--ge-hair);border-radius:22px;background:var(--ge-sidebar-control)}
+.lens-place .lens-ground{height:min(36vh,310px);border:0;border-bottom:1px solid var(--ge-hair);border-radius:0}
+.lens-place .lens-ground .lens-empty{padding:20px}
+.lens-place-text{display:grid;gap:9px;justify-items:start;padding:18px 20px 16px}
+.lens-evidence{display:grid;gap:6px;color:var(--ge-ink-2);font-size:14px;line-height:1.5}
+.lens-evidence li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px}.lens-evidence svg{margin-top:4px;color:var(--ge-ink-3)}
+.lens-page .lens-panel .lens-unknown{justify-items:center;gap:11px;padding:34px 26px 30px;border:1px solid var(--ge-hair);border-radius:22px;background:var(--ge-sidebar-control);text-align:center}
+.lens-unknown>svg{color:var(--ge-ink-3)}.lens-unknown p{max-width:46ch;color:var(--ge-ink-2);font-size:14px;line-height:1.5;text-wrap:pretty}
+.lens-unknown .ge-btn{margin-top:6px}
+.lens-name-place{display:grid;gap:9px}
+/* The sun: the compass and its sentence, then what was measured. */
+.lens-sun-now{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:18px}
+.lens-sun-now>p:only-child{grid-column:1/-1}.lens-sun-now p,.lens-sun-answer{color:var(--ge-ink);font-size:14px;line-height:1.5}
+.lens-compass{display:block;width:132px;height:132px}
+.lens-compass circle{fill:var(--ge-field);stroke:var(--ge-hair)}
+.lens-compass text{fill:var(--ge-ink-3);font-size:11px}
+.lens-compass-ray{stroke:rgba(255,255,255,.34);stroke-dasharray:3 4}.lens-compass-shadow{stroke:var(--ge-ink-3);stroke-width:7;stroke-linecap:round}
+.lens-compass .lens-compass-thing{fill:var(--ge-ink);stroke:none}.lens-compass .lens-compass-sun{fill:#fff;stroke:none}
+.lens-sun-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
+.lens-sun-form label{display:grid;align-content:start;gap:5px;min-width:0;color:var(--ge-ink-3);font-size:12.5px}
+.lens-sun-form input{box-sizing:border-box;width:100%;min-width:0;height:36px;padding:0 12px;border:1px solid var(--ge-hair);border-radius:11px;background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:13.5px;color-scheme:dark}
+.lens-page .lens-sun-form .ge-date-field{display:flex;min-inline-size:0;width:100%}
+.lens-sun-form input::placeholder{color:var(--ge-ink-4)}
+.lens-page .lens-sun .inv-section{padding:0}
+/* File */
+.lens-findings{display:grid;overflow:hidden;border:1px solid var(--ge-hair);border-radius:18px;background:var(--ge-sidebar-control)}
+.lens-findings li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;padding:12px 16px}
+.lens-findings li+li{border-top:1px solid var(--ge-hair)}.lens-findings svg{margin-top:2px;color:var(--ge-ink-2)}
+.lens-findings strong{color:var(--ge-ink);font-size:14px;font-weight:590}.lens-findings p{color:var(--ge-ink-3);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.lens-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lens-previews figure{display:grid;align-content:start;gap:6px}.lens-previews img{display:block;width:100%;height:170px;border-radius:14px;background:var(--ge-field);object-fit:contain}.lens-previews figcaption{color:var(--ge-ink-3);font-size:12.5px}
+.lens-fields-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.lens-page .lens-fields-head h3{margin-right:auto;color:var(--ge-ink);font-size:14px;font-weight:600}
+.lens-find{display:flex;align-items:center;gap:7px;height:30px;padding:0 11px;border:1px solid var(--ge-hair);border-radius:999px;background:var(--ge-field);color:var(--ge-ink-3)}
+.lens-find input{width:118px;padding:0;border:0;background:none;color:var(--ge-ink);font:inherit;font-size:13px}.lens-find input::placeholder{color:var(--ge-ink-3)}
+.lens-fields{border-top:1px solid var(--ge-hair)}.lens-fields:last-of-type{border-bottom:1px solid var(--ge-hair)}
+.lens-page .lens-fields>summary{display:flex;align-items:center;gap:8px;padding:11px 2px;color:var(--ge-ink);font-size:13.5px;font-weight:560;list-style:none;cursor:pointer}
+.lens-fields>summary::-webkit-details-marker{display:none}
+.lens-fields>summary::before{content:'';width:6px;height:6px;margin:0 4px 0 3px;border-right:1.6px solid var(--ge-ink-3);border-bottom:1.6px solid var(--ge-ink-3);rotate:-45deg;transition:rotate .16s ease}
+.lens-fields[open]>summary::before{rotate:45deg;translate:0 -2px}
+.lens-fields>summary span{margin-left:auto;color:var(--ge-ink-3);font-size:12.5px;font-weight:400}
+.lens-fields .lens-facts{padding:0 2px 10px 22px}.lens-fields .lens-facts>div{border-bottom:0;padding:5px 0}
+.lens-fields .lens-facts dd{white-space:pre-line;overflow-wrap:anywhere}
+.lens-history{position:relative;display:grid;gap:12px;padding-left:20px}
+.lens-history::before{content:'';position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--ge-hair)}
+.lens-history li{position:relative;display:grid}.lens-history li::before{content:'';position:absolute;left:-20px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--ge-ink-3)}
+.lens-history li:last-child::before{background:var(--ge-ink)}.lens-history b{color:var(--ge-ink);font-weight:560}.lens-history small{color:var(--ge-ink-3);font-size:12.5px}
+/* Look-ups in public records */
+.lens-follow>ul{display:grid;overflow:hidden;border:1px solid var(--ge-hair);border-radius:18px;background:var(--ge-sidebar-control)}
+.lens-follow li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:start;gap:12px;padding:12px 14px 12px 16px}
+.lens-follow li+li{border-top:1px solid var(--ge-hair)}.lens-follow li>svg{margin-top:3px;color:var(--ge-ink-3)}
+.lens-follow li>div{display:grid;gap:3px;min-width:0}.lens-follow strong{color:var(--ge-ink);font-size:13.5px;font-weight:560;overflow-wrap:anywhere}
+.lens-follow small{color:var(--ge-ink-3);font-size:12.5px}.lens-follow li p{color:var(--ge-ink-2)}.lens-follow .lens-follow-answer{margin-top:5px;color:var(--ge-ink);font-size:14px;line-height:1.5}
+.lens-follow .lens-facts{margin-top:4px}
+.lens-page .lens-panel .lens-facts>div:last-child{border-bottom:0}
+.lens-page .lens-text>.lens-empty{padding:6px 0 0}
+@media (prefers-reduced-motion:reduce){.lens-lead[data-running]>.lens-crop::before{display:none}.lens-steps [data-state=now] i{animation:none}}
+@container lens (max-width:1180px){.lens-page .lens-panel .lens-lead{grid-template-columns:minmax(120px,34%) minmax(0,1fr);gap:14px}.lens-alike ul{grid-template-columns:repeat(2,minmax(0,1fr))}.lens-menu-grid button{gap:9px;padding:8px 10px}}
+@container lens (max-width:520px){.lens-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lens-page .lens-panel .lens-lead{grid-template-columns:minmax(0,1fr)}.lens-lead>.lens-crop{aspect-ratio:16/10}.lens-sun-now{grid-template-columns:minmax(0,1fr);justify-items:start}.lens-follow li{grid-template-columns:18px minmax(0,1fr)}.lens-follow li>button{grid-column:2;justify-self:start}}

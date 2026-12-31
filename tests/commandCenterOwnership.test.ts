@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { watchlistCacheKey, scopedWatchlistRows } from '../src/features/stock-desk/widgets/watchlist';
+import { formatQuoteMove, getQuoteDisplayStatus } from '../src/features/stock-desk/ui/lib/quoteStatus';
+const prefix = Array.from({ length: 24 }, (_, i) => 'LONG-' + String(i).padStart(15, '0'));
+assert.notEqual(watchlistCacheKey('watchlist', [...prefix, 'AA']), watchlistCacheKey('watchlist', [...prefix, 'BB']));
+const rows = scopedWatchlistRows(['AA', 'BB'], { AA: { symbol: 'AA', c: 10 }, BB: { symbol: 'CC', c: 4, dp: 99 }, DD: { symbol: 'DD', c: 5, dp: 100 } });
+assert.deepEqual(rows.map(row => row.symbol), ['AA']);
+assert.equal(formatQuoteMove(undefined).label, '—'); assert.equal(formatQuoteMove(0).label, '0.00%');
+const now = Date.parse('2026-12-01T16:00:00Z');
+assert.equal(getQuoteDisplayStatus({ sourceQuality: 'live', receivedAt: now - 181_000 }, now).quality, 'stale');
+assert.equal(getQuoteDisplayStatus({ sourceQuality: 'live', receivedAt: now - 1_000 }, now).quality, 'live');
+console.log('Command Center ownership regression fixtures passed');

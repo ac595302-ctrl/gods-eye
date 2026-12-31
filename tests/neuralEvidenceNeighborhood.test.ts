@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { evidenceNeighborhood,evidenceStatus } from '../src/features/neural-map/runtime/evidenceNeighborhood';
+import { NEURAL_SCENE_INSTRUCTIONS } from '../src/features/neural-map/runtime/neuralSceneInstructions';
+const nodes=Array.from({length:40},(_,i)=>({id:'n'+i,citationId:'C'+i,label:'Evidence '+i,detail:'Unreviewed source claim',status:'unreviewed',kind:'asserted_claim'}));
+const edges=Array.from({length:15},(_,i)=>({id:'e'+i,source:'n0',target:'n'+(i+1),label:'Recorded reference',status:'draft'}));
+const before=JSON.stringify({nodes,edges});
+const result=evidenceNeighborhood(nodes,[...edges,{...edges[0],id:'invalid',target:'private'},{...edges[0],id:'self',target:'n0'}]);
+assert.equal(result.focus?.id,'n0');assert.equal(result.neighbors.length,15);assert.equal(result.visible.length,8);assert.equal(result.links.length,8);assert.equal(result.others.length,31);
+assert.equal(result.valid.length,15);assert.equal(JSON.stringify({nodes,edges}),before);
+assert.deepEqual(evidenceNeighborhood(nodes,edges).positions,result.positions,'layout is deterministic, not a continuous simulation');
+const disconnected=evidenceNeighborhood(nodes,edges,'n39');assert.equal(disconnected.links.length,0);assert.equal(disconnected.neighbors.length,0);assert.equal(disconnected.focus?.id,'n39');
+assert.equal(evidenceNeighborhood(nodes.filter(n=>n.id==='n1'),edges).valid.length,0,'filters cannot leave dangling/fabricated edges');
+assert.equal(evidenceNeighborhood([],edges).focus,undefined);assert.equal(evidenceStatus('unreviewed · asserted_claim'),'unreviewed · asserted claim');
+assert.match(NEURAL_SCENE_INSTRUCTIONS,/original graph is empty/);assert.match(NEURAL_SCENE_INSTRUCTIONS,/ONLY actual recorded relationships/);assert.match(NEURAL_SCENE_INSTRUCTIONS,/event.value is always a string/);assert.match(NEURAL_SCENE_INSTRUCTIONS,/780px/);
+assert.match(NEURAL_SCENE_INSTRUCTIONS,/900–1180px/);assert.match(NEURAL_SCENE_INSTRUCTIONS,/short-height CSS media queries/);
+console.log('Neural neighborhoods: stable bounded layout, no guessed links, explicit disconnected records, accessible status and feature-owned scene contract passed.');

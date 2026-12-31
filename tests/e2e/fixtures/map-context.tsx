@@ -1,0 +1,10 @@
+import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import MapWorkbench from '../../../src/features/world-map/ui/MapWorkbench';
+import SceneSurface from '../../../src/features/ask-ai/ui/SceneSurface';
+import './appStyles';
+import './sceneSurfaceHost.css';
+import '../../../src/features/ask-ai/ui/research/research.css';
+const captured={camera:{lat:22,lng:40,range:10000},layers:[{id:'news',name:'Recorded reports',enabled:true,loaded:3}],notices:['Synthetic interaction fixture; not live reporting.'],points:[{id:'suez',title:'Suez context record',summary:'Synthetic regional context used to qualify source selection.',lat:30,lng:32,layerId:'news',source:'Fixture publisher',date:'2026-10-01',approximate:true},{id:'red',title:'Red Sea context record',summary:'Synthetic regional context used to qualify the timeline.',lat:19,lng:41,layerId:'news',source:'Fixture publisher',date:'2026-10-03',approximate:true},{id:'undated',title:'Undated regional record',lat:10,lng:49,layerId:'news',approximate:true}]};
+function Fixture(){const[action,setAction]=useState('');return <div style={{height:'100dvh',padding:14,background:'#04101e'}}><div className="ask-scene-surface" data-chat-open="false" style={{height:'100%'}}><SceneSurface title="World Map · Explore" snapshot={null} onOpenCitation={()=>{}} fallback={<MapWorkbench snapshot={captured} capturedAt={1791500000000} onRefresh={()=>setAction('refresh')} onAction={action=>setAction(action.action)}/>}/><section className="research-panel"><div className="research-body"><div className="research-chat-canvas"><form className="research-composer"><div className="research-composer-box"><textarea aria-label="Unsent map draft" placeholder="Ask about a captured place or event…"/><div className="research-composer-footer"><span>Synthetic qualification · not live reporting</span><button type="button">↑</button></div></div></form></div></div></section><span data-testid="map-action" hidden>{action}</span></div></div>;}
+createRoot(document.getElementById('root')!).render(<Fixture/>);

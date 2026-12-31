@@ -1,0 +1,46 @@
+/* The full view of a conversation (22 Dec 2026): the question is the headline, the answer reads in one comfortable
+   column, and its sources with their photos stand beside it and stay in view. The feature owns the outer view; this
+   never changes feed or map data and starts no model work. The thread itself is thread.css. */
+.ask-document-workspace{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;background:var(--ge-window)}
+.ask-document-workspace>.research-panel:not([hidden]){display:flex!important;flex:1;position:relative!important;width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:none!important;border:0;border-radius:0;background:transparent}
+.ask-document-workspace :is(.research-body,.research-chat-canvas){display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0;height:auto;overflow:hidden}
+html body .research-panel[data-placement=document] .research-chat-canvas>.research-panel-scroll{display:block;flex:1 1 0;min-height:0;max-height:none!important;overflow:auto;padding:22px 36px 40px;overscroll-behavior:contain}
+html body .research-panel[data-placement=document] .research-conversation{width:100%;max-width:1080px;margin:0 auto;gap:64px}
+html body .research-panel[data-placement=document] .research-turn{max-width:720px}
+html body .research-panel[data-placement=document] .research-user-message{align-self:stretch;max-width:none;margin:0;padding:0;border-radius:0;background:none}
+html body .research-panel[data-placement=document] .research-user-message p{color:var(--ge-ink);font-size:23px;font-weight:640;line-height:1.28;letter-spacing:-.018em;text-wrap:pretty}
+html body .research-panel[data-placement=document] .research-answer-markdown{font-size:16px;line-height:1.65}
+html body .research-panel[data-placement=document] .research-answer-markdown h4{font-size:18px}
+.research-panel[data-placement=document] .research-composer{flex:0 0 auto;padding:10px 36px 16px;border-top:0;background:transparent}
+.research-panel[data-placement=document] .research-composer-box{max-width:1080px;margin:0 auto}
+.research-panel[data-placement=document] .research-document-context{margin-top:18px}
+.research-panel[data-placement=document] .research-document-sources{margin:18px 0;color:var(--ge-ink-3);font-size:12.5px}
+.research-panel[data-placement=document] .research-document-sources>summary{cursor:pointer;padding:10px 0}
+/* Wide enough for two columns: the answer, and beside it what it rests on. */
+@container research-panel (min-width:940px){
+  html body .research-panel[data-placement=document] .research-turn[data-sources=beside]{display:grid;grid-template-columns:minmax(0,720px) minmax(250px,304px);column-gap:56px;row-gap:0;max-width:none}
+  html body .research-panel[data-placement=document] .research-turn[data-sources=beside]>*{grid-column:1;min-width:0}
+  html body .research-panel[data-placement=document] .research-turn[data-sources=beside]>*+*{margin-top:14px}
+  html body .research-panel[data-placement=document] .research-turn[data-sources=beside]>.research-user-message{grid-column:1/-1;max-width:860px;margin:0}
+  html body .research-panel[data-placement=document] .research-turn[data-sources=beside]>.research-sources-beside{position:sticky;top:0;grid-column:2;grid-row:2/span 40;align-self:start;margin-top:14px;border-top:0}
+}
+html body .research-panel .research-sources-beside h4{margin:0 0 4px;color:var(--ge-ink);font-size:13px;font-weight:560}
+@container research-panel (max-width:939px){
+  html body .research-panel[data-placement=document] .research-sources-beside{padding-top:14px}
+}
+@container research-panel (max-width:700px){
+  html body .research-panel[data-placement=document] .research-chat-canvas>.research-panel-scroll{padding:14px 20px 28px}
+  html body .research-panel[data-placement=document] .research-user-message p{font-size:20px}
+  html body .research-panel[data-placement=document] .research-answer-markdown{font-size:15px;line-height:1.6}
+  .ask-document-workspace .research-composer{padding:8px 14px 12px}
+}
+/* Source photos follow the paragraph they belong to as a small contact sheet. */
+.research-panel[data-placement=document] .research-illustrated-paragraph{display:block}
+.research-panel[data-placement=document] .research-context-media-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;max-width:680px;margin:12px 0 18px}
+.research-panel[data-placement=document] .research-context-media-group:has(>.research-context-media:only-child){max-width:420px}
+.research-panel[data-placement=document] .research-context-media{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;align-self:start;max-width:520px}
+.research-panel[data-placement=document] .research-context-media-picture{aspect-ratio:4/3;max-height:90px}
+.research-panel[data-placement=document] .research-context-media figcaption{padding:0}
+/* One quiet row under a finished answer: the same evidence as a document. */
+.news-report-offer{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0}
+.news-report-offer>small{flex:1 1 100%;color:var(--ge-ink-3);font-size:12.5px;line-height:1.5}

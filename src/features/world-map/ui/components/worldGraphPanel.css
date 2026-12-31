@@ -1,0 +1,74 @@
+.world-graph-panel {
+  position: absolute;
+  z-index: 34;
+  top: var(--graph-panel-top,82px);
+  left: max(12px, calc(var(--map-panel-center, 50%) - var(--map-panel-width, 100%) / 2 + 12px));
+  width: min(352px, calc(var(--map-panel-width, 100%) - 24px));
+  max-height: max(112px, calc(100% - var(--graph-panel-top,82px) - max(94px, var(--ask-map-occupied, 0px))));
+  display:flex;
+  flex-direction:column;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: 19px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.world-graph-panel[data-folded=true] { width: fit-content; max-width: calc(100% - 24px); padding: 6px 8px; }
+.world-graph-panel header, .world-graph-tabs { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.world-graph-panel button, .world-graph-panel input {
+  color: var(--ge-sidebar-text);
+  background: var(--ge-sidebar-control);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 10px;
+  padding: 6px 9px;
+  min-height: 32px;
+  min-width: 0;
+}
+.world-graph-panel button { display: inline-flex; gap: 6px; align-items: center; justify-content: center; cursor: pointer; white-space: normal; }
+.world-graph-panel button svg { flex-shrink: 0; }
+.world-graph-panel :is(button:hover,button[aria-pressed=true]) { border-color: var(--ge-sidebar-focus); color: var(--ge-sidebar-text); }
+.world-graph-panel button[aria-pressed=true] { background: var(--ge-sidebar-selection); }
+.world-graph-panel header button, .world-graph-panel .world-graph-return { border: 0; background: transparent; padding: 5px; }
+.world-graph-panel header button:first-child, .world-graph-panel strong { color: var(--ge-sidebar-text); font-weight: 600; }
+.world-graph-panel :is(button,input,summary):focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+.world-graph-tabs { margin: 10px 0 7px; flex-wrap: wrap; }
+.world-graph-tabs button { flex: 1 0 auto; }
+.world-graph-panel input { width: 100%; margin-bottom:8px; }
+.world-graph-panel article { padding: 11px 0 6px; border-top: 1px solid var(--ge-sidebar-control-border); user-select: text; }
+.world-graph-panel p { margin: 4px 0; }
+.world-graph-panel details { margin: 6px 0; }
+.world-graph-panel summary { cursor: pointer; padding: 4px 0; color: var(--ge-sidebar-text); }
+.world-graph-panel details p { user-select: text; }
+.world-graph-panel code { font-size: 11px; white-space: normal; }
+
+.world-graph-summary { padding: 8px 0 6px; }
+.world-graph-summary > div:first-child { display:flex; justify-content:space-between; align-items:baseline; gap:4px 8px; flex-wrap:wrap; }
+.world-graph-summary strong { font-size:13px; letter-spacing:-.015em; }
+.world-graph-share { margin:7px 0 10px; height:4px; border-radius:4px; overflow:hidden; background:var(--ge-sidebar-control-border); }
+.world-graph-share i { display:block; height:100%; border-radius:inherit; background:var(--ge-sidebar-focus); }
+.world-graph-summary button { width:100%; color:var(--ge-sidebar-text); font-weight:600; }
+.world-graph-panel header { flex-wrap:wrap; flex:none; }
+.world-graph-list { overflow:auto; min-height:0; margin:0 -6px; padding:0 6px; overscroll-behavior:contain; }
+.world-graph-list :focus-visible { scroll-margin-block:6px; }
+.world-graph-panel header button:first-child { font-size:13px; letter-spacing:-.01em; margin-right:auto; }
+.world-graph-panel header .world-graph-return { font-weight:500; color:var(--ge-sidebar-focus); }
+.world-graph-panel header button:last-child { margin-left:0; }
+.world-graph-panel[data-folded=true] .world-graph-return { display:none; }
+.world-graph-panel .world-graph-index { display:inline-grid; place-items:center; min-width:21px; min-height:21px; border:1px solid var(--ge-sidebar-control-border); border-radius:7px; margin-right:3px; padding:0 3px; font-size:11px; font-weight:650; color:var(--ge-sidebar-focus); background:var(--ge-sidebar-control); font-variant-numeric:tabular-nums; }
+.world-graph-panel .world-graph-meta { text-transform:capitalize; }
+.world-graph-panel .world-graph-line-status { font-size:11.5px; }
+.world-graph-panel .world-graph-summary button { background:var(--ge-sidebar-selection); }
+.world-graph-panel article > strong, .world-graph-place > strong { display:block; font-size:13px; line-height:1.38; }
+.world-graph-panel article > button { margin:4px 0; }
+.world-graph-panel article details { margin:3px 0; }
+
+.world-graph-panel .world-graph-record { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 6px; padding:9px 0 6px; }
+.world-graph-place { display:grid; gap:3px; min-width:0; }
+.world-graph-place > span { font-variant-numeric:tabular-nums; color:var(--ge-sidebar-muted,inherit); padding-left:27px; }
+.world-graph-panel .world-graph-record > button { align-self:center; }
+.world-graph-panel .world-graph-record > details { grid-column:1 / -1; margin:0; }
+.world-graph-record > details > summary { width:fit-content; margin-left:27px; font-size:11.5px; }

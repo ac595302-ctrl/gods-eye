@@ -1,0 +1,46 @@
+{
+  "sourceCommit": "60e8b03051379fa48e4ed19418cabfc90521bbb6",
+  "method": "Frozen pre-refactor AST leaf tokens; shared contract exports are the only allowed token addition.",
+  "features": [
+    {
+      "id": "oauth-status",
+      "path": "src/features/external-apps/server/oauthStatusRoutes.ts",
+      "marker": "OAUTH STATUS",
+      "digest": "b7f995ccb18591879be731eb1aa25648133642747e69d13f4a65a900686c21ce",
+      "lines": 125
+    },
+    {
+      "id": "gmail-routes",
+      "path": "src/features/external-apps/server/gmailLegacyRoutes.ts",
+      "marker": "GMAIL ROUTES",
+      "digest": "312624e3d24b8d460d65031e4c2756ee36ee3f593ed95bc1f36b86cb07283ead",
+      "lines": 397
+    },
+    {
+      "id": "x-routes",
+      "path": "src/features/external-apps/server/xLegacyRoutes.ts",
+      "marker": "X ROUTES",
+      "digest": "fef2e7320bd19f7ccc9cd06e2f66645237c2d3a24ca591e029b935076f1cd319",
+      "lines": 318
+    },
+    {
+      "id": "config-routes",
+      "path": "src/features/settings/server/configRoutes.ts",
+      "marker": "CONFIG ROUTES",
+      "digest": "025f91dd60ec6f649bf605f807311332f17d3c9face4ad4f0240ce90dd122efa",
+      "lines": 127
+    }
+  ],
+  "contracts": [
+    {
+      "id": "x-contracts",
+      "path": "src/features/external-apps/contracts/legacyX.ts",
+      "digest": "fea017bbfbf4a23f0957e1d656d2cfe0045dff67723cc6aaa9b76dc97766841f"
+    },
+    {
+      "id": "search-result-contract",
+      "path": "src/features/intel-search/contracts/legacySearchResult.ts",
+      "digest": "3c4133189d02835daa4f70a8428986393c1c4bd3c1ec57e8afe7e45f91b64916"
+    }
+  ]
+}

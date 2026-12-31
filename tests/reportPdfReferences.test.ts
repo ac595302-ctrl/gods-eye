@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {reportPdfReferences} from '../src/features/report-studio/runtime/reportPdfReferences';
+import {reportPdfBlocks} from '../src/features/report-studio/runtime/reportPdfBlocks';
+const citations=[{id:'W:opaque:receipt',provider:'news' as const,remoteId:'a',title:'Original primary source',url:'https://example.org/evidence',author:'Publisher'},{id:'C2',provider:'news' as const,remoteId:'b',title:'Same page, later retrieval',url:'https://example.org/evidence',date:'2026-10-12'},{id:'C3',provider:'memory' as const,remoteId:'c',title:'Private local record'}];
+const original=JSON.stringify(citations),refs=reportPdfReferences(citations);
+assert.equal(refs.text('[Primary evidence](https://example.org/evidence) [C2] [C3]'),'Primary evidence [1] [1] [2]');
+assert.deepEqual(refs.entries[0].titles,['Original primary source','Same page, later retrieval']);assert.equal(refs.entries[0].receipts,2);assert.equal(refs.byId.get('W:opaque:receipt'),refs.byId.get('C2'));
+assert.equal(refs.text('[Unobserved link](https://elsewhere.org/claim)'),'Unobserved link [3]');assert.equal(refs.entries[2].observed,false);
+assert.equal(refs.text('[Unsafe](javascript:alert)'),'Unsafe (javascript:alert)');assert.equal(refs.reference('https://localhost/private'),null);assert.equal(JSON.stringify(citations),original);
+assert.equal(reportPdfBlocks('[Evidence](https://example.org/evidence)',true)[0].kind,'paragraph');assert.deepEqual(reportPdfBlocks('| Topic | Evidence |\n|---|---|\n| **Complete** | [source](https://example.org/evidence) |',true),[{kind:'table',headings:['Topic','Evidence'],rows:[['**Complete**','[source](https://example.org/evidence)']]}]);
+console.log('PDF publication references group retrievals, retain full source metadata, keep unknown links distinct and preserve authored Markdown for clickable references.');

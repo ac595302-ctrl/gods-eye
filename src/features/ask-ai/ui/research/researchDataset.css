@@ -1,0 +1,53 @@
+/* Live dataset blocks in answers and reports (F-407 A4): the sidebar's navy card, thin borders, restrained cyan.
+   Text uses the text tokens; a series colour appears only on its mark. Text wraps in full; tables scroll sideways.
+   Rules are scoped under .research-dataset so the answer's list rules and Report Studio's button font do not win. */
+.research-dataset { margin:14px 0; display:flex; flex-direction:column; gap:10px; padding:14px 16px; border-radius:14px; border:1px solid var(--ge-sidebar-control-border); background:var(--ge-sidebar-card); color:var(--ge-sidebar-text); }
+.research-dataset > header { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:8px 12px; }
+.research-dataset > header > div { display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 16rem; }
+.research-dataset > header strong { font-size:14px; font-weight:600; color:var(--ge-ink); overflow-wrap:break-word; }
+.research-dataset > header small { font-size:12px; color:var(--ge-sidebar-muted); overflow-wrap:break-word; }
+.research-dataset .research-dataset-open { display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border:1px solid var(--ge-sidebar-control-border); border-radius:9px; color:var(--ge-ink-2); background:var(--ge-sidebar-control); font-size:12px; }
+.research-dataset .research-dataset-open:hover { background:var(--ge-sidebar-control-hover); border-color:var(--ge-sidebar-hover-border); }
+.research-dataset .research-dataset-note { margin:0; font-size:12.5px; line-height:1.5; color:var(--ge-sidebar-copy); }
+.research-dataset .research-dataset-problems { display:flex; flex-direction:column; gap:2px; list-style:disc; margin:0; padding:7px 10px 7px 26px; border-radius:10px; border:1px solid #a884334a; background:rgba(52,36,19,.55); color:#efcf9e; font-size:12px; line-height:1.5; }
+.research-dataset .research-dataset-problems.is-single { display:block; padding-left:10px; }
+.research-dataset .research-dataset-figure { display:flex; flex-direction:column; gap:2px; padding:4px 2px; }
+.research-dataset .research-dataset-figure-value { font-size:30px; line-height:1.15; font-weight:600; color:var(--ge-ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.research-dataset .research-dataset-figure-label { font-size:12.5px; color:var(--ge-sidebar-copy); overflow-wrap:break-word; }
+.research-dataset figcaption { font-size:12px; color:var(--ge-sidebar-muted); }
+.research-dataset-invalid { font-size:12.5px; color:#efcf9e; }
+.research-dataset-hidden { position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.research-dataset .research-dataset-table { position:relative; min-width:0; border-radius:10px; border:1px solid var(--ge-sidebar-divider); overflow:hidden; }
+.research-dataset .research-dataset-table-scroll { overflow:auto; max-height:420px; }
+/* A table that scrolls fades out on each side with more (the mask is set by DatasetTable), so no row or column is cut at an edge. */
+.research-dataset .research-dataset-day { white-space:nowrap; }
+.research-dataset .research-dataset-plot:focus-visible { outline:1px solid rgba(128,184,249,.5); outline-offset:3px; }
+/* The table's box clips its scroller, so keyboard focus is shown on the box. */
+.research-dataset .research-dataset-table-scroll:focus-visible { outline:none; }
+.research-dataset .research-dataset-table:has(.research-dataset-table-scroll:focus-visible) { outline:1px solid rgba(128,184,249,.5); outline-offset:3px; }
+.research-dataset table { border-collapse:separate; border-spacing:0; min-width:100%; font-size:12.5px; }
+.research-dataset th, .research-dataset td { padding:6px 10px; text-align:left; vertical-align:top; border-bottom:1px solid var(--ge-sidebar-divider); overflow-wrap:break-word; max-width:320px; }
+.research-dataset thead th { position:sticky; top:0; background:#081627; font-weight:600; color:var(--ge-ink); font-size:12px; }
+.research-dataset tbody th { font-weight:500; color:var(--ge-sidebar-copy); white-space:nowrap; }
+.research-dataset .is-number { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.research-dataset .is-time { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.research-dataset tbody tr:last-child > * { border-bottom:0; }
+.research-dataset .research-dataset-chart { display:flex; flex-direction:column; gap:8px; }
+.research-dataset .research-dataset-legend { display:flex; flex-direction:row; flex-wrap:wrap; gap:6px 14px; margin:0; padding:0; list-style:none; font-size:12px; color:var(--ge-sidebar-copy); }
+.research-dataset .research-dataset-legend li { display:inline-flex; align-items:center; gap:6px; }
+.research-dataset .research-dataset-legend span { width:14px; height:3px; border-radius:2px; }
+.research-dataset .research-dataset-plot { position:relative; border-radius:8px; }
+.research-dataset .research-dataset-plot svg { display:block; overflow:visible; }
+.research-dataset .research-dataset-plot svg line { stroke:var(--ge-sidebar-divider); stroke-width:1; }
+.research-dataset .research-dataset-plot svg line.is-zero { stroke:rgba(165,224,252,.22); }
+.research-dataset .research-dataset-plot svg text { fill:var(--ge-sidebar-muted); font-size:11px; font-variant-numeric:tabular-nums; }
+.research-dataset .research-dataset-plot svg text.research-dataset-end { fill:var(--ge-sidebar-copy); font-size:11.5px; }
+.research-dataset .research-dataset-plot svg .research-dataset-crosshair { stroke:rgba(165,224,252,.32); }
+.research-dataset .research-dataset-plot svg .research-dataset-marker { stroke:#06111f; stroke-width:2; }
+.research-dataset .research-dataset-tip { position:absolute; top:8px; min-width:120px; max-width:220px; display:flex; flex-direction:column; gap:3px; padding:8px 10px; border-radius:12px; border:1px solid var(--ge-sidebar-control-border); background:var(--ge-popover); box-shadow:var(--ge-tip-depth); font-size:12px; color:var(--ge-sidebar-text); pointer-events:none; }
+.research-dataset .research-dataset-tip strong { font-weight:600; color:var(--ge-ink); }
+.research-dataset .research-dataset-tip span { display:flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; overflow-wrap:break-word; }
+.research-dataset .research-dataset-tip i { width:10px; height:3px; border-radius:2px; flex-shrink:0; }
+.research-dataset .research-dataset-toggle { align-self:flex-start; padding:0; border:0; background:none; color:var(--ge-ink-2); font-size:12px; cursor:pointer; }
+.research-dataset .research-dataset-toggle:hover { color:var(--ge-ink); }
+.research-dataset.is-unavailable { border-style:dashed; }

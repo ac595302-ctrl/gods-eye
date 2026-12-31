@@ -1,0 +1,2254 @@
+@import "./components/ai/modelPicker.css";
+@import "./styles/controls.css";
+@import "tailwindcss" source(none);
+@source "./";
+@source "../index.html";
+@import "./features/external-apps/ui/externalApps.css";
+@import "./features/external-apps/ui/driveBackup.css";
+@import "./features/ask-ai/ui/research/research.css";
+@import "./features/ask-ai/ui/research/researchDataset.css";
+@import './features/ask-ai/ui/research/researchVisual.css';
+@import './features/world-map/ui/components/worldSearchResults.css';
+@import "./features/ask-ai/ui/research/agentActivity.css";
+@import "./features/ask-ai/ui/research/instructionEditor.css";
+@import "./features/ask-ai/ui/research/artifacts.css";
+@import "./components/ai/dictation.css";
+@import "./features/external-apps/ui/reddit.css";
+/* One stylesheet for every video surface (Global Feed Watch, Social Feed, the X, Reddit and YouTube app views). */
+@import "./features/global-feed/ui/video/watch.css";
+@import "./features/external-apps/ui/youtube.css";
+@import "./platform/featureWindow.css";
+@import "./features/ask-ai/ui/research/automation.css";
+
+@layer base {
+  /* Under the pointer a button's surface is a little lighter, and nothing glows. In this layer every button with a hover
+     material of its own keeps that. */
+  .liquid-app-scope button:not(:disabled):hover {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05));
+  }
+
+  :root {
+    --ge-bg-0: #01050d;
+    --ge-bg-1: #030916;
+    --ge-bg-2: #061121;
+    --ge-panel: rgba(3, 12, 24, 0.78);
+    --ge-border: rgba(40, 197, 255, 0.18);
+    --ge-cyan-soft: #8fdcff;
+    /* The selected tab's line and accent links: the sidebar's selection blue, without glow. */
+    --ge-accent-line: #3d9cf2;
+    --ge-accent-text: #8cc6ff;
+    --ge-text: #f5fbff;
+    /* Display headlines use tighter tracking at 24px and above. Keep the existing tracking when a title
+       shrinks into its compact variant; each responsive title supplies its original tracking as the upper bound. */
+    --ge-display-tracking: -0.04em;
+    --ge-display-tracking-responsive: calc(var(--ge-display-tracking) + 24px - 1em);
+    --ge-glass-shadow: 0 24px 70px rgba(0, 0, 0, 0.48), 0 0 36px rgba(0, 174, 255, 0.07);
+    /* Shared sidebar material; World Map chrome uses this same palette. */
+    --ge-sidebar-surface:
+      linear-gradient(180deg, rgba(5, 17, 33, 0.98), rgba(3, 12, 24, 0.985)),
+      radial-gradient(circle at 50% 0%, rgba(33, 185, 255, 0.08), transparent 26%);
+    /* A card is glass, never a flat fill (owner, 18 Dec 2026): a 1px top highlight, a sheen from the top-left corner,
+       a faint light in the top-right corner, then the navy body. Every surface that reads this token gets the depth. */
+    --ge-sidebar-card:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0, rgba(255, 255, 255, 0.085) 1px, transparent 1px),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.04), transparent 30%),
+      radial-gradient(circle at 96% 4%, rgba(60, 130, 255, 0.055), transparent 38%),
+      linear-gradient(145deg, rgba(8, 21, 40, 0.88), rgba(2, 8, 19, 0.93));
+    /* The stage of a drawing (a workflow, a chain of events): ink with light from one corner, and glass cards on it. Blue
+       is for what is chosen, never a flat fill behind the work (owner, 24 Dec 2026). The ink is the stage's own colour
+       where a join needs one plain colour. */
+    --ge-stage-ink: #05080e;
+    --ge-stage:
+      radial-gradient(120% 90% at 12% -10%, rgba(120, 160, 215, 0.13), transparent 52%),
+      radial-gradient(70% 60% at 100% 108%, rgba(70, 110, 180, 0.07), transparent 60%), var(--ge-stage-ink);
+    --ge-stage-card-ink: #0b1018;
+    --ge-stage-card:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.055), transparent 42%), var(--ge-stage-card-ink);
+    --ge-stage-line: rgba(200, 220, 245, 0.4);
+    --ge-stage-edge: rgba(190, 214, 245, 0.16);
+    --ge-card-border: rgba(168, 204, 255, 0.16);
+    --ge-card-depth: inset 0 -1px 0 rgba(96, 160, 255, 0.055), 0 18px 48px rgba(0, 0, 0, 0.42);
+    --ge-sidebar-control:
+      linear-gradient(145deg, rgba(11, 27, 45, 0.72), rgba(3, 10, 22, 0.84));
+    --ge-sidebar-control-hover:
+      linear-gradient(145deg, rgba(28, 68, 94, 0.55), rgba(8, 23, 39, 0.82));
+    --ge-sidebar-selection:
+      linear-gradient(145deg, rgba(40, 124, 206, 0.56), rgba(10, 50, 102, 0.58)),
+      radial-gradient(circle at 32% 0%, rgba(214, 232, 255, 0.20), transparent 42%);
+    /* What goes with a selected item, and the one primary action of a view. In Dark the primary action is white. */
+    --ge-sel-border: rgba(84, 160, 240, 0.54);
+    --ge-sel-ink: #eef5ff;
+    --ge-go: var(--ge-sidebar-selection);
+    --ge-go-ink: var(--ge-sel-ink);
+    --ge-go-border: var(--ge-sel-border);
+    /* Laid over the primary action under the pointer. */
+    --ge-go-veil: rgba(255, 255, 255, 0.08);
+    --ge-go-depth: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 8px 22px rgba(0, 0, 0, 0.30);
+    /* Text in four steps, hairlines, and the dark field behind a map or a conversation. */
+    --ge-ink: #f1f6fd;
+    --ge-ink-2: #bccadd;
+    --ge-ink-3: #8596b0;
+    --ge-ink-4: #56677f;
+    --ge-hair: rgba(150, 190, 250, 0.11);
+    /* A story photo wider or lower than its source keeps its upper part, where the faces are (owner, 22 Dec 2026).
+       `object-position: var(--ge-photo-at)` on every news photo that fills its frame; not on logos, charts or art. */
+    --ge-photo-at: 50% 20%;
+    --ge-track: rgba(150, 190, 250, 0.22);
+    --ge-field: #030814;
+    /* An inner row or tile on a card: a clear lift, the same in both looks. A menu or pop-up: opaque. */
+    --ge-check: #2f7fd6;
+    --ge-check-ink: #ffffff;
+    --ge-check-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.7l4.6-5.2'/%3E%3C/svg%3E");
+    --ge-check-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 6h6'/%3E%3C/svg%3E");
+    --ge-inset: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    /* Every menu, picker and popover: the sidebar's surface made solid (what is behind a menu must not show through it),
+       with a top light. One corner (16px; a tip 12px), one border (--ge-sidebar-control-border), one shadow. */
+    --ge-popover:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0, rgba(255, 255, 255, 0.10) 1px, transparent 1px),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.045), transparent 34%),
+      linear-gradient(170deg, #0d1e38, #071428 55%, #050d1c);
+    --ge-menu-depth: inset 0 -1px 0 rgba(96, 160, 255, 0.055), 0 24px 64px rgba(0, 0, 0, 0.56), 0 4px 14px rgba(0, 0, 0, 0.34);
+    --ge-tip-depth: 0 12px 30px rgba(0, 0, 0, 0.45);
+    /* An app window's body: the page's navy with the card's sheen. */
+    --ge-window:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.035), transparent 26%),
+      radial-gradient(circle at 88% 0%, rgba(60, 130, 255, 0.07), transparent 40%),
+      linear-gradient(170deg, #081529, #040c1a 45%, #020812);
+    --ge-accent: #8cc6ff;
+    /* The Ask composer's capsule. */
+    --ge-composer: linear-gradient(160deg, rgba(11, 26, 49, 0.95), rgba(3, 9, 20, 0.97));
+    --ge-composer-depth: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(96, 160, 255, 0.055), 0 26px 64px rgba(0, 0, 0, 0.52);
+    --ge-sidebar-border: rgba(165, 224, 252, 0.20);
+    --ge-sidebar-divider: rgba(165, 224, 252, 0.10);
+    --ge-sidebar-control-border: rgba(173, 216, 255, 0.14);
+    --ge-sidebar-hover-border: rgba(138, 215, 245, 0.30);
+    --ge-sidebar-highlight: rgba(255, 255, 255, 0.10);
+    --ge-sidebar-text: #e2e8f0;
+    --ge-sidebar-copy: #cbd5e1;
+    --ge-sidebar-muted: #94a3b8;
+    --ge-sidebar-subtle: #64748b;
+    --ge-sidebar-focus: #91b8d4;
+    --ge-sidebar-input: rgba(3, 12, 24, 0.90);
+    --ge-sidebar-media: #01050d;
+    --ge-sidebar-backdrop: blur(32px) saturate(172%);
+    --ge-sidebar-rim: rgba(166, 225, 255, 0.10);
+    --ge-sidebar-edge-reflection:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent 18%, transparent 82%, rgba(33, 185, 255, 0.05));
+    --ge-sidebar-edge-opacity: 0.70;
+    --ge-sidebar-reflection:
+      linear-gradient(90deg, rgba(125, 211, 252, 0.025), transparent 24%, transparent 76%, rgba(37, 99, 235, 0.025));
+    --ge-sidebar-reflection-opacity: 0.64;
+    --ge-sidebar-control-depth: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 30px rgba(0, 0, 0, 0.22);
+    color-scheme: dark;
+  }
+
+  /* One checkbox and one radio for the whole app: the system's own were bright boxes on the dark surfaces. */
+  /* A disclosure's own mark is a thin chevron; a component that draws its own sets list-style to none. */
+  /* The line is a control: with this space it is at least 24 px high, so it is easy to press. */
+  summary { list-style-type: "\203A\2002"; padding-block: 3px; }
+  details[open] > summary { list-style-type: "\2304\2002"; }
+  /* These win over a feature's style for its text fields, which had covered the tick in some forms (20 Dec 2026). */
+  /* The instruction editor's on/off control is a checkbox drawn as a switch by its own style. */
+  input[type="checkbox"]:not(:where(.instruction-editor-switch)), input[type="radio"] {
+    appearance: none !important;
+    flex: none !important;
+    width: 16px !important;
+    min-width: 0 !important;
+    height: 16px !important;
+    min-height: 0 !important;
+    margin: 0;
+    padding: 0 !important;
+    border: 1px solid var(--ge-ink-3) !important;
+    border-radius: 5px !important;
+    background: var(--ge-field) center / 11px 11px no-repeat !important;
+    box-shadow: none !important;
+    cursor: pointer;
+  }
+  input[type="radio"] { border-radius: 50% !important; }
+  input:is([type="checkbox"], [type="radio"]):is(:checked, :indeterminate):not(:where(.instruction-editor-switch)) {
+    border-color: var(--ge-check) !important;
+    background-color: var(--ge-check) !important;
+  }
+  input[type="checkbox"]:checked:not(:where(.instruction-editor-switch)) { background-image: var(--ge-check-tick) !important; }
+  input[type="checkbox"]:indeterminate { background-image: var(--ge-check-dash) !important; }
+  input[type="radio"]:indeterminate { border-color: var(--ge-ink-4) !important; background-color: var(--ge-field) !important; }
+  input[type="radio"]:checked { background-image: radial-gradient(circle, var(--ge-check-ink) 0 45%, transparent 50%) !important; }
+  input:is([type="checkbox"], [type="radio"]):disabled:not(:where(.instruction-editor-switch)) { opacity: .45; cursor: default; }
+  /* One slider for the whole app: a thin line and a light handle (the system's own was a thick bright bar). */
+  input[type="range"] { -webkit-appearance: none; appearance: none; height: 18px; margin: 0; background: none; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--ge-track); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 0; border-radius: 50%; background: #eef4fc; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+  input[type="range"]:disabled { opacity: .45; cursor: default; }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--ge-bg-0);
+  }
+
+  body,
+  #root {
+    position: fixed;
+    inset: 0;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    overscroll-behavior: none;
+    color: var(--ge-text);
+  }
+}
+
+@theme {
+  --animate-spin-slow: spin 3s linear infinite;
+  --animate-marquee: marquee 120s linear infinite;
+  
+  --color-brand: #21b9ff;
+
+  /* One accent family for the whole app (owner, 11 Dec 2026: "the sidebar has a color, the top header has a color, but
+     then ... this weird cyan and the green hue"). Tailwind's cyan was a mint-leaning aqua (hue 187); every cyan utility
+     now draws in the sidebar's selection blue (hue about 199), lightness for lightness. */
+  --color-cyan-50: #effaff;
+  --color-cyan-100: #d9f2fe;
+  --color-cyan-200: #b0e4fb;
+  --color-cyan-300: #7ccff5;
+  --color-cyan-400: #3fb9ee;
+  --color-cyan-500: #149fdb;
+  --color-cyan-600: #0a80b6;
+  --color-cyan-700: #0b6792;
+  --color-cyan-800: #0e5476;
+  --color-cyan-900: #104562;
+  --color-cyan-950: #082c42;
+
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+}
+
+@layer utilities {
+  .liquid-shell {
+    background:
+      radial-gradient(circle at 7% -8%, rgba(52, 128, 255, 0.11), transparent 28%),
+      radial-gradient(circle at 90% -2%, rgba(47, 120, 255, 0.10), transparent 34%),
+      radial-gradient(circle at 48% 118%, rgba(44, 92, 200, 0.06), transparent 48%),
+      linear-gradient(135deg, var(--ge-bg-0) 0%, var(--ge-bg-1) 44%, #020713 100%);
+  }
+
+  .liquid-glass {
+    isolation: isolate;
+    background:
+      linear-gradient(145deg, rgba(5, 18, 34, 0.82), rgba(1, 6, 16, 0.90)),
+      radial-gradient(circle at 18% 0%, rgba(33, 185, 255, 0.07), transparent 42%);
+    border: 1px solid var(--ge-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 -1px 0 rgba(33, 185, 255, 0.06),
+      var(--ge-glass-shadow);
+    backdrop-filter: blur(24px) saturate(158%);
+  }
+
+  .liquid-glass-strong {
+    isolation: isolate;
+    background:
+      linear-gradient(145deg, rgba(6, 23, 44, 0.88), rgba(1, 6, 16, 0.94)),
+      radial-gradient(circle at 22% 0%, rgba(33, 185, 255, 0.11), transparent 46%);
+    border: 1px solid var(--ge-sidebar-control-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 0 0 1px rgba(33, 185, 255, 0.04),
+      0 28px 88px rgba(0, 0, 0, 0.58),
+      0 0 48px rgba(33, 185, 255, 0.09);
+    backdrop-filter: blur(30px) saturate(166%);
+  }
+
+  .liquid-pill,
+  .ge-side-button {
+    isolation: isolate;
+    background: var(--ge-sidebar-card);
+    border: 1px solid var(--ge-hair);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.34), 0 0 20px rgba(33,185,255,0.04);
+    backdrop-filter: blur(20px) saturate(146%);
+  }
+
+  .liquid-glass:not(.fixed):not(.absolute):not(.sticky),
+  .liquid-glass-strong:not(.fixed):not(.absolute):not(.sticky),
+  .liquid-pill:not(.fixed):not(.absolute):not(.sticky) {
+    position: relative;
+  }
+
+  .sidebar-glass {
+    isolation: isolate;
+    background: var(--ge-sidebar-surface);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(33, 185, 255, 0.08),
+      inset 0 0 46px rgba(33, 185, 255, 0.045),
+      0 0 0 1px rgba(33, 185, 255, 0.10);
+    backdrop-filter: var(--ge-sidebar-backdrop);
+    contain: layout paint style;
+  }
+
+  .ge-side-surface {
+    isolation: isolate;
+    position: relative;
+    border: 1px solid var(--ge-sidebar-control-border);
+    background: var(--ge-sidebar-surface);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(33, 185, 255, 0.08),
+      inset 0 0 46px rgba(33, 185, 255, 0.045),
+      0 18px 48px rgba(0, 0, 0, 0.40),
+      0 0 0 1px rgba(33, 185, 255, 0.06);
+    backdrop-filter: var(--ge-sidebar-backdrop);
+  }
+
+  .sidebar-glass::before,
+  .ge-side-surface::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    border: 1px solid var(--ge-sidebar-rim);
+    background: var(--ge-sidebar-edge-reflection);
+    opacity: var(--ge-sidebar-edge-opacity);
+  }
+
+  .sidebar-glass::after,
+  .ge-side-surface::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--ge-sidebar-reflection);
+    opacity: var(--ge-sidebar-reflection-opacity);
+  }
+
+  .sidebar-glass > :not([class*="absolute"]):not([class*="fixed"]),
+  .ge-side-surface > :not([class*="absolute"]):not([class*="fixed"]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .liquid-glass::after,
+  .liquid-glass-strong::after,
+  .liquid-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.09), transparent 32%),
+      radial-gradient(circle at 18% 0%, rgba(0, 174, 255, 0.12), transparent 34%),
+      radial-gradient(circle at 96% 8%, rgba(47, 140, 255, 0.12), transparent 36%);
+    opacity: 0.26;
+    mix-blend-mode: normal;
+    transition: opacity 220ms ease;
+  }
+
+  .liquid-glass > :not([class*="absolute"]):not([class*="fixed"]),
+  .liquid-glass-strong > :not([class*="absolute"]):not([class*="fixed"]),
+  .liquid-pill > :not([class*="absolute"]):not([class*="fixed"]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .liquid-active,
+  .ge-side-item[aria-current="page"],
+  .ge-side-item[aria-pressed="true"],
+  .ge-side-button.is-active,
+  .ge-side-button[aria-pressed="true"],
+  .ge-side-button[aria-expanded="true"] {
+    background: var(--ge-sidebar-selection);
+    color: var(--ge-sel-ink);
+    border-color: var(--ge-sel-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+
+  .liquid-glass:hover,
+  .liquid-glass-strong:hover,
+  .liquid-pill:hover {
+    border-color: var(--ge-sidebar-control-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(33, 185, 255, 0.09),
+      0 22px 68px rgba(0, 0, 0, 0.46);
+  }
+
+  .liquid-glass:hover::after,
+  .liquid-glass-strong:hover::after,
+  .liquid-pill:hover::after {
+    opacity: 0.30;
+  }
+
+  .window-container::after,
+  .window-container:hover::after {
+    opacity: 0.18;
+  }
+
+  .window-container { animation: window-reveal 180ms cubic-bezier(0.22,1,0.36,1); }
+  @keyframes window-reveal { from { opacity: 0; } to { opacity: 1; } }
+
+  .window-container .liquid-glass::after,
+  .window-container .liquid-glass-strong::after,
+  .window-container .liquid-pill::after {
+    opacity: 0.20;
+  }
+
+  .window-container .liquid-glass:hover::after,
+  .window-container .liquid-glass-strong:hover::after,
+  .window-container .liquid-pill:hover::after {
+    opacity: 0.24;
+  }
+
+  .alco-performance-shell .liquid-glass,
+  .alco-performance-shell .liquid-glass-strong,
+  .alco-performance-shell .liquid-pill {
+    backdrop-filter: blur(12px) saturate(128%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      inset 0 -1px 0 rgba(89, 217, 255, 0.045),
+      0 12px 34px rgba(0, 0, 0, 0.34),
+      0 0 18px rgba(0, 174, 255, 0.035);
+  }
+
+  .alco-performance-shell .liquid-glass::after,
+  .alco-performance-shell .liquid-glass-strong::after,
+  .alco-performance-shell .liquid-pill::after {
+    opacity: 0.18;
+  }
+
+  .alco-performance-shell .liquid-glass:hover,
+  .alco-performance-shell .liquid-glass-strong:hover,
+  .alco-performance-shell .liquid-pill:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      inset 0 -1px 0 rgba(89, 217, 255, 0.055),
+      0 14px 36px rgba(0, 0, 0, 0.36);
+  }
+
+  .alco-performance-shell .liquid-hover::before {
+    inset: 0;
+    opacity: 0;
+  }
+
+  .alco-performance-shell .liquid-hover:hover {
+    transform: translate3d(0, -0.5px, 0);
+  }
+
+  .alco-performance-shell .alco-ambient-glow {
+    filter: blur(64px) !important;
+    opacity: 0.7;
+  }
+
+  .animate-spin,
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
+  }
+
+  .asset-quiet-loading {
+    background:
+      linear-gradient(145deg, rgba(13, 29, 49, 0.72), rgba(4, 9, 20, 0.82)),
+      radial-gradient(circle at 50% 0%, rgba(125, 211, 252, 0.05), transparent 45%);
+    border: 1px solid var(--ge-hair);
+  }
+
+  .privacy-mask {
+    background: #000;
+    box-shadow: none;
+    contain: strict;
+    will-change: auto;
+  }
+
+  .privacy-mask::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(40vw, 440px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: url('/logo.png') center / contain no-repeat;
+    filter: grayscale(1) brightness(0.34) contrast(0.95);
+    opacity: 0.36;
+    mix-blend-mode: normal;
+  }
+
+  @media (max-width: 768px) {
+    .privacy-mask::before {
+      width: min(58vw, 260px);
+    }
+  }
+
+  .liquid-app-scope input:where(:not([type="checkbox"], [type="radio"], [type="range"])),
+  .liquid-app-scope textarea,
+  .liquid-app-scope select {
+    background-color: var(--ge-field);
+    border-color: var(--ge-hair);
+    color: var(--ge-text);
+  }
+
+  .liquid-app-scope button,
+  .liquid-app-scope a,
+  .liquid-app-scope [role="button"] {
+    transition-property: transform, border-color, background-color, box-shadow, color, opacity, filter;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .liquid-app-scope button:not(:disabled):hover,
+  .liquid-app-scope a[href]:hover,
+  .liquid-app-scope [role="button"]:hover {
+    border-color: var(--ge-sidebar-control-border);
+  }
+
+  .liquid-hover {
+    position: relative;
+    overflow: hidden;
+    transition-property: transform, border-color, background-color, box-shadow, color, opacity, filter;
+    transition-duration: 260ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .liquid-hover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.085), transparent 42%),
+      radial-gradient(circle at 50% 0%, rgba(125, 211, 252, 0.12), transparent 62%);
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+
+  .liquid-hover:hover::before {
+    opacity: 0.24;
+  }
+
+  .liquid-hover:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+
+  .liquid-hover > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sidebar-nav-item, .sidebar-action-button, .ge-side-item, .ge-side-button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid transparent;
+    /* The surface has a light line at its top. A repeated surface starts again under the clear bottom border and draws
+       that line there too (owner, 20 Dec 2026). Important: the states below set the whole background. */
+    background-repeat: no-repeat !important;
+    backdrop-filter: blur(18px) saturate(140%);
+    transition-property: transform, border-color, background, box-shadow, color, filter;
+    transition-duration: 240ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sidebar-nav-item::before, .sidebar-action-button::before, .ge-side-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 38%),
+      radial-gradient(circle at 50% 0%, rgba(125, 211, 252, 0.18), transparent 62%);
+    opacity: 0;
+    transition: opacity 220ms ease;
+    mix-blend-mode: normal;
+  }
+
+  .sidebar-nav-item::after, .ge-side-item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(214, 243, 255, 0.09), rgba(125, 211, 252, 0.025) 55%, rgba(5, 20, 42, 0.06));
+    opacity: 0;
+  }
+
+  .sidebar-action-button::before,
+  .sidebar-action-button::after,
+  .ge-side-button::before,
+  .ge-side-button::after {
+    display: none !important;
+  }
+
+  .sidebar-nav-item:hover, .sidebar-action-button:hover, .ge-side-item:not(:disabled):hover, .ge-side-button:not(:disabled):hover {
+    transform: translate3d(0, -1px, 0) scale(1.015);
+    color: var(--ge-ink);
+    border-color: var(--ge-sidebar-control-border);
+    background:
+      linear-gradient(145deg, rgba(43, 112, 199, 0.36), rgba(8, 32, 64, 0.62)),
+      radial-gradient(circle at 42% 0%, rgba(187, 233, 255, 0.16), transparent 48%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(125, 211, 252, 0.10),
+      0 12px 28px rgba(0, 0, 0, 0.28);
+    filter: saturate(1.18);
+  }
+
+  .sidebar-nav-item:hover::before, .sidebar-action-button:hover::before, .ge-side-item:not(:disabled):hover::before {
+    opacity: 0.62;
+  }
+
+  .sidebar-nav-item.liquid-active::after {
+    opacity: 1;
+  }
+
+  .ge-side-item.liquid-active::after,
+  .ge-side-item[aria-current="page"]::after,
+  .ge-side-item[aria-pressed="true"]::after {
+    opacity: 1;
+  }
+
+  /* Static glass reflection; other hover/focus transitions remain unchanged. */
+  .sidebar-nav-item:hover::after, .sidebar-nav-item:focus-visible::after, .ge-side-item:not(:disabled):hover::after, .ge-side-item:focus-visible::after {
+    opacity: 1;
+  }
+
+  .sidebar-nav-item > *, .sidebar-action-button > *, .ge-side-item > *, .ge-side-button > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The sidebar's design for every feature (owner, 26 Nov 2026: "Every single menu in that sidebar ... has to match the
+     sidebar's design"). ge-side-surface is the sidebar's glass; ge-side-item a navigation row; ge-side-button a control
+     button. Selection is aria-current / aria-pressed / aria-expanded or .is-active, drawn with the sidebar's own
+     liquid-active selection. */
+  .ge-side-item {
+    backdrop-filter: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 1.25rem;
+    background: transparent;
+    color: var(--ge-ink-3);
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .ge-side-item[aria-current="page"],
+  .ge-side-item[aria-pressed="true"] { color: var(--ge-ink); }
+  .ge-side-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 0.75rem;
+    color: var(--ge-ink-3);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .ge-side-button.is-active,
+  .ge-side-button[aria-pressed="true"],
+  .ge-side-button[aria-expanded="true"] { color: var(--ge-ink); }
+  .ge-side-item:disabled,
+  .ge-side-button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ge-side-item:focus-visible,
+  .ge-side-button:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .ge-side-item:hover,
+    .ge-side-button:hover { transform: none; }
+  }
+
+  .window-dock {
+    position: fixed;
+    z-index: 9999;
+    /* Centred in the room right of the sidebar (--ge-dock-left, dockRoom.ts), or in the window without one. */
+    left: var(--ge-dock-left, 0px);
+    right: 0;
+    margin-inline: auto;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    width: max-content;
+    max-width: min(72rem, calc(100vw - var(--ge-dock-left, 0px) - 32px));
+    border: 1px solid var(--ge-sidebar-border);
+    border-radius: 20px;
+    background: var(--ge-sidebar-surface);
+    box-shadow: var(--ge-sidebar-control-depth);
+  }
+  /* The tabs scroll inside the dock; the side with more of them fades out, the dock's own surface does not. */
+  .window-dock-scroll {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scroll-padding-inline: 32px;
+    border-radius: inherit;
+  }
+  .window-dock-scroll[data-more-before] { mask-image: linear-gradient(90deg, transparent, #000 40px); }
+  .window-dock-scroll[data-more-after] { mask-image: linear-gradient(270deg, transparent, #000 40px); }
+  .window-dock-scroll[data-more-before][data-more-after] { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+
+  /* Room for the window dock (WindowDock.tsx sets --ge-dock-room while it shows). A screen keeps its last row of
+     controls above the dock; map screens keep their full size and lift only their bottom islands. */
+  main[data-dock-room=reserve] { padding-bottom: calc(var(--ge-dock-room, 0px) + 0.75rem); }
+  @media (min-width: 640px) { main[data-dock-room=reserve] { padding-bottom: calc(var(--ge-dock-room, 0px) + 1.25rem); } }
+  @media (min-width: 1024px) { main[data-dock-room=reserve] { padding-bottom: calc(var(--ge-dock-room, 0px) + 1.5rem); } }
+  main[data-dock-room=overlay] { --ge-dock-over: var(--ge-dock-room, 0px); }
+  .node-studio { margin-bottom: var(--ge-dock-over, 0px); }
+
+  .window-dock-tab {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    max-width: min(18rem, calc(100vw - var(--ge-dock-left, 0px) - 58px));
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 14px;
+    background: var(--ge-sidebar-control);
+    color: var(--ge-sidebar-copy);
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .window-dock-tab:hover {
+    background: var(--ge-sidebar-control-hover);
+    border-color: var(--ge-sidebar-hover-border);
+    color: var(--ge-sidebar-text);
+  }
+
+  .window-dock-tab:focus-visible {
+    outline: 2px solid var(--ge-sidebar-focus);
+    outline-offset: -3px;
+  }
+
+  /* The playing radio station (6 Dec 2026): one small tab, smaller than a window's, with play or pause and close. */
+  .window-dock-radio {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+    min-height: 38px;
+    padding: 3px 4px 3px 3px;
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 12px;
+    background: var(--ge-sidebar-control);
+    color: var(--ge-sidebar-copy);
+  }
+  .window-dock-radio-open {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: min(15rem, calc(100vw - 120px));
+    padding: 3px 8px 3px 3px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    text-align: left;
+  }
+  .window-dock-radio-open img { width: 26px; height: 26px; flex: 0 0 auto; border-radius: 6px; object-fit: contain; background: rgba(255, 255, 255, 0.04); }
+  .window-dock-radio-text { display: flex; flex-direction: column; min-width: 0; }
+  .window-dock-radio-text .window-dock-label { font-size: 12.5px; line-height: 1.3; }
+  .window-dock-radio-text small { font-size: 11px; line-height: 1.25; color: var(--ge-sidebar-muted); }
+  .window-dock-radio-text small.is-error { color: #e6b8b8; }
+  .window-dock-radio-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ge-sidebar-copy);
+  }
+  .window-dock-radio-action svg { width: 14px; height: 14px; }
+  .window-dock-radio-open:hover, .window-dock-radio-action:hover { background: var(--ge-sidebar-control-hover); color: var(--ge-sidebar-text); }
+  .window-dock-radio button:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: -2px; }
+  .window-dock:has(.window-dock-radio:only-child) { border-radius: 16px; }
+  .window-dock-scroll:has(> .window-dock-radio:only-child) { padding: 4px; }
+
+  .window-dock-icon { width: 18px; height: 18px; flex-shrink: 0; }
+  .window-dock-label { min-width: 0; overflow-wrap: break-word; font-size: 13px; font-weight: 550; line-height: 1.4; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .window-dock-tab { transition: none; }
+  }
+
+  .sidebar-action-button:hover svg {
+    opacity: 1;
+  }
+
+	  .global-feed-shell {
+    position: relative;
+    container-type: inline-size;
+    container-name: global-feed;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 1.05rem;
+    background:
+      radial-gradient(circle at 12% -10%, rgba(33, 185, 255, 0.13), transparent 30%),
+      radial-gradient(circle at 84% 0%, rgba(47, 140, 255, 0.10), transparent 34%),
+      linear-gradient(135deg, #01050d 0%, #030916 48%, #020713 100%);
+    font-family: inherit;
+	  }
+  /* The surface is one rounded shape with one edge: the edge is drawn over the content, so a photo that scrolls to the
+     border does not cover it (owner, 22 Dec 2026). */
+  .global-feed-shell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px rgba(89, 217, 255, 0.13),
+      inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    pointer-events: none;
+  }
+
+  .app-performance-shell .liquid-glass {
+    backdrop-filter: blur(10px) saturate(126%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      inset 0 -1px 0 rgba(89, 217, 255, 0.04),
+      0 12px 34px rgba(0, 0, 0, 0.34),
+      0 0 18px rgba(0, 174, 255, 0.035);
+  }
+
+  /* Stock Desk cards lie on the plain page: there is nothing behind them to blur, and seven large blurs ran again on
+     every scrolled frame (19 Dec 2026). */
+  .app-performance-shell .alco-performance-shell .liquid-glass { backdrop-filter: none; }
+
+  .app-performance-shell .liquid-glass-strong {
+    backdrop-filter: blur(12px) saturate(132%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.085),
+      0 14px 42px rgba(0, 0, 0, 0.40),
+      0 0 22px rgba(0, 174, 255, 0.05);
+  }
+
+  .app-performance-shell .liquid-pill {
+    backdrop-filter: blur(8px) saturate(122%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.065),
+      0 8px 20px rgba(0,0,0,0.24);
+  }
+
+  .app-performance-shell .sidebar-glass,
+  .app-performance-shell .ge-side-surface {
+    /* The sidebar surface is 98% opaque. Filtering the backdrop contributes
+       almost no visible material, but repeatedly reallocates cold GPU layers. */
+    backdrop-filter: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 -1px 0 rgba(89, 217, 255, 0.055),
+      0 0 0 1px rgba(89, 217, 255, 0.07);
+  }
+
+  /* A menu or a bar over the page keeps its depth; the sidebar stands beside the page and casts no shadow on it. */
+  .app-performance-shell .ge-side-surface {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      inset 0 -1px 0 rgba(89, 217, 255, 0.055),
+      12px 0 42px rgba(0, 0, 0, 0.36),
+      0 0 0 1px rgba(89, 217, 255, 0.07);
+  }
+
+  .app-performance-shell {
+    --ge-sidebar-backdrop: blur(14px) saturate(135%);
+  }
+
+  .app-performance-shell .sidebar-nav-item, .app-performance-shell .sidebar-action-button, .app-performance-shell .ge-side-item, .app-performance-shell .ge-side-button {
+    backdrop-filter: none;
+    transition-duration: 120ms;
+  }
+
+  .app-performance-shell .sidebar-nav-item:hover, .app-performance-shell .sidebar-action-button:hover, .app-performance-shell .ge-side-item:not(:disabled):hover, .app-performance-shell .ge-side-button:not(:disabled):hover {
+    filter: none;
+    transform: translate3d(0, -0.5px, 0);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 8px 18px rgba(0, 0, 0, 0.24);
+  }
+
+  .app-performance-shell .liquid-hover {
+    transition-duration: 140ms;
+  }
+
+  .app-performance-shell .liquid-hover:hover {
+    transform: translate3d(0, -0.5px, 0);
+  }
+
+  .window-container {
+    backface-visibility: hidden;
+    contain: layout paint style;
+  }
+
+  .global-feed-scroll {
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    contain: layout paint;
+    transform: translateZ(0);
+  }
+
+  .global-feed-card-window {
+    align-items: stretch;
+    grid-auto-rows: 1fr;
+    contain: layout paint style;
+  }
+
+  .global-feed-pagination {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) auto minmax(8rem, 1fr);
+    align-items: center;
+    gap: 1rem;
+    margin: 1.2rem 0 0.2rem;
+    border: 1px solid var(--ge-hair);
+    border-radius: 0.85rem;
+    background: var(--ge-inset);
+    padding: 0.72rem;
+  }
+
+  .global-feed-pagination button {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 0.62rem;
+    background: rgba(33, 198, 255, 0.08);
+    color: var(--ge-ink-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+  }
+
+  .global-feed-pagination button:last-child {
+    justify-self: end;
+    min-width: 8rem;
+  }
+
+  .global-feed-pagination button:first-child {
+    justify-self: start;
+    min-width: 8rem;
+  }
+
+  .global-feed-pagination button:hover:not(:disabled) {
+    border-color: var(--ge-sidebar-control-border);
+    background: rgba(33, 198, 255, 0.14);
+    color: var(--ge-ink);
+  }
+
+  .global-feed-pagination button:disabled {
+    cursor: not-allowed;
+    opacity: 0.38;
+  }
+
+  .global-feed-pagination > div {
+    display: grid;
+    gap: 0.16rem;
+    min-width: 10rem;
+    text-align: center;
+  }
+
+  .global-feed-pagination span {
+    color: var(--ge-ink);
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+
+  .global-feed-pagination small {
+    color: rgba(148, 163, 184, 0.76);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  .global-command-button svg { flex: 0 0 auto; height: 1rem; width: 1rem; }
+
+  .global-command-button {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    min-height: 2.05rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    /* The shared control button (owner, 25 Nov 2026: uppercase, letter-spaced cyan Translate and Ask Feed stood out
+       from every other button in the app). */
+    border: 1px solid var(--ge-control-border);
+    border-radius: var(--ge-control-radius);
+    background: var(--ge-control-bg);
+    box-shadow: var(--ge-control-highlight);
+    color: var(--ge-text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    padding: 0 12px;
+    text-transform: none;
+    white-space: nowrap;
+    backdrop-filter: blur(18px) saturate(145%);
+    transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease, background 180ms ease;
+  }
+
+  .global-command-button:hover {
+    color: #ffffff;
+    background: var(--ge-control-bg-hover);
+    border-color: var(--ge-control-border-strong);
+  }
+
+  /* Selected command: the sidebar's navy selection, not a green tint or glow (owner, 25 Nov 2026). */
+  .global-command-button.is-active {
+    color: var(--ge-ink);
+    border-color: var(--ge-sidebar-control-border);
+    background: linear-gradient(145deg, rgba(24, 44, 66, 0.92), rgba(11, 18, 30, 0.94));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 12px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  .global-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--ge-sidebar-control-border);
+    background:
+      linear-gradient(145deg, rgba(4, 17, 34, 0.84), rgba(1, 5, 14, 0.92)),
+      radial-gradient(circle at 16% 0%, rgba(33, 185, 255, 0.09), transparent 40%),
+      radial-gradient(circle at 100% 0%, rgba(47, 140, 255, 0.055), transparent 42%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      inset 0 -1px 0 rgba(89, 217, 255, 0.045),
+      0 18px 58px rgba(0, 0, 0, 0.40),
+      0 0 32px rgba(33, 185, 255, 0.07);
+    backdrop-filter: blur(24px) saturate(156%);
+  }
+
+  .global-feed-performance .global-panel {
+    content-visibility: auto;
+    contain: layout paint style;
+    contain-intrinsic-size: 560px;
+    contain: layout paint style;
+    backdrop-filter: blur(7px) saturate(118%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.065),
+      inset 0 -1px 0 rgba(89, 217, 255, 0.035),
+      0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Measure the first visible rows before first paint. Later cards can stay skipped. */
+  .global-feed-performance .global-article-card[data-priority="true"] {
+    content-visibility: visible;
+  }
+  .global-feed-performance .global-article-card {
+    content-visibility: auto;
+    contain: layout paint style;
+    contain-intrinsic-size: auto 420px;
+  }
+
+  /* While a window is moved or resized, do not rerasterize a separate backdrop for every card. (The sidebar no longer
+     changes the page's geometry while it moves: the page slides as one layer.) */
+  .window-is-interacting .global-feed-performance :is(.global-panel, .global-for-you-card) {
+    backdrop-filter: none;
+  }
+
+  .global-panel {
+    border-radius: 1rem;
+    padding: 1.25rem;
+  }
+
+  .global-panel.p-0,
+  .global-panel[class*="p-0"] {
+    padding: 0;
+  }
+
+  /* A story lies on the surface itself: its photo, its headline and two quiet lines, with space and no frame around them
+     (owner, 22 Dec 2026). Under the pointer the whole story lights a little, so the place to press is clear. */
+  .global-article-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    container-type: inline-size;
+    min-height: 0;
+    align-self: stretch;
+    cursor: pointer;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 10px;
+    border-radius: 22px;
+    transition: background-color 160ms ease;
+  }
+
+  .global-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.09), transparent 34%),
+      radial-gradient(circle at 90% 8%, rgba(33, 185, 255, 0.10), transparent 34%);
+    opacity: 0.40;
+    mix-blend-mode: normal;
+    transition: opacity 220ms ease;
+  }
+
+  .global-feed-performance .global-panel::after {
+    opacity: 0.24;
+  }
+
+  .global-panel > :not([class*="absolute"]):not([class*="fixed"]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .global-panel:hover {
+    border-color: var(--ge-sidebar-control-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.10),
+      0 20px 66px rgba(0, 0, 0, 0.44);
+  }
+
+  .global-feed-performance .global-panel:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.085),
+      0 12px 26px rgba(0, 0, 0, 0.32);
+  }
+
+  .global-article-card:hover {
+    background-color: rgba(150, 190, 250, 0.055);
+  }
+
+  .global-panel:hover::after {
+    opacity: 0.66;
+  }
+
+  .global-feed-performance .global-panel:hover::after {
+    opacity: 0.34;
+  }
+
+  /* The photo keeps its shape while it loads, and nothing is ever drawn over it. */
+  .global-article-visual {
+    isolation: isolate;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    max-height: 24rem;
+    border-radius: 14px;
+    background: var(--ge-inset);
+  }
+
+  .global-article-image {
+    transform: translateZ(0);
+    filter: none;
+    opacity: 1;
+  }
+
+  .global-article-card svg,
+  .global-panel svg,
+  .global-command-button svg {
+    flex: 0 0 auto;
+  }
+
+  .global-article-visual > .absolute {
+    z-index: 2;
+  }
+
+  .global-article-meta-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.65rem;
+  }
+
+  .global-article-tags {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    gap: 2px 10px;
+  }
+
+  /* Bias and factuality are one unbroken phrase; its dot stands only between the two. */
+  .global-article-rating {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    color: var(--ge-ink-3);
+    font-size: 12px;
+    line-height: 17px;
+    white-space: nowrap;
+  }
+  .global-article-rating > span + span::before { content: '·'; margin: 0 5px; }
+  .global-article-factuality[data-rating="mixed"] { color: #b9a27d; }
+  .global-article-factuality[data-rating="low"] { color: #cb98a6; }
+
+  /* Topics are quiet words under the text, not a row of pills. */
+  .global-article-tag {
+    display: inline-flex;
+    box-sizing: border-box;
+    min-width: 0;
+    width: max-content;
+    max-width: 100%;
+    align-items: center;
+    justify-content: center;
+    color: var(--ge-ink-3);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 17px;
+    white-space: nowrap;
+  }
+
+  .global-article-tag > span {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* A publisher name wraps only between its words: it never shrinks below its longest word (no letter-by-letter
+     breaks, no ellipsis). */
+  .global-article-publisher-badge {
+    min-width: auto;
+    max-width: 100%;
+    flex-shrink: 1;
+    overflow-wrap: break-word;
+  }
+
+  .global-article-visual { flex-shrink: 0; }
+  .global-article-body { display: flex; flex: 1; flex-direction: column; padding: 13px 2px 2px; }
+  .global-article-copy { display: grid; flex: 1; align-content: start; gap: 6px; }
+  .global-article-footer { margin-top: 9px; }
+  .global-article-footer > .global-article-byline-row { margin-top: 12px; }
+  .global-article-footer > .global-article-byline-row:first-child { margin-top: 0; }
+  /* Who reports it on the left (mark, name over rating), one button for the story's coverage on the right. */
+  .global-article-byline-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .global-article-source { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .global-article-source > .news-publisher-mark { grid-area: 1 / 1 / 3 / 2; margin-right: 9px; }
+  .global-article-source > .global-article-publisher-badge { grid-area: 1 / 2; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ge-ink); }
+  .global-article-source > .global-article-rating { grid-area: 2 / 2; }
+  .global-article-side { display: grid; justify-items: end; align-items: center; }
+  .global-article-side > time { grid-area: 1 / 1; color: var(--ge-ink-3); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .global-article-actions { position: relative; z-index: 1; grid-area: 1 / 1; display: flex; align-items: center; gap: 2px; margin: -5px -7px -5px 0; color: var(--ge-ink-3); }
+  .global-article-actions button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; padding: 0; }
+  .global-article-actions button > svg { width: 15px; height: 15px; }
+  .global-article-actions button:hover { background: var(--ge-sidebar-control-hover); color: var(--ge-ink); }
+  /* The three small tools take the date's place while the card is in use. */
+  @media (hover: hover) {
+    .global-article-side > :is(time, .global-article-actions) { transition: opacity 120ms ease; }
+    .global-article-actions { opacity: 0; }
+    .global-article-card:is(:hover, :focus-within) .global-article-actions { opacity: 1; }
+    .global-article-card:is(:hover, :focus-within) .global-article-side > time { opacity: 0; }
+  }
+  /* A narrow card: the coverage button has a row of its own. The width is that of the card's content, so a story without
+     a photo (its surface has a margin) keeps the lines of the stories beside it. */
+  @container (max-width: 379px) {
+    .global-article-byline-row { gap: 10px; }
+    .global-article-source > .news-publisher-mark { margin-right: 7px; }
+    .global-article-rating { font-size: 11.5px; }
+    .global-article-rating > span + span::before { margin: 0 4px; }
+  }
+  @container (max-width: 339px) {
+    .global-article-byline-row { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* A touch screen has no pointer to rest on a card: the tools keep a place of their own. */
+  @media (hover: none) {
+    .global-article-side { grid-template-columns: auto auto; gap: 8px; }
+    .global-article-actions { grid-area: 1 / 2; }
+  }
+  .global-article-copy h3 { font-size: 18px; font-weight: 640; letter-spacing: -.018em; line-height: 1.28; text-wrap: pretty; }
+  .global-article-caption {
+    flex: none;
+    min-height: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    --caption-max-lines: 3;
+    max-height: calc(1.5em * var(--caption-lines, var(--caption-max-lines)));
+    overflow: hidden;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+    text-overflow: clip;
+  }
+
+  .world-map-detail-popup {
+    backface-visibility: hidden;
+    transform-origin: top left;
+  }
+
+  .world-map-detail-popup.is-moving,
+  .world-map-detail-popup.is-resizing {
+    backdrop-filter: none !important;
+    transition: none !important;
+    box-shadow:
+      0 0 0 1px rgba(0, 174, 255, 0.24),
+      0 10px 26px rgba(0, 0, 0, 0.34) !important;
+  }
+
+  .world-map-detail-popup.is-moving *,
+  .world-map-detail-popup.is-resizing * {
+    user-select: none;
+  }
+
+  .neural-map-shell {
+    background:
+      radial-gradient(circle at 16% -10%, rgba(33, 185, 255, 0.12), transparent 30%),
+      radial-gradient(circle at 88% 8%, rgba(47, 140, 255, 0.08), transparent 34%),
+      linear-gradient(135deg, #01050d 0%, #030916 48%, #020713 100%);
+  }
+
+  .neural-command-button {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.48rem;
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 0.78rem;
+    background:
+      linear-gradient(145deg, rgba(4, 15, 30, 0.88), rgba(1, 5, 14, 0.92)),
+      radial-gradient(circle at 24% 0%, rgba(33, 185, 255, 0.065), transparent 44%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.085), 0 12px 30px rgba(0, 0, 0, 0.30);
+    color: var(--ge-ink-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0 0.66rem;
+    backdrop-filter: blur(18px) saturate(145%);
+    transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease, background 180ms ease;
+    white-space: nowrap;
+  }
+
+  .neural-command-button:hover {
+    color: #fff;
+    transform: translate3d(0, -1px, 0);
+    border-color: var(--ge-sidebar-control-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 12px 30px rgba(0, 0, 0, 0.30);
+  }
+
+  .neural-map-stage {
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 1.4rem;
+    background:
+      linear-gradient(145deg, rgba(4, 17, 34, 0.78), rgba(1, 5, 14, 0.92)),
+      radial-gradient(circle at 20% 0%, rgba(33, 185, 255, 0.07), transparent 40%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      inset 0 -1px 0 rgba(33, 185, 255, 0.045),
+      0 18px 58px rgba(0, 0, 0, 0.40),
+      0 0 32px rgba(33, 185, 255, 0.07);
+    /* No backdrop blur: the map covers this surface, and the blur ran again for every drawn frame (19 Dec 2026). */
+    overflow: hidden;
+  }
+
+  .neural-map-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    /* Grid only: the two centre rings and the amber centre glow were removed (owner, 4 Dec 2026). */
+    background:
+      linear-gradient(rgba(33, 185, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(33, 185, 255, 0.035) 1px, transparent 1px);
+    background-size: 26px 26px, 26px 26px;
+    opacity: 0.46;
+  }
+
+  .neural-analysis-panel {
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 1.4rem;
+    background:
+      linear-gradient(145deg, rgba(4, 17, 34, 0.84), rgba(1, 5, 14, 0.94)),
+      radial-gradient(circle at 16% 0%, rgba(199, 125, 255, 0.10), transparent 40%),
+      radial-gradient(circle at 100% 0%, rgba(33, 185, 255, 0.055), transparent 42%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      0 18px 58px rgba(0, 0, 0, 0.40),
+      0 0 32px rgba(33, 185, 255, 0.07);
+    overflow: hidden;
+    backdrop-filter: blur(24px) saturate(156%);
+  }
+
+  .flash-wire-shell {
+    --flash-cyan: #21b9ff;
+    background:
+      radial-gradient(circle at 12% -8%, rgba(33, 185, 255, 0.11), transparent 28%),
+      radial-gradient(circle at 92% 0%, rgba(47, 140, 255, 0.09), transparent 34%),
+      linear-gradient(135deg, #01050d 0%, #030916 48%, #020713 100%);
+  }
+
+  .flash-wire-title {
+    color: var(--ge-ink);
+    font-size: clamp(1.9rem, 2.55vw, 2.65rem);
+    font-weight: 600;
+    line-height: 0.9;
+    text-shadow: 0 0 22px rgba(33, 185, 255, 0.18);
+    white-space: nowrap;
+  }
+
+  .flash-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 999px;
+    background: rgba(33, 185, 255, 0.09);
+    color: var(--ge-ink-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+  }
+
+  .flash-live-badge span {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 999px;
+    background: var(--flash-cyan);
+    box-shadow: 0 0 14px rgba(33, 185, 255, 0.52);
+  }
+
+  .flash-command-button {
+    display: inline-flex;
+    min-height: 2.45rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 0.85rem;
+    background:
+      linear-gradient(145deg, rgba(4, 15, 30, 0.88), rgba(1, 5, 14, 0.92)),
+      radial-gradient(circle at 24% 0%, rgba(33, 185, 255, 0.07), transparent 44%);
+    color: var(--ge-ink-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0 0.9rem;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(18px) saturate(145%);
+    transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease, background 180ms ease;
+  }
+
+  .flash-command-button:hover {
+    color: #fff;
+    transform: translate3d(0, -1px, 0);
+    border-color: var(--ge-sidebar-control-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 12px 30px rgba(0, 0, 0, 0.30);
+  }
+
+  .flash-icon-button {
+    display: inline-flex;
+    width: 2.8rem;
+    height: 2.8rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ge-hair);
+    border-radius: 0.85rem;
+    background: var(--ge-sidebar-control);
+    color: rgba(203, 213, 225, 0.76);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(18px) saturate(145%);
+    transition: border-color 180ms ease, color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .flash-icon-button:hover,
+  .flash-icon-button.is-active {
+    color: var(--ge-ink-2);
+    border-color: var(--ge-sidebar-control-border);
+    background: rgba(33, 185, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  }
+
+  .flash-wire-search {
+    position: relative;
+  }
+
+  .flash-wire-filter-toggle {
+    position: absolute;
+    right: 0.3rem;
+    top: 50%;
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    transform: translateY(-50%);
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ge-hair);
+    border-radius: 0.7rem;
+    color: rgba(148, 163, 184, 0.76);
+    transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+  }
+
+  .flash-wire-filter-toggle:hover,
+  .flash-wire-filter-toggle.is-active {
+    border-color: var(--ge-sidebar-control-border);
+    background: rgba(33, 185, 255, 0.10);
+    color: var(--ge-ink-2);
+  }
+
+  .flash-wire-search-tools {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    right: 0;
+    z-index: 42;
+    display: grid;
+    width: min(41rem, calc(100vw - 3rem));
+    gap: 0.8rem;
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 1rem;
+    background:
+      linear-gradient(145deg, rgba(3, 13, 26, 0.96), rgba(1, 5, 14, 0.98)),
+      radial-gradient(circle at 16% 0%, rgba(33, 185, 255, 0.10), transparent 38%);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255,255,255,0.08);
+    padding: 0.9rem;
+    backdrop-filter: blur(24px) saturate(160%);
+  }
+
+  .flash-wire-tool-label {
+    margin-bottom: 0.42rem;
+    color: rgba(148, 163, 184, 0.84);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  .flash-wire-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .flash-wire-chip-row button {
+    border: 1px solid var(--ge-hair);
+    border-radius: 999px;
+    background: var(--ge-sidebar-control);
+    color: rgba(203, 213, 225, 0.72);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0.55rem 0.68rem;
+    transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    white-space: nowrap;
+  }
+
+  .flash-wire-chip-row button.is-active,
+  .flash-wire-chip-row button:hover {
+    border-color: var(--ge-sidebar-control-border);
+    background: rgba(33, 185, 255, 0.12);
+    color: var(--ge-ink);
+  }
+
+  .flash-wire-for-you {
+    margin-top: 0.85rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 0.85rem;
+  }
+
+  .flash-wire-for-you-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .flash-wire-for-you-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+
+  .flash-wire-for-you-card {
+    min-height: 5.8rem;
+    border: 1px solid var(--ge-hair);
+    border-radius: 0.9rem;
+    background: rgba(1, 7, 17, 0.50);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.055);
+    padding: 0.7rem;
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+  }
+
+  .flash-wire-for-you-card:hover {
+    transform: translate3d(0, -1px, 0);
+    border-color: var(--ge-sidebar-control-border);
+    background: rgba(33, 185, 255, 0.075);
+  }
+
+  .flash-wire-lanes {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 0.62fr);
+    gap: 0.9rem;
+  }
+
+  .flash-wire-lane {
+    min-width: 0;
+    border: 1px solid var(--ge-hair);
+    border-radius: 1rem;
+    background:
+      linear-gradient(145deg, rgba(2, 10, 22, 0.58), rgba(0, 4, 12, 0.82)),
+      radial-gradient(circle at 12% 0%, rgba(33, 185, 255, 0.045), transparent 40%);
+    padding: 0.75rem;
+  }
+
+  .flash-wire-calendar-lane {
+    background:
+      linear-gradient(145deg, rgba(17, 12, 4, 0.50), rgba(0, 4, 12, 0.82)),
+      radial-gradient(circle at 12% 0%, rgba(251, 191, 36, 0.055), transparent 40%);
+  }
+
+  .flash-wire-lane-head {
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 0.15rem 0.15rem 0.7rem;
+  }
+
+  .flash-wire-lane-head div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--ge-ink);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  .flash-wire-lane-head b {
+    color: var(--ge-accent);
+    font-size: 0.88rem;
+  }
+
+  .flash-wire-lane-head p {
+    margin-top: 0.35rem;
+    color: rgba(148, 163, 184, 0.68);
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .flash-wire-empty-lane {
+    border: 1px dashed var(--ge-hair);
+    border-radius: 0.9rem;
+    background: rgba(0,0,0,0.16);
+    color: rgba(148, 163, 184, 0.58);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 1.5rem 1rem;
+    text-align: center;
+  }
+
+  .flash-segmented {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--ge-hair);
+    border-radius: 0.95rem;
+    background:
+      linear-gradient(145deg, rgba(4, 14, 27, 0.90), rgba(1, 5, 14, 0.92)),
+      radial-gradient(circle at 20% 0%, rgba(33, 185, 255, 0.06), transparent 42%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 30px rgba(0, 0, 0, 0.30);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .flash-segmented button {
+    min-height: 2.65rem;
+    color: rgba(203, 213, 225, 0.78);
+    font-size: 0.72rem;
+    font-weight: 600;
+    transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+  }
+
+  .flash-segmented button.is-active {
+    background:
+      linear-gradient(145deg, rgba(0, 160, 215, 0.60), rgba(5, 42, 84, 0.68)),
+      radial-gradient(circle at 30% 0%, rgba(197, 237, 255, 0.22), transparent 42%);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 28px rgba(33, 185, 255, 0.22);
+  }
+
+  .flash-panel,
+  .flash-detail-panel,
+  .flash-settings-panel {
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 1.25rem;
+    background:
+      linear-gradient(145deg, rgba(4, 17, 34, 0.78), rgba(1, 5, 14, 0.92)),
+      radial-gradient(circle at 20% 0%, rgba(33, 185, 255, 0.07), transparent 40%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.075),
+      inset 0 -1px 0 rgba(33, 185, 255, 0.045),
+      0 18px 58px rgba(0, 0, 0, 0.40),
+      0 0 32px rgba(33, 185, 255, 0.07);
+    overflow: hidden;
+    backdrop-filter: blur(24px) saturate(156%);
+  }
+
+  .flash-detail-panel {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .flash-card {
+    border: 1px solid var(--ge-hair);
+    border-radius: 1rem;
+    background: rgba(1, 7, 17, 0.48);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.055);
+  }
+
+  .flash-story-card {
+    border: 1px solid var(--ge-hair);
+    border-radius: 1rem;
+    background:
+      linear-gradient(145deg, rgba(5, 18, 34, 0.74), rgba(1, 6, 16, 0.88)),
+      radial-gradient(circle at 12% 0%, rgba(33, 185, 255, 0.06), transparent 45%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.055), 0 16px 38px rgba(0,0,0,0.30);
+  }
+
+  .flash-assessment-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--ge-sidebar-control-border);
+    border-radius: 1rem;
+    background:
+      linear-gradient(145deg, rgba(7, 18, 34, 0.78), rgba(2, 7, 17, 0.90)),
+      radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.045), transparent 42%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 16px 40px rgba(0, 0, 0, 0.24);
+  }
+
+	  .sports-command-shell {
+	    background: transparent;
+	  }
+
+	  .sports-command-button,
+	  .sports-icon-button {
+	    display: inline-flex;
+	    align-items: center;
+	    justify-content: center;
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    border-radius: 0.85rem;
+	    background: var(--ge-sidebar-card);
+	    color: var(--ge-sidebar-text);
+	    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px rgba(0, 0, 0, 0.28);
+	    backdrop-filter: blur(18px) saturate(145%);
+	    transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms ease, background 180ms ease;
+	  }
+
+	  .sports-command-button {
+	    min-height: 2.8rem;
+	    gap: 0.55rem;
+	    font-size: 0.6875rem;
+	    font-weight: 600;
+	    letter-spacing: 0;
+	    padding: 0 1rem;
+	    text-transform: none;
+	    white-space: nowrap;
+	  }
+
+	  .sports-icon-button {
+	    width: 2.8rem;
+	    height: 2.8rem;
+	    color: rgba(203, 213, 225, 0.76);
+	  }
+
+	  .sports-command-button:hover,
+	  .sports-icon-button:hover,
+	  .sports-icon-button.is-active {
+	    color: #ffffff;
+	    transform: translate3d(0, -1px, 0);
+	    border-color: var(--ge-sidebar-hover-border);
+	    background: var(--ge-sidebar-control-hover);
+	    box-shadow:
+	      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+	      0 12px 30px rgba(0, 0, 0, 0.30);
+	  }
+
+	  .sports-for-you-chip,
+	  .sports-for-you-league {
+	    border: 1px solid var(--ge-hair);
+	    border-radius: 999px;
+	    background: var(--ge-inset);
+	    color: rgba(203, 213, 225, 0.72);
+	    font-size: 0.6875rem;
+	    font-weight: 600;
+	    letter-spacing: 0;
+	    line-height: 1;
+	    padding: 0.55rem 0.68rem;
+	    text-transform: none;
+	    transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+	    white-space: nowrap;
+	  }
+
+	  .sports-for-you-chip.is-active,
+	  .sports-for-you-league.is-active {
+	    border-color: var(--ge-sidebar-hover-border);
+	    background: var(--ge-sidebar-control-hover);
+	    color: var(--ge-sidebar-text);
+	    box-shadow: none;
+	  }
+
+	  .sports-view-switcher {
+	    display: inline-flex;
+	    align-items: center;
+	    overflow: hidden;
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    border-radius: 0.85rem;
+	    background: var(--ge-sidebar-card);
+	    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 30px rgba(0, 0, 0, 0.26);
+	    backdrop-filter: blur(18px) saturate(145%);
+	  }
+
+	  .sports-view-switcher button {
+	    display: inline-flex;
+	    min-height: 2.55rem;
+	    min-width: 2.55rem;
+	    align-items: center;
+	    justify-content: center;
+	    color: rgba(203, 213, 225, 0.70);
+	    transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+	  }
+
+	  .sports-view-switcher button.is-active {
+	    background: var(--ge-sidebar-selection);
+	    color: #ffffff;
+	    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+	  }
+
+	  .sports-command-main {
+	    display: grid;
+	    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+	    gap: 1.2rem;
+	  }
+
+	  .sports-command-scroll {
+	    overscroll-behavior: contain;
+	    scrollbar-gutter: stable;
+	    contain: layout paint;
+	  }
+
+	  .sports-league-rail,
+	  .sports-panel,
+	  .sports-card,
+	  .sports-article-card {
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    background: var(--ge-sidebar-card);
+	    box-shadow:
+	      inset 0 1px 0 rgba(255,255,255,0.075),
+	      	      0 16px 46px rgba(0,0,0,0.34);
+	    backdrop-filter: blur(22px) saturate(150%);
+	  }
+
+	  .sports-league-rail,
+	  .sports-panel {
+	    border-radius: 1.18rem;
+	    overflow: hidden;
+	  }
+
+	  .sports-card,
+	  .sports-article-card {
+	    border-radius: 1rem;
+	    overflow: hidden;
+	  }
+
+	  /* League list: the sidebar's own rows (sentence case, control surface, soft selection, no glow). */
+	  .sports-league-button {
+	    position: relative;
+	    display: flex;
+	    min-height: 2.6rem;
+	    width: 100%;
+	    align-items: center;
+	    justify-content: space-between;
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    border-radius: 0.8rem;
+	    background: var(--ge-sidebar-control);
+	    color: var(--ge-sidebar-copy);
+	    font-size: 0.8rem;
+	    font-weight: 500;
+	    letter-spacing: 0;
+	    padding: 0 0.9rem;
+	    text-align: left;
+	    transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+	  }
+
+	  .sports-league-button:hover {
+	    color: var(--ge-sidebar-text);
+	    border-color: var(--ge-sidebar-hover-border);
+	    background: var(--ge-sidebar-control-hover);
+	  }
+
+	  .sports-league-button.is-active {
+	    color: #ffffff;
+	    border-color: var(--ge-sidebar-hover-border);
+	    background: var(--ge-sidebar-selection);
+	  }
+
+	  .sports-for-you-panel {
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    border-radius: 1.15rem;
+	    background: var(--ge-sidebar-card);
+	    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 18px 48px rgba(0,0,0,0.34);
+	    padding: 1rem;
+	  }
+
+	  .sports-for-you-header {
+	    display: flex;
+	    align-items: flex-start;
+	    justify-content: space-between;
+	    gap: 1rem;
+	  }
+
+	  .sports-for-you-leagues {
+	    display: flex;
+	    flex-wrap: wrap;
+	    gap: 0.45rem;
+	    margin-top: 0.85rem;
+	    border-top: 1px solid rgba(255,255,255,0.055);
+	    padding-top: 0.85rem;
+	  }
+
+	  .sports-for-you-grid {
+	    display: grid;
+	    grid-template-columns: repeat(4, minmax(0, 1fr));
+	    gap: 0.75rem;
+	    margin-top: 0.85rem;
+	  }
+
+	  .sports-for-you-card,
+	  .sports-for-you-empty {
+	    min-height: 8.25rem;
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    border-radius: 0.95rem;
+	    background: var(--ge-inset);
+	    box-shadow: inset 0 1px 0 rgba(255,255,255,0.055);
+	    padding: 0.85rem;
+	  }
+
+	  .sports-for-you-card {
+	    transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+	  }
+
+	  .sports-for-you-card:hover {
+	    transform: translate3d(0, -1px, 0);
+	    border-color: var(--ge-sidebar-hover-border);
+	    background: var(--ge-sidebar-control-hover);
+	  }
+
+	  .sports-for-you-empty {
+	    grid-column: 1 / -1;
+	    display: flex;
+	    align-items: center;
+	    justify-content: center;
+	    color: rgba(148, 163, 184, 0.58);
+	    font-size: 0.6875rem;
+	    font-weight: 650;
+	    letter-spacing: 0;
+	    text-align: center;
+	    text-transform: none;
+	  }
+
+	  .sports-left-router {
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    border-radius: 0.95rem;
+	    background: var(--ge-sidebar-card);
+	    box-shadow: inset 0 1px 0 rgba(255,255,255,0.055);
+	    padding: 0.9rem;
+	  }
+
+	  .sports-left-router div div {
+	    display: flex;
+	    align-items: center;
+	    justify-content: space-between;
+	    gap: 0.6rem;
+	    border: 1px solid rgba(255,255,255,0.055);
+	    border-radius: 0.7rem;
+	    background: rgba(1, 7, 17, 0.52);
+	    padding: 0.58rem 0.65rem;
+	  }
+
+	  .sports-left-router b {
+	    color: var(--ge-sidebar-text);
+	    font-weight: 600;
+	    text-align: right;
+	  }
+
+	  .sports-hero-card {
+	    position: relative;
+	    height: clamp(20rem, 38vh, 24rem);
+	    overflow: hidden;
+	    border-radius: 1.1rem;
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    background: rgba(1, 7, 17, 0.54);
+	    box-shadow: inset 0 1px 0 rgba(255,255,255,0.075), 0 20px 50px rgba(0,0,0,0.38);
+	    cursor: pointer;
+	  }
+
+	  .sports-hero-card::after {
+	    content: "";
+	    position: absolute;
+	    inset: 0;
+	    pointer-events: none;
+	    background:
+	      linear-gradient(180deg, rgba(1,5,14,0.12), transparent 28%),
+	      linear-gradient(0deg, rgba(1,5,14,0.94), rgba(1,5,14,0.16) 58%, rgba(1,5,14,0.04));
+	  }
+
+	  .sports-article-card {
+	    min-height: 18rem;
+	    cursor: pointer;
+	    contain: layout paint style;
+	    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+	  }
+
+	  .sports-article-card:hover {
+	    transform: translate3d(0, -2px, 0);
+	    border-color: var(--ge-sidebar-hover-border);
+	    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 20px 54px rgba(0,0,0,0.42);
+	  }
+
+	  .sports-tactical-panel {
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    border-radius: 1.1rem;
+	    background: var(--ge-sidebar-card);
+	    box-shadow: inset 0 1px 0 rgba(255,255,255,0.075), 0 18px 46px rgba(0,0,0,0.34);
+	    overflow: hidden;
+	  }
+
+	  .sports-stat-pill {
+	    border: 1px solid var(--ge-sidebar-control-border);
+	    border-radius: 0.9rem;
+	    background: var(--ge-inset);
+	    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+	  }
+
+  @media (max-width: 1400px) {
+
+    .global-command-button {
+      gap: 0.38rem;
+      min-height: 2rem;
+      font-size: 0.6875rem;
+      padding: 0 0.5rem;
+    }
+  }
+
+	  @media (max-width: 1180px) {
+	    .sports-command-main {
+	      grid-template-columns: 1fr;
+	      grid-template-rows: auto minmax(0, 1fr);
+	    }
+
+	    /* Narrow: the leagues are one wrapping row above the games, never a small scroll box. */
+	    .sports-league-rail { height: auto; }
+	    .sports-league-rail > div:first-child { flex-flow: row wrap; overflow: visible; }
+	    .sports-league-rail .sports-league-button { width: auto; min-width: 0; min-height: 2.2rem; padding: 0 0.8rem; }
+
+      .flash-wire-search-tools {
+        right: auto;
+        left: 0;
+      }
+
+      .sports-for-you-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flash-wire-for-you-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .flash-wire-lanes {
+        grid-template-columns: 1fr;
+      }
+	  }
+
+	  @media (max-width: 860px) {
+
+      .sports-for-you-header {
+        flex-direction: column;
+      }
+
+      .sports-for-you-grid,
+      .flash-wire-for-you-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flash-wire-search-tools {
+        width: min(100%, calc(100vw - 2rem));
+      }
+
+    .global-feed-pagination {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .global-feed-pagination > div {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .global-feed-pagination button {
+      grid-row: 2;
+      min-width: 0 !important;
+      width: 100%;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .window-container { animation: none !important; }
+    .global-article-card, .global-panel, .liquid-hover, .sidebar-nav-item, .sidebar-action-button {
+      animation: none !important;
+      transition-duration: 1ms !important;
+    }
+
+    .sidebar-nav-item::after, .sidebar-action-button::after {
+      animation: none !important;
+    }
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #1E293B;
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #00AEFF;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+}
+
+.markdown-body p {
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-brand);
+}
+
+.markdown-body h1 { font-size: 1.5em; }
+.markdown-body h2 { font-size: 1.25em; }
+.markdown-body h3 { font-size: 1.125em; }
+
+.markdown-body a {
+  color: var(--color-brand);
+  text-decoration: underline;
+}
+
+.markdown-body code {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-family: monospace;
+  font-size: 0.875em;
+}
+
+.markdown-body pre {
+  background-color: rgba(0, 0, 0, 0.3);
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  overflow-x: auto;
+  margin-bottom: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.markdown-body pre code {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Owner standard: scrolling stays everywhere, and a scrollbar is never shown. */
+*,
+*::before,
+*::after {
+  scrollbar-width: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* Owner rule (October 2026): text fields and composers keep their idle look when clicked or focused: no outline,
+   ring or glow. Chrome treats every click into a text field as keyboard focus, so a :focus-visible outline on a text
+   field always shows. Buttons, links, checkboxes, sliders and other actions keep their keyboard-focus outline, and
+   the editing caret stays. Wrapper boxes must not change border or background on focus either (see feature CSS). */
+:is(input:not([type=range],[type=checkbox],[type=radio],[type=button],[type=submit],[type=reset],[type=color],[type=file]),textarea,[contenteditable="true"]):is(:focus,:focus-visible) {
+  outline: none !important;
+}
+

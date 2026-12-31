@@ -1,0 +1,1500 @@
+/* The Sheet editor (F-407 C1c). The sidebar's language: navy surfaces, thin borders, restrained cyan for what is
+   selected. No focus rings on fields; no visible scrollbars; no text cut short. */
+
+.ge-sheet-editor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  color: var(--ge-sidebar-text);
+  background: var(--ge-studio-surface);
+  border: 1px solid var(--ge-hair);
+  border-radius: 20px;
+  overflow: hidden;
+  font-size: 12.5px;
+}
+
+/* ---------- menu row ---------- */
+.ge-sheet-menubar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 9px 12px 2px;
+  background: var(--ge-studio-bar);
+}
+.ge-sheet-menus { display: flex; align-items: center; gap: 1px; }
+.ge-sheet-spacer-flex { flex: 1 1 0; }
+.ge-sheet-editor .ge-sheet-menu-button {
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-sidebar-copy);
+  font-size: 12.5px;
+}
+.ge-sheet-editor .ge-sheet-menu-button:hover,
+.ge-sheet-editor .ge-sheet-menu-button[aria-expanded=true] {
+  background: var(--ge-studio-hover);
+  border-color: var(--ge-studio-hover-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--ge-ink);
+}
+.ge-sheet-menu-anchor { position: relative; display: inline-flex; }
+
+.ge-sheet-save { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--ge-sidebar-muted); font-size: 11.5px; text-align: right; }
+.ge-sheet-save[data-phase=failed] { color: #f0b48a; }
+.ge-sheet-save[data-phase=saved] > span::before { content: '✓ '; color: var(--ge-ink-2); }
+.ge-sheet-editor .ge-sheet-save-button,
+.ge-sheet-editor .ge-sheet-message button,
+.ge-sheet-host > .ge-sheet-message button,
+.ge-sheet-editor .ge-sheet-status button {
+  padding: 4px 11px;
+  border: 1px solid var(--ge-studio-control-border);
+  border-radius: 9px;
+  background: var(--ge-studio-control);
+  box-shadow: var(--ge-studio-control-shadow);
+  color: var(--ge-sidebar-text);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+.ge-sheet-editor .ge-sheet-save-button:hover,
+.ge-sheet-editor .ge-sheet-message button:hover,
+.ge-sheet-host > .ge-sheet-message button:hover,
+.ge-sheet-editor .ge-sheet-status button:hover { background: var(--ge-studio-hover); border-color: var(--ge-studio-hover-border); box-shadow: var(--ge-studio-hover-shadow); color: var(--ge-ink); }
+
+.ge-sheet-rename { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 180px; }
+.ge-sheet-rename input,
+.ge-sheet-tab.is-renaming input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font: inherit;
+  outline: none;
+}
+.ge-sheet-rename [role=alert], .ge-sheet-tab-problem { color: #f0b48a; font-size: 11.5px; }
+
+/* ---------- menus and palettes ---------- */
+.ge-sheet-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 230px;
+  /* No scrolling box: it would clip the submenus that open beside it. The longest menu has 14 rows. */
+  padding: 5px;
+  background: var(--ge-studio-popover);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  box-shadow: var(--ge-menu-depth);
+}
+.ge-sheet-menu.is-nested { top: -6px; left: calc(100% + 2px); max-height: none; overflow: visible; }
+/* A menu at a point (right-click, Shift+F10, the insert and delete keys); the editor places it inside its own bounds. */
+.ge-sheet-context { position: absolute; z-index: 40; width: 0; height: 0; }
+.ge-sheet-context > .ge-sheet-menu { top: 0; left: 0; }
+.ge-sheet-context.opens-left .ge-sheet-menu.is-nested { left: auto; right: calc(100% + 2px); }
+/* A menu that opened upward (near the editor's foot) opens its submenus upward too: they end level with their item. */
+.ge-sheet-context.opens-up .ge-sheet-menu.is-nested { top: auto; bottom: -6px; }
+.ge-sheet-context-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ge-sheet-menu-subwrap { position: relative; display: flex; flex-direction: column; }
+.ge-sheet-editor .ge-sheet-menu [role^=menuitem] {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-sidebar-text);
+  font-size: 12.5px;
+  text-align: left;
+  white-space: nowrap;
+}
+.ge-sheet-editor .ge-sheet-menu [role^=menuitem]:hover,
+.ge-sheet-editor .ge-sheet-menu [role^=menuitem]:focus-visible,
+.ge-sheet-editor .ge-sheet-menu [role^=menuitem][aria-expanded=true] {
+  outline: none;
+  background: var(--ge-sidebar-control-hover);
+}
+.ge-sheet-editor .ge-sheet-menu [role^=menuitem]:disabled { color: var(--ge-ink-3); background: none; }
+.ge-sheet-menu-check { color: var(--ge-accent); font-size: 12px; }
+.ge-sheet-menu-more { color: var(--ge-sidebar-muted); font-size: 14px; line-height: 1; }
+.ge-sheet-menu kbd { font: 11px system-ui, sans-serif; color: var(--ge-sidebar-muted); background: none; border: 0; padding-left: 14px; }
+.ge-sheet-menu-group { padding: 7px 10px 3px 30px; color: var(--ge-sidebar-muted); font-size: 11px; }
+.ge-sheet-menu-separator { height: 1px; margin: 4px 6px; background: rgba(111, 168, 233, 0.16); }
+
+.ge-sheet-palette {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+  padding: 9px;
+  background: var(--ge-studio-popover);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  box-shadow: var(--ge-menu-depth);
+}
+.ge-sheet-editor .ge-sheet-palette-auto {
+  padding: 5px 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font-size: 12px;
+  text-align: left;
+}
+.ge-sheet-palette-grid { display: grid; grid-template-columns: repeat(7, 22px); gap: 6px; }
+.ge-sheet-editor .ge-sheet-palette-grid button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--ge-hair);
+  border-radius: 6px;
+}
+.ge-sheet-editor .ge-sheet-palette-grid button[aria-pressed=true] { box-shadow: 0 0 0 2px #0a1828, 0 0 0 3.5px #6cc7ec; }
+.ge-sheet-editor .ge-sheet-palette-grid button:focus-visible { outline: none; box-shadow: 0 0 0 2px #0a1828, 0 0 0 3.5px #9fd8f0; }
+/* A palette inside a menu (a tab's colour): No colour, then the swatches, each a choice of the group. */
+.ge-sheet-menu-swatches { display: flex; flex-direction: column; gap: 6px; }
+.ge-sheet-menu-swatches > .ge-sheet-palette-grid { padding: 2px 8px 6px; }
+.ge-sheet-editor .ge-sheet-menu .ge-sheet-palette-grid [role=menuitemradio] {
+  display: block;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--ge-hair);
+  border-radius: 6px;
+}
+.ge-sheet-editor .ge-sheet-menu .ge-sheet-palette-grid [role=menuitemradio][aria-checked=true] { box-shadow: 0 0 0 2px #0a1828, 0 0 0 3.5px #6cc7ec; }
+.ge-sheet-editor .ge-sheet-menu .ge-sheet-palette-grid [role=menuitemradio]:focus-visible { box-shadow: 0 0 0 2px #0a1828, 0 0 0 3.5px #9fd8f0; }
+
+/* ---------- tool row ---------- */
+.ge-sheet-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--ge-studio-line);
+  background: var(--ge-studio-bar-low);
+}
+.ge-sheet-editor .ge-sheet-tool {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-ink-2);
+}
+.ge-sheet-editor .ge-sheet-tool:hover:not(:disabled) { background: var(--ge-studio-hover); border-color: var(--ge-studio-hover-border); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); color: var(--ge-ink); }
+.ge-sheet-editor .ge-sheet-tool[aria-pressed=true],
+.ge-sheet-editor .ge-sheet-tool[aria-expanded=true] {
+  background: var(--ge-studio-on);
+  border-color: var(--ge-studio-on-border);
+  box-shadow: var(--ge-studio-on-shadow);
+  color: var(--ge-ink);
+}
+.ge-sheet-swatch-bar { position: absolute; left: 7px; right: 7px; bottom: 3px; height: 3px; border-radius: 2px; }
+.ge-sheet-divider { width: 1px; height: 18px; margin: 0 5px; background: rgba(111, 168, 233, 0.16); }
+/* Groups wrap as units; the line between two groups shows only while the row fits on one line, so a wrapped line never
+ * starts with one. */
+.ge-sheet-tool-group { display: inline-flex; align-items: center; gap: 2px; }
+.ge-sheet-tool-group + .ge-sheet-tool-group::before { content: ''; width: 1px; height: 18px; margin: 0 5px; background: rgba(111, 168, 233, 0.16); }
+@container (max-width: 750px) {
+  .ge-sheet-tools { column-gap: 12px; }
+  .ge-sheet-tool-group + .ge-sheet-tool-group::before { display: none; }
+}
+.ge-sheet-format { height: 28px; min-width: 120px; font-size: 12px; }
+
+/* ---------- formula bar ---------- */
+.ge-sheet-formula {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--ge-studio-line);
+  background: var(--ge-studio-bar-low);
+}
+.ge-sheet-name {
+  flex: none;
+  /* As wide as a long name or area needs (no cut text), within reason. */
+  field-sizing: content;
+  width: auto;
+  min-width: 96px;
+  max-width: 260px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.ge-sheet-fx { flex: none; align-self: center; padding: 0 2px; color: var(--ge-ink-3); font: italic 12px Georgia, serif; }
+.ge-sheet-bar-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
+.ge-sheet-bar {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ge-sidebar-text);
+  font: 12.5px/17px ui-monospace, SFMono-Regular, Menlo, monospace;
+  resize: none;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+
+.ge-sheet-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 8px 0;
+  padding: 7px 10px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 8px;
+  background: rgba(111, 168, 233, 0.07);
+  font-size: 12px;
+}
+/* The text takes the room and wraps; a short action keeps its words on one line beside it. */
+.ge-sheet-message > span { flex: 1 1 auto; min-width: 0; line-height: 1.45; }
+.ge-sheet-message > .ge-sheet-message-action { flex-shrink: 0; white-space: nowrap; }
+.ge-sheet-host > .ge-sheet-message { margin: 0; }
+.ge-sheet-message[role=alert] { border-color: rgba(224, 140, 92, 0.35); background: rgba(224, 140, 92, 0.08); }
+
+/* ---------- grid ---------- */
+.ge-sheet-grid { position: relative; flex: 1 1 auto; min-height: 120px; overflow: hidden; background: #050f1c; }
+.ge-sheet-grid.is-light { background: #ffffff; }
+.ge-sheet-canvas { position: absolute; inset: 0; pointer-events: none; }
+.ge-sheet-scroller { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; cursor: cell; }
+.ge-sheet-spacer { width: 1px; height: 1px; pointer-events: none; }
+.ge-sheet-field,
+.ge-sheet-field-mirror {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 3px 3px 2px;
+  border: 0;
+  border-radius: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow: hidden;
+  text-align: left;
+}
+.ge-sheet-field {
+  z-index: 3;
+  resize: none;
+  outline: none;
+  opacity: 0;
+  pointer-events: none;
+  color: transparent;
+  caret-color: transparent;
+  background: transparent;
+}
+.ge-sheet-field.is-writing {
+  opacity: 1;
+  pointer-events: auto;
+  box-shadow: 0 0 0 1.5px #6cc7ec, 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.ge-sheet-grid.is-light .ge-sheet-field.is-writing { box-shadow: 0 0 0 1.5px #1a73e8, 0 6px 18px rgba(0, 0, 0, 0.18); }
+.ge-sheet-field-mirror { z-index: 2; pointer-events: none; }
+
+.ge-sheet-complete {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--ge-studio-popover, #0a1828);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  box-shadow: var(--ge-menu-depth);
+  color: var(--ge-ink-2);
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ge-sheet-complete li { padding: 5px 9px; border-radius: 6px; cursor: pointer; }
+.ge-sheet-complete li strong { color: var(--ge-ink); font-weight: 600; }
+.ge-sheet-complete li.is-picked,
+.ge-sheet-complete li:hover { background: rgba(111, 168, 233, 0.15); }
+
+.ge-sheet-problem,
+.ge-sheet-tip {
+  position: absolute;
+  z-index: 8;
+  max-width: 360px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ge-sheet-problem { border: 1px solid rgba(224, 140, 92, 0.4); background: #24160f; color: #f3d2bd; }
+.ge-sheet-tip { border: 1px solid var(--ge-sidebar-control-border); background: var(--ge-studio-popover, #0a1828); color: var(--ge-ink); pointer-events: none; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4); }
+/* Cell rules (C1d-4a): a list cell's list under the cell, and the rule's help text while the cell is selected. */
+.ge-sheet-cell-list {
+  position: absolute;
+  z-index: 9;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  background: var(--ge-studio-popover, #0a1828);
+  box-shadow: var(--ge-menu-depth);
+  color: var(--ge-ink);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.ge-sheet-cell-list-items { min-height: 0; overflow-y: auto; outline: none; }
+/* More items below: the last ones fade (scrollbars are never shown). */
+.ge-sheet-cell-list.has-more .ge-sheet-cell-list-items { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }
+.ge-sheet-cell-list-item { display: grid; grid-template-columns: 14px minmax(0, 1fr); align-items: baseline; gap: 6px; padding: 5px 8px 5px 6px; border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.ge-sheet-cell-list-item.is-picked { background: rgba(111, 168, 233, 0.15); }
+.ge-sheet-cell-list-item.is-current { color: var(--ge-ink); font-weight: 600; }
+.ge-sheet-cell-list-check { color: var(--ge-accent); font-size: 11px; }
+.ge-sheet-cell-list-empty { margin: 0; padding: 6px 8px; color: var(--ge-ink-2); font-size: 12px; line-height: 1.45; }
+.ge-sheet-rule-help {
+  position: absolute;
+  z-index: 8;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 8px;
+  background: var(--ge-studio-popover, #0a1828);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  color: var(--ge-ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.ge-sheet-rule-help strong { color: var(--ge-ink); font-weight: 600; }
+.ge-sheet-rules .ge-sheet-dialog-field select { width: 100%; height: 28px; font-size: 12px; }
+/* Fields where people write words (items, help, messages) use the interface font; cells and formulas keep the code font.
+   Help and messages wrap and grow with their text (up to five lines, then they scroll). */
+.ge-sheet-rules .ge-sheet-dialog-field .is-prose { font-family: inherit !important; }
+.ge-sheet-rules .ge-sheet-dialog-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  max-height: 96px;
+  field-sizing: content;
+  resize: none;
+  padding: 6px 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font-size: 12px;
+  line-height: 1.45;
+  outline: none;
+}
+.ge-sheet-rules .ge-sheet-dialog-field textarea:focus { outline: none; box-shadow: none; border-color: var(--ge-sidebar-control-border); background: var(--ge-sidebar-control); }
+.ge-sheet-rules-messages { display: flex; flex-direction: column; gap: 8px; }
+.ge-sheet-rules-messages > summary { width: max-content; color: var(--ge-ink-2); font-size: 12px; cursor: pointer; }
+.ge-sheet-rules-messages[open] > summary { margin-bottom: 8px; }
+.ge-sheet-rules-messages > .ge-sheet-cleanup-row,
+.ge-sheet-rules-messages > .ge-sheet-dialog-field { margin-bottom: 8px; }
+
+/* Notes on cells (C1d-3b): the card shown on a noted cell, and the box that writes a note. Both sit next to the cell. */
+.ge-sheet-note-card {
+  position: absolute;
+  z-index: 8;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 8px;
+  background: var(--ge-studio-popover, #0a1828);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  color: var(--ge-ink);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+.ge-sheet-note-author { color: var(--ge-ink-3); font-size: 11px; font-weight: 500; }
+.ge-sheet-note-text { max-height: 200px; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A long note fades at the card's foot; the line under it says how to read all of it. */
+.ge-sheet-note-text.is-long { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
+.ge-sheet-note-more { color: var(--ge-ink-3); font-size: 11px; }
+.ge-sheet-note {
+  position: absolute;
+  z-index: 9;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  background: var(--ge-studio-popover, #0a1828);
+  box-shadow: var(--ge-menu-depth);
+  color: var(--ge-ink);
+  font-size: 12px;
+  overflow: hidden;
+}
+.ge-sheet-note-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; font-weight: 600; }
+.ge-sheet-note-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 7px 8px;
+  resize: none;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+/* Writing a note looks the same as resting: no ring, no new border or fill (the caret shows where the text goes). */
+.ge-sheet-note-field:focus,
+.ge-sheet-note-field:focus-visible { outline: none; box-shadow: none; border-color: var(--ge-sidebar-control-border); background: var(--ge-sidebar-control); }
+.ge-sheet-note-problem { margin: 0; color: #f3d2bd; font-size: 11.5px; line-height: 1.4; }
+.ge-sheet-note-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ge-sheet-note-hint { flex: 1 1 140px; color: var(--ge-ink-3); font-size: 11px; line-height: 1.35; }
+.ge-sheet-note-actions { display: flex; gap: 6px; margin-left: auto; }
+.ge-sheet-guide { position: absolute; z-index: 7; background: #6cc7ec; pointer-events: none; }
+.ge-sheet-guide.is-columns { top: 0; bottom: 0; width: 1px; }
+.ge-sheet-guide.is-rows { left: 0; right: 0; height: 1px; }
+.ge-sheet-spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- sheet tabs and status ---------- */
+.ge-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-height: 34px;
+  padding: 3px 8px;
+  border-top: 1px solid var(--ge-studio-line);
+  background: var(--ge-studio-bar-low);
+}
+.ge-sheet-tabs {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+  padding-right: 18px;
+}
+.ge-sheet-editor .ge-sheet-tab-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-ink-3);
+}
+.ge-sheet-editor .ge-sheet-tab-add:hover { background: var(--ge-studio-hover); border-color: var(--ge-studio-hover-border); color: var(--ge-ink); }
+.ge-sheet-tab { position: relative; display: inline-flex; align-items: center; flex: none; border: 1px solid transparent; border-radius: 8px; }
+/* A tab's own colour: a thin bar under its name, as Google Sheets draws it. */
+.ge-sheet-tab[data-coloured]::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 1px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ge-tab-colour);
+  pointer-events: none;
+}
+/* Where a dragged tab would go: a line between the tabs. */
+.ge-sheet-tab[data-drop]::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: #6cc7ec;
+  pointer-events: none;
+}
+.ge-sheet-tab[data-drop=before]::before { left: -3px; }
+.ge-sheet-tab[data-drop=after]::before { right: -3px; }
+.ge-sheet-tab[data-shown=true] { border-color: var(--ge-studio-on-border); background: var(--ge-studio-on); box-shadow: var(--ge-studio-on-shadow); }
+.ge-sheet-editor .ge-sheet-tab > [role=tab] {
+  padding: 5px 10px;
+  border: 0;
+  background: none;
+  color: var(--ge-sidebar-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ge-sheet-editor .ge-sheet-tab[data-shown=true] > [role=tab] { color: var(--ge-ink); padding-right: 2px; }
+.ge-sheet-editor .ge-sheet-tab > [role=tab]:hover { color: var(--ge-ink); }
+.ge-sheet-editor .ge-sheet-tab-menu { display: inline-flex; align-items: center; padding: 4px 6px 4px 2px; border: 0; background: none; color: var(--ge-ink-2); }
+/* The zoom levels open upward from the status bar's right end, inside the editor. */
+.ge-sheet-menu-anchor:has(> .ge-sheet-zoom-level) .ge-sheet-menu { top: auto; bottom: calc(100% + 6px); left: auto; right: 0; min-width: 170px; }
+.ge-sheet-tab.is-renaming { gap: 6px; padding: 2px; }
+.ge-sheet-tab.is-renaming input { width: 160px; flex: none; }
+
+.ge-sheet-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-left: auto;
+  color: var(--ge-sidebar-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ge-sheet-status .is-note { color: #d9c08f; }
+/* A mode the grid is in (copying formatting): the selection colour, not a caution. */
+.ge-sheet-status .is-mode { color: var(--ge-accent); }
+.ge-sheet-status .is-problem { color: #f0b48a; }
+/* Zoom: − , the level (a menu of choices) and +, at the far right as in both suites. */
+.ge-sheet-zoom { display: inline-flex; align-items: center; gap: 1px; flex: none; }
+.ge-sheet-editor .ge-sheet-zoom .ge-sheet-tool { min-width: 24px; height: 24px; padding: 0 4px; }
+.ge-sheet-editor .ge-sheet-zoom .ge-sheet-tool:disabled { color: var(--ge-ink-3); }
+.ge-sheet-editor .ge-sheet-zoom-level {
+  min-width: 50px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-sidebar-copy);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ge-sheet-editor .ge-sheet-zoom-level:hover,
+.ge-sheet-editor .ge-sheet-zoom-level[aria-expanded=true] { background: var(--ge-sidebar-control-hover); color: var(--ge-sidebar-text); }
+
+/* Narrow hosts (a docked or floating window): the rows wrap instead of cutting anything. */
+@container (max-width: 560px) {
+  .ge-sheet-name { min-width: 72px; max-width: 160px; }
+  .ge-sheet-format { min-width: 96px; }
+}
+
+/* ---------- the host ---------- */
+.ge-sheet-host { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0; container-type: inline-size; }
+.ge-sheet-host > .ge-sheet-message { margin: 0; }
+.ge-sheet-opening { display: grid; place-content: center; gap: 12px; height: 100%; min-height: 200px; padding: 24px; color: var(--ge-sidebar-muted); font-size: 13px; text-align: center; }
+.ge-sheet-opening p { max-width: 520px; margin: 0; line-height: 1.5; }
+.ge-sheet-opening button { justify-self: center; padding: 6px 12px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 8px; background: var(--ge-sidebar-control); color: var(--ge-sidebar-text); font: inherit; font-size: 12px; cursor: pointer; }
+
+/* ---------- help panel (keys, and what works like both suites) ---------- */
+.ge-sheet-help {
+  position: absolute;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: #071322;
+  border-left: 1px solid var(--ge-sidebar-border);
+  box-shadow: -18px 0 48px rgba(0, 0, 0, 0.45);
+}
+.ge-sheet-help > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--ge-hair); }
+.ge-sheet-help h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ge-sidebar-text); }
+.ge-sheet-editor .ge-sheet-help-close { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--ge-ink-2); }
+.ge-sheet-editor .ge-sheet-help-close:hover { background: var(--ge-sidebar-control-hover); color: var(--ge-ink); }
+.ge-sheet-help-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 16px 24px;
+  /* No scrollbar: a soft fade says there is more below. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+.ge-sheet-help section { padding: 10px 0 4px; }
+.ge-sheet-help h3 { margin: 0 0 6px; font-size: 11px; font-weight: 600; color: var(--ge-ink-3); }
+.ge-sheet-help-keys { margin: 0; }
+.ge-sheet-help-keys > div { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--ge-hair); }
+.ge-sheet-help-keys dt { margin: 0; }
+.ge-sheet-help-keys dd { margin: 0; color: var(--ge-ink-2); line-height: 1.45; }
+.ge-sheet-help kbd { font: 600 12px/1.45 inherit; font-family: inherit; color: var(--ge-ink); }
+.ge-sheet-help-score p { margin: 0 0 6px; line-height: 1.5; color: var(--ge-ink-2); }
+.ge-sheet-help-score strong { color: var(--ge-sidebar-text); font-weight: 600; }
+.ge-sheet-help-quiet { color: var(--ge-ink-3) !important; font-size: 11.5px; }
+.ge-sheet-help-parity { list-style: none; margin: 0; padding: 0; }
+.ge-sheet-help-parity li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--ge-hair); line-height: 1.45; color: var(--ge-ink-2); }
+.ge-sheet-help-parity small { display: block; margin-top: 2px; color: var(--ge-ink-3); font-size: 11px; }
+.ge-sheet-help-status { font-size: 11px; font-weight: 600; color: var(--ge-ink-3); }
+.ge-sheet-help-parity li[data-status=works] .ge-sheet-help-status { color: #7fd0a8; }
+.ge-sheet-help-parity li[data-status=partly] .ge-sheet-help-status { color: #e7c27d; }
+.ge-sheet-help-missing { margin-top: 12px; padding: 8px 10px; border: 1px solid var(--ge-hair); border-radius: 9px; }
+.ge-sheet-help-missing summary { cursor: pointer; color: var(--ge-sidebar-text); font-weight: 550; }
+.ge-sheet-help-missing p { margin: 8px 0 0; line-height: 1.55; color: var(--ge-ink-2); font-size: 11.5px; overflow-wrap: anywhere; }
+
+/* ---------- a column's filter (F-407 C1c-3) ---------- */
+.ge-sheet-filter {
+  position: absolute;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(312px, calc(100% - 8px));
+  padding: 10px 10px 8px;
+  background: var(--ge-studio-popover, #0a1828);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  box-shadow: var(--ge-menu-depth);
+  color: var(--ge-sidebar-text);
+  font-size: 12.5px;
+}
+.ge-sheet-filter-title { margin: 0 2px; font-size: 12.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.ge-sheet-filter-sort { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ge-sheet-editor .ge-sheet-filter-sort button,
+.ge-sheet-editor .ge-sheet-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 11px;
+  border: 1px solid var(--ge-studio-control-border);
+  border-radius: 9px;
+  background: var(--ge-studio-control);
+  box-shadow: var(--ge-studio-control-shadow);
+  color: var(--ge-sidebar-text);
+  font-size: 12px;
+  font-weight: 550;
+}
+.ge-sheet-editor .ge-sheet-filter-sort button:hover,
+.ge-sheet-editor .ge-sheet-filter-button:hover:not(:disabled) { background: var(--ge-studio-hover); border-color: var(--ge-studio-hover-border); box-shadow: var(--ge-studio-hover-shadow); color: var(--ge-ink); }
+.ge-sheet-editor .ge-sheet-filter-button.is-primary { background: var(--ge-studio-primary); border-color: var(--ge-studio-primary-border); box-shadow: var(--ge-studio-primary-shadow); color: var(--ge-ink); }
+.ge-sheet-editor .ge-sheet-filter-button.is-primary:hover:not(:disabled) { background: linear-gradient(145deg, rgba(19, 113, 221, 0.66), rgba(12, 66, 122, 0.66)), radial-gradient(circle at 32% 0%, rgba(215, 233, 254, 0.24), transparent 44%); border-color: rgba(123, 183, 252, 0.66); }
+.ge-sheet-filter-section { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding-top: 8px; border-top: 1px solid var(--ge-hair); }
+.ge-sheet-filter-section h3 { margin: 0 2px; font-size: 11px; font-weight: 600; color: var(--ge-ink-3); }
+.ge-sheet-filter-test { display: flex; flex-wrap: wrap; gap: 6px; }
+.ge-sheet-filter-test > select { flex: 1 1 100%; height: 28px; font-size: 12px; }
+/* Inside a test row the value boxes share the width; elsewhere (search, sort area) a box keeps its own 28px height. */
+.ge-sheet-filter-test > input { flex: 1 1 0 !important; }
+.ge-sheet-filter input[type=search]::-webkit-search-decoration { appearance: none; }
+.ge-sheet-filter input:not([type=checkbox]):not([type=radio]),
+.ge-sheet-dialog input[type=text] {
+  box-sizing: border-box;
+  flex: none;
+  min-width: 0;
+  height: 28px;
+  appearance: none;
+  padding: 0 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.ge-sheet-filter input:not([type=checkbox]):not([type=radio]):focus,
+.ge-sheet-dialog input[type=text]:focus { outline: none; box-shadow: none; border-color: var(--ge-sidebar-control-border); background: var(--ge-sidebar-control); }
+.ge-sheet-filter input::placeholder { color: var(--ge-ink-3); }
+.ge-sheet-filter-count { display: flex; flex: 1 1 100%; gap: 6px; }
+.ge-sheet-filter-count > input { flex: 0 0 72px !important; }
+.ge-sheet-filter-count > select { flex: 1 1 auto; height: 28px; font-size: 12px; }
+.ge-sheet-filter-join { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 0 2px; color: var(--ge-ink-2); }
+.ge-sheet-filter-join label { display: inline-flex; align-items: center; gap: 5px; }
+.ge-sheet-filter input[type=checkbox], .ge-sheet-filter input[type=radio], .ge-sheet-dialog input[type=checkbox] { accent-color: #4fb3dd; margin: 0; }
+.ge-sheet-editor .ge-sheet-filter-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ge-accent);
+  font-size: 12px;
+}
+.ge-sheet-editor .ge-sheet-filter-link:hover { background: var(--ge-sidebar-control-hover); }
+.ge-sheet-editor .ge-sheet-filter-link:disabled { color: var(--ge-ink-3); background: none; }
+.ge-sheet-filter-join .ge-sheet-filter-link { margin-left: auto; }
+.ge-sheet-filter-values { flex: 1 1 auto; }
+.ge-sheet-filter-bulk { display: flex; gap: 6px; }
+.ge-sheet-filter-list {
+  flex: 1 1 auto;
+  min-height: 72px;
+  max-height: 260px;
+  margin: 0;
+  padding: 2px 0 10px;
+  overflow-y: auto;
+  list-style: none;
+  /* No scrollbar: a soft fade says there is more below. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+}
+.ge-sheet-filter-list label { display: grid; grid-template-columns: 16px 1fr auto; align-items: start; gap: 8px; padding: 4px 4px; border-radius: 6px; cursor: pointer; }
+.ge-sheet-filter-list label:hover { background: rgba(16, 37, 60, 0.7); }
+.ge-sheet-filter-list input { margin-top: 2px !important; }
+.ge-sheet-filter-value { line-height: 1.35; overflow-wrap: anywhere; color: var(--ge-ink); }
+.ge-sheet-filter-value.is-blank { color: var(--ge-ink-3); font-style: italic; }
+.ge-sheet-filter-n { color: var(--ge-ink-3); font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.ge-sheet-filter-none, .ge-sheet-filter-note { margin: 0; padding: 4px; color: var(--ge-ink-3); font-size: 11.5px; line-height: 1.45; }
+.ge-sheet-filter-problem { margin: 0; color: #f0b48a; font-size: 12px; line-height: 1.45; }
+.ge-sheet-filter-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--ge-hair); }
+.ge-sheet-filter-gap { flex: 1 1 0; }
+
+/* ---------- sort range ---------- */
+/* One row and column the size of the scrim: a dialog's max-height then holds, so a tall one scrolls its body and keeps
+   its buttons in view instead of running past the editor's edge. */
+.ge-sheet-dialog-scrim { position: absolute; inset: 0; z-index: 50; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 12px; background: rgba(2, 8, 16, 0.55); }
+.ge-sheet-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: 100%;
+  background: var(--ge-studio-popover);
+  border: 1px solid var(--ge-sidebar-border);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+.ge-sheet-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--ge-hair); }
+.ge-sheet-dialog h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.ge-sheet-dialog-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 12px 16px; overflow-y: auto; }
+.ge-sheet-dialog > .ge-sheet-filter-foot { padding: 10px 16px 12px; }
+.ge-sheet-dialog-note { margin: 0; padding: 8px 10px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 8px; background: rgba(17, 45, 78, 0.35); color: var(--ge-ink-2); line-height: 1.45; }
+.ge-sheet-dialog-field { display: flex; flex-direction: column; gap: 5px; color: var(--ge-ink-2); }
+.ge-sheet-dialog-field input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; }
+.ge-sheet-dialog-check { display: flex; align-items: center; gap: 8px; color: var(--ge-ink-2); cursor: pointer; }
+.ge-sheet-dialog-keys { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ge-sheet-dialog-keys li { display: grid; grid-template-columns: 56px minmax(0, 1fr) 92px 28px; align-items: center; gap: 6px; }
+.ge-sheet-dialog-hint { margin: 0; color: var(--ge-ink-3); font-size: 11.5px; line-height: 1.45; }
+.ge-sheet-dialog-keys select { width: 100%; height: 28px; font-size: 12px; }
+.ge-sheet-dialog-key-label { color: var(--ge-ink-3); font-size: 11.5px; }
+.ge-sheet-editor .ge-sheet-dialog-remove { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--ge-ink-2); }
+.ge-sheet-editor .ge-sheet-dialog-remove:hover { background: var(--ge-sidebar-control-hover); }
+@container (max-width: 560px) {
+  .ge-sheet-dialog-keys li { grid-template-columns: minmax(0, 1fr) 92px 28px; }
+  .ge-sheet-dialog-key-label { grid-column: 1 / -1; }
+}
+
+/* ---------- column meanings (F-407 C1d-2): a table column's menu and Data > Table > Column meanings ---------- */
+.ge-sheet-meaning-fields { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ge-sheet-meaning-fields select { width: 100%; height: 28px; font-size: 12px; }
+.ge-sheet-meaning-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.ge-sheet-meaning-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; color: var(--ge-ink-3); font-size: 11px; }
+.ge-sheet-meaning-field input { width: 100%; }
+/* The unit's suggestions show as it is typed or with the Down key; the browser's own arrow does not match the selects. */
+.ge-sheet-meaning-field input::-webkit-calendar-picker-indicator { display: none !important; }
+.ge-sheet-editor .ge-sheet-filter-link.is-inline { display: inline; padding: 0 2px; font-size: inherit; vertical-align: baseline; }
+.ge-sheet-dialog.ge-sheet-meanings { width: min(580px, 100%); }
+/* No scrollbar: a soft fade says there are more columns below. */
+.ge-sheet-meanings .ge-sheet-dialog-body { mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
+.ge-sheet-meanings-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ge-sheet-meanings-list li { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--ge-hair); }
+.ge-sheet-meanings-list li:first-child { border-top: 0; padding-top: 2px; }
+.ge-sheet-meanings-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 5px; color: var(--ge-ink); line-height: 1.35; overflow-wrap: anywhere; }
+.ge-sheet-meanings-name small { color: var(--ge-ink-3); font-size: 11px; }
+@container (max-width: 560px) {
+  .ge-sheet-meanings-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ge-sheet-meanings-name { padding-top: 0; }
+}
+
+/* ---------- live datasets (F-407 C1d-2b): Use in > Live dataset, its dialog and the status line ---------- */
+/* A menu line with a second line under it: where the choice stands, or what it needs first. It wraps; nothing is cut. */
+.ge-sheet-menu-hint { display: block; max-width: 290px; margin-top: 2px; color: var(--ge-sidebar-muted); font-size: 11px; line-height: 1.35; white-space: normal; }
+.ge-sheet-tool-group.is-use { margin-left: auto; }
+.ge-sheet-tool-group.is-use::before { display: none; }
+.ge-sheet-editor .ge-sheet-tool.ge-sheet-use-in { gap: 6px; padding: 0 9px 0 7px; font-size: 12px; }
+/* At the row's right end the menu opens leftward, inside the editor. */
+.ge-sheet-menu-anchor:has(> .ge-sheet-use-in) .ge-sheet-menu { left: auto; right: 0; }
+.ge-sheet-editor .ge-sheet-status .ge-sheet-live-status { color: var(--ge-accent); }
+.ge-sheet-editor .ge-sheet-status .ge-sheet-live-status[data-tone=wait] { color: #d9c08f; }
+.ge-sheet-editor .ge-sheet-status .ge-sheet-live-status[data-tone=off] { color: var(--ge-sidebar-muted, #94a3b8); }
+.ge-sheet-editor .ge-sheet-status .ge-sheet-live-status[data-tone=problem] { color: #f0b48a; }
+.ge-sheet-dialog.ge-sheet-live { width: min(620px, 100%); }
+/* No scrollbar: a soft fade says there is more below. */
+.ge-sheet-live .ge-sheet-dialog-body { gap: 12px; mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
+.ge-sheet-dialog-field input.ge-sheet-live-name { width: 100%; font-family: inherit !important; }
+.ge-sheet-live .ge-sheet-dialog-field select { width: 100%; height: 28px; font-size: 12px; }
+.ge-sheet-dialog-hint.is-warning { color: #d9c08f; }
+.ge-sheet-live-facts { margin: 0; color: var(--ge-ink-2); font-size: 12px; }
+.ge-sheet-live-section { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--ge-hair); }
+.ge-sheet-live-section h3 { margin: 0; color: var(--ge-ink-2); font-size: 12px; font-weight: 600; }
+.ge-sheet-live-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ge-sheet-editor .ge-sheet-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 10px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 999px;
+  background: rgba(111, 168, 233, 0.1);
+  color: var(--ge-ink);
+  font-size: 12px;
+}
+.ge-sheet-editor .ge-sheet-live-chip:hover { background: rgba(111, 168, 233, 0.18); }
+.ge-sheet-live-chip > span { color: var(--ge-ink-3); }
+.ge-sheet-live-more > summary { width: fit-content; padding: 2px 4px; border-radius: 6px; color: var(--ge-accent); font-size: 12px; cursor: pointer; }
+.ge-sheet-live-more > summary:hover,
+.ge-sheet-live-more > summary:focus-visible { outline: none; background: var(--ge-sidebar-control-hover); }
+.ge-sheet-live-more { display: flex; flex-direction: column; gap: 2px; }
+.ge-sheet-editor .ge-sheet-live-more .ge-sheet-filter-link { text-align: left; }
+.ge-sheet-live-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; padding: 6px 4px 2px; }
+.ge-sheet-live-picks span { overflow-wrap: anywhere; }
+.ge-sheet-live-state { margin: 0; color: var(--ge-accent); font-size: 13px; font-weight: 600; }
+.ge-sheet-live-state[data-tone=wait] { color: #d9c08f; }
+.ge-sheet-live-state[data-tone=off] { color: var(--ge-sidebar-muted, #94a3b8); }
+.ge-sheet-live-facts-list { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.ge-sheet-live-facts-list dt { color: var(--ge-ink-3); font-size: 11px; }
+.ge-sheet-live-facts-list dd { margin: 2px 0 0; color: var(--ge-ink); line-height: 1.45; overflow-wrap: anywhere; }
+.ge-sheet-live-facts-list ul { margin: 0; padding-left: 16px; }
+/* Use in's feature lines (C1d-2c): a line that needs something says so in the same caution colour as the dialogs. */
+.ge-sheet-menu-hint.is-needs { color: #d9c08f; }
+/* Used in: each use on its own row, its words wrapping beside Open and Stop. */
+.ge-sheet-live-facts-list ul.ge-sheet-live-uses { display: flex; flex-direction: column; gap: 6px; padding-left: 0; list-style: none; }
+.ge-sheet-live-uses > li { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ge-sheet-live-use-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ge-sheet-live-use-text small { color: var(--ge-ink-3); font-size: 11px; }
+.ge-sheet-live-use-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 4px; max-width: 60%; color: var(--ge-ink-2); font-size: 12px; }
+.ge-sheet-editor .ge-sheet-filter-link.is-danger { color: #f0b48a; }
+
+/* ---------- Use in > Report (F-407 C1d-2d): the choices beside the block as the report will show it ---------- */
+.ge-sheet-dialog.ge-sheet-report { width: min(900px, 100%); }
+/* No scrollbar: a soft fade says there is more below. */
+.ge-sheet-report .ge-sheet-dialog-body { mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
+.ge-sheet-report-body { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); align-items: start; gap: 16px; }
+.ge-sheet-report-controls { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ge-sheet-report-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 10px; }
+.ge-sheet-report-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--ge-ink-3); font-size: 11.5px; }
+.ge-sheet-report-field.is-wide { grid-column: 1 / -1; }
+.ge-sheet-report-field select { width: 100%; height: 28px; font-size: 12px; }
+.ge-sheet-report-field input { width: 100%; height: 28px; font-size: 12.5px; }
+.ge-sheet-report-views { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; padding: 6px 10px 8px; border: 1px solid var(--ge-hair); border-radius: 10px; }
+.ge-sheet-report-views legend { padding: 0 4px; color: var(--ge-ink-3); font-size: 11.5px; }
+.ge-sheet-report-views label { display: flex; align-items: flex-start; gap: 8px; padding: 4px 2px; cursor: pointer; }
+.ge-sheet-report-views input { flex: none; margin: 3px 0 0; accent-color: #4fb3dd; }
+.ge-sheet-report-views label > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ge-sheet-report-views strong { color: var(--ge-ink); font-size: 12.5px; font-weight: 500; }
+.ge-sheet-report-views small { color: var(--ge-ink-3); font-size: 11.5px; line-height: 1.4; overflow-wrap: break-word; }
+.ge-sheet-report-views small.is-needs { color: #d9c08f; }
+.ge-sheet-report-views label.is-off { cursor: default; }
+.ge-sheet-report-views label.is-off strong { color: var(--ge-ink-3); }
+.ge-sheet-report-preview { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ge-sheet-report-preview h3 { margin: 0; color: var(--ge-ink-3); font-size: 11.5px; font-weight: 500; }
+.ge-sheet-report-preview > .ge-sheet-report-field,
+.ge-sheet-report-preview > .ge-sheet-report-views { margin-top: 4px; }
+.ge-sheet-report-preview .research-dataset { margin: 0; }
+.ge-sheet-report-problem { padding: 0 16px 8px; }
+@container (max-width: 760px) {
+  .ge-sheet-report-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- find and replace (F-407 C1c-3) ---------- */
+.ge-sheet-find {
+  position: absolute;
+  right: 14px;
+  z-index: 40;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(440px, calc(100% - 28px));
+  padding: 8px 8px 9px;
+  background: var(--ge-studio-popover, #0a1828);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 14px;
+  box-shadow: var(--ge-menu-depth);
+  color: var(--ge-sidebar-text);
+  font-size: 12px;
+}
+.ge-sheet-editor .ge-sheet-find-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ge-ink-2);
+}
+.ge-sheet-editor .ge-sheet-find-icon:hover:not(:disabled) { background: var(--ge-studio-hover); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px var(--ge-studio-hover-border); color: var(--ge-ink); }
+.ge-sheet-editor .ge-sheet-find-icon:disabled { color: var(--ge-ink-3); background: none; }
+.ge-sheet-find-options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 1px 2px 0 30px; color: var(--ge-ink-2); }
+.ge-sheet-find-options label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ge-sheet-find-options select { height: 26px; font-size: 12px; }
+.ge-sheet-find input[type=checkbox] { accent-color: #4fb3dd; margin: 0; }
+.ge-sheet-find-note, .ge-sheet-find-report { margin: 0; padding-left: 30px; color: var(--ge-ink-3); font-size: 11.5px; line-height: 1.45; }
+.ge-sheet-find-report { color: var(--ge-ink-2); }
+.ge-sheet-find .ge-sheet-filter-problem { padding-left: 30px; }
+
+/* ---------- conditional formatting (F-407 C1d-4b): a panel where Find sits, the grid stays in view ---------- */
+.ge-sheet-find.ge-sheet-cf { width: min(372px, calc(100% - 28px)); gap: 0; padding: 0; overflow: hidden; }
+.ge-sheet-cf-head { display: flex; align-items: center; gap: 4px; padding: 7px 7px 6px 12px; }
+.ge-sheet-cf-head:has(> button:first-child) { padding-left: 6px; }
+.ge-sheet-cf-head h2 { flex: 1 1 auto; margin: 0; font-size: 13px; font-weight: 600; color: var(--ge-ink); }
+.ge-sheet-cf-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 12px 14px;
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+}
+.ge-sheet-cf-foot { display: flex; align-items: center; gap: 8px; padding: 8px 12px 10px; border-top: 1px solid var(--ge-hair); }
+.ge-sheet-cf-scope { display: flex; gap: 2px; margin: 0 12px 6px; padding: 2px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 8px; background: var(--ge-sidebar-control); }
+.ge-sheet-editor .ge-sheet-cf-scope button { flex: 1 1 0; height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--ge-ink-2); font-size: 12px; }
+.ge-sheet-editor .ge-sheet-cf-scope button:hover { color: var(--ge-ink); }
+.ge-sheet-editor .ge-sheet-cf-scope button[aria-checked=true] { background: #112d4e; color: var(--ge-ink); }
+.ge-sheet-cf-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ge-sheet-cf-list > li { display: flex; align-items: center; gap: 2px; border: 1px solid var(--ge-hair); border-radius: 8px; background: rgba(7, 19, 34, 0.6); }
+.ge-sheet-cf-list > li:hover { border-color: var(--ge-sidebar-hover-border); }
+.ge-sheet-editor .ge-sheet-cf-rule { display: flex; flex: 1 1 auto; align-items: center; gap: 10px; min-width: 0; padding: 7px 4px 7px 8px; border: 0; background: none; color: inherit; font-size: 12px; text-align: left; }
+.ge-sheet-cf-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.ge-sheet-cf-words .is-where { color: var(--ge-ink-3); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+.ge-sheet-cf-actions { display: flex; flex: none; padding-right: 3px; }
+.ge-sheet-cf-empty { margin: 4px 0 2px; color: var(--ge-ink-2); line-height: 1.45; }
+.ge-sheet-cf .ge-sheet-find-note { padding-left: 0; }
+.ge-sheet-cf-swatch { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 38px; height: 22px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 5px; background: var(--ge-sidebar-control); font-size: 12px; line-height: 1; }
+.ge-sheet-cf-swatch.is-bar { justify-content: flex-start; padding: 3px; }
+.ge-sheet-cf-swatch.is-bar > span { width: 70%; height: 100%; border-radius: 2px; }
+.ge-sheet-cf-swatch.is-icons { gap: 0; }
+.ge-sheet-cf-icon { flex: none; display: block; }
+.ge-sheet-cf .ge-sheet-dialog-field select,
+.ge-sheet-cf-point select,
+.ge-sheet-cf-step select { box-sizing: border-box; width: 100%; height: 28px; font-size: 12px; }
+.ge-sheet-cf input[type=text] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  appearance: none;
+  padding: 0 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  outline: none;
+}
+.ge-sheet-cf input[type=text].is-prose { font-family: inherit !important; }
+.ge-sheet-cf input[type=text]:focus { outline: none; box-shadow: none; border-color: var(--ge-sidebar-control-border); background: var(--ge-sidebar-control); }
+.ge-sheet-cf input[type=text]::placeholder { color: var(--ge-ink-3); }
+.ge-sheet-cf input[type=checkbox] { accent-color: #4fb3dd; margin: 0; }
+.ge-sheet-cf .ge-sheet-cleanup-row { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); align-items: end; }
+.ge-sheet-cf .ge-sheet-dialog-check.is-inline { min-height: 28px; }
+.ge-sheet-cf-look { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--ge-hair); min-width: 0; }
+.ge-sheet-cf-look > legend { float: left; width: 100%; margin: 0 0 1px; padding: 0; font-size: 11px; font-weight: 600; color: var(--ge-ink-3); }
+.ge-sheet-cf-look > legend + * { clear: both; }
+.ge-sheet-cf-sample { display: flex; align-items: center; height: 30px; padding: 0 10px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 6px; background: var(--ge-sidebar-control); color: var(--ge-sidebar-text); font-size: 12.5px; }
+.ge-sheet-cf-toggles { display: flex; gap: 4px; }
+.ge-sheet-editor .ge-sheet-cf-toggles button { display: inline-grid; place-items: center; width: 30px; height: 28px; padding: 0; border: 1px solid var(--ge-sidebar-control-border); border-radius: 7px; background: var(--ge-sidebar-control); color: var(--ge-ink-2); }
+.ge-sheet-editor .ge-sheet-cf-toggles button:hover { background: var(--ge-sidebar-control-hover); }
+.ge-sheet-editor .ge-sheet-cf-toggles button[aria-pressed=true] { background: #112d4e; border-color: rgba(111, 168, 233, 0.45); color: var(--ge-ink); }
+.ge-sheet-cf-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ge-sheet-cf-label { flex: none; width: 52px; color: var(--ge-ink-2); font-size: 11.5px; }
+.ge-sheet-editor .ge-sheet-cf-swatches > button,
+.ge-sheet-cf-swatches > .is-own { position: relative; box-sizing: border-box; flex: none; width: 20px; height: 20px; padding: 0; border: 1px solid var(--ge-sidebar-control-border); border-radius: 5px; cursor: pointer; }
+.ge-sheet-editor .ge-sheet-cf-swatches > button[aria-checked=true],
+.ge-sheet-cf-swatches > .is-own[aria-checked=true] { box-shadow: 0 0 0 2px #0a1828, 0 0 0 3px #cfeaf7; }
+.ge-sheet-editor .ge-sheet-cf-swatches > .is-none { background: linear-gradient(to top right, transparent calc(50% - 1px), #d98a8a calc(50% - 1px), #d98a8a calc(50% + 1px), transparent calc(50% + 1px)), var(--ge-sidebar-control); }
+.ge-sheet-cf-swatches > .is-own { background: conic-gradient(#e06c6c, #e0c36c, #6ce08a, #6cc3e0, #8a6ce0, #e06c6c); }
+.ge-sheet-cf-swatches > .is-own > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.ge-sheet-cf-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.ge-sheet-editor .ge-sheet-cf-presets > button { width: 52px; height: 20px; padding: 0; border: 1px solid var(--ge-sidebar-control-border); border-radius: 5px; }
+.ge-sheet-editor .ge-sheet-cf-presets > button:hover { border-color: #cfeaf7; }
+.ge-sheet-cf-point { display: grid; grid-template-columns: 76px minmax(0, 1fr) minmax(0, 72px) auto; align-items: center; gap: 6px; }
+.ge-sheet-cf-point > .ge-sheet-cf-label { width: auto; overflow-wrap: anywhere; }
+.ge-sheet-cf-point > input[type=color] { box-sizing: border-box; width: 28px; height: 28px; padding: 2px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 7px; background: var(--ge-sidebar-control); cursor: pointer; }
+.ge-sheet-cf-point:not(:has(> input[type=text])) { grid-template-columns: 76px minmax(0, 1fr) auto; }
+.ge-sheet-cf-step { display: grid; grid-template-columns: 18px 96px minmax(0, 1fr); align-items: center; gap: 6px; }
+.ge-sheet-cf-step > .ge-sheet-cf-point { grid-template-columns: minmax(0, 1fr) minmax(0, 64px); }
+.ge-sheet-cf-step > .ge-sheet-cf-point > .ge-sheet-cf-label { display: none; }
+.ge-sheet-cf-step > .ge-sheet-cf-label { grid-column: 2 / -1; width: auto; }
+
+/* ---------- fonts, sizes, borders and number format codes (F-407 C1c-3) ---------- */
+.ge-sheet-font { height: 28px; min-width: 112px; font-size: 12px; }
+.ge-sheet-size { display: inline-flex; align-items: center; gap: 1px; }
+.ge-sheet-editor .ge-sheet-size-step { width: 22px; }
+.ge-sheet-editor .ge-sheet-size-input {
+  box-sizing: border-box;
+  width: 40px;
+  height: 26px;
+  padding: 0 4px;
+  appearance: none;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 6px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-sidebar-text);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+.ge-sheet-editor .ge-sheet-size-input:focus { outline: none; box-shadow: none; border-color: var(--ge-sidebar-control-border); background: var(--ge-sidebar-control); }
+.ge-sheet-borders { width: 214px; }
+.ge-sheet-borders-title, .ge-sheet-borders-label { color: var(--ge-ink-3); font-size: 11px; font-weight: 600; }
+.ge-sheet-borders-grid { display: grid; grid-template-columns: repeat(5, 34px); gap: 4px; }
+.ge-sheet-editor .ge-sheet-borders-grid button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-ink-2);
+  cursor: pointer;
+}
+.ge-sheet-editor .ge-sheet-borders-grid button:hover { background: var(--ge-sidebar-control-hover); }
+.ge-sheet-editor .ge-sheet-borders-grid button:focus-visible { outline: none; background: var(--ge-sidebar-control-hover); border-color: rgba(111, 168, 233, 0.45); }
+.ge-sheet-borders-line { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; color: var(--ge-ink-2); font-size: 12px; }
+.ge-sheet-borders-line select { height: 28px; font-size: 12px; }
+.ge-sheet-editor .ge-sheet-palette-auto[aria-pressed=true] { border-color: rgba(111, 168, 233, 0.45); }
+.ge-sheet-format-preview { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ge-sheet-format-preview th { padding: 4px 8px 4px 0; color: var(--ge-ink-3); font-weight: 400; text-align: left; }
+.ge-sheet-format-preview td { padding: 4px 0 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.ge-sheet-format-preview tr + tr > * { border-top: 1px solid var(--ge-hair); }
+.ge-sheet-format-value { color: var(--ge-ink-3); }
+.ge-sheet-format-shown { color: var(--ge-sidebar-text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+/* The columns a new table will have (Insert > Table). */
+.ge-sheet-table-columns { display: flex; flex-direction: column; gap: 5px; }
+.ge-sheet-table-columns ul { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.ge-sheet-table-columns li {
+  padding: 2px 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 6px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-ink-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ge-sheet-table-columns li.is-more { border-color: transparent; background: none; color: var(--ge-ink-3); }
+.ge-sheet-format-codes { display: flex; flex-direction: column; gap: 5px; }
+.ge-sheet-format-codes > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.ge-sheet-editor .ge-sheet-format-code {
+  padding: 3px 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 6px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-ink-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.ge-sheet-editor .ge-sheet-format-code:hover { background: var(--ge-sidebar-control-hover); }
+.ge-sheet-editor .ge-sheet-format-code[aria-pressed=true] { border-color: rgba(111, 168, 233, 0.45); color: var(--ge-ink); }
+
+/* Paste special (F-407 C1c-3d): two groups side by side, the checks and a sentence saying what the paste writes. */
+.ge-sheet-dialog.ge-sheet-paste { width: min(520px, 100%); }
+.ge-sheet-paste-groups { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; }
+.ge-sheet-paste-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; padding: 6px 10px 8px; border: 1px solid var(--ge-hair); border-radius: 10px; }
+.ge-sheet-paste-group legend { padding: 0 4px; color: var(--ge-ink-3); font-size: 11.5px; }
+.ge-sheet-paste-group label,
+.ge-sheet-paste-checks label { display: flex; align-items: flex-start; gap: 8px; padding: 4px 2px; color: var(--ge-ink-2); font-size: 12.5px; line-height: 1.35; cursor: pointer; }
+.ge-sheet-paste-group input,
+.ge-sheet-paste-checks input { flex: none; margin: 2px 0 0; accent-color: #4fb3dd; }
+.ge-sheet-paste-group label.is-off,
+.ge-sheet-paste-checks label.is-off { color: var(--ge-ink-3); cursor: default; }
+.ge-sheet-paste-group u,
+.ge-sheet-paste-checks u,
+.ge-sheet-paste .ge-sheet-filter-button u { text-underline-offset: 2px; }
+.ge-sheet-paste-note { margin: 4px 2px 0; color: var(--ge-ink-3); font-size: 11.5px; line-height: 1.4; }
+.ge-sheet-paste-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ge-sheet-paste-checks { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
+/* Keyboard focus on a choice: a thin ring in the selection colour, not the browser's heavy double ring. */
+.ge-sheet-paste input:focus-visible { outline: none; box-shadow: 0 0 0 2px #0a1828, 0 0 0 3.5px rgba(108, 199, 236, 0.8); }
+.ge-sheet-paste input[type='radio']:focus-visible { border-radius: 50%; }
+.ge-sheet-paste input[type='checkbox']:focus-visible { border-radius: 3px; }
+.ge-sheet-paste-summary { margin: 0; padding: 8px 10px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 8px; background: rgba(17, 45, 78, 0.35); color: var(--ge-ink-2); font-size: 12px; line-height: 1.45; }
+@container (max-width: 560px) {
+  .ge-sheet-paste-groups { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- argument hints and the function list's descriptions ---------- */
+.ge-sheet-complete { width: 280px; }
+.ge-sheet-complete ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ge-sheet-complete-about {
+  margin: 4px 2px 1px;
+  padding: 6px 7px 2px;
+  border-top: 1px solid var(--ge-hair);
+  color: var(--ge-ink-2);
+  font: 12px/1.4 system-ui, -apple-system, sans-serif;
+  overflow-wrap: break-word;
+}
+.ge-sheet-hint {
+  position: absolute;
+  z-index: 8;
+  max-width: 420px;
+  padding: 6px 10px 7px;
+  border: 1px solid var(--ge-sidebar-border);
+  border-radius: 8px;
+  background: var(--ge-studio-popover, #0a1828);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  color: var(--ge-ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+  overflow-wrap: break-word;
+}
+.ge-sheet-hint-syntax { color: var(--ge-ink-3); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; text-wrap: pretty; }
+.ge-sheet-hint-syntax .is-name { color: var(--ge-ink); }
+.ge-sheet-hint-syntax .is-param { color: var(--ge-ink-2); }
+.ge-sheet-hint-syntax .is-current { color: var(--ge-accent); font-weight: 600; }
+.ge-sheet-hint-note { margin: 4px 0 0; color: var(--ge-ink-2); }
+.ge-sheet-hint-note b { margin-right: 6px; color: var(--ge-ink); font-weight: 600; }
+.ge-sheet-hint-note.is-warning { color: #f3d2bd; }
+
+/* Data cleanup (C1d-3): Remove duplicates and Split text to columns. */
+.ge-sheet-dialog.ge-sheet-cleanup.is-wide { width: min(620px, 100%); }
+.ge-sheet-cleanup .ge-sheet-dialog-body { mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
+.ge-sheet-cleanup-columns { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; padding: 6px 10px 2px; border: 1px solid var(--ge-hair); border-radius: 10px; }
+.ge-sheet-cleanup-columns legend { padding: 0 4px; color: var(--ge-ink-3); font-size: 11.5px; }
+.ge-sheet-cleanup-columns .ge-sheet-filter-list { min-height: 0; max-height: 180px; }
+.ge-sheet-cleanup-outcome { margin: 0; color: var(--ge-ink); font-size: 12.5px; line-height: 1.45; }
+.ge-sheet-cleanup-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px 10px; }
+.ge-sheet-cleanup-row select { width: 100%; height: 28px; font-size: 12px; }
+.ge-sheet-cleanup-preview { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ge-sheet-cleanup-preview h3 { margin: 0; color: var(--ge-ink-3); font-size: 11.5px; font-weight: 500; }
+/* Wide parts scroll sideways under a soft fade; no scrollbar. */
+.ge-sheet-cleanup-table { overflow-x: auto; border: 1px solid var(--ge-hair); border-radius: 8px; mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
+.ge-sheet-cleanup-table table { border-collapse: collapse; font-size: 12px; }
+.ge-sheet-cleanup-table th, .ge-sheet-cleanup-table td { padding: 4px 10px; border-bottom: 1px solid var(--ge-hair); text-align: left; vertical-align: top; white-space: pre-wrap; overflow-wrap: break-word; max-width: 220px; }
+.ge-sheet-cleanup-table thead th { color: var(--ge-ink-3); font-weight: 500; background: rgba(16, 37, 60, 0.45); }
+.ge-sheet-cleanup-table tbody th { color: var(--ge-ink-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ge-sheet-cleanup-table td { color: var(--ge-ink); }
+.ge-sheet-cleanup-table tr:last-child > * { border-bottom: 0; }
+
+/* ---------- Data > Named ranges (F-407 C1d-3c) ---------- */
+.ge-sheet-names-add { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(170px, 1.5fr) minmax(130px, 1fr) auto; gap: 8px 10px; align-items: end; }
+.ge-sheet-names-add select, .ge-sheet-names .ge-sheet-names-find { width: 100%; height: 28px; font-size: 12px; }
+.ge-sheet-dialog-field input.ge-sheet-names-text, .ge-sheet-names .ge-sheet-names-find { font-family: inherit !important; }
+.ge-sheet-names-all { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ge-sheet-names-all h3 { margin: 0; color: var(--ge-ink-3); font-size: 11.5px; font-weight: 500; }
+.ge-sheet-names-empty { margin: 0; color: var(--ge-ink-3); font-size: 12px; line-height: 1.45; }
+.ge-sheet-names-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--ge-hair); border-radius: 10px; }
+.ge-sheet-names-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 8px 8px 8px 12px; border-top: 1px solid var(--ge-hair); }
+.ge-sheet-names-list > li:first-child { border-top: 0; }
+.ge-sheet-names-list > li.is-editing, .ge-sheet-names-list > li.is-confirming { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; background: rgba(16, 37, 60, 0.35); }
+.ge-sheet-names-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.ge-sheet-names-name { color: var(--ge-ink); font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+.ge-sheet-names-scope, .ge-sheet-names-uses { color: var(--ge-ink-3); font-size: 11.5px; }
+.ge-sheet-names-formula { grid-column: 1; color: var(--ge-ink-2); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.ge-sheet-names-uses { grid-column: 1; }
+.ge-sheet-names-actions { grid-column: 2; grid-row: 1 / span 3; display: flex; align-items: center; gap: 2px; }
+.ge-sheet-editor .ge-sheet-names-actions .ge-sheet-filter-link { align-self: center; }
+.ge-sheet-names-fields { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(170px, 1.6fr); gap: 8px 10px; }
+.ge-sheet-names-row-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.ge-sheet-editor .ge-sheet-filter-button.is-danger { border-color: rgba(240, 180, 138, 0.4); color: #f6c9a8; }
+.ge-sheet-editor .ge-sheet-filter-button.is-danger:hover { background: rgba(80, 40, 20, 0.35); border-color: rgba(240, 180, 138, 0.6); }
+@container (max-width: 580px) {
+  .ge-sheet-names-add, .ge-sheet-names-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Formula auditing, returning-file revisions, earlier versions (C1d-5) ---------- */
+.ge-sheet-trace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--ge-sidebar-control-border);
+  background: rgba(11, 27, 44, 0.92);
+  color: var(--ge-ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ge-sheet-trace-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 999px;
+  background: rgba(17, 45, 78, 0.55);
+  color: var(--ge-ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.ge-sheet-trace-badge[data-mode='dependents'] {
+  border-color: rgba(110, 231, 183, 0.35);
+  background: rgba(12, 61, 49, 0.5);
+  color: #b8f5dc;
+}
+.ge-sheet-trace-badge[data-circular='true'] {
+  border-color: rgba(244, 144, 151, 0.45);
+  background: rgba(78, 22, 31, 0.55);
+  color: #fbc6ca;
+}
+.ge-sheet-trace-summary { color: var(--ge-ink-3); font-size: 12px; }
+.ge-sheet-trace-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1 1 200px; min-width: 0; }
+.ge-sheet-trace-chip {
+  padding: 2px 7px;
+  border: 1px solid var(--ge-hair);
+  border-radius: 6px;
+  background: rgba(16, 36, 56, 0.72);
+  color: var(--ge-ink);
+  font: 11.5px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+}
+.ge-sheet-trace-chip:hover { border-color: rgba(111, 168, 233, 0.55); background: rgba(22, 54, 82, 0.85); color: var(--ge-ink); }
+.ge-sheet-trace-chip[data-cross='true'] { border-color: var(--ge-sidebar-control-border); color: var(--ge-ink-2); }
+.ge-sheet-trace-more { color: var(--ge-ink-3); font-size: 11.5px; }
+.ge-sheet-trace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.ge-sheet-trace-btn {
+  padding: 3px 9px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ge-ink-2);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.ge-sheet-trace-btn:hover { border-color: rgba(111, 168, 233, 0.5); background: rgba(18, 49, 76, 0.65); color: var(--ge-ink); }
+
+.ge-sheet-dialog.ge-sheet-revision-dialog,
+.ge-sheet-dialog.ge-sheet-versions-dialog {
+  width: min(760px, 94vw);
+  max-height: min(82vh, 720px);
+}
+.ge-sheet-dialog.ge-sheet-versions-dialog header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ge-sheet-dialog.ge-sheet-revision-dialog footer,
+.ge-sheet-dialog.ge-sheet-versions-dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 16px;
+}
+.ge-sheet-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ge-sheet-dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ge-sheet-revision-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--ge-ink-2);
+  font-size: 12.5px;
+}
+.ge-sheet-revision-summary strong { color: var(--ge-ink); font-weight: 600; }
+.ge-sheet-revision-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.ge-sheet-revision-filters,
+.ge-sheet-revision-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ge-sheet-revision-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ge-hair);
+  border-radius: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.ge-sheet-revision-list::-webkit-scrollbar { display: none; }
+.ge-sheet-revision-item {
+  border-top: 1px solid var(--ge-hair);
+}
+.ge-sheet-revision-item:first-child { border-top: 0; }
+.ge-sheet-revision-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.ge-sheet-revision-row:hover { background: rgba(16, 37, 60, 0.35); }
+.ge-sheet-revision-row input[type='checkbox'] { margin-top: 3px; flex-shrink: 0; }
+.ge-sheet-revision-item > .ge-sheet-revision-main { padding: 9px 12px; }
+.ge-sheet-revision-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ge-sheet-revision-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.ge-sheet-revision-loc {
+  color: var(--ge-ink);
+  font: 600 12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+.ge-sheet-diff-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.ge-sheet-diff-badge.is-added { background: rgba(16, 86, 62, 0.55); color: #9ff3d0; border: 1px solid rgba(110, 231, 183, 0.3); }
+.ge-sheet-diff-badge.is-changed { background: rgba(18, 53, 94, 0.6); color: var(--ge-ink-2); border: 1px solid var(--ge-sidebar-control-border); }
+.ge-sheet-diff-badge.is-removed { background: rgba(94, 34, 42, 0.55); color: #f9bfc4; border: 1px solid rgba(244, 144, 151, 0.35); }
+.ge-sheet-revision-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font: 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+.ge-sheet-revision-values small { color: var(--ge-ink-3); font-family: inherit; margin-right: 3px; }
+.ge-sheet-revision-before { color: #e2b4b9; }
+.ge-sheet-revision-after { color: #a8e8ca; }
+
+.ge-sheet-versions-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.92fr) minmax(260px, 1.28fr);
+  gap: 12px;
+  min-height: 240px;
+}
+.ge-sheet-versions-sidebar,
+.ge-sheet-versions-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid var(--ge-hair);
+  border-radius: 10px;
+  padding: 10px;
+  background: rgba(8, 21, 35, 0.55);
+}
+.ge-sheet-versions-sidebar {
+  max-height: 360px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.ge-sheet-versions-sidebar::-webkit-scrollbar { display: none; }
+.ge-sheet-versions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ge-sheet-version-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--ge-hair);
+  border-radius: 8px;
+  background: rgba(12, 29, 48, 0.55);
+  color: var(--ge-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.ge-sheet-version-button:hover,
+.ge-sheet-version-button.is-selected {
+  border-color: rgba(111, 168, 233, 0.6);
+  background: rgba(17, 45, 78, 0.52);
+}
+.ge-sheet-version-time { font-size: 12.5px; font-weight: 600; color: var(--ge-ink); }
+.ge-sheet-version-meta { font-size: 11.5px; color: var(--ge-ink-3); }
+@container (max-width: 620px) {
+  .ge-sheet-versions-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- charts over the grid (F-407 C4) ---------- */
+.ge-sheet-charts { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.ge-sheet-chart {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 10px 8px;
+  overflow: hidden;
+  pointer-events: auto;
+  background: linear-gradient(160deg, rgba(10, 27, 46, 0.97), rgba(5, 15, 28, 0.98));
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  color: var(--ge-ink);
+  outline: none;
+}
+.ge-sheet-chart:focus-visible,
+.ge-sheet-chart:focus-within { border-color: rgba(111, 168, 233, 0.5); }
+.ge-sheet-chart[data-moving] { opacity: 0.92; }
+.ge-sheet-chart-head { display: flex; align-items: center; gap: 6px; min-height: 30px; cursor: grab; touch-action: none; user-select: none; }
+.ge-sheet-chart[data-moving='move'] .ge-sheet-chart-head { cursor: grabbing; }
+.ge-sheet-chart-head strong { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--ge-ink); overflow-wrap: anywhere; }
+.ge-sheet-chart-remove { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ge-ink-3); cursor: pointer; }
+.ge-sheet-chart-remove:hover { background: rgba(111, 168, 233, 0.14); color: var(--ge-ink); }
+.ge-sheet-chart-note { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: var(--ge-ink-3); overflow-wrap: anywhere; }
+.ge-sheet-chart-size { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; }
+.ge-sheet-chart-size::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; border-right: 1.5px solid rgba(140, 163, 184, 0.6); border-bottom: 1.5px solid rgba(140, 163, 184, 0.6); border-bottom-right-radius: 2px; }
+.research-dataset.ge-sheet-chart-body { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; gap: 6px; border: 0; border-radius: 0; background: none; }

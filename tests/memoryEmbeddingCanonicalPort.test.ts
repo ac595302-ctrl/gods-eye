@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {createCanonicalMemoryPort} from '../src/platform/memory/server/embedding/canonicalMemoryPort';
+import {EmbeddingIndexStore} from '../src/platform/memory/server/embedding/embeddingIndexStore';
+import {EmbeddingIndexer} from '../src/platform/memory/server/embedding/embeddingIndexer';
+import {createFixtureEmbeddingProvider} from '../src/platform/memory/server/embedding/embeddingProvider';
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'godseye-embedding-port-'));
+Object.assign(process.env,{GODS_EYE_DATA_DIR:root,GODS_EYE_WORLD_MEMORY_DIR:path.join(root,'memory')});
+const {IntelRuntimeStore}=await import('../src/platform/memory/server/intelRuntimeStore');
+const store=new IntelRuntimeStore(path.join(root,'fixture.sqlite'));
+const db=(store as any).db;
+try {
+ const receipt=store.ingestWorldMemoryPacket({id:'semantic-port-source',title:'Exact retained fixture',sourceApp:'fixture',sourceKind:'app_data',text:'An isolated source explains satellite flood mapping.',sensitivity:'internal'});
+ const object=store.upsertWorldMemoryObject({id:'semantic-port-object',kind:'evidence',displayLabel:'Exact retained fixture',reviewStatus:'verified'},{sourceId:receipt.source.id});
+ const port=createCanonicalMemoryPort({db,readRecord:query=>store.readMemoryRecord(query) as any,readOriginal:()=>{throw Error('no original');}});
+ const head=port.eligibleSources(50).find(row=>row.sourceId===receipt.source.id)!;
+ assert.ok(head,'actual schema is eligible, not only a fake port');
+ assert.ok(head.objectIds.includes(object.id));
+ assert.match(port.sourceText(head.sourceId,object.id).chunks.map(row=>row.text).join(' '),/satellite flood mapping/,'actual encrypted chunks are read through canonical detail');
+ assert.equal(port.sourceVersions([head.sourceId]).get(head.sourceId),head.revision);
+ db.prepare("UPDATE intel_world_memory_sources SET metadata_json=json_set(metadata_json,'$.policyEnvelope.modelProcessing','prohibited') WHERE id=?").run(head.sourceId);
+ assert.equal(port.activeSourceIds([head.sourceId]).size,0,'model-prohibited source is never admitted');
+ db.prepare("UPDATE intel_world_memory_sources SET metadata_json=json_set(metadata_json,'$.policyEnvelope.modelProcessing','local_only'),sensitivity='restricted' WHERE id=?").run(head.sourceId);
+ assert.equal(port.eligibleSources(50).some(row=>row.sourceId===head.sourceId),false,'restricted connector lane needs explicit grants');
+ db.prepare("UPDATE intel_world_memory_sources SET sensitivity='internal',deleted_at='2026-10-26' WHERE id=?").run(head.sourceId);
+ assert.equal(port.sourceVersions([head.sourceId]).size,0,'withdrawal removes query eligibility immediately');
+ const observe=(version:number)=>store.ingestCanonicalNewsObservation({provider:'rss',producerId:'index-fixture',url:'https://example.test/harbor',title:'Harbor inspection '+version,summary:'Harbor council repairs the eastern pier after inspection '+version,publisher:'Fixture',topic:'WORLD'});
+ const promote=(item:ReturnType<typeof observe>)=>{
+  store.reviewCanonicalNewsProjection(item.projection.id,{decision:'approve'});
+  return store.promoteCanonicalNewsProjection(item.projection.id,{});
+ };
+ const old=observe(1);promote(old);
+ const latest=observe(2);const latestPromoted=promote(latest);
+ const news=port.eligibleSources(50,'','news');
+ assert.deepEqual(news.map(row=>row.sourceId),[latestPromoted.item.projection.worldMemorySourceId],'targeted rebuild includes only the publication head, no old revision or unrelated source');
+ const provider=createFixtureEmbeddingProvider(256),indexStore=new EmbeddingIndexStore(db,provider.contract),indexer=new EmbeddingIndexer(indexStore,provider,port);
+ indexer.setEnabled(true);
+ const globalKey='sourceCursor:'+indexStore.spaceId;
+ indexStore.setSetting(globalKey,'zz-unrelated-large-original');
+ const run=await indexer.run(10,undefined,'news');
+ assert.equal(run.sources,1);assert.equal(run.failed,0);assert.ok(run.indexed>0);
+ assert.equal(indexStore.setting(globalKey),'zz-unrelated-large-original','targeted rebuild cannot advance or reset the all-source cursor');
+ assert.equal((await indexer.run(10,undefined,'news')).sources,0,'completed head is idempotent');
+ const seed=news[0].objectIds[0];
+ assert.ok(seed);assert.ok(indexStore.objectVectors(seed,16).length,'one-record publication is bound to its passage vectors');
+ store.deleteWorldMemorySource(news[0].sourceId,{reason:'synthetic withdrawal'});
+ assert.equal(indexer.similar(seed,{limit:5}).length,0,'withdrawn seed vectors cannot power Similar Coverage');
+ // A dataset revision bound to thousands of records (GeoNames: 87,234) is read through the bindings index: 100 of its
+ // records, stable between reads, with a matching revision (the full sort took 6.8-13.6 s on the operator store).
+ const dataset=store.ingestWorldMemoryPacket({id:'semantic-port-dataset',title:'Fixture dataset revision',sourceApp:'fixture',sourceKind:'app_data',text:'A fixture gazetteer revision.',sensitivity:'internal'});
+ db.transaction(()=>{for(let index=0;index<2050;index++)store.upsertWorldMemoryObject({id:`semantic-port-place-${String(index).padStart(4,'0')}`,kind:'location',displayLabel:`Fixture place ${index}`,reviewStatus:'verified'},{sourceId:dataset.source.id});})();
+ const large=port.eligibleSources(200).find(row=>row.sourceId===dataset.source.id)!;
+ assert.equal(large.objectIds.length,100,'100 records of a large source');
+ assert.ok(large.objectIds.every(id=>id.startsWith('semantic-port-place-')));
+ assert.deepEqual([...large.objectIds].sort(),large.objectIds,'in record order');
+ assert.deepEqual(port.eligibleSources(200).find(row=>row.sourceId===dataset.source.id)!.objectIds,large.objectIds,'the same records on every read');
+ assert.equal(port.sourceVersions([dataset.source.id]).get(dataset.source.id),large.revision);
+ // Between full passes only what changed is read (28 Nov 2026): a source admitted after the saved point is indexed;
+ // the next pass reads nothing; a source whose bound record changes is seen again.
+ await new Promise(resolve=>setTimeout(resolve,5));
+ indexer.markChangesFrom(new Date().toISOString());
+ await new Promise(resolve=>setTimeout(resolve,5));
+ const fresh=store.ingestWorldMemoryPacket({id:'semantic-port-fresh',title:'Fresh retained fixture',sourceApp:'fixture',sourceKind:'app_data',text:'A new source about tidal turbines.',sensitivity:'internal'});
+ const freshObject=store.upsertWorldMemoryObject({id:'semantic-port-fresh-object',kind:'evidence',displayLabel:'Fresh retained fixture',reviewStatus:'verified'},{sourceId:fresh.source.id});
+ const pass=await indexer.runChanged(50);
+ assert.ok(pass.checked>=1&&pass.sources>=1&&pass.indexed>0,'the changed source is indexed');
+ const quiet=await indexer.runChanged(50);
+ assert.deepEqual([quiet.checked,quiet.sources],[0,0],'nothing changed: nothing read');
+ await new Promise(resolve=>setTimeout(resolve,5));
+ store.upsertWorldMemoryObject({id:freshObject.id,kind:'evidence',displayLabel:'Fresh retained fixture, renamed',reviewStatus:'verified'},{sourceId:fresh.source.id});
+ const again=await indexer.runChanged(50);
+ assert.ok(again.checked>=1,'a bound record changed: its source is checked again');
+ console.log('Embedding canonical port: real schema, encrypted chunk read, exact IDs, policy restrictions and withdrawal passed.');
+} finally {store.close();fs.rmSync(root,{recursive:true,force:true});}

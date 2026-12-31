@@ -1,0 +1,5 @@
+{
+  "name": "God's Eye V3",
+  "description": "Advanced intelligence and operations dashboard with a unified storage system.",
+  "requestFramePermissions": ["camera", "microphone", "display-capture", "geolocation"]
+}

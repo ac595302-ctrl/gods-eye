@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { ForegroundWorkGate } from '../src/features/global-feed/runtime/for-you/foregroundWorkGate';
+const gate = new ForegroundWorkGate(0), controller = new AbortController();
+gate.update(true,false);let ran=false;
+const pending=gate.run(controller.signal,async()=>{ran=true;return 1;});
+await new Promise(resolve=>setTimeout(resolve,20));assert.equal(ran,false);
+gate.update(false,false);assert.equal(await pending,1);
+let release!:()=>void;const hold=new Promise<void>(resolve=>release=resolve);let second=false;
+const first=gate.run(controller.signal,async()=>{await hold;});const next=gate.run(controller.signal,async()=>{second=true;});
+await new Promise(resolve=>setTimeout(resolve,20));assert.equal(second,false);release();await first;await next;assert.equal(second,true);
+gate.update(false,true);const stopped=new AbortController();const waiting=gate.run(stopped.signal,async()=>{});stopped.abort();await assert.rejects(waiting,{name:'AbortError'});
+console.log('Foreground priority, serial background delivery, visibility and cancellation passed.');

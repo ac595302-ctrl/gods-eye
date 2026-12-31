@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {mapCitationDetail} from '../src/features/world-map/runtime/mapCitationDetail';
+import type {NewsGeoPoint} from '../src/features/world-map/runtime/geographic-data/newsGeoExtraction';
+const news={id:'news-fixture',title:'Fictional regional reporting',lat:30,lng:32,source:'Fixture source',summary:'Supplied synthetic record',geoEvidence:['Explicit fixture place mention'],geoConfidence:.8,needsAIReview:true,canonicalArticleId:'canonical-fixture',canonicalRevisionId:'revision-fixture',image:'https://example.test/fixture.jpg',timestamp:1,region:'middle-east',priority:'normal',sourceType:'unified-news',url:'https://example.test/fixture'} as NewsGeoPoint;
+const before=JSON.stringify(news),detail=mapCitationDetail(news.id,[{id:news.id,title:'Less informative globe projection',lat:30,lng:32}],[news]);
+assert.ok(detail&&'newsGeoPoint' in detail);assert.equal(detail.newsGeoPoint,news);assert.equal(detail.name,news.title);assert.equal(detail.canonicalArticleId,news.canonicalArticleId);assert.equal(JSON.stringify(news),before);
+assert.equal(mapCitationDetail('missing',[],[news]),null);
+assert.deepEqual(mapCitationDetail('camera',[{id:'camera',title:'Public camera',lat:30,lng:32}],[]),{id:'camera',title:'Public camera',lat:30,lng:32,name:'Public camera'});
+const host=fs.readFileSync('src/features/world-map/ui/index.tsx','utf8'),branch=host.slice(host.indexOf("if(citation.provider==='map')"),host.indexOf("else if(citation.provider==='news')",host.indexOf("if(citation.provider==='map')")));
+assert.match(branch,/mapCitationDetail/);assert.doesNotMatch(branch,/setCameraTargetLocation/,'Source inspection does not implicitly move the original camera; explicit Focus remains separate');
+console.log('Map citations preserve exact news identity and location evidence, reject unknown IDs and do not authorize implicit camera movement.');

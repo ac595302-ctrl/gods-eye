@@ -1,0 +1,82 @@
+/* Neural Map layer workspace (LayerEditWorkspace.tsx): above Neural Map's own header (z-index 40); sidebar materials, thin borders, restrained colour; edits in gold,
+   additions in green, removals in dim red, the same colours as the scene. No focus rings on inputs, no visible scrollbars. */
+.layer-edit{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;background:#040c18;color:var(--ge-ink-2);font-size:12.5px;animation:layer-edit-in .2s ease-out both}
+.layer-edit-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--ge-hair)}
+.layer-edit-head h2{margin:0;font-size:15px;font-weight:600;color:var(--ge-ink)}
+.layer-edit-head p{margin:2px 0 0;font-size:11.5px;color:var(--ge-ink-3)}
+.layer-edit button{font:inherit;cursor:pointer}
+.layer-edit-close,.layer-edit-tools button,.layer-edit-form footer button,.layer-edit-review footer button,.layer-edit-review li>button,.layer-edit-problem button{padding:5px 11px;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;background:transparent;color:var(--ge-ink-2);font-size:12px}
+.layer-edit-close:hover,.layer-edit-tools button:hover,.layer-edit-form footer button:hover,.layer-edit-review footer button:hover:not(:disabled),.layer-edit-review li>button:hover{background:rgba(150,182,218,.1)}
+.layer-edit button.layer-edit-primary{background:rgba(123,169,222,.16);border-color:var(--ge-sidebar-control-border);color:var(--ge-ink)}
+.layer-edit button:disabled{opacity:.45;cursor:default}
+.layer-edit-problem{margin:8px 16px 0;color:#e8b09c;font-size:12px}
+.layer-edit-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px)}
+.layer-edit-scene{position:relative;min-width:0;min-height:0;border-right:1px solid var(--ge-hair)}
+.layer-edit-empty{display:grid;place-items:center;height:100%;color:var(--ge-ink-3)}
+.layer-edit-side{display:flex;flex-direction:column;min-height:0}
+.layer-edit-tabs{display:flex;gap:4px;padding:10px 12px 6px}
+.layer-edit-tabs button{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:0;border-radius:8px;background:transparent;color:var(--ge-ink-3);font-size:12px}
+.layer-edit-tabs button[aria-pressed=true]{background:rgba(123,169,222,.14);color:var(--ge-ink)}
+.layer-edit-tabs b{min-width:16px;padding:0 5px;border-radius:999px;background:rgba(227,194,122,.22);color:#f0dcae;font-size:11px;font-weight:600;line-height:16px;text-align:center}
+.layer-edit-tools{display:flex;gap:6px;padding:4px 12px 8px}
+.layer-edit input{box-sizing:border-box;width:100%;padding:6px 9px;border:1px solid var(--ge-hair);border-radius:8px;background:rgba(6,18,30,.6);color:var(--ge-ink);font:inherit;font-size:12px;outline:none}
+.layer-edit input:focus{border-color:var(--ge-hair);background:rgba(6,18,30,.6);box-shadow:none}
+
+.layer-edit-tools input{flex:1}
+.layer-edit-tools button{flex:none;white-space:nowrap}
+.layer-edit-form{margin:0 12px 8px;padding:10px;border:1px solid var(--ge-hair);border-radius:10px;background:rgba(10,26,42,.55);animation:layer-edit-in .18s ease-out both}
+.layer-edit-form header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.layer-edit-form header strong{color:var(--ge-ink);font-weight:600;overflow-wrap:break-word}
+.layer-edit-form header span{flex:none;padding:1px 8px;border-radius:999px;font-size:11px}
+[data-edit=updated]>span,.layer-edit-form header span[data-edit=updated]{background:rgba(227,194,122,.16);color:#f0dcae}
+.layer-edit-form header span[data-edit=added]{background:rgba(143,214,189,.16);color:#c4ecde}
+.layer-edit-form header span[data-edit=deleted]{background:rgba(185,133,133,.18);color:#e5c3c3}
+.layer-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px 8px}
+.layer-edit-fields label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px;color:var(--ge-ink-3)}
+.layer-edit-fields label:first-child{grid-column:1/-1}
+.layer-edit-fields small{color:#d9c08a;font-size:11px}
+.layer-edit-form footer{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.layer-edit-table{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding:0 4px}
+.layer-edit-table::-webkit-scrollbar{display:none}
+.layer-edit-table table{width:100%;border-collapse:collapse;table-layout:fixed}
+.layer-edit-table th{position:sticky;top:0;z-index:1;padding:6px 8px;background:#040c18;text-align:left;font-weight:500;font-size:11px;color:var(--ge-ink-3);border-bottom:1px solid var(--ge-hair)}
+.layer-edit-table th:last-child,.layer-edit-table td:last-child{width:22px}
+.layer-edit-table td{padding:6px 8px;border-bottom:1px solid var(--ge-hair);color:var(--ge-ink);overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+/* Names take the room left (UCDP's start "Government of ..."), on up to two lines; kind and size share the rest. */
+.layer-edit-table [data-key=kind]{width:25%}
+.layer-edit-table [data-key=size]{width:22%}
+.layer-edit-table [data-key=year]{width:54px}
+.layer-edit-table td[data-key=label]{white-space:normal}
+.layer-edit-table td[data-key=label] span{display:block;overflow-wrap:break-word;line-height:1.3}
+.layer-edit-table tr{cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 29px}
+.layer-edit-table tbody tr:hover td{background:rgba(150,182,218,.05)}
+.layer-edit-table tr[aria-selected=true] td{background:rgba(123,169,222,.12)}
+.layer-edit-table tr[data-edit=deleted] td{color:var(--ge-ink-3);text-decoration:line-through;text-decoration-color:rgba(185,133,133,.6)}
+.layer-edit-table i{display:block;width:7px;height:7px;border-radius:50%}
+.layer-edit i[data-edit=updated]{background:#e3c27a}.layer-edit i[data-edit=added]{background:#8fd6bd}.layer-edit i[data-edit=deleted]{background:#b98585}
+.layer-edit-note{margin:8px 12px;color:var(--ge-ink-3);font-size:11.5px;line-height:1.5}
+.layer-edit-review{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding:4px 12px 8px}
+.layer-edit-review::-webkit-scrollbar{display:none}
+.layer-edit-review h3{display:flex;justify-content:space-between;margin:10px 0 6px;font-size:11px;font-weight:600;color:var(--ge-ink-3)}
+.layer-edit-review h3 span{font-weight:400;letter-spacing:0;text-transform:none;color:var(--ge-ink-3)}
+.layer-edit-review ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.layer-edit-review li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:8px;background:rgba(10,26,42,.45);animation:layer-edit-in .18s ease-out both}
+.layer-edit-review li[data-dropped]{opacity:.5}
+.layer-edit-review li label{display:flex;gap:8px;align-items:flex-start;min-width:0;cursor:pointer}
+.layer-edit-review li span{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--ge-ink-2);font-size:11.5px;line-height:1.4}
+.layer-edit-review li strong{color:var(--ge-ink);font-weight:500;font-size:12px;overflow-wrap:break-word}
+.layer-edit-review li>button{flex:none;padding:3px 8px!important;font-size:11px!important}
+.layer-edit-review footer{display:flex;gap:6px;margin-top:10px}
+.layer-edit-save{margin:0;padding:9px 12px;border-top:1px solid var(--ge-hair);color:var(--ge-ink-3);font-size:11.5px;line-height:1.45}
+.layer-edit-save[data-state=saved]{color:#bfe3d4}.layer-edit-save[data-state=failed]{color:#e8b09c}
+@keyframes layer-edit-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:820px){.layer-edit-body{grid-template-columns:1fr;grid-template-rows:minmax(220px,42%) 1fr}.layer-edit-scene{border-right:0;border-bottom:1px solid var(--ge-hair)}}
+@media (prefers-reduced-motion:reduce){.layer-edit,.layer-edit *{animation:none!important}}
+
+/* Land or chart, top right of the scene so it never covers the canvas's own arrangement controls (top left). */
+.layer-edit-view{position:absolute;top:10px;right:14px;z-index:3;padding:0;border:0;background:none}
+/* The scene keeps the workspace's margins: its caption shares the line of the land or chart choice, its source note ends
+   above the window's rounded corner. */
+.layer-edit-scene .node-engine[data-fill]{box-sizing:border-box;padding:10px 14px 14px}
+.layer-edit-scene .node-engine>header{min-height:30px;padding-right:210px}
+.layer-edit-scene-note{position:absolute;left:12px;bottom:46px;z-index:3;margin:0;max-width:60%;padding:4px 8px;border-radius:7px;background:rgba(4,12,24,.78);color:var(--ge-ink-2);font-size:11px}

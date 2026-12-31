@@ -1,0 +1,89 @@
+/* Shared loading placeholder: the sidebar's navy, a slow low-contrast sweep, no glow.
+   Every moving part animates transform or opacity only. The sweep is a layer that slides over each shape (it used to move
+   the background, which repainted every shape on every frame on the main thread, the thread a loading view keeps busy). */
+.ge-skeleton{display:flex;flex-direction:column;gap:8px;padding:6px;width:100%;box-sizing:border-box;animation:ge-skeleton-in .18s ease-out .2s both}
+.ge-bone{position:relative;display:block;flex:none;width:100%;overflow:hidden;border-radius:12px;background:var(--ge-inset)}
+/* The highlight band is twice the shape's width; it crosses the shape in the middle of each 1.4 s pass, as before. */
+.ge-bone::after,.ge-sk-link::after{content:"";position:absolute;top:0;bottom:0;left:0;width:200%;background:linear-gradient(90deg,#142a3c00 0%,#142a3c 50%,#142a3c00 100%);transform:translate3d(-100%,0,0);animation:ge-skeleton-sweep 1.4s ease-in-out infinite;pointer-events:none}
+.ge-skeleton-rows>.ge-bone{height:58px}
+.ge-skeleton-lines{gap:10px}
+.ge-skeleton-lines>.ge-bone{height:12px;border-radius:6px}
+.ge-skeleton-block>.ge-bone{height:160px}
+
+/* Shared parts of the feature shapes. */
+.ge-sk-stack{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ge-sk-headline{height:13px;width:92%;border-radius:6px}
+.ge-sk-headline.is-short{width:64%}
+.ge-sk-chip{height:10px;width:56px;border-radius:999px}
+.ge-sk-chip.is-wide{width:96px}
+.ge-sk-chip.is-small{width:28px}
+.ge-sk-line{height:11px;border-radius:6px}
+.ge-sk-picture{width:100%;aspect-ratio:16/9;border-radius:12px}
+/* Keep the short, deliberately delayed skeleton entrance; bound the stagger even on long lists. */
+.ge-sk-card,.ge-sk-media,.ge-sk-message,.ge-sk-tr:not(.is-head),.ge-sk-answer>.ge-sk-line{animation:ge-sk-rise .16s var(--ge-liquid,cubic-bezier(.22,1,.36,1)) both;animation-delay:calc(180ms + min(var(--i,0) * 18ms, 72ms))}
+
+/* Global Feed: the Compact Ledger card (picture, headline, then date, publisher and actions on one line). */
+/* Whole rows: the first --rows rows show; extra cards fall into zero-height rows that the grid clips. The row gap is the
+   card's bottom margin, because a gap between hidden rows would still take space; the last row's margin is taken back. */
+.ge-sk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));grid-template-rows:repeat(var(--rows,2),auto);grid-auto-rows:0;column-gap:14px;margin-bottom:-14px;overflow:hidden}
+.ge-sk-card{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;padding:12px;border:1px solid var(--ge-hair);border-radius:16px;background:#0512228c}
+.ge-sk-ledger{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+
+/* Results with a picture: YouTube, X, Bluesky. */
+.ge-skeleton-media{gap:10px}
+.ge-sk-media{display:grid;grid-template-columns:min(132px,32%) minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:14px;background:#05122266}
+.ge-sk-thumb{aspect-ratio:16/9;border-radius:10px}
+
+/* Stock Desk: a quote line, a price outline that moves like a slow wave, and the key figures. */
+.ge-skeleton-chart{gap:12px}
+.ge-sk-quote{display:flex;align-items:center;gap:12px}
+.ge-sk-symbol{height:22px;width:84px;border-radius:8px}
+.ge-sk-price{height:22px;width:120px;border-radius:8px}
+.ge-sk-bars{display:flex;align-items:flex-end;gap:5px;padding:14px 12px 10px;border:1px solid var(--ge-hair);border-radius:16px;background:#05122273;box-sizing:border-box}
+.ge-sk-bar{flex:1;min-width:2px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#17344d,#0f1f2d);transform-origin:50% 100%;animation:ge-sk-wave 1.8s ease-in-out infinite alternate;animation-delay:calc(var(--i,0) * -90ms)}
+.ge-sk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.ge-sk-tile{height:54px}
+
+/* A screen or data table. */
+.ge-sk-table{display:flex;flex-direction:column;gap:6px}
+.ge-sk-tr{display:grid;grid-template-columns:1.6fr 1fr .8fr .8fr .6fr;gap:14px;align-items:center;padding:11px 12px;border-radius:10px;background:#05122266}
+.ge-sk-tr>.ge-bone{height:11px;border-radius:6px}
+.ge-sk-tr.is-head{padding-block:4px;background:none}
+.ge-sk-tr.is-head>.ge-bone{width:58%;height:8px}
+
+/* Neural Map: records and the links between them; the records breathe in turn and light runs along the links. */
+.ge-sk-graph{position:relative;container-type:size;overflow:hidden;border:1px solid var(--ge-hair);border-radius:18px;background:radial-gradient(circle at 50% 46%,#2789f90d,transparent 62%),#010813a6}
+.ge-sk-node{position:absolute;translate:-50% -50%;border:1px solid var(--ge-sidebar-control-border);border-radius:50%;background:#173650;animation:ge-sk-breathe 2.6s ease-in-out infinite;animation-delay:calc(var(--i,0) * -290ms)}
+.ge-sk-link{position:absolute;left:calc(var(--x1) * 1cqw);top:calc(var(--y1) * 1cqh);width:hypot(calc((var(--x2) - var(--x1)) * 1cqw),calc((var(--y2) - var(--y1)) * 1cqh));height:1px;overflow:hidden;transform-origin:0 50%;rotate:atan2(calc((var(--y2) - var(--y1)) * 1cqh),calc((var(--x2) - var(--x1)) * 1cqw));background:#7aa4d529}
+.ge-sk-link::after{background:linear-gradient(90deg,#91bcee00 0%,#91bcee66 50%,#91bcee00 100%);animation-duration:2.2s;animation-delay:calc(var(--i,0) * -230ms)}
+
+/* Intel Search and Ask AI: the question, the answer as it forms, and its sources. */
+.ge-skeleton-chat{gap:14px}
+.ge-sk-ask{align-self:flex-end;width:min(46%,360px);height:34px;border-radius:16px 16px 4px 16px}
+.ge-sk-answer{display:flex;flex-direction:column;gap:10px;padding:2px}
+.ge-sk-sources{display:flex;flex-wrap:wrap;gap:8px}
+.ge-sk-sources>.ge-sk-chip{height:22px;width:112px;border-radius:999px}
+
+/* One article or message. */
+.ge-skeleton-article{gap:10px;max-width:780px}
+.ge-sk-title{height:22px;width:86%;border-radius:8px}
+.ge-sk-title.is-short{width:58%}
+.ge-sk-byline{height:10px;width:32%;margin:4px 0 8px;border-radius:999px}
+.ge-sk-picture.is-article{max-height:240px;margin-bottom:6px}
+
+/* Gmail: messages with the sender's mark, sender, subject and date. */
+.ge-skeleton-inbox{gap:6px}
+.ge-sk-message{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:10px;border-radius:12px;background:#05122266}
+.ge-sk-avatar{width:30px;height:30px;border-radius:50%}
+.ge-sk-sender{height:10px;width:34%;border-radius:6px}
+.ge-sk-subject{height:10px;width:82%;border-radius:6px}
+.ge-sk-date{height:9px;border-radius:6px}
+
+@keyframes ge-skeleton-sweep{to{transform:translate3d(100%,0,0)}}
+@keyframes ge-skeleton-in{from{opacity:0}to{opacity:1}}
+/* Words that say a read is running ("Reading record…"): they keep their place and are seen only when the read is not quick. */
+.ge-late{animation:ge-skeleton-in .18s ease-out .2s both}
+@keyframes ge-sk-rise{from{opacity:.65;transform:translate3d(0,3px,0)}to{opacity:1;transform:none}}
+@keyframes ge-sk-wave{from{opacity:.72;transform:scaleY(.8)}to{opacity:1;transform:none}}
+@keyframes ge-sk-breathe{0%,100%{opacity:.55;transform:scale(.86)}50%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ge-skeleton,.ge-skeleton *,.ge-skeleton *::after{animation:none!important}.ge-bone::after,.ge-sk-link::after{display:none}}

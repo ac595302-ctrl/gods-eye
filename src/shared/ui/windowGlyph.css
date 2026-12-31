@@ -1,0 +1,27 @@
+/* The window mark (WindowGlyph.tsx): a frame with a sidebar (the app) and a window with a title bar (the feature). The
+   window's fill hides the frame's lines behind it, so a host on another surface sets --ge-window-glyph-fill to its own
+   colour. Motion is one transform on a 14 px group, only while its control is pointed at, focused or pressed. */
+.ge-window-glyph{flex:none;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.ge-window-glyph-pane{opacity:.58;transition:opacity 200ms ease}
+.ge-window-glyph-sheet{transform:translate(-2.5px,2.5px);transition:transform 320ms var(--ge-liquid,cubic-bezier(.34,1.45,.64,1))}
+.ge-window-glyph-sheet rect{fill:var(--ge-window-glyph-fill,#0b2136)}
+.ge-window-glyph-pane path{opacity:.75}
+.ge-window-glyph-sheet .ge-window-glyph-bar{fill:currentColor;stroke:none;opacity:.55}
+/* Out: the feature is in a window. Its window stands out of the frame, lit; the frame it left is quieter. */
+.ge-window-glyph[data-out] .ge-window-glyph-sheet{transform:translate(0px,0px);stroke:#a5e0fc;color:var(--ge-ink-2)}
+.ge-window-glyph[data-out] .ge-window-glyph-sheet rect{fill:var(--ge-window-glyph-lit,#0d3a52)}
+.ge-window-glyph[data-out] .ge-window-glyph-pane{opacity:.42}
+/* Pointing at the control shows what it will do: Open lifts the window out; Close and Back to app slide it back in. */
+.ge-window-glyph-host:is(:hover,:focus-visible) .ge-window-glyph:not([data-out]) .ge-window-glyph-sheet{transform:translate(0px,0px)}
+.ge-window-glyph-host:is(:hover,:focus-visible) .ge-window-glyph[data-out] .ge-window-glyph-sheet{transform:translate(-2.5px,2.5px)}
+.ge-window-glyph-host:is(:hover,:focus-visible) .ge-window-glyph[data-out] .ge-window-glyph-pane{opacity:.75}
+.ge-window-glyph-host:active .ge-window-glyph:not([data-out]) .ge-window-glyph-sheet{transform:translate(.6px,-.6px);transition-duration:120ms}
+
+/* Hosts on the window title bars (liquid-glass-strong): the fill follows the bar, and the bar's hover tint. */
+.ge-window-popout,.ge-detached-back{--ge-window-glyph-fill:#040e1c}
+.ge-window-popout:hover{--ge-window-glyph-fill:#0e2230}
+.ge-detached-back:hover{--ge-window-glyph-fill:#0f2333}
+
+@media (prefers-reduced-motion:reduce){
+  .ge-window-glyph-sheet,.ge-window-glyph-pane{transition:none}
+}

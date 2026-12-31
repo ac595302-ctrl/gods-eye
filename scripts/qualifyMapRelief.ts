@@ -1,0 +1,30 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {createCodexResearchEngine} from '../src/features/ask-ai/server/research/codexEngine';
+import {ResearchService} from '../src/features/ask-ai/server/research/researchService';
+import {FeedResearchSourceIndex} from '../src/features/ask-ai/server/research/feedSources';
+import {splitAnswerVisuals} from '../src/features/ask-ai/runtime/answerVisuals';
+import type {ResearchEvent} from '../src/shared/externalResearch';
+if(!process.argv.includes('--native'))throw Error('Explicit --native only; no account call in tests.');
+const pan=process.argv.includes('--pan'),captureName=pan?'map-pan':'map-relief';
+const root=await fs.mkdtemp(path.join(os.tmpdir(),'gods-eye-map-relief-')),previous=process.env.GODS_EYE_DATA_DIR;
+process.env.GODS_EYE_DATA_DIR=root;
+const engine=createCodexResearchEngine({runTimeoutMs:180000}),index=new FeedResearchSourceIndex(':memory:'),owner=new AbortController(),timer=setTimeout(()=>owner.abort(),190000);
+let service:ResearchService|undefined;
+try{
+  const status=await engine.status(owner.signal),model=status.models.find(item=>item.id==='gpt-6-luna'&&item.efforts.includes('xhigh'));
+  if(!status.authenticated||!model)throw Error('Existing Luna xhigh unavailable; no substitute/key fallback.');
+  service=new ResearchService({engines:[engine],feedSources:index,scope:()=>({gmail:{granted:false,labelIds:[]},x:{granted:false}}),policyBinding:()=> 'fictional-map-qualification',invoke:async()=>{throw Error('No private source/action');}});
+  const points=[{id:'suez',title:'Suez context point',lat:30,lng:32,date:'2024-01-01',summary:'Fictional day-one context point; no shipping movement is supplied.'},{id:'red-sea',title:'Red Sea context point',lat:18,lng:42,date:'2024-01-02',summary:'Fictional day-two regional context point; not a reported incident.'},{id:'cape',title:'Cape of Good Hope context point',lat:-34,lng:18,date:'2024-01-03',summary:'Fictional day-three context point; not a verified vessel location.'}].map(point=>({...point,layerId:'qualification',source:'Supplied fictional map scenario',approximate:true}));
+  const mapContextId=service.mapContexts.put({camera:{lat:12,lng:30,range:10000},layers:[{id:'qualification',name:'Fictional context',enabled:true,loaded:3}],points,notices:['Every event/date is supplied fictional qualification data, not live reporting. Static Natural Earth relief is only geographic context.']});
+  const events:ResearchEvent[]=[],started=Date.now();
+  await service.runFeed({engine:'codex',model:model.id,effort:'xhigh',surface:'map',mapContextId,sceneMode:'reconstruct',selectedIds:[],requestKey:crypto.randomUUID(),question:'Explore the three supplied fictional map points and their three demonstration dates. Inspect the captured map context, then explain their locations with one thoughtful wide geographic visual. Use the packaged Natural Earth relief marker and coastline outlines from the feature contract, not fake terrain or satellite/live claims. Use a regional viewBox that fits all three points and the desktop aspect ratio; do not leave a tiny world silhouette inside an empty map. There is NO supplied movement, shipping route, incident or causal relationship, so do not draw connecting routes. A point selection updates one compact adjacent/below-map source explanation and actual source action; a labelled day control filters supplied dates, and reset restores all three. Include concise cited prose and a compact complete godseye-scene program, ideally 4–6KB. No foreignObject, app chrome or viewport height, no web/files/agents/private tools. The composer and conversation are supplied by the host. Keep the fictional/date/approximate-location qualifications explicit, not duplicated as full caution panels.'+(pan?' The regional map must opt into the documented host-owned dragging with data-scene-map-pan="true" and a stable SVG id. Keep the authored viewport unchanged when a point is selected. In the initial view, use the adjacent evidence space for the actual supplied titles/dates and one selected record summary/source action, not an empty instructional rail. The host handles drag gestures; do not claim continuous dateline wrapping or implement unsupported custom scripts.':'')},event=>{events.push(event);if(event.type==='trace')console.log(JSON.stringify({elapsedMs:Date.now()-started,tool:event.trace.tool,state:event.trace.state}));},owner.signal);
+  const capture={label:'Complete native Luna output on supplied fictional geographic context, not live reporting or an image mock',events},final=events.filter(event=>event.type==='completed').at(-1);
+  await fs.mkdir('output/ask-ai-repair/native',{recursive:true});await fs.writeFile('output/ask-ai-repair/native/'+captureName+'-attempt-'+Date.now()+'.json',JSON.stringify(capture));
+  if(final?.type!=='completed'||final.state!=='completed')throw Error(final?.type==='completed'?final.error:'No accepted map completion');
+  const visuals=splitAnswerVisuals(final.answer).visuals.filter(visual=>visual.language==='godseye-scene');
+  if(visuals.length!==1||!visuals[0].content.includes('data-scene-world-relief'))throw Error('One complete relief-backed program required');
+  if(pan&&!visuals[0].content.includes('data-scene-map-pan'))throw Error('Documented host pan opt-in required');
+  await fs.writeFile('output/ask-ai-repair/native/'+captureName+'.json',JSON.stringify(capture));console.log(JSON.stringify({answerBytes:Buffer.byteLength(final.answer),model:model.id}));
+}finally{clearTimeout(timer);owner.abort();await service?.dispose();if(!service)await engine.dispose();index.close();if(previous===undefined)delete process.env.GODS_EYE_DATA_DIR;else process.env.GODS_EYE_DATA_DIR=previous;await fs.rm(root,{recursive:true,force:true});}

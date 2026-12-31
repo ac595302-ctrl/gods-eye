@@ -1,0 +1,25 @@
+/* A story's own headline and summary, and what its reports state differently (Coverage Lens). */
+.cv-reports-of { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; vertical-align: -3px; color: var(--ge-ink-3); font-size: 12px; }
+.coverage-view .cv-reports-of button { appearance: none; display: inline-flex; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cv-reports-of button:hover .news-publisher-name { text-decoration: underline; text-underline-offset: 3px; }
+.cv-facts .cv-reports-of { flex-wrap: nowrap; gap: 3px; padding: 0 3px 0 1px; }
+.cv-facts .cv-reports-of .news-publisher-mark { display: inline-flex; flex: none; width: 17px; height: 17px; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 50%; background: #e9eef3; color: #1c2733; }
+.cv-facts .cv-reports-of .news-publisher-mark :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.cv-facts .cv-reports-of button:hover .news-publisher-mark { opacity: 0.8; }
+.cv-writer { display: grid; gap: 10px; min-width: 0; }
+.cv-writer .cv-first button { display: inline; margin-right: 8px; white-space: nowrap; }
+.cv-write { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--ge-hair); border-radius: 16px; background: rgba(255, 255, 255, 0.018); }
+.coverage-view .cv-write p { margin: 0; color: var(--ge-ink-2); font-size: 14px; line-height: 1.5; }
+.cv-write > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.cv-write small { color: var(--ge-ink-3); font-size: 13px; }
+.coverage-view .cv-write-error { margin: 0; color: var(--ge-ink); font-size: 14px; }
+.cv-differ { display: grid; gap: 14px; min-width: 0; margin-top: 30px; container-type: inline-size; }
+.coverage-view .cv-differ h2 { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+.cv-differ :is(ul, h3, p) { margin: 0; padding: 0; list-style: none; }
+.cv-differ > ul { display: grid; }
+.cv-differ > ul > li { display: grid; grid-template-columns: minmax(130px, 0.26fr) minmax(0, 1fr); gap: 10px 28px; padding: 14px 0; border-top: 1px solid var(--ge-hair); }
+.cv-differ h3 { color: var(--ge-ink-3); font-size: 14px; font-weight: 500; line-height: 1.45; }
+.cv-differ li ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 28px; }
+.cv-differ li li { display: grid; align-content: start; gap: 7px; min-width: 0; }
+.cv-differ p { color: var(--ge-ink); font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+@container (max-width: 620px) { .cv-differ > ul > li { grid-template-columns: minmax(0, 1fr); } }

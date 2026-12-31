@@ -1,0 +1,178 @@
+name: Long tests
+# The unit and browser suites, away from the operator's Mac (owner, 30 Nov 2026: long tests run apart and steadily).
+# Started by hand; no schedule and no run on push, so it never spends minutes by itself. Code and fixtures only: no copy of
+# anyone's data, no keys and no model calls.
+# Without inputs: everything. With `specs`: only those browser specs, so several people can test their own branch at once.
+on:
+  workflow_dispatch:
+    inputs:
+      specs:
+        description: Browser specs to run, with spaces between them (empty runs both whole suites)
+        default: ""
+      config:
+        description: Playwright config for these specs (empty is the usual one)
+        default: ""
+      title:
+        description: Only tests with these words in the title
+        default: ""
+      units:
+        description: Unit tests to run by name, with spaces between them; the word tsc checks the types
+        default: ""
+      only:
+        description: Write gates for the types, audits, build and size limits without the suites
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: long-tests-${{ github.ref }}-${{ (inputs.specs || inputs.units || inputs.only) && github.run_id || 'all' }}
+  cancel-in-progress: true
+jobs:
+  specs:
+    if: ${{ inputs.specs }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # The system font of these computers is much wider than the ones that people have: Inter has the Mac's widths.
+      - name: Font
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-inter > /dev/null
+          mkdir -p ~/.config/fontconfig
+          printf '%s' '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><alias binding="same"><family>system-ui</family><prefer><family>Inter</family></prefer></alias><alias binding="same"><family>sans-serif</family><prefer><family>Inter</family></prefer></alias></fontconfig>' > ~/.config/fontconfig/fonts.conf
+          fc-cache -f; fc-match system-ui; fc-match sans-serif:bold
+      - name: Browser specs
+        env:
+          SPECS: ${{ inputs.specs }}
+          CONFIG: ${{ inputs.config }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          read -r -a specs <<< "$SPECS"
+          npx playwright test ${CONFIG:+--config "$CONFIG"} "${specs[@]}" ${TITLE:+-g "$TITLE"} --reporter=list
+      - name: Pictures
+        if: always()
+        run: node scripts/picturesToLog.mjs /tmp
+  units:
+    if: ${{ inputs.units }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      UNITS: ${{ inputs.units }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Types
+        if: ${{ contains(format(' {0} ', inputs.units), ' tsc ') }}
+        run: npm run lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+      - name: Unit tests
+        if: ${{ always() && inputs.units != 'tsc' }}
+        run: |
+          read -r -a names <<< "$UNITS"
+          chosen=(); for name in "${names[@]}"; do [ "$name" = tsc ] || chosen+=("$name"); done
+          GODS_EYE_TEST_JOBS=3 node scripts/runTests.mjs "${chosen[@]}"
+  unit:
+    if: ${{ !inputs.specs && !inputs.units && inputs.only != 'gates' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      # The ownership and extraction checks compare with earlier commits, so the whole history is needed.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+        env:
+          GODS_EYE_TEST_PART: ${{ matrix.part }}/3
+          GODS_EYE_TEST_JOBS: 3
+  # What a release needs beside the tests: types, the audits, the build and its size limits. Every step runs, also after a
+  # failure, so one run names all of them.
+  gates:
+    if: ${{ !inputs.specs && !inputs.units }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - if: always()
+        run: npm run typecheck:strict-core
+      - if: always()
+        run: npm run typecheck:strict-platform
+      - if: always()
+        run: npm run architecture:audit
+      - if: always()
+        run: npm run memory:write-audit
+      - if: always()
+        run: npm run feature:validate
+      - if: always()
+        id: build
+        # The audits that go before a build are steps of their own here, so one of them does not hide the size limits.
+        run: npm run build --ignore-scripts
+      - if: ${{ always() && steps.build.outcome == 'success' }}
+        run: npm run perf:budget
+      - if: ${{ always() && steps.build.outcome == 'success' }}
+        run: npm run perf:closure
+  browser:
+    if: ${{ !inputs.specs && !inputs.units && inputs.only != 'gates' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      # The ownership and extraction checks compare with earlier commits, so the whole history is needed.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # The system font of these computers is much wider than the ones that people have: Inter has the Mac's widths.
+      - name: Font
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-inter > /dev/null
+          mkdir -p ~/.config/fontconfig
+          printf '%s' '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><alias binding="same"><family>system-ui</family><prefer><family>Inter</family></prefer></alias><alias binding="same"><family>sans-serif</family><prefer><family>Inter</family></prefer></alias></fontconfig>' > ~/.config/fontconfig/fonts.conf
+          fc-cache -f; fc-match system-ui; fc-match sans-serif:bold
+      - run: npx playwright test --shard=${{ matrix.shard }}/10 --retries=1 --reporter=line
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures-${{ matrix.shard }}
+          path: |
+            test-results/
+            /tmp/gods-eye-app-browser-*/
+          retention-days: 5

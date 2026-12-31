@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {jsPDF} from 'jspdf';
+import {zip} from './fixtures/researchFiles';
+const root=mkdtempSync(path.join(tmpdir(),'analytics-modalities-'));
+process.env.GODS_EYE_DATA_DIR=root;process.env.GODS_EYE_WORKSPACE_DB=path.join(root,'workspace.sqlite');process.env.GODS_EYE_WORLD_MEMORY_DIR=path.join(root,'memory');process.env.GODS_EYE_VAULT_KEY='isolated-modalities-test-'.repeat(4);
+const [{AnalyticsIntakeService},{extractIntakeInWorker,intakeWorkerStats},{IntelRuntimeStore},{getWorkspaceDb}]=await Promise.all([import('../src/features/analytics/server/intakeService'),import('../src/features/analytics/server/intakeWorker'),import('../src/platform/memory/server/intelRuntimeStore'),import('../src/platform/workspace/server/workspaceStore')]);
+const memory=new IntelRuntimeStore(process.env.GODS_EYE_WORKSPACE_DB);let captured:any,finish!:(answer:string)=>void;
+const service=new AnalyticsIntakeService({run:async(input:any)=>{captured=input;return new Promise<string>(resolve=>finish=resolve);}} as any,memory);
+const wait=async(check:()=>boolean)=>{for(let i=0;i<100;i++){if(check())return;await new Promise(resolve=>setTimeout(resolve,20));}throw Error('Timed out waiting for fixture.');};
+const binary=(name:string,data:Buffer,mime='application/octet-stream')=>({name,dataBase64:data.toString('base64'),mime});
+try{
+ const imageInput=binary('map.jpg',readFileSync('public/assets/world-map/natural-earth-relief.jpg'),'image/jpeg');
+ const cover=await extractIntakeInWorker({operation:'image-cover',original:imageInput},new AbortController().signal);assert.ok(cover.data.length<50000);
+ const image=service.sources.create(imageInput).source;await service.sources.installExtraction(image.id,image.generation,await extractIntakeInWorker(imageInput,new AbortController().signal));
+ assert.equal(service.sources.get(image.id).format,'image');assert.equal(service.sources.units(image.id).length,0,'retaining an image does not invent text');
+ assert.throws(()=>service.sources.create({...imageInput,mime:'image/png'}),/match/);
+ const officeInput=binary('original.docx',zip({'word/document.xml':'<w:document xmlns:w="w"><w:p><w:r><w:t>Harbor Example retained document.</w:t></w:r></w:p></w:document>'}));
+ const office=await extractIntakeInWorker(officeInput,new AbortController().signal);assert.equal(office.format,'office');assert.equal(office.units[0].locator.kind,'office-paragraph');assert.match(office.units[0].text,/Harbor Example/);
+ const archive=await extractIntakeInWorker(binary('sources.zip',zip({'notes.txt':'Harbor Example archive note.','binary.bin':Buffer.from([0,1,2])})),new AbortController().signal);assert.equal(archive.units[0].locator.kind,'archive-member');assert.match(archive.coverage,/1 of 2/);
+ await assert.rejects(extractIntakeInWorker(binary('unsafe.zip',zip({'../escape.txt':'No extraction'})),new AbortController().signal));
+ const pdf=new jsPDF();pdf.text('Original page',20,20);pdf.addPage();pdf.text('Second page',20,20);
+ const page=await extractIntakeInWorker({operation:'pdf-page-image',original:binary('source.pdf',Buffer.from(pdf.output('arraybuffer')),'application/pdf'),page:2},new AbortController().signal);assert.equal(page.mime,'image/png');assert.ok(page.data.length>100);
+ service.recognize(image.id,{sourceRevision:image.sourceRevision,model:'fixture',effort:'high',page:1});await wait(()=>Boolean(captured));assert.equal(captured.capabilityProfile,'source-transcription');assert.deepEqual(captured.tools,[]);assert.deepEqual(Buffer.from(captured.attachments[0].data),Buffer.from(imageInput.dataBase64,'base64'));
+ finish(JSON.stringify({sourceRevision:image.sourceRevision,page:1,text:'Harbor Example'}));await wait(()=>service.sources.get(image.id).unitCount===1);
+ const unit=service.sources.units(image.id)[0];assert.equal(unit.textOrigin,'native-codex-ocr');assert.equal(unit.locator.kind,'image-text');assert.equal(unit.model,'fixture');
+ assert.throws(()=>service.recognize(image.id,{sourceRevision:image.sourceRevision,model:'fixture',effort:'high',page:1}),/already/);
+ service.structure(image.id,{sourceRevision:image.sourceRevision,model:'fixture',effort:'high',unitIds:[unit.id]});finish(JSON.stringify({sourceRevision:image.sourceRevision,candidates:[{label:'Harbor Example',entityType:'organization',unitId:unit.id,quote:'Harbor Example'}]}));await wait(()=>service.sources.detail(image.id).candidates.length===1);
+ let detail=service.sources.detail(image.id);service.review(image.id,{sourceRevision:image.sourceRevision,proposalRevision:detail.source.proposalRevision,decisions:[{id:detail.candidates[0].id,decision:'accepted'}]});const preview=service.preview(image.id),receipt=service.admit(image.id,{sourceRevision:image.sourceRevision,proposalRevision:preview.source.proposalRevision,expectedGraphRevision:preview.expectedGraphRevision});
+ assert.equal(memory.getWorldMemoryObject(receipt.objectIds[0])!.metadata.sourceTextOrigin,'native-codex-ocr');assert.equal(memory.getWorldMemoryObject(receipt.objectIds[0])!.reviewStatus,'unreviewed');
+ const retryInput={...imageInput,name:'another.png',mime:'image/png',dataBase64:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jfs8AAAAASUVORK5CYII='};
+ const retry=service.sources.create(retryInput).source;await service.sources.installExtraction(retry.id,retry.generation,await extractIntakeInWorker(retryInput,new AbortController().signal));captured=null;
+ service.recognize(retry.id,{sourceRevision:retry.sourceRevision,model:'fixture',effort:'high',page:1});await wait(()=>Boolean(captured));service.cancel(retry.id);finish(JSON.stringify({sourceRevision:retry.sourceRevision,page:1,text:'Late text'}));await new Promise(resolve=>setTimeout(resolve,20));assert.equal(service.sources.units(retry.id).length,0,'late OCR cannot overwrite a cancelled source');
+ assert.deepEqual(intakeWorkerStats(),{queued:0,queuedBytes:0,active:false,worker:false,retiring:false});
+ console.log('Images, Office/archive projections, host-rendered PDF page vision, reviewed OCR provenance, duplicate protection, cancellation and worker retirement pass.');
+}finally{service.dispose();memory.close();getWorkspaceDb().close();rmSync(root,{recursive:true,force:true});}

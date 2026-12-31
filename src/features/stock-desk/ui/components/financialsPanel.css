@@ -1,0 +1,49 @@
+/* Financial statements as filed (24 Nov 2026): the filings panel's material; tabular numbers right-aligned; restrained
+   cyan bars for the headline line. The date input keeps its surface when focused (no ring, no glow). */
+.stock-financials{display:grid;gap:14px;padding:18px 20px;border:1px solid var(--ge-sidebar-border);border-radius:20px;background:var(--ge-sidebar-card);color:var(--ge-sidebar-text);min-width:0}
+.stock-financials>header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stock-financials>header>div{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+.stock-financials>header svg{color:var(--ge-ink-2);align-self:center}
+.stock-financials h3{margin:0;font-size:15px;font-weight:620;letter-spacing:-.01em;color:var(--ge-ink)}
+.stock-financials>header small{font-size:12px;color:var(--ge-ink-3)}
+.stock-financials nav{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--ge-inset);border:1px solid var(--ge-sidebar-divider)}
+.stock-financials nav button{border:0;background:none;color:var(--ge-ink-3);font-family:inherit;font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.stock-financials nav button:hover{color:var(--ge-ink)}
+.stock-financials nav button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink)}
+.stock-financials-asof{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stock-financials-asof label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ge-ink-3)}
+.stock-financials-asof input{font-family:inherit;font-size:12.5px;color:var(--ge-ink);background:var(--ge-field);border:1px solid var(--ge-sidebar-divider);border-radius:9px;padding:5px 8px;color-scheme:dark;font-variant-numeric:tabular-nums}
+.stock-financials-asof input:focus,.stock-financials-asof input:focus-visible{outline:none;box-shadow:none;background:var(--ge-field);border-color:var(--ge-sidebar-divider)}
+.stock-financials-asof p{margin:0;font-size:12px;color:var(--ge-ink-3);flex:1 1 220px}
+.stock-financials-actions{display:flex;gap:8px;flex-wrap:wrap}
+.stock-financials-asof button,.stock-financials>footer button{display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-size:12px;padding:5px 10px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink-2);cursor:pointer;white-space:nowrap}
+.stock-financials-asof button:hover,.stock-financials>footer button:hover{background:var(--ge-sidebar-control-hover)}
+.stock-financials-quiet{margin:0;font-size:12.5px;line-height:1.6;color:var(--ge-ink-3)}
+.stock-financials-reading{min-height:300px}
+.stock-financials-bars{margin:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;align-items:end;padding:4px 0 0 152px;position:relative;min-width:560px}
+.stock-financials-bars>div{display:grid;justify-items:end;gap:5px;min-width:0;padding-right:8px}
+.stock-financials-bars span{font-size:11px;color:var(--ge-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stock-financials-bars i{display:block;width:min(30px,60%);border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#8fcadbcc,#6183a999)}
+.stock-financials-bars i[data-negative]{background:#f08a9b99}
+.stock-financials-bars i[data-derived]{background:repeating-linear-gradient(135deg,#91b3d988 0 4px,#6183a955 4px 8px)}
+.stock-financials-bars figcaption{position:absolute;left:0;bottom:0;width:140px;font-size:12px;color:var(--ge-ink-3)}
+.stock-financials-scroll{overflow-x:auto;min-width:0}
+.stock-financials table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.stock-financials thead th:first-child{width:152px}
+.stock-financials thead th{font-size:11.5px;font-weight:600;color:var(--ge-ink-3);text-align:right;padding:6px 8px;border-bottom:1px solid var(--ge-sidebar-divider);white-space:nowrap}
+.stock-financials thead th small{display:block;font-size:11px;font-weight:500;color:var(--ge-ink-3)}
+.stock-financials thead th sup{color:var(--ge-ink-2);margin-left:1px}
+.stock-financials tbody th{text-align:left;font-size:13px;font-weight:540;color:var(--ge-ink-2);padding:8px 8px 8px 0;white-space:nowrap;width:152px}
+.stock-financials tbody th small{font-size:11px;font-weight:500;color:var(--ge-ink-3)}
+.stock-financials tbody tr+tr th,.stock-financials tbody tr+tr td{border-top:1px solid var(--ge-sidebar-divider)}
+.stock-financials td{text-align:right;padding:8px;font-size:13px;white-space:nowrap}
+.stock-financials td a{color:var(--ge-ink);text-decoration:none}
+.stock-financials td a:hover{color:var(--ge-ink-2);text-decoration:underline;text-decoration-color:#9fd8e655}
+.stock-financials td a[data-derived]{color:var(--ge-ink-2);font-style:italic}
+.stock-financials td sup{font-size:11px;margin-left:2px;font-style:normal}
+.stock-financials td sup.is-revised{color:#d9cba4}
+.stock-financials td sup.is-split{color:var(--ge-ink-2)}
+.stock-financials-missing{color:var(--ge-ink-3)}
+.stock-financials>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;line-height:1.5;color:var(--ge-ink-3)}
+.stock-financials>footer sup{color:#d9cba4}
+@container (max-width:620px){.stock-financials-bars{padding-left:0}.stock-financials-bars figcaption{position:static;grid-column:1/-1}}

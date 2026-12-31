@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { reportsReferencingSource } from '../src/features/report-studio/runtime/reportSourceImpact';
+import { studioReportSchema, type StudioReport } from '../src/features/report-studio/contracts/report';
+import type { InvestigationContext } from '../src/shared/investigationContext';
+const sourceId=randomUUID(),unitId=randomUUID(),otherUnit=randomUUID();
+const context:InvestigationContext={kind:'analytics',title:'A source',sourceId,sourceRevision:'a'.repeat(64),unitId};
+function report(contexts:InvestigationContext[],at=1):StudioReport{return studioReportSchema.parse({version:1,id:randomUUID(),title:'Saved report',question:'Question',answer:'Saved conclusions',citations:[],createdAt:at,updatedAt:at,investigationSnapshot:{version:1,conversationId:randomUUID(),title:'Case',capturedAt:'2026-10-16T12:00:00Z',investigation:{version:'intel-investigation/v1',revision:1,annotations:contexts.map(context=>({id:randomUUID(),kind:'note',text:context.title,context,evidence:[]}))},receipts:[]}});}
+const exact=report([context,context,{...context,unitId:otherUnit,sourceRevision:'b'.repeat(64),withdrawn:true}],2);
+const unrelated=report([{...context,sourceId:randomUUID()}],3);
+const older=report([{...context,unitId:undefined}],1);
+const before=JSON.stringify([exact,unrelated,older]);
+const found=reportsReferencingSource([older,unrelated,exact],context);
+assert.deepEqual(found.map(row=>row.reportId),[exact.id,older.id]);
+assert.equal(found[0].references.length,2,'duplicate pins do not duplicate report references');
+assert.deepEqual(found[0].references[0],{location:'same-location',version:'a'.repeat(64)+':active',unitId});
+assert.deepEqual(found[0].references[1],{location:'same-source',version:'b'.repeat(64)+':withdrawn',unitId:otherUnit});
+assert.equal(found[1].references[0].location,'same-source','a whole-file pin is separate from a passage');
+assert.equal(JSON.stringify([exact,unrelated,older]),before,'lookup never rewrites a captured report');
+const memory:InvestigationContext={kind:'memory',title:'Company',objectId:'canonical-company',textRevision:'c'.repeat(64)};
+const noVersion=report([{...memory,textRevision:undefined}]);
+assert.equal(reportsReferencingSource([noVersion],memory)[0].references[0].version,undefined);
+assert.equal(reportsReferencingSource([report([{...memory,objectId:'different-company'}])],memory).length,0,'same names are not identity matches');
+const article:InvestigationContext={kind:'article',title:'Headline',url:'https://example.test/news?a=1'};
+const citation={...report([]),citations:[{id:'C1',provider:'news' as const,remoteId:'R1',title:'Headline',url:article.url}]};
+assert.equal(reportsReferencingSource([citation],article)[0].citationOnly,true);
+assert.equal(reportsReferencingSource([citation],{...article,url:'https://example.test/news?a=2'}).length,0,'URL normalization never invents membership');
+assert.equal(reportsReferencingSource([report([article])],article)[0].citationOnly,false);
+const market:InvestigationContext={kind:'market',title:'MSFT range',symbol:'MSFT',timeRange:{basis:'observation',start:'2026-10-01T00:00:00Z',end:'2026-10-02T00:00:00Z'}};
+assert.equal(reportsReferencingSource([report([market])],{...market,timeRange:{...market.timeRange!,end:'2026-10-03T00:00:00Z'}}).length,0,'a different market observation window is not the same context');
+console.log('Exact source/report references, passage/version provenance, deduplication and read-only matching passed.');
+
+const memoryReceipt={...report([]),citations:[{id:'C2',provider:'memory' as const,remoteId:memory.objectId,title:'Retained canonical identity'}]};
+assert.equal(reportsReferencingSource([memoryReceipt],memory)[0].citationKind,'canonical-memory-id');
+assert.equal(reportsReferencingSource([{...memoryReceipt,citations:memoryReceipt.citations.map(c=>({...c,provider:'news' as const}))}],memory).length,0,'only typed Memory receipts match canonical IDs');
+const snapshotReceipt=report([]);snapshotReceipt.investigationSnapshot!.receipts=[{turnId:'T1',citationId:'C3',provider:'news',remoteId:'N1',title:'Historical claim source',url:article.url}];
+assert.equal(reportsReferencingSource([snapshotReceipt],article)[0].citationKind,'publisher-url','snapshot-owned assessment receipts are also retained references');

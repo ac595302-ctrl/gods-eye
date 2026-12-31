@@ -1,0 +1,189 @@
+/* One conversation for every Ask surface (22 Dec 2026): Ask Feed, Intel Search, Ask Map, Neural Map, External Apps and
+   Report Studio draw the same thread (ResearchPanel.tsx). One surface; space and thin lines divide it. No tiles, no
+   cards inside the panel, no accent colour on text. Three sizes: 15 to read, 13 for what stands beside it, 12.5 for the
+   small print. The selectors are heavier than the older rules of research.css, as in composer.css. */
+
+/* Header: the name opens the saved chats; four quiet controls. */
+html body .research-panel .research-panel-header { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 2px; min-height: 54px; padding: 9px 10px 7px 20px; border-bottom: 0; background: none; }
+html body .research-panel .research-panel-title { position: relative; display: flex; align-items: center; gap: 1px; min-width: 0; margin-right: auto; overflow: visible; }
+html body .research-panel .research-panel-title h2 { margin: 0; color: var(--ge-ink); font-size: 15px; font-weight: 620; line-height: 1.3; letter-spacing: -0.01em; }
+html body .research-panel .research-chats-button { display: grid; flex: none; width: 24px; height: 24px; min-height: 0; place-items: center; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ge-ink-3); cursor: pointer; }
+html body .research-panel .research-chats-button::after { content: ""; position: absolute; inset: -6px -4px -6px -8px; border-radius: 11px; }
+html body .research-panel .research-chats-button:hover:not(:disabled)::after,
+html body .research-panel .research-chats-button[aria-expanded="true"]::after { background: rgba(255, 255, 255, 0.055); }
+html body .research-panel .research-chats-button svg { transition: rotate 180ms ease; }
+html body .research-panel .research-chats-button[aria-expanded="true"] svg { rotate: 180deg; }
+html body .research-panel :is(.research-panel-header .research-icon-button, .research-close-button, .chat-library-header .research-icon-button) { display: inline-grid; flex: none; width: 34px; min-width: 34px; height: 34px; min-height: 34px; place-items: center; padding: 0; border: 0; border-radius: 11px; background: none; box-shadow: none; color: var(--ge-ink-2); cursor: pointer; transition: background 140ms ease, color 140ms ease; }
+html body .research-panel :is(.research-panel-header .research-icon-button, .research-close-button, .chat-library-header .research-icon-button):hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); color: var(--ge-ink); }
+html body .research-panel .research-panel-header .research-icon-button[aria-expanded="true"] { background: rgba(255, 255, 255, 0.09); color: var(--ge-ink); }
+html body .research-panel .research-panel-header .research-icon-button:disabled { opacity: 0.4; cursor: default; }
+
+/* The thread. */
+html body .research-panel .research-panel-scroll { padding: 8px 20px 26px; scrollbar-width: none; }
+html body .research-panel .research-conversation { min-height: 0; max-width: 760px; gap: 34px; }
+/* Turns keep their full height: a conversation that shrinks lets its last line run over the space below it and under the soft
+   edge above the message bar (owner, 26 Dec 2026). The end mark stops above that edge too. */
+html body .research-panel .research-conversation:has(> .research-turn) { flex: 1 0 auto; }
+html body .research-panel .research-conversation > [aria-hidden=true]:last-child { scroll-margin-bottom: 14px; }
+html body .research-panel .research-composer > * { max-width: 800px; }
+html body .research-panel[data-placement=document] .research-composer > * { max-width: 1080px; }
+html body .research-panel .research-turn { display: flex; flex-direction: column; gap: 14px; padding: 0; border: 0; background: none; }
+html body .research-panel .research-user-message { align-self: flex-end; max-width: 88%; margin: 0; padding: 9px 14px; border: 0; border-radius: 17px; background: rgba(160, 196, 245, 0.11); box-shadow: none; color: var(--ge-ink); }
+html body .research-panel .research-user-message > span { display: none; }
+html body .research-panel .research-user-message p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+html body .research-panel .research-user-message .research-text-button { display: block; margin-top: 5px; color: var(--ge-ink-3); font-size: 12.5px; font-weight: 500; }
+html body .research-panel .research-message-list { display: grid; gap: 20px; min-width: 0; }
+html body .research-panel .research-assistant-message { margin: 0; color: var(--ge-ink); font-size: 15px; line-height: 1.6; }
+html body .research-panel .research-answer-markdown { color: var(--ge-ink); font-size: 15px; line-height: 1.6; }
+/* One rhythm: blocks a line apart, a heading nearer to its text than to what came before. */
+html body .research-panel .research-answer-markdown { gap: 0; }
+html body .research-panel .research-answer-markdown > * { margin-block: 0; }
+html body .research-panel .research-answer-markdown > * + * { margin-top: 14px; }
+html body .research-panel .research-answer-markdown > * + h4 { margin-top: 26px; }
+html body .research-panel .research-answer-markdown > h4 + * { margin-top: 8px; }
+html body .research-panel .research-answer-markdown h4 { color: var(--ge-ink); font-size: 16.5px; font-weight: 620; line-height: 1.35; letter-spacing: -0.01em; }
+html body .research-panel .research-answer-markdown strong { color: var(--ge-ink); font-weight: 620; }
+html body .research-panel .research-answer-markdown :is(ul, ol) { gap: 8px; padding-left: 20px; }
+html body .research-panel .research-answer-markdown li::marker { color: var(--ge-ink-3); font-weight: 500; }
+html body .research-panel .research-answer-markdown > .research-source-line { margin-top: 6px; color: var(--ge-ink-3); font-size: 13px; }
+html body .research-panel .research-previous-visual { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: var(--ge-ink-3); font-size: 14px; }
+html body .research-panel .research-previous-visual button { padding: 4px 0; border: 0; background: none; color: var(--ge-ink); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--ge-hair); text-underline-offset: 3px; cursor: pointer; }
+html body .research-panel .research-previous-visual button:hover { text-decoration-color: currentColor; }
+/* A table stands on the page: names in quiet type, thin lines between the rows, no frame. */
+html body .research-panel .research-answer-table { margin-inline: 0; border: 0; border-radius: 0; scrollbar-width: none; }
+html body .research-panel .research-answer-table table { font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+html body .research-panel .research-answer-table :is(th, td) { padding: 10px 18px 10px 0; border: 0; border-bottom: 1px solid var(--ge-hair); vertical-align: top; }
+html body .research-panel .research-answer-table :is(th, td):last-child { padding-right: 0; }
+html body .research-panel .research-answer-table th { background: none; color: var(--ge-ink-3); font-size: 13px; font-weight: 500; }
+html body .research-panel .research-answer-table tbody tr:last-child td { border-bottom: 0; }
+html body .research-panel .research-assistant-label { display: block; margin: 0 0 6px; color: var(--ge-ink-3); font-size: 12.5px; font-weight: 500; }
+html body .research-panel .research-answer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 10px; }
+html body .research-panel .research-answer-foot .research-assistant-label { margin: 0; }
+html body .research-panel .research-end-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 0 9px; border: 0; border-radius: 9px; background: none; color: var(--ge-ink-2); font-size: 13px; font-weight: 500; line-height: 1.4; text-align: left; white-space: normal; font-variant-numeric: tabular-nums; cursor: pointer; }
+html body .research-panel .research-end-button:is(:hover, [aria-expanded="true"]) { background: rgba(255, 255, 255, 0.06); color: var(--ge-ink); }
+html body .research-panel .research-end-button > svg { flex: none; color: var(--ge-ink-3); transition: rotate 180ms ease; }
+html body .research-panel .research-end-button[aria-expanded="true"] > svg { rotate: 180deg; }
+html body .research-panel .research-end-button em { color: #e4c68f; font-style: normal; }
+html body .research-panel .research-answer-foot .research-copy-message { margin-left: -9px; }
+html body .research-panel :is(.research-thinking, .research-partial-label) { margin: 0; color: var(--ge-ink-3); font-size: 13px; line-height: 1.5; }
+html body .research-panel .research-commentary-history { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+html body .research-panel .research-commentary-history > summary { padding: 4px 0; color: var(--ge-ink-3); font-size: 13px; }
+
+/* Before the first question, where the host has no start screen of its own: questions as plain lines above the bar. */
+html body .research-panel .research-empty-state { display: flex; flex: 1; flex-direction: column; align-items: stretch; justify-content: flex-end; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; }
+html body .research-panel .research-empty-state h3 { margin: 0; color: var(--ge-ink); font-size: 18px; font-weight: 640; line-height: 1.32; letter-spacing: -0.015em; }
+html body .research-panel .research-empty-state > p { max-width: 60ch; margin: 6px 0 0; color: var(--ge-ink-3); font-size: 13.5px; line-height: 1.55; }
+html body .research-panel .research-empty-state > button { align-self: flex-start; margin-top: 14px; }
+html body .research-panel .research-starts { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+html body .research-panel .research-starts li + li { border-top: 1px solid var(--ge-hair); }
+html body .research-panel .research-starts button { display: block; width: calc(100% + 20px); margin: 0 -10px; padding: 11px 10px; border: 0; border-radius: 10px; background: none; color: var(--ge-ink-2); font-size: 14px; font-weight: 450; line-height: 1.4; text-align: left; cursor: pointer; }
+html body .research-panel .research-starts button:is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.055); color: var(--ge-ink); }
+
+/* What ended: said plainly, with the way on beside it. */
+html body .research-panel .research-turn-outcome { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ge-ink-2); font-size: 14px; line-height: 1.5; }
+html body .research-panel .research-turn-outcome p { flex: 1 1 220px; margin: 0; }
+html body .research-panel .research-turn-outcome.research-outcome-failed { color: #f0b9b9; }
+html body .research-panel .research-turn-outcome.research-outcome-warning { color: #e4c68f; }
+html body .research-panel .research-turn-outcome.research-outcome-completed { color: var(--ge-ink-3); font-size: 12.5px; }
+
+/* Sources: rows with their photo, one list, the number that the answer uses. */
+/* What closes an answer: one row, and under it what was opened from the row. */
+html body .research-panel .research-end { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; margin: 0 0 0 -9px; }
+html body .research-panel .research-end > :is(.research-sources-section, .research-run-card) { display: contents; }
+html body .research-panel .research-end .research-end-button { grid-row: 1; justify-self: start; }
+html body .research-panel .research-end-tools { display: flex; grid-row: 1; grid-column: -2; align-items: center; justify-self: end; gap: 10px; min-width: 0; }
+html body .research-panel .research-end-tools .research-assistant-label { margin: 0; }
+html body .research-panel .research-end > .research-sources-section > .research-sources-body { grid-row: 2; grid-column: 1 / -1; margin: 8px 0 0 9px; }
+html body .research-panel .research-end > .research-run-card > .research-run-details { grid-row: 3; grid-column: 1 / -1; margin: 12px 0 0 9px; }
+html body .research-panel .research-sources-section { border: 0; border-radius: 0; background: none; }
+html body .research-panel .research-sources-body { display: grid; gap: 6px; padding: 0 0 6px; }
+html body .research-panel .research-sources-body[hidden] { display: none; }
+html body .research-panel .research-sources-beside h4 em { color: #e4c68f; font-style: normal; font-weight: 450; }
+html body .research-panel .research-citations { padding: 0; border: 0; }
+html body .research-panel .research-citations h4 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 2px; color: var(--ge-ink); font-size: 13px; font-weight: 560; }
+html body .research-panel .research-citations h4 span { display: inline; min-width: 0; height: auto; border-radius: 0; background: none; color: var(--ge-ink-3); font-size: 13px; font-weight: 450; }
+html body .research-panel .research-citations ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; }
+html body .research-panel .research-citations li + li { border-top: 1px solid var(--ge-hair); }
+html body .research-panel .research-citations li button { position: static; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 12px; width: calc(100% + 16px); height: auto; min-height: 0; margin: 0 -8px; padding: 11px 8px; border: 0; border-radius: 10px; background: none; color: var(--ge-ink-2); text-align: left; }
+html body .research-panel .research-citations li button:hover { background: rgba(255, 255, 255, 0.05); }
+html body .research-panel .research-citation-number { position: static; display: block; flex: none; min-width: 16px; height: auto; border: 0; border-radius: 0; background: none; color: var(--ge-ink-3); font-size: 13px; font-weight: 500; line-height: 1.42; font-variant-numeric: tabular-nums; }
+html body .research-panel .research-citation-copy { display: block; flex: 1; min-width: 0; padding: 0 !important; }
+html body .research-panel .research-citation-copy strong { display: block; color: var(--ge-ink); font-size: 13.5px; font-weight: 520; line-height: 1.42; overflow-wrap: break-word; text-wrap: pretty; }
+html body .research-panel .research-citation-copy small { display: block; margin-top: 3px; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.4; }
+html body .research-panel .research-citations .research-source-image { flex: none; width: 78px; height: 56px; margin: 1px 0 0; border: 0; border-radius: 9px; object-fit: cover; background: var(--ge-inset); }
+html body .research-panel .research-explored-sources > summary { padding: 6px 0; color: var(--ge-ink-3); font-size: 13px; cursor: pointer; }
+
+/* The checks of links, quotes and figures: a line, its rows on request. */
+html body .research-panel .research-figure-check { margin: 4px 0 0; color: var(--ge-ink-2); font-size: 13px; }
+html body .research-panel .research-figure-start { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; margin-left: -9px; padding: 5px 9px; border: 0; border-radius: 9px; background: none; color: var(--ge-ink-2); font-size: 12.5px; font-weight: 500; line-height: 1.4; text-align: left; white-space: normal; }
+html body .research-panel .research-figure-start:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); color: var(--ge-ink); }
+html body .research-panel .research-citation-check summary { display: flex; align-items: center; gap: 7px; min-height: 30px; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.45; cursor: pointer; list-style: none; }
+html body .research-panel .research-citation-check summary::-webkit-details-marker { display: none; }
+html body .research-panel .research-citation-check summary:hover { color: var(--ge-ink); }
+html body .research-panel .research-citation-check[data-problems] summary { color: #e4c68f; }
+html body .research-panel .research-citation-check summary > svg { flex: none; transition: rotate 180ms ease; }
+html body .research-panel .research-citation-check details[open] > summary > svg:last-child { rotate: 180deg; }
+html body .research-panel .research-figure-check h4 { margin: 4px 0 2px; color: var(--ge-ink); font-size: 13px; font-weight: 560; }
+html body .research-panel .research-figure-check ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+html body .research-panel .research-figure-check li { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: 4px 10px; padding: 11px 0; border: 0; border-radius: 0; background: none; }
+html body .research-panel .research-figure-check li > svg { margin-top: 3px; color: var(--ge-ink-3); }
+html body .research-panel .research-figure-check li[data-result="missing"] > svg { color: #e4c68f; }
+html body .research-panel .research-figure-check li span { color: var(--ge-ink-3); }
+html body .research-panel .research-figure-check li + li { border-top: 1px solid var(--ge-hair); }
+html body .research-panel .research-figure-check li strong { color: var(--ge-ink); font-weight: 520; }
+html body .research-panel .research-figure-check li p { margin: 2px 0 0; overflow-wrap: break-word; color: var(--ge-ink-2); font-size: 13px; line-height: 1.5; }
+html body .research-panel .research-figure-check li > :is(.research-citation-actions, .research-figure-open) { display: flex; flex-wrap: wrap; grid-column: 2; justify-self: start; justify-content: flex-start; gap: 4px 14px; }
+html body .research-panel .research-figure-open { display: inline-flex; align-items: center; min-height: 28px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ge-ink-2); font-size: 12.5px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--ge-hair); text-underline-offset: 3px; }
+html body .research-panel .research-figure-open:hover { background: none; color: var(--ge-ink); text-decoration-color: currentColor; }
+html body .research-panel .research-figure-check small { display: block; margin-top: 6px; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.5; }
+
+/* Sources and settings. */
+html body .research-panel .research-settings.research-picker { width: min(390px, calc(100% - 24px)); border: 1px solid var(--ge-sidebar-control-border); border-radius: 20px; background: var(--ge-popover); box-shadow: var(--ge-menu-depth); }
+html body .research-panel:not([data-workspace-layout]) .research-settings.research-picker { inset: 2px 12px auto auto; max-height: calc(100% - 24px); }
+html body .research-panel .research-settings-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 10px 8px 12px; }
+html body .research-panel .research-settings-header .research-settings-tabs { flex: none; margin: 0; }
+html body .research-panel .research-settings-scroll { display: block; padding: 4px 20px 16px; scrollbar-width: none; }
+html body .research-panel .research-settings-group { display: grid; }
+html body .research-panel :is(.research-media-setting, .research-setting-row) { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 0; margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--ge-hair); border-radius: 0; background: none; color: var(--ge-ink); text-align: left; cursor: pointer; }
+html body .research-panel .research-settings-scroll > .research-settings-group:first-child > :first-child { border-top: 0; }
+html body .research-panel :is(.research-media-setting, .research-setting-row) > span { display: block; flex: 1; min-width: 0; }
+html body .research-panel :is(.research-media-setting, .research-setting-row) strong { display: block; color: var(--ge-ink); font-size: 14px; font-weight: 500; line-height: 1.4; }
+html body .research-panel :is(.research-media-setting, .research-setting-row) small { display: block; margin-top: 2px; color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.45; }
+html body .research-panel .research-row-arrow { flex: none; rotate: -90deg; color: var(--ge-ink-3); }
+/* A yes or no in the settings is a switch. index.css draws every checkbox with !important, so this answers it. */
+html body .research-panel .research-settings-scroll input[type="checkbox"] { flex: none; width: 38px !important; height: 23px !important; min-width: 38px; min-height: 23px; margin: 0; border: 0 !important; border-radius: 12px !important; background: radial-gradient(circle at 11.5px 11.5px, #b9c6d8 8px, transparent 8.6px) var(--ge-track) !important; box-shadow: none !important; cursor: pointer; }
+html body .research-panel .research-settings-scroll input[type="checkbox"]:checked { background: radial-gradient(circle at 26.5px 11.5px, #fff 8px, transparent 8.6px) #2a7ace !important; }
+html.theme-dark body .research-panel .research-settings-scroll input[type="checkbox"]:checked { background: radial-gradient(circle at 26.5px 11.5px, #0b0b0c 8px, transparent 8.6px) #ececea !important; }
+html body .research-panel .research-settings-scroll input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
+html body .research-panel .research-settings :is(.research-scope-card, .research-engine-card) { padding: 0; border: 0; background: none; box-shadow: none; }
+html body .research-panel .research-settings .research-scope-content { display: grid; gap: 0; padding: 0 0 12px; }
+html body .research-panel .research-settings .research-provider-choice { display: flex; align-items: center; gap: 12px; padding: 11px 0; border: 0; background: none; }
+html body .research-panel .research-settings .research-provider-choice > input { order: 3; margin-left: auto; }
+html body .research-panel .research-settings .research-source-copy strong { font-size: 14px; font-weight: 500; }
+html body .research-panel .research-settings :is(.research-source-copy small, .research-scope-caveat, .research-injection-boundary, .research-muted-row) { color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.5; }
+html body .research-panel .research-settings .research-section-heading { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
+html body .research-panel .research-settings .research-section-heading h3 { margin: 0; color: var(--ge-ink); font-size: 15px; font-weight: 600; }
+
+html body .research-panel .research-settings .research-engine-ready { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 6px; padding: 0; border: 0; background: none; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.5; }
+
+/* A pane as narrow as the dock. */
+@container research-panel (max-width: 520px) {
+  html body .research-panel .research-panel-header { min-height: 52px; padding: 8px 8px 6px 18px; }
+  html body .research-panel .research-panel-scroll { padding: 8px 18px 24px; }
+  html body .research-panel .research-user-message { max-width: 92%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .research-panel :is(.research-chats-button svg, .research-end-button > svg, .research-citation-check summary > svg) { transition: none; }
+}
+@container research-panel (max-width: 560px) {
+  html body .research-panel .research-end-tools .research-assistant-label { display: none; }
+}
+
+/* New chat: the start page comes in again under one line that says so, so the press has a visible result on an empty chat too. */
+html body .research-panel .research-conversation[data-fresh] { justify-content: flex-start; }
+html body .research-panel .research-conversation[data-fresh] > .research-empty-state { flex: 0 0 auto; min-height: min-content !important; }
+html body .research-panel .research-new-chat-note { flex: none; margin: 0 0 -18px; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.45; }
+@keyframes research-start-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html body .research-panel .research-conversation[data-fresh] > * { animation: research-start-in 220ms cubic-bezier(.22, 1, .36, 1) both; }
+}

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import Database from 'better-sqlite3';
+import {IntelRuntimeStore} from '../src/platform/memory/server/intelRuntimeStore';
+const db = new Database(':memory:');
+db.exec('CREATE TABLE intel_agent_memories (payload_json TEXT, archived INTEGER, pinned INTEGER, confidence REAL, updated_at TEXT)');
+const insert = db.prepare('INSERT INTO intel_agent_memories VALUES (?, ?, ?, ?, ?)');
+db.transaction(() => {for(let i=0;i<2105;i++)insert.run(JSON.stringify({id:`m${i}`,text:'original'.repeat(20)}),i%31===0?1:0,i%5===0?1:0,i%7,`${i}`.padStart(5,'0'));})();
+const expected = db.prepare('SELECT payload_json FROM intel_agent_memories WHERE archived = 0 ORDER BY pinned DESC, confidence DESC, updated_at DESC LIMIT 2000').all().map((row:any)=>JSON.parse(row.payload_json));
+const mirrored:unknown[]=[];let largestBatch=0;
+const owner = Object.create(IntelRuntimeStore.prototype);
+owner.db = {prepare:(sql:string)=>{const statement=db.prepare(sql);return {all:(limit:number,offset:number)=>{const rows=statement.all(limit,offset);largestBatch=Math.max(largestBatch,rows.length);return rows;}};}};
+owner.mirrorAgentMemoryToWorldMemory = (value:unknown)=>mirrored.push(value);
+owner.mirrorExistingAgentMemoriesToWorldMemory();
+assert.deepEqual(mirrored,expected,'same complete values, ordering, archived policy and existing ceiling');
+assert.equal(largestBatch,100,'only one small raw batch is materialized at a time');
+assert.equal(db.prepare('SELECT COUNT(*) AS count FROM intel_agent_memories').get().count,2105,'source records are not mutated');
+db.close();
+console.log('Legacy startup mirror batching preserves previous results.');

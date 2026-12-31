@@ -1,0 +1,175 @@
+/* Neural Map's frame (owner, 18 Dec 2026: "minimal headers/menus", "aligned properly and sized properly"): one 32 px row
+   over the map, one line of facts under it, the type key on it. Every host loads this file, so it needs no other sheet
+   for its layout; the materials come from the shared tokens. */
+.neural-map-shell{container:neural-workspace / inline-size}
+.neural-map-shell .neural-map-header{position:relative;z-index:40;margin:8px 8px 0;padding:8px;border:1px solid var(--ge-sidebar-control-border);border-radius:18px}
+.neural-map-shell .neural-map-header.is-map-only{margin:6px 6px 0}
+.neural-map-shell:has(>.neural-map-header.is-map-only) .neural-map-body{padding:6px;gap:0}
+.neural-map-header [hidden],.neural-stage-status [hidden]{display:none!important}
+.neural-bar{position:relative;z-index:2;display:flex;align-items:center;gap:6px;min-width:0}
+.neural-bar-actions{display:flex;flex:none;align-items:center;gap:6px;margin-left:auto}
+.neural-map-shell .neural-bar :is(.neural-bar-button,.neural-header-menu-trigger,.memory-control-button){display:inline-flex;flex:none;align-items:center;justify-content:center;gap:7px;height:32px;min-height:32px;padding:0 10px;border-radius:10px;font-size:12.5px;font-weight:550;line-height:1;white-space:nowrap}
+.neural-map-shell .neural-bar :is(.neural-bar-button:not(.ge-btn),.neural-header-menu-trigger,.memory-control-button):not([aria-pressed=true],[aria-expanded=true],:hover){border-color:var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink)}
+.neural-map-shell .neural-bar .neural-bar-button.is-icon{width:32px;padding:0}
+.neural-bar :is(.neural-bar-button,.neural-header-menu-trigger,.memory-control-button)>svg{width:14px;height:14px;flex:none;color:var(--ge-ink-2)}
+.neural-bar .neural-header-menu-trigger>svg:last-child{width:12px;height:12px;opacity:.65}
+
+.neural-workspace-control{display:flex;flex:none;align-items:center;gap:6px;min-width:0}
+/* A long name wraps: the row grows instead of cutting it. */
+.neural-map-picker-root{position:relative;min-width:0}
+.neural-map-shell .neural-map-picker{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;width:auto;min-width:156px;max-width:260px;min-height:32px;padding:3px 10px;border-radius:10px;color:var(--ge-ink);font-size:12.5px;font-weight:600;line-height:1.25;text-align:start;overflow-wrap:anywhere}
+.neural-map-picker>svg{flex:none;color:var(--ge-ink-3)}
+.neural-map-list{position:absolute;z-index:60;top:calc(100% + 6px);left:0;display:grid;gap:2px;width:max-content;min-width:300px;max-width:min(460px,calc(100cqw - 32px));max-height:min(60vh,520px);overflow-y:auto;padding:6px;border-radius:14px}
+.neural-map-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-radius:10px}
+.neural-map-row[data-active]{background:var(--ge-sidebar-selection)}
+.neural-map-row:not([data-active]):is(:hover,:focus-within){background:var(--ge-sidebar-control-hover)}
+.neural-map-row>.neural-map-row-name{cursor:pointer;min-height:36px;padding:6px 10px;border:0;background:none;box-shadow:none;color:var(--ge-ink);font-size:12.5px;font-weight:550;line-height:1.35;text-align:start;overflow-wrap:anywhere}
+.neural-map-row-tools{display:flex;gap:2px;padding-right:4px}
+.neural-map-row-tools .ge-btn-icon{width:28px;height:28px;min-height:28px;border-color:transparent;background:none;color:var(--ge-ink-3)}
+.neural-map-row-tools .ge-btn-icon:is(:hover,:focus-visible){background:rgba(255,255,255,.08);color:var(--ge-ink)}
+.neural-map-row-tools svg{width:14px;height:14px}
+.neural-map-row>form{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:4px}
+.neural-map-row>form input{flex:1;width:auto;min-width:0;height:30px;padding:0 9px;font-size:12.5px}
+.neural-map-row-ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:2px 10px 10px}
+.neural-map-row-ask p{flex:1 1 100%;margin:0;color:var(--ge-ink-2);font-size:12px;line-height:1.45}
+.neural-workspace-control form{display:flex;align-items:center;gap:6px}
+.neural-workspace-control form input{width:180px;height:32px}
+.neural-workspace-control form button{height:32px;padding:0 10px;border-radius:10px;color:var(--ge-ink-2);font-size:12px;font-weight:600}
+
+.neural-bar-search{flex:1 1 220px;min-width:180px;max-width:560px}
+.neural-search-entry{position:relative}
+.neural-search-box{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px 0 10px;border:1px solid var(--ge-hair);border-radius:10px;background:var(--ge-field);color:var(--ge-ink)}
+.neural-search-box>svg{flex:none;width:14px;height:14px;color:var(--ge-ink-3)}
+.neural-search-box input{flex:1;min-width:0;border:0;outline:none;background:transparent!important;color:var(--ge-ink);font-size:12.5px}
+.neural-search-entry:has(.neural-search-clear) .neural-search-box{padding-right:30px}
+.neural-search-clear{position:absolute;right:6px;top:50%;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;transform:translateY(-50%);color:var(--ge-ink-3)}
+.neural-search-clear:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+.neural-search-compare{order:2;display:grid;flex:none;place-items:center;width:26px;height:24px;border-radius:7px;color:var(--ge-ink-2);cursor:pointer}
+.neural-search-compare:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+.neural-search-mode{order:1;flex:none;padding:3px 7px;border-radius:6px;background:var(--ge-inset);color:var(--ge-ink-2);font-size:11px}
+
+/* What narrows the map, and notices about it. Nothing to say, no row. */
+.neural-bar-notes{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--ge-ink-2);font-size:11.5px}
+.neural-bar-notes:has(>:not(.sr-only)){padding:8px 2px 0}
+.neural-search-selections{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+:is(.neural-search-selections>span,.neural-workspace-notice){display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:26px;padding:3px 5px 3px 10px;border:1px solid var(--ge-hair);border-radius:9px;background:var(--ge-inset);color:var(--ge-ink-2);font-size:11.5px;line-height:1.35}
+.neural-search-selections>span>b{min-width:0;font-weight:550;overflow-wrap:anywhere;color:var(--ge-ink)}
+.neural-search-selections small{color:var(--ge-ink-3);font-size:11px}
+:is(.neural-search-selections,.neural-workspace-notice) button,.neural-tool-link{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:2px 7px;border-radius:7px;color:var(--ge-ink);font-size:11.5px;font-weight:600;cursor:pointer}
+:is(.neural-search-selections,.neural-workspace-notice) button:hover,.neural-tool-link:hover{background:var(--ge-sidebar-control-hover)}
+:is(.neural-search-selections,.neural-workspace-notice) button:disabled{opacity:.5;cursor:default}
+.neural-tool-count{padding:0 5px;border-radius:5px;background:rgba(255,255,255,.09);color:var(--ge-ink);font-size:11px;font-variant-numeric:tabular-nums}
+
+/* View: names on the left, the setting on the right, a tick for what is on. */
+.neural-view-panel{width:292px;padding:8px}
+.neural-view-field{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:3px 4px 3px 10px;color:var(--ge-ink-2);font-size:12.5px;font-weight:550}
+.neural-view-field select{width:164px;height:30px;padding:0 10px;color:var(--ge-ink);font-size:12.5px;font-weight:550;cursor:pointer}
+.neural-view-note{margin:0;padding:2px 10px 6px;color:var(--ge-ink-3);font-size:11.5px;line-height:1.45}
+.neural-view-list{display:grid;gap:1px;margin:4px 0 0;padding:5px 0 0;border-top:1px solid var(--ge-hair)}
+.neural-view-list>button{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:5px 10px;border-radius:10px;color:var(--ge-ink-2);font-size:12.5px;text-align:left;cursor:pointer}
+.neural-view-list>button>svg{flex:none;width:15px;height:15px}
+.neural-view-list>button b{font-weight:550}
+.neural-view-list .neural-header-menu-check{margin-left:auto;opacity:0}
+.neural-view-list .neural-header-menu-check[data-on]{opacity:1}
+/* A setting that is on keeps the tick, not the filled row a page in the sidebar has: five filled rows read as five pages. */
+.neural-map-shell .neural-view-list>button[aria-pressed=true]:not(:hover){border-color:transparent;background:none;box-shadow:none;color:var(--ge-ink)}
+.neural-map-shell .neural-view-list>button[aria-pressed=true]::after{display:none}
+.neural-view-list+.neural-view-note{margin-top:5px;padding-top:9px;border-top:1px solid var(--ge-hair)}
+
+/* One surface from edge to edge: the band under the drawing is the stage, not a second panel. */
+.neural-graph-viewport{background:var(--neural-stage,#050f1a)}
+
+/* The type key: top right of the drawing, one quiet line, only the kinds this map holds. */
+.neural-type-legend{position:absolute;right:14px;top:12px;z-index:16;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px 14px;max-width:min(62%,760px);padding:7px 12px;border-radius:11px;background:var(--ge-sidebar-surface);color:var(--ge-ink-2);font-size:11.5px;line-height:1.4;pointer-events:none}
+.neural-type-legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* Facts about the map, on the band under the drawing, level with Build and the camera buttons. */
+.neural-stage-status{position:absolute;left:14px;bottom:calc(var(--build-island-clearance,0px) + 12px);min-height:44px;z-index:25;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:calc(100% - 264px);color:var(--ge-ink-2);font-size:11.5px;cursor:default}
+.neural-stage-status:not(:has(>*)){display:none}
+.neural-header-stats>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+.neural-header-stats>div>div{display:flex;flex-direction:row-reverse;align-items:baseline;gap:5px;white-space:nowrap}
+.neural-header-stats b{color:var(--ge-ink);font-weight:650;font-variant-numeric:tabular-nums}
+.neural-header-stats span{color:var(--ge-ink-3);text-transform:lowercase}
+/* The renderer speaks only when it needs attention; a ready map says so to assistive technology alone. */
+.neural-header-stats [data-quiet]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.neural-graph-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.neural-graph-status:empty{display:none}
+.neural-graph-status>:is(button,span){display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border:1px solid var(--ge-hair);border-radius:9px;background:var(--ge-sidebar-surface);color:var(--ge-ink-2);font-size:11.5px;font-weight:550}
+.neural-graph-status>button{color:var(--ge-ink);cursor:pointer}
+.neural-graph-status>button:hover:not(:disabled){background:var(--ge-sidebar-control-hover)}
+.neural-graph-status>button:disabled{opacity:.5}
+
+/* The camera buttons are one compact row in the corner, so an open record card sits flush with the right edge above them
+   (owner, 30 Nov 2026: "the card is not aligned on the right"). The row keeps its place when a card opens. */
+.neural-camera-controls{position:absolute;right:12px;bottom:12px;z-index:20;display:flex;gap:2px;padding:4px;border:1px solid var(--ge-sidebar-divider);border-radius:13px;background:var(--ge-sidebar-surface)}
+.neural-camera-controls[data-story=true]{bottom:128px}
+.neural-camera-controls button{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--ge-ink-2);cursor:pointer}
+.neural-camera-controls button:hover:not(:disabled){background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+.neural-camera-controls button:disabled{opacity:.4;cursor:default}
+.neural-camera-controls button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink)}
+.neural-camera-controls svg{width:17px;height:17px}
+
+/* Build at rest is one line. On a wide stage the facts, Build and the camera buttons share that line, so the band beside
+   Build is in use (owner, 26 Nov 2026) and the drawing above holds nothing but the map and its key. */
+@container (min-width:1080px){
+ .neural-graph-viewport:has(>.node-studio:is([data-line],:not([data-open]))) .neural-stage-status{bottom:calc(14px + var(--ge-dock-over,0px));min-height:44px;max-width:calc(50% - 330px)}
+ .neural-graph-viewport:has(>.node-studio:is([data-line],:not([data-open]))) :is(.neural-map-drawing,.neural-canvas-surface){overflow:visible!important;overflow-x:clip!important}
+ .neural-graph-viewport:has(>.node-studio:is([data-line],:not([data-open]))) .neural-camera-controls:not([data-story=true]){bottom:calc(14px + var(--ge-dock-over,0px) - var(--build-island-clearance,0px))}
+}
+
+/* On a narrow stage the figures have a line of their own above the camera buttons: beside them the last one went under. */
+@container (max-width:460px){
+ .neural-stage-status{bottom:calc(var(--build-island-clearance,0px) + 62px);min-height:0;max-width:calc(100% - 28px)}
+}
+
+/* Narrower panes: the panel buttons keep their icons and names for assistive technology, then the search takes its own row. */
+/* A panel beside the map narrows it: the key takes the room the arrangements leave, then a row of its own under them. */
+@container (max-width:1180px){
+ .neural-graph-viewport:has(.neural-build-arrangements>.ge-tabs) .neural-type-legend{max-width:calc(100% - 440px)}
+}
+@container (max-width:760px){
+ .neural-graph-viewport:has(.neural-build-arrangements>.ge-tabs) .neural-type-legend{top:64px;max-width:calc(100% - 28px)}
+}
+/* The hidden-record count adds a control beside Filter. Use the same
+   compact actions a little sooner so Reload stays inside the frame. */
+@container neural-workspace (min-width:1121px) and (max-width:1380px){
+ .neural-bar-actions:has(.neural-show-hidden) .neural-bar-button:not(.ge-btn,.neural-show-hidden):has(>svg)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .neural-map-shell .neural-bar-actions:has(.neural-show-hidden) .neural-bar-button:not(.ge-btn,.neural-show-hidden):has(>svg){width:32px;padding:0}
+}
+@container neural-workspace (max-width:1120px){
+ .neural-bar .neural-bar-button:not(.ge-btn,.neural-show-hidden):has(>svg)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .neural-map-shell .neural-bar .neural-bar-button:not(.ge-btn,.neural-show-hidden):has(>svg){width:32px;padding:0}
+ .neural-bar:has(.neural-show-hidden){flex-wrap:wrap}
+ .neural-bar-actions:has(.neural-show-hidden){flex-wrap:wrap;max-width:100%}
+ .neural-map-shell .neural-map-picker{min-width:140px}
+}
+@container neural-workspace (max-width:1000px){
+ .neural-map-shell .neural-map-picker{min-width:112px;max-width:150px}
+ .neural-bar-search{min-width:150px}
+ .neural-workspace-control form input{width:130px}
+}
+@container neural-workspace (max-width:860px){
+ .neural-bar{flex-wrap:wrap}
+ .neural-bar-search{order:3;flex-basis:100%;max-width:none}
+}
+/* At these widths a separate search row would wrap the toolbar into three rows. */
+@container neural-workspace (min-width:561px) and (max-width:700px){
+ .neural-bar-search{order:0;flex:1 1 150px}
+ .neural-bar-actions{order:3;flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;margin-left:0}
+}
+@container neural-workspace (max-width:1080px){
+ .neural-graph-viewport:has([data-detail="corpus"]) .neural-header-stats{background:var(--ge-sidebar-surface);padding:3px 7px;margin:-3px -7px;border-radius:8px}
+ .neural-graph-viewport:has([data-detail="corpus"]) .neural-header-stats span{color:var(--ge-ink-2)}
+}
+@container neural-workspace (max-width:560px){
+ .neural-bar-actions{flex:1 1 100%;flex-wrap:wrap;min-width:0;margin-left:0}
+ .neural-type-legend{max-width:calc(100% - 28px)}
+}
+
+/* Before there is a map: the app's light, one line and the ways in. */
+.neural-map-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;color:var(--ge-ink-2)}
+.neural-map-empty>:not(.ge-light-art){position:relative;z-index:1}
+.neural-map-empty>p:first-of-type{margin:0;color:var(--ge-ink);font-size:17px;font-weight:600}
+.neural-map-empty>p:not(:first-of-type){color:var(--ge-ink-2);line-height:1.55}
+.neural-map-empty[data-compact]>p:first-of-type{font-size:14px}
+.neural-empty-sign{width:44px;height:44px;margin-bottom:14px;color:var(--ge-ink)}

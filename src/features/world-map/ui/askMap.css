@@ -1,0 +1,194 @@
+/* Ask Map owns only its presentation. ResearchPanel remains the shared,
+ * stateful engine used by the other research surfaces. */
+.ask-map-anchor { position: absolute; inset: 0; pointer-events: none; }
+/* The window dock floats over the map; the bottom row and the side rails end above it (WindowDock.tsx, index.css). */
+main[data-dock-room=overlay] .ask-map-anchor { bottom: var(--ge-dock-room, 0px); }
+main[data-dock-room=overlay] .world-map-chrome > .world-map-rails { margin-bottom: var(--ge-dock-room, 0px); }
+/* The map's bottom row: Ask Map and the camera, level with the foot of the side panels. Centred on the map where the free
+ * lane (mapLane.ts) holds it, else it ends at the lane's edge. Open, Ask Map's panel stands in its place and the camera on it. */
+.ask-map-row { --ll: max(20px, var(--map-lane-left, 0px)); --lr: min(100% - 20px, var(--map-lane-right, 100%)); --row: min(560px, calc(var(--lr) - var(--ll)));
+  container: ask-row / inline-size; position: absolute; z-index: 71; bottom: 20px; left: max(var(--ll), min(calc(50% - var(--row) / 2), calc(var(--lr) - var(--row)))); width: var(--row);
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px; pointer-events: none; }
+.ask-map-row[data-open] { z-index: 70; bottom: calc(var(--ask-map-height, 380px) + 30px); left: calc(var(--ask-map-left, 50%) - var(--ask-map-width, 560px) / 2); width: var(--ask-map-width, 560px); }
+.ask-map-row[data-open] .ask-map-pill { display: none; }
+.ask-map-dock .ask-map-situation { min-height: 32px; height: auto; flex-wrap: wrap; padding-block: 6px; max-width: calc(100% - 24px); margin: 10px 12px 0; text-align: left; }
+.ask-map-dock .ask-map-situation > :is(svg, span:first-of-type) { flex: none; }
+.ask-map-dock .ask-map-situation > span:last-child { min-width: 0; overflow-wrap: anywhere; white-space: normal; color: var(--ge-ink-2); }
+.ask-map-dock .ask-map-situation[aria-pressed=true] { border-color: var(--ge-ink-2); color: var(--ge-ink); }
+.ask-map-dock .ask-map-situation:focus-visible { outline: 2px solid var(--ge-ink); outline-offset: 2px; }
+html body .ask-map-pill.ask-map-pill { flex: 1; min-width: 0; height: 46px; padding: 0 5px 0 16px; text-align: left; pointer-events: auto; cursor: pointer; }
+.ask-map-pill > svg { flex: none; color: var(--ge-ink); }
+.ask-map-pill > strong { flex: none; color: var(--ge-ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+/* The hint shows whole or not at all: where it has no room beside the name, it goes to a second line that the box does
+   not show (owner, 19 Dec 2026: it ran under the arrow). */
+.ask-map-hint { flex: 1 1 0; min-width: 0; height: 20px; display: flex; flex-wrap: wrap; overflow: hidden; color: var(--ge-ink-3); font-size: 13.5px; line-height: 20px; }
+.ask-map-hint::before { content: ''; width: 1px; height: 20px; }
+.ask-map-hint > span { display: inline-flex; align-items: center; height: 20px; padding-right: 6px; white-space: nowrap; }
+.ask-map-pill > em { margin-left: auto; }
+.ask-map-pill:hover > .ask-map-hint { color: var(--ge-ink-2); }
+.ask-map-pill:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+.ask-map-camera-slot { flex: none; display: flex; pointer-events: auto; }
+@container ask-row (max-width: 540px) { .world-map-fit > span { display: none; } }
+/* Keep the pill itself as the target when the camera leaves room only for its label. */
+@container ask-row (max-width: 428px) {
+  html body .ask-map-pill.ask-map-pill { padding: 0 10px; justify-content: center; gap: 6px; }
+  html body .ask-map-pill.ask-map-pill > :is(em, .ask-map-hint) { display: none; }
+  .world-map-camera-controls .world-map-fit { padding-inline: 6px; }
+}
+/* A turned map adds both rotation controls and the compass. Keep those
+   actions and the complete Ask Map label in the lane, or use its icon. */
+@container ask-row (max-width: 411px) {
+  .ask-map-camera-slot .world-map-camera-controls > button { min-width: 30px; height: 32px; }
+  .ask-map-camera-slot .world-map-camera-controls .world-map-fit { padding-inline: 3px; }
+}
+@container ask-row (min-width: 354px) and (max-width: 379px) {
+  html body .ask-map-pill.ask-map-pill > svg { display: none; }
+  html body .ask-map-pill.ask-map-pill { padding-inline: 4px; }
+}
+@container ask-row (max-width: 353px) {
+  html body .ask-map-pill.ask-map-pill > strong { display: none; }
+  html body .ask-map-pill.ask-map-pill { flex: 1 1 40px; min-width: 40px; padding-inline: 0; }
+  .ask-map-camera-slot .world-map-camera-controls { padding-inline: 3px; }
+}
+/* Keep the eight horizon controls in reach beside the open feed. */
+@container ask-row (max-width: 312px) {
+  .ask-map-camera-slot .world-map-camera-controls[data-turned] {
+    display:grid; grid-template-columns:repeat(4, 32px); height:auto; padding:4px;
+    border-radius:18px; gap:2px;
+  }
+}
+.ask-map-dock {
+  position: absolute; display: flex; flex-direction: column; left: var(--ask-map-left,50%); bottom: 20px; z-index: 69;
+  width: var(--ask-map-width,740px); height: var(--ask-map-height,380px);
+  opacity: 0; visibility: hidden; overflow: hidden;
+  border: 1px solid var(--ge-sidebar-control-border); border-radius: 20px;
+  background: linear-gradient(180deg,rgba(5,17,33,.98),rgba(3,12,24,.985)),radial-gradient(circle at 50% 0%,rgba(39,137,249,.08),transparent 26%);
+  box-shadow: inset 0 1px 0 #e6f1fe1f, inset 0 -1px 0 #66a4ea0d, 0 16px 48px #0009;
+  transform: translateX(-50%) translateY(10px) scale(.985); transform-origin: 50% 100%;
+  /* Commit the free-lane geometry once. Only the dock’s short, bottom-anchored arrival moves. */
+  transition: transform 180ms cubic-bezier(.22,1,.36,1), opacity 150ms ease-out, visibility 180ms, display 180ms allow-discrete;
+  pointer-events: none;
+}
+.ask-map-dock[data-open=true] { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0) scale(1); pointer-events: auto; }
+.ask-map-dock[data-resizing=true] { transition: none; }
+.ask-map-dock > .research-panel { display: flex; flex: 1; min-width: 0; border: 0; border-radius: inherit; background: transparent; box-shadow: none; }
+.ask-map-dock .research-panel-header { background: #ffffff02; border-bottom-color: var(--ge-hair); }
+.ask-map-dock .research-panel-scroll { padding: 14px 18px; }
+.ask-map-dock .research-composer { background: transparent; padding: 8px 14px 12px; }
+.ask-map-dock .research-composer-box { border-color: var(--ge-hair); background: #071321; box-shadow: inset 0 1px #ffffff04; }
+.ask-map-dock .research-composer-box textarea { min-height: 50px; padding: 12px 14px 6px; font-size: 13px; }
+.ask-map-dock .research-composer-footer { padding: 4px 10px 10px; }
+.ask-map-dock .research-composer-chip { background: #081727; border-color: var(--ge-hair); }
+.ask-map-dock .research-picker,
+.ask-map-dock .research-body:has(.research-composer-consent[data-confirmed="false"]) .research-picker {
+  top: 8px; bottom: 8px; max-height: none;
+}
+/* Compact docks must scroll the complete menus, not clip their lower options.
+ * This is local to Ask Map; other research surfaces keep their current sizing. */
+.ask-map-dock .research-quick-picker { max-height: min(460px,calc(var(--ask-map-height) - 190px)); }
+.ask-map-dock .research-add-menu { max-height: min(480px,calc(var(--ask-map-height) - 190px)); }
+/* The animated dock is a fixed-position containing block. Keep the editor
+ * inside its research body with a scrolling form instead of letting its
+ * viewport-sized backdrop clip the close/save controls outside the dock. */
+.ask-map-dock .instruction-editor-backdrop { position: absolute; inset: 0; padding: 8px; }
+.ask-map-dock .instruction-editor-dialog { height: 100%; max-height: 100%; }
+.ask-map-dock .instruction-editor-header { min-height: 54px; padding: 8px 12px; }
+.ask-map-dock .instruction-editor-footer { min-height: 48px; padding: 8px 12px; }
+.ask-map-dock[data-expanded=true] .research-panel-scroll { padding: 20px 24px; }
+.ask-map-dock[data-expanded=true] .research-composer-box textarea { min-height: 66px; }
+.ask-map-resize { position: absolute; right: 0; top: 54px; bottom: 20px; width: 7px; z-index: 30; /* above the panel and its composer, which sit 14px clear of this edge */ cursor: col-resize; touch-action: none; }
+.ask-map-resize:hover, .ask-map-resize:focus-visible { background: #94b5da24; }
+.ask-map-dock .research-news-sources > p { margin: 0 0 6px; color: var(--ge-sidebar-muted); font-size: 12px; line-height: 1.5; }
+@media (prefers-reduced-motion:reduce) { .ask-map-dock { transition: none; } }
+
+.world-condition-provenance summary{font-size:11px;cursor:pointer;color:var(--ge-ink-3)}.world-condition-provenance small{display:block;margin-top:7px}
+.world-condition-place{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--ge-hair)}.world-condition-place strong{font-weight:550;font-size:13px;color:var(--ge-ink)}.world-condition-place span{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ge-ink-3)}
+
+/* Switching to conditions replaces the closed research surface immediately. */
+.ask-map-anchor:has(.world-conditions-panel[data-expanded=true]) .ask-map-dock[data-open=false]{visibility:hidden;opacity:0;transition:none}
+.world-condition-empty{display:grid;justify-items:start;gap:8px;padding:2px 0}.world-condition-empty>svg{color:var(--ge-ink-3)}.world-condition-empty h4{font-size:15px;font-weight:550;color:var(--ge-ink);margin:0}.world-condition-empty p{font-size:12px}.world-condition-empty button{margin-top:4px}.world-conditions-body .world-condition-health{border:1px solid #bca17145;padding:9px 11px;border-radius:9px;background:#75603a18;color:#d4c0a0;font-size:11px}
+
+/* The closed dock stays retained for chat state but never paints a compositor tile. */
+.ask-map-dock[data-open=false]{display:none}
+
+/* Preserve smooth opening/closing while retiring closed panes from paint and layout. */
+@starting-style{.ask-map-dock[data-open=true]{opacity:0;transform:translateX(-50%) translateY(10px) scale(.985)}}
+
+/* The research panel's frame while its code loads (DeferredResearchPanel): the same header, body and composer
+   proportions as the loaded panel, without text or actions, so opening Ask Map does not flash a notice and a Close bar. */
+.ask-map-dock > .research-panel-skeleton{display:flex;flex:1;min-width:0;flex-direction:column;gap:0}
+.research-panel-skeleton-head{flex:0 0 52px;border-bottom:1px solid var(--ge-hair);background:#ffffff02}
+.research-panel-skeleton-body{flex:1;min-height:0}
+.research-panel-skeleton-composer{flex:0 0 auto;height:72px;margin:10px;border:1px solid var(--ge-hair);border-radius:9px;background:rgba(1,9,16,.5)}
+/* A slow pulse on the frame says it is still opening (a cold start after an install can take half a minute). */
+.research-panel-skeleton-head,.research-panel-skeleton-composer{animation:research-skeleton-pulse 1.8s ease-in-out infinite}
+@keyframes research-skeleton-pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.research-panel-skeleton-head,.research-panel-skeleton-composer{animation:none}}
+
+/* Ask Map's full view (AskMapConstructHud; loaded with Ask Map so the first fold animates too). */
+/* The map's normal chrome folds out to the edges while the full view is up, and back when it docks. */
+.world-map-chrome :is(.world-map-header, [data-map-obstruction=left], [data-map-obstruction=right]):not(.world-map-detail-popup) { transition: opacity 150ms ease, translate 180ms cubic-bezier(.22,1,.36,1), visibility 0s; }
+.world-map-chrome.is-hologram :is(.world-map-header, [data-map-obstruction=left], [data-map-obstruction=right]):not(.world-map-detail-popup) { opacity: 0 !important; pointer-events: none !important; visibility: hidden; transition-delay: 0s, 0s, 180ms; }
+/* Hidden once folded (above): at opacity 0 each panel kept its own GPU layers, the feed's whole list included. */
+.world-map-chrome.is-hologram .world-map-header { translate: 0 -20px; }
+.world-map-chrome.is-hologram [data-map-obstruction=left] { translate: -36px 0; }
+.world-map-chrome.is-hologram [data-map-obstruction=right]:not(.world-map-detail-popup) { translate: 36px 0; }
+/* In the full view the camera stands in the corner beside the message bar, in its short form. */
+.ask-map-anchor[data-hologram=true] .ask-map-row { left: auto; right: 22px; bottom: 26px; width: auto; container: none; }
+.ask-map-anchor[data-hologram=true] .world-map-camera-controls :is(.world-map-turn, .world-map-fit > span) { display: none; }
+/* The map's floating panels (cameras, mail, saved views) step aside too; a record's card stays. */
+.ask-map-anchor[data-hologram=true] ~ .world-view-dock, main:has(> .ask-map-anchor[data-hologram=true]) > .world-view-dock { visibility: hidden; }
+/* Full view, wide host: the research panel is not a panel. It and its wrappers have no box of their own (static and
+ * empty), so nothing invisible lies over the map, its tabs or a screen reader's pointer; its parts lie on the map in the
+ * full view's material (askMapFullView.css owns the tokens): icons top right, the message bar along the bottom, the
+ * conversation as a sheet in the Analysis tab. */
+.ask-map-anchor[data-hologram=true] .ask-map-dock { position: static; width: auto; height: auto; transform: none; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; transition: none; isolation: auto; pointer-events: none; animation: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock::before, .ask-map-anchor[data-hologram=true] .ask-map-dock::after { content: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock > .research-panel { position: static; display: block; overflow: visible; container-type: normal; background: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock > .research-panel-skeleton { display: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-body, .ask-map-anchor[data-hologram=true] .ask-map-dock .research-chat-canvas { position: static; display: block; min-height: 0; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock :is(.research-panel-header, .research-panel-scroll, .research-composer, .research-settings, .research-conversations, .research-plugins, .research-memory-citation, .instruction-editor-backdrop) { pointer-events: auto; }
+
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-panel-header { position: absolute; z-index: 72; right: 22px; top: 24px; display: flex; align-items: center; min-height: 34px; padding: 0; gap: 2px; border: 0; background: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-panel-header > .research-back-button { margin-left: 6px; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-panel-header :is(.research-back-button, .research-icon-button, .research-settings-toggle, .automation-trigger) { width: 34px; height: 34px; min-height: 34px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--ge-ink-2); }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-panel-header :is(.research-back-button, .research-icon-button, .research-settings-toggle, .automation-trigger):hover { background: rgba(140, 190, 230, .14); color: #fff; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-panel-header :is(.research-back-button, .research-settings-toggle) span, .ask-map-anchor[data-hologram=true] .ask-map-dock .research-panel-header .automation-trigger-label { display: none; }
+
+/* The conversation, in the Analysis tab. */
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-panel-scroll { position: absolute; z-index: 68; right: var(--askv-pad); top: 78px; max-height: calc(100% - 78px - var(--askv-base, 160px) - 72px); width: min(560px, 44%); padding: 18px 20px 20px; border: 1px solid var(--askv-line); border-radius: 16px;
+  background: linear-gradient(180deg, rgba(9, 22, 39, .8), rgba(5, 14, 27, .88)); backdrop-filter: blur(18px) saturate(130%); box-shadow: inset 0 1px 0 rgba(221, 236, 254, .05), 0 18px 44px rgba(0, 6, 14, .34); visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity 150ms ease, transform 180ms cubic-bezier(.22,1,.36,1), visibility 0s 180ms; scrollbar-width: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock[data-tab=analysis] .research-panel-scroll { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-conversation { min-height: 0; gap: 16px; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-empty-state { flex: 0 0 auto; align-items: stretch; min-height: 0; padding: 0; text-align: left; border: 0; background: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-empty-state h3 { font-size: 15px; font-weight: 600; color: var(--askv-text); }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-empty-state > p { max-width: none; margin-top: 5px; font-size: 12.5px; line-height: 1.5; color: var(--askv-muted); }
+
+/* The message bar: wide, centred, part of the map. */
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-composer { position: absolute; z-index: 70; left: 50%; bottom: 26px; width: min(1040px, calc(100% - 360px)); padding: 0; translate: -50% 0; border: 0; background: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-composer > * { max-width: none; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-composer-box { border: 1px solid var(--ge-sidebar-control-border); border-radius: 20px; background: linear-gradient(180deg, rgba(10, 25, 43, .86), rgba(6, 16, 30, .92)); backdrop-filter: blur(20px) saturate(130%); box-shadow: inset 0 1px 0 rgba(221, 236, 254, .07), 0 18px 48px rgba(0, 6, 14, .42); }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-composer-box textarea { field-sizing: content; min-height: 44px; max-height: 168px; padding: 15px 20px 3px; resize: none; font-size: 15px; line-height: 1.45; color: var(--ge-ink); }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-composer-box textarea::placeholder { color: var(--ge-ink-3); }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-composer-footer { gap: 8px; padding: 6px 12px 11px; border: 0; }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-composer-chip { border-color: var(--ge-sidebar-control-border); background: rgba(140, 190, 230, .08); color: var(--ge-ink-2); }
+.ask-map-anchor[data-hologram=true] .ask-map-dock :is(.research-settings.research-picker, .research-conversations, .research-plugins, .research-memory-citation) { z-index: 74; inset: 78px var(--askv-pad) auto auto; width: min(440px, 40%); height: auto; max-height: calc(100% - 78px - var(--askv-base, 160px) - 72px); border: 1px solid var(--askv-line); border-radius: 16px; background: linear-gradient(180deg, rgba(9, 22, 39, .95), rgba(5, 14, 27, .97)); box-shadow: 0 18px 44px rgba(0, 6, 14, .4); }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-conversations { width: min(640px, 48%); }
+.ask-map-anchor[data-hologram=true] .ask-map-dock .research-settings[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .world-map-chrome :is(.world-map-header, [data-map-obstruction=left], [data-map-obstruction=right]):not(.world-map-detail-popup),
+  .world-map-chrome.is-hologram :is(.world-map-header, [data-map-obstruction=left], [data-map-obstruction=right]):not(.world-map-detail-popup),
+  .ask-map-anchor[data-hologram=true] .ask-map-dock .research-panel-scroll { transition: none; }
+}
+
+/* Ask Map docked (owner, 30 Nov 2026: the header and the opening text looked generated). The title at the left, quiet icons
+ * at the right, the way back last; the opening state is what was read and questions about it, set as a list. */
+.ask-map-anchor:not([data-hologram=true]) .ask-map-dock.ask-map-dock { background: var(--ge-popover); border-color: var(--ge-card-border); border-radius: 22px; }
+/* The header, start lines and thread are the shared ones (ask-ai/ui/research/thread.css). */
+.ask-map-anchor:not([data-hologram=true]) .ask-map-dock .research-panel-header { background: none; }
+.ask-map-anchor:not([data-hologram=true]) .ask-map-dock .research-panel-header :is(.research-back-button, .research-icon-button, .research-settings-toggle, .automation-trigger) { display: grid; place-items: center; width: 34px; height: 34px; min-height: 34px; padding: 0; border: 0; border-radius: 11px; background: none; box-shadow: none; color: var(--ge-sidebar-muted); }
+.ask-map-anchor:not([data-hologram=true]) .ask-map-dock .research-panel-header :is(.research-back-button, .research-icon-button, .research-settings-toggle, .automation-trigger):hover { background: rgba(120, 170, 220, .12); color: var(--ge-sidebar-text); }
+.ask-map-anchor:not([data-hologram=true]) .ask-map-dock .research-panel-header :is(.research-icon-button, .research-settings-toggle, .automation-trigger)[aria-expanded=true] { background: var(--ge-sidebar-selection); color: #fff; }
+.ask-map-anchor:not([data-hologram=true]) .ask-map-dock .research-panel-header :is(.research-back-button span, .research-settings-toggle span, .automation-trigger-label) { display: none; }
+.ask-map-anchor:not([data-hologram=true]) .ask-map-dock .research-panel-scroll { padding: 4px 20px 14px; }
+

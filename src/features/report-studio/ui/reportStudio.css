@@ -1,0 +1,352 @@
+.studio-root{--studio-page:#030a14;height:100%;min-height:0;display:flex;flex-direction:column;color:var(--ge-sidebar-copy);gap:10px;container:report-studio/inline-size}
+/* One row: what is open, how the next report is written, the actions. It becomes two only when they do not fit. */
+.studio-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;flex-shrink:0}
+.studio-header-options{position:relative;flex:1 1 auto;min-width:0}.studio-header-options:empty{flex:0 0 0;margin-left:-8px}
+.studio-header-actions{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto}
+/* One weight for every control of the row: words without boxes. Only the way out of the report (Share) is a filled button
+   (owner, 25 Dec 2026: eleven equal outlined buttons in two rows gave no place to start). */
+.studio-root :is(.studio-library-toggle,.studio-new-trigger,.studio-read-bar button:not(.ge-btn)),.studio-root .studio-header-actions button,.studio-root .studio-header .related-memory-disclosure>button,.studio-root .studio-header .memory-control-button{display:inline-flex;flex:none;align-items:center;gap:8px;width:auto;height:34px;min-height:0;padding:0 11px;border:1px solid transparent;border-radius:12px;background:none;box-shadow:none;color:var(--ge-ink-2);font-size:13px;font-weight:550;line-height:1;white-space:nowrap}
+.studio-root :is(.studio-library-toggle,.studio-new-trigger,.studio-read-bar button:not(.ge-btn),.studio-header-actions button):hover:not(:disabled),.studio-root .studio-header :is(.related-memory-disclosure>button,.memory-control-button):hover{color:var(--ge-ink);background:rgb(255 255 255/.06)}
+.studio-root :is(.studio-library-toggle,.studio-new-trigger,.studio-read-bar button:not(.ge-btn),.studio-header-actions button)[aria-expanded=true],.studio-root .studio-header-actions button[aria-pressed=true]{color:var(--ge-ink);background:rgb(255 255 255/.1)}
+.studio-root :is(.studio-library-toggle,.studio-read-bar button)>b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:rgb(255 255 255/.09);color:var(--ge-ink-2);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.studio-read-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.studio-read-bar>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:auto}
+.studio-root .studio-share-toggle{height:34px;margin-left:6px;padding:0 16px;font-size:13px}
+.studio-share-spin{flex:none;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:studio-share-spin .8s linear infinite}
+@keyframes studio-share-spin{to{rotate:1turn}}
+@media(prefers-reduced-motion:reduce){.studio-share-spin{animation-duration:3s}}
+/* The shared research composer keeps its own control sizes (its chips read 11 px, as in Intel Search). */
+.studio-root button:where(:not(.research-panel button)){font:inherit;cursor:pointer;color:inherit}.studio-root .research-panel button{font-family:inherit;cursor:pointer}.studio-document-actions button{display:inline-flex;align-items:center;gap:7px;font-size:11px;padding:8px 11px;border:1px solid var(--ge-hair);background:var(--ge-sidebar-control,linear-gradient(145deg,#0b1b2db8,#030a16d6));border-radius:10px;color:var(--ge-sidebar-copy);box-shadow:inset 0 1px 0 #deedff12;white-space:nowrap}
+.studio-root button:focus-visible{outline:2px solid #86aecf;outline-offset:3px}.studio-root button:disabled{opacity:.45;cursor:default}
+/* Short tab titles stay on one line; long titles widen up to max-width and wrap cleanly at word boundaries. */
+/* The tab's icon keeps its size when the title wraps (it was squeezed to a sliver in a narrow window). */
+.studio-tab-panels,.studio-tab-panel{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}.studio-tab-panel[hidden],.studio-session[hidden],.studio-library[hidden],.studio-compose[hidden]{display:none}
+.studio-session{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.studio-document-actions{display:flex;padding-inline:14px;align-items:center;gap:7px;flex-wrap:wrap}.studio-document-actions:empty{display:none}
+.studio-research-mode{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:11px 14px;border:1px solid var(--ge-hair);border-radius:12px;background:var(--ge-sidebar-card,linear-gradient(145deg,#051222db,#010610eb));flex:0 0 auto}.studio-research-mode label{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--ge-ink-2)}.studio-research-mode select{max-width:100%;padding:8px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-field);color:var(--ge-ink-2);font:inherit}.studio-research-mode p{flex:1;min-width:230px;margin:0;font-size:11px;line-height:1.6;color:var(--ge-ink-2)}.studio-research-mode small{display:block;font-size:11px;color:var(--ge-ink-3)}.studio-research-mode select:focus-visible{outline:2px solid #85bedb;outline-offset:3px}
+.studio-layout{min-height:0;flex:1;display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px}
+.studio-layout[data-library=false]{grid-template-columns:minmax(0,1fr)}
+/* The library: a drawer over the page's left side. Rows without lines; the open report has the selection. */
+.studio-library h3{margin:0;padding:18px 12px 6px;font-size:12.5px;font-weight:600;color:var(--ge-ink-3)}
+.studio-root .studio-library>button{display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:14px;background:none;text-align:left;color:var(--ge-ink-2)}
+.studio-root .studio-library>button:hover:not(:disabled){background:rgb(255 255 255/.05);color:var(--ge-ink)}
+.studio-root .studio-library>button[aria-current=page]{background:rgb(255 255 255/.085);color:var(--ge-ink)}
+.studio-library>button>svg:first-child{flex:none;margin-top:2px;color:var(--ge-ink-3)}.studio-library>button>svg:last-child{display:none}
+.studio-library span{flex:1;min-width:0}.studio-library strong{display:block;font-size:14px;font-weight:550;line-height:1.4;overflow-wrap:anywhere}
+.studio-library :is(small,p){display:block;margin:0;padding-top:3px;font-size:12.5px;line-height:1.5;color:var(--ge-ink-3)}
+.studio-library p{padding-inline:12px}
+.studio-stage{position:relative;min-height:0;min-width:0;overflow:hidden;border:1px solid var(--ge-hair);border-radius:16px;background:var(--studio-page)}
+.studio-document,.studio-compose{min-height:0;min-width:0;overflow:hidden;height:100%}
+.studio-compose>.research-panel{display:flex;height:100%;border:0;background:transparent}
+.studio-stage .research-panel-scroll{padding:20px clamp(16px,4cqw,35px);display:flex;flex-direction:column}
+.studio-stage .research-composer{width:min(880px,100%);margin:0 auto;padding:15px 24px 20px;flex-shrink:0}
+.studio-empty{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px;padding:45px 30px;color:var(--ge-ink-3)}
+.studio-empty h2{font-size:26px;color:var(--ge-ink);margin:0;letter-spacing:clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.03em)}.studio-empty p{max-width:500px;font-size:13px;line-height:1.8}
+.studio-empty-icon{display:grid;place-items:center;width:76px;height:76px;border:1px solid var(--ge-sidebar-control-border);border-radius:23px;background:linear-gradient(145deg,#1c375655,#0a192c70);color:var(--ge-ink-2)}
+.studio-notice{border:1px solid var(--ge-hair);border-radius:10px;padding:10px 13px;font-size:11px;color:var(--ge-ink-2);display:flex;justify-content:space-between;gap:12px}
+@container report-studio (max-width:800px){.studio-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.studio-layout[data-library=false]{grid-template-rows:minmax(0,1fr)}.studio-stage .research-composer{padding:12px}.studio-stage .research-empty-state{padding:15px 10px}.studio-stage .intel-chat-starters{margin:12px auto}.studio-ready-report{max-width:100%}}
+.studio-document>.studio-rich-document{flex:1;min-height:0}.studio-preview-toggle{position:static;display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:#0b2033ef;font-size:11px!important}.studio-stage[data-preview=true]{display:grid;grid-template-columns:minmax(300px,42%) minmax(0,1fr)}.studio-live-preview{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:hidden;border-left:1px solid var(--ge-hair)}.studio-stage[data-preview=true]>.studio-compose{grid-column:1;grid-row:1;min-height:0}.studio-stage[data-preview=true] .research-composer{padding:10px}.studio-stage[data-preview=true] .research-panel-scroll{padding:15px}
+@container report-studio (max-width:900px){.studio-stage[data-preview=true]{grid-template-columns:1fr;grid-template-rows:minmax(230px,50%) minmax(0,1fr)}.studio-stage[data-preview=true]>.studio-live-preview{grid-column:1;grid-row:1;border-left:0;border-bottom:1px solid var(--ge-hair)}.studio-stage[data-preview=true]>.studio-compose{grid-column:1;grid-row:2}}
+
+.studio-save-failure{align-items:center;flex-wrap:wrap;border-color:#b67c6659;background:#231b21;color:#efd8cf}
+.studio-save-failure>div{flex:1 1 260px;min-width:0}.studio-save-failure p{margin:5px 0 0;font-size:12px;line-height:1.6}.studio-save-failure strong{font-size:13px;overflow-wrap:anywhere}.studio-save-failure button{flex-shrink:0}
+.studio-save-failure button{padding:8px 11px;border:1px solid #ae8e8059;border-radius:8px;background:var(--ge-sidebar-control);color:#f4e6df;font-size:12px;white-space:normal}.studio-save-failure button:hover{background:var(--ge-sidebar-control-hover)}.studio-save-failure button:focus-visible{outline:2px solid #c6dff2;outline-offset:2px}
+.studio-import-provenance{margin:0;color:var(--ge-ink-3);font-size:12px;line-height:1.55;padding:5px 2px}
+/* A long retained conversation must own its full height and bottom clearance;
+   flex shrink must not tuck its final outcome under the composer. */
+.studio-stage .research-conversation{flex:1 0 auto;padding-bottom:16px}
+/* The document owns the width. Library and outline are explicit, temporary drawers. */
+.studio-layout,.studio-layout[data-library=false]{display:block;position:relative}.studio-stage{height:100%;border-radius:20px}.studio-library{position:absolute;z-index:40;inset:8px auto 8px 8px;width:min(340px,calc(100% - 16px));max-height:none;display:block;overflow:auto;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-popover);box-shadow:var(--ge-menu-depth);border-radius:20px;padding:10px}.studio-library[hidden]{display:none}.studio-library>header{display:flex;align-items:center;justify-content:space-between}.studio-library>header h3{padding:8px 12px;font-size:17px;color:var(--ge-ink)}.studio-library>header button{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:11px;background:none;font-size:20px;line-height:1;color:var(--ge-ink-3)}.studio-library>header button:hover{background:rgb(255 255 255/.07);color:var(--ge-ink)}
+.studio-document{padding:0;gap:0}
+/* Asking is where the hand already is: a field over the end of the page, as in every other research view. */
+.studio-reading-workspace>.studio-document{position:relative}
+.studio-reading-workspace>.studio-document:has(>.studio-reading-followup)::after{content:"";position:absolute;z-index:3;inset:auto 0 0;height:104px;pointer-events:none;background:linear-gradient(transparent,var(--studio-page) 78%)}
+.studio-reading-workspace .studio-rich-document{padding-bottom:104px}
+.studio-document>.studio-map-chat-note{flex:none;margin:0;padding:12px 18px;border-top:1px solid var(--ge-sidebar-control-border);text-align:center;font-size:13px;line-height:1.4;color:var(--ge-ink-2);text-wrap:balance}
+.studio-reading-workspace .studio-document[data-map-report=true] .studio-rich-document{padding-bottom:24px}
+.studio-root .studio-reading-followup{position:absolute;z-index:4;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:11px;width:min(560px,calc(100% - 40px));height:48px;padding:0 7px 0 18px;border:1px solid var(--ge-sidebar-control-border);border-radius:24px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth);color:var(--ge-ink-3);font-size:14px;text-align:left}
+.studio-reading-followup>span{flex:1}.studio-reading-followup>svg{flex:none}
+.studio-reading-followup>i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgb(255 255 255/.09);color:var(--ge-ink-2)}
+.studio-root .studio-reading-followup:hover:not(:disabled){color:var(--ge-ink)}.studio-reading-followup:hover:not(:disabled)>i{background:var(--ge-go);color:var(--ge-go-ink)}
+.studio-root[data-focused=true]{position:fixed;inset:var(--ge-strip,0px) 0 0;z-index:30;padding:14px 20px;background:var(--ge-popover)}.app-performance-shell:has(.studio-root[data-focused=true])>div:has(>.sidebar-cut>aside.sidebar-glass){display:none}.app-performance-shell:has(.studio-root[data-focused=true])>div>main{padding:0;overflow:hidden}
+@container report-studio (max-width:650px){.studio-layout,.studio-layout[data-library=false]{display:block}.studio-library{display:block;width:min(320px,90%)}.studio-root[data-focused=true]{padding:10px}}
+
+/* Reading keeps the document full height; evidence is an explicit companion. */
+.studio-reading-workspace{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);position:relative}
+.studio-reading-workspace>.studio-document{display:flex;flex-direction:column;min-height:0;height:100%}
+.studio-reading-workspace[data-inspecting=true]{grid-template-columns:minmax(0,1fr) minmax(320px,355px)}
+/* AI Assist beside a report: the shared Studio panel, filling the inspector column without its own frame. */
+.studio-report-ai.ge-studio-editor{border:0;border-left:1px solid var(--ge-sidebar-control-border);border-radius:0;box-shadow:none;height:100%;min-height:0}
+.studio-report-ai.ge-studio-editor .ge-ai-panel.ge-sheet-cf.is-docked{position:relative;inset:auto;z-index:auto;flex:1 1 auto;width:100%;max-width:none;min-height:0;border-left:0;box-shadow:none}
+/* Its head is the head of Share: the two panels stand in the same place. */
+.studio-report-ai .ge-ai-head{padding:16px 14px 10px 24px;border-bottom:0}
+.studio-report-ai .ge-ai-head h2{font-size:19px;letter-spacing:-.012em}
+/* One message field at a time: while AI Assist is open, the field for questions steps back. */
+.studio-reading-workspace:has(>.studio-report-ai) .studio-reading-followup{display:none}
+@container report-studio (max-width:1000px){.studio-report-ai.studio-evidence-inspector.ge-studio-editor{position:absolute;z-index:25;inset:0 0 0 auto;width:min(400px,100%);box-shadow:-15px 0 45px #0007}}
+@container report-studio (max-width:650px){.studio-report-ai.studio-evidence-inspector.ge-studio-editor{width:100%;border-left:0}}
+.studio-evidence-review{min-height:0;color:var(--ge-sidebar-copy);font-size:12px;line-height:1.6}
+.studio-evidence-inspector{display:flex;flex-direction:column;border-left:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-surface,linear-gradient(180deg,#051121fa,#030c18fb));overflow:hidden}
+.studio-evidence-heading{display:flex;align-items:center;gap:10px;padding:18px 18px 15px;border-bottom:1px solid var(--ge-hair);flex:0 0 auto;color:var(--ge-sidebar-text)}
+.studio-evidence-heading>div{flex:1;min-width:0}.studio-evidence-heading strong{font-size:13px}.studio-evidence-heading small{display:block;font-size:11px;color:var(--ge-ink-3);margin-top:2px}
+.studio-evidence-heading button{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--ge-sidebar-control-border);border-radius:50%;background:#07172588}
+.studio-evidence-body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:18px;min-height:0}
+.studio-evidence-origin{padding-bottom:17px;border-bottom:1px solid var(--ge-hair)}.studio-evidence-origin>span{font-size:11px;color:var(--ge-ink-3)}.studio-evidence-origin h3{font-size:14px;color:var(--ge-ink);margin:4px 0;font-weight:600}.studio-evidence-origin>small{color:var(--ge-ink-3);font-size:11px}
+.studio-evidence-body p{margin:0;overflow-wrap:anywhere}.studio-evidence-body button{display:inline-flex;align-items:center;gap:8px;text-align:left;max-width:100%;border:1px solid var(--ge-hair);border-radius:10px;background:var(--ge-sidebar-control,linear-gradient(145deg,#0b1b2db8,#030a16d6));padding:9px 10px;color:var(--ge-ink-2);font-size:11px}.studio-evidence-body button:hover{background:var(--ge-sidebar-control-hover)}.studio-evidence-body button:disabled{opacity:.45;cursor:default}
+.studio-evidence-check{padding:10px 0;border-bottom:1px solid var(--ge-hair);font-size:11px;color:var(--ge-ink-2)}
+.studio-evidence-items{display:block}.studio-evidence-item{min-width:0;padding:19px 0;border-bottom:1px solid var(--ge-hair)}.studio-evidence-kind{font-size:11px;color:var(--ge-ink-3);font-weight:600}.studio-evidence-item h4{font-size:14px;line-height:1.55;font-weight:550;color:var(--ge-ink);margin:6px 0 10px;overflow-wrap:anywhere}
+.studio-evidence-gaps{display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0;margin:0 0 13px}.studio-evidence-gaps li{border-radius:6px;padding:3px 7px;font-size:11px;color:var(--ge-ink-2);background:#93b0d20f;border:1px solid var(--ge-hair)}
+.studio-evidence-assessment{font-size:12px;display:grid;gap:10px;margin-bottom:14px;line-height:1.75}.studio-evidence-assessment strong{display:block;color:var(--ge-ink-2);font-size:11px;font-weight:600;margin-bottom:3px}
+.studio-evidence-source button{width:100%}.studio-evidence-source>small{display:block;color:var(--ge-ink-3);font-size:11px;margin:6px 0}.studio-evidence-source button>span,.studio-evidence-receipts button>span{flex:1;min-width:0;overflow-wrap:anywhere}.studio-evidence-source blockquote{margin:10px 0;padding:8px 11px;border-radius:9px;background:var(--ge-inset);color:var(--ge-ink-2);font-size:11px}
+.studio-evidence-receipt-details{margin-top:12px;font-size:11px}.studio-evidence-receipt-details>summary,.studio-evidence-snapshot>summary{cursor:pointer;color:var(--ge-ink-3);padding:3px 0}.studio-evidence-receipts{display:grid;gap:6px;margin-top:8px}.studio-evidence-receipts small{display:block;font-size:11px;color:var(--ge-ink-3);margin-top:2px}.studio-evidence-stamp{font-size:11px;color:var(--ge-ink-3);margin-top:9px!important}
+.studio-evidence-snapshot{margin-top:16px;font-size:11px}.studio-evidence-snapshot p{margin:10px 0;color:var(--ge-ink-3)}.studio-evidence-snapshot button{width:100%;justify-content:center}
+.studio-evidence-preflight{flex:0 0 auto;border:1px solid var(--ge-sidebar-control-border);border-radius:13px;background:#11223670;overflow:hidden}.studio-evidence-preflight>summary{display:flex;align-items:center;gap:11px;cursor:pointer;padding:11px 15px;list-style:none;color:var(--ge-ink-2)}.studio-evidence-preflight>summary::-webkit-details-marker{display:none}.studio-evidence-preflight>summary>span{flex:1;min-width:0}.studio-evidence-preflight summary strong,.studio-evidence-preflight summary small{display:block}.studio-evidence-preflight summary strong{font-size:12px}.studio-evidence-preflight summary small{font-size:11px;color:var(--ge-ink-3)}.studio-evidence-preflight .studio-evidence-body{max-height:min(35vh,330px);border-top:1px solid var(--ge-hair)}.studio-evidence-preflight .studio-evidence-origin{padding-bottom:10px}.studio-evidence-preflight .studio-evidence-items{max-width:800px}.studio-evidence-chevron{transition:transform .15s}.studio-evidence-preflight[open] .studio-evidence-chevron{transform:rotate(180deg)}.studio-evidence-preflight summary:focus-visible{outline:2px solid #86aecf;outline-offset:-3px}
+@container report-studio (max-width:1000px){.studio-reading-workspace[data-inspecting=true]{grid-template-columns:minmax(0,1fr)}.studio-evidence-inspector{position:absolute;z-index:25;inset:0 0 0 auto;width:min(400px,100%);box-shadow:-15px 0 45px #0007;background:var(--ge-popover)}}
+@container report-studio (max-width:650px){.studio-reading-workspace[data-inspecting=true]>.studio-document{visibility:hidden}.studio-evidence-inspector{width:100%;border-left:0}.studio-evidence-preflight .studio-evidence-body{max-height:30vh}}
+@media(prefers-reduced-motion:reduce){.studio-evidence-chevron{transition:none}}
+/* In a floating window the actions are icons, so the open reports keep the row. */
+:is([data-window-app="report-studio"],[data-window-app="dossier"]) .studio-root:not([data-focused=true]){position:relative;gap:8px;padding:0 12px}
+:is([data-window-app="report-studio"],[data-window-app="dossier"]) .studio-root:not([data-focused=true]) .studio-header-label{display:none}
+:is([data-window-app="report-studio"],[data-window-app="dossier"]) .studio-root:not([data-focused=true])>.studio-header .studio-header-actions>button:not([aria-label=Reports]){display:grid;place-items:center;padding:7px;width:32px;height:32px}
+
+/* Actions share the sidebar material; blue identifies an active surface. */
+.studio-document-actions button:not([aria-expanded=true]):hover{background:var(--ge-sidebar-control-hover);border-color:var(--ge-sidebar-hover-border)}
+.studio-stage .research-copy-message{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 9px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-sidebar-control);color:var(--ge-ink-2);font-size:11px}
+.studio-stage .research-copy-message:hover{color:var(--ge-ink);border-color:var(--ge-sidebar-hover-border);background:var(--ge-sidebar-control-hover)}
+
+/* A saved report whose cited prediction changed since it was written. Quiet, in the document flow. */
+.studio-basis-check{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;border:1px solid rgba(214,170,92,.32);border-radius:10px;background:rgba(214,170,92,.07);color:#e8d9b8;font-size:12.5px;line-height:1.45}
+.studio-basis-check svg{flex:none;margin-top:2px;color:#d6aa5c}
+.studio-basis-check strong{display:block;font-size:12.5px;color:#f1e4c6;margin-bottom:2px}
+.studio-basis-check p{margin:4px 0}
+.studio-basis-check .studio-basis-question{color:var(--ge-ink-2)}
+.studio-basis-check button{border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink-2);border-radius:6px;padding:1px 8px;font-size:12px;cursor:pointer;margin-left:4px}
+.studio-basis-check button:hover{background:var(--ge-sidebar-control-hover)}
+.studio-basis-check small{color:var(--ge-ink-3)}
+
+/* Saved documents keep creation controls out of the reading hierarchy. */
+.studio-notice button { flex:none; text-decoration:underline; }
+
+/* 23 Nov 2026: one short research-mode line instead of a card with two paragraphs. */
+.studio-research-mode{padding:0;border:0;background:transparent;gap:6px 8px}
+/* The shared Memory controls take the header's own button style and sit on its line (owner, 25 Nov 2026: Related in
+   Memory was a smaller pill set lower than its neighbours). The related list opens over the report, not inside the header. */
+.studio-header .related-memory-disclosure{position:relative;margin:0}
+.studio-header .related-memory-disclosure>.related-memory{position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:min(360px,calc(100cqw - 28px));max-height:min(420px,60vh);overflow-y:auto;border-color:var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}
+
+/* The words of the window's tools go first when the row is short, then the words of the file controls; the report's own
+   actions keep theirs, and take a row of their own when they do not fit. */
+@container report-studio (max-width:1500px){.studio-header-actions :is(.studio-header-label,.memory-button-label,.memory-control-button>span,.memory-control-button>b){display:none}.studio-root .studio-header .studio-header-actions :is(button,.related-memory-disclosure>button,.memory-control-button){width:34px;padding:0;justify-content:center}}
+@container report-studio (max-width:1080px){.studio-library-toggle>span{display:none}.studio-header:has(.studio-read-bar)>.studio-header-options{order:9;flex:1 1 100%}}
+
+/* News program pass 3: format and voice, steering, publishing. Sidebar materials; no focus rings on text fields. */
+.studio-style-bar .studio-style-edit{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--ge-hair);border-radius:9px;background:var(--ge-sidebar-control);color:var(--ge-ink-2);font-size:11px}
+.studio-style-bar .studio-style-edit[aria-expanded=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink)}
+.studio-style-bar .studio-style-edit:disabled{opacity:.55;cursor:default}
+.studio-voice-editor{position:absolute;left:0;top:calc(100% + 8px);z-index:44;width:min(480px,calc(100cqw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}
+.studio-voice-editor label{font-size:11px;color:var(--ge-ink-2)}
+.studio-voice-editor textarea,.studio-steer input{width:100%;padding:9px 11px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:12px;line-height:1.55;resize:vertical;outline:none;box-shadow:none}
+.studio-voice-editor textarea:focus,.studio-steer input:focus{outline:none;box-shadow:none;border-color:var(--ge-sidebar-control-border);background:var(--ge-field)}
+.studio-voice-editor small{display:block;font-size:11px;line-height:1.55;color:var(--ge-ink-3)}
+.studio-voice-editor>div{display:flex;flex-wrap:wrap;gap:8px}
+.studio-voice-editor button,.studio-steer button{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--ge-hair);border-radius:10px;background:var(--ge-sidebar-control,linear-gradient(145deg,#0b1b2db8,#030a16d6));color:var(--ge-ink-2);font-size:11px}
+.studio-voice-editor button:hover:not(:disabled),.studio-steer button:hover:not(:disabled){background:var(--ge-sidebar-control-hover);border-color:var(--ge-sidebar-hover-border)}
+.studio-voice-editor button:disabled,.studio-steer button:disabled{opacity:.5;cursor:default}
+.studio-steer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;color:var(--ge-ink-2);flex:0 0 auto}
+.studio-steer input{flex:1;min-width:200px;width:auto;resize:none}
+.studio-steer small{flex:1 1 100%;font-size:11px;color:var(--ge-ink-2)}
+.studio-steer small[role=alert]{color:#f2b8b5}
+
+/* Post and voice text grow with their text, so no line is hidden behind a scroll box. */
+.studio-research-mode .studio-voice-editor small{display:block}
+
+/* A Sheet in a tab (F-407 C1c): the editor fills the panel; the library sits at its left when open. */
+/* A sheet owns the width too; the library opens over it as the same temporary drawer. */
+.studio-sheet-layout{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;position:relative;padding:10px 0 0}
+.studio-sheet-layout>.studio-library{top:18px}
+
+/* Tabs (owner, 11 Dec 2026): one control shows the item in front; its menu lists every open item. */
+.studio-tabs{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;z-index:46}
+.studio-root .studio-tabs-trigger{display:flex;align-items:center;gap:8px;min-width:0;max-width:min(460px,100%);min-height:34px;padding:7px 10px 7px 11px;border:1px solid var(--ge-sidebar-control-border);border-radius:11px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:12.5px;font-weight:600;text-align:left;box-shadow:inset 0 1px 0 var(--ge-sidebar-highlight)}
+.studio-root .studio-tabs-trigger:hover,.studio-tabs[data-open] .studio-tabs-trigger{background:var(--ge-sidebar-control-hover);border-color:var(--ge-sidebar-hover-border)}
+.studio-tabs-trigger>svg{flex:none;color:var(--ge-sidebar-muted)}
+.studio-tabs-title{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.studio-tabs-state{flex:none;font-size:11px;font-weight:500;color:var(--ge-sidebar-muted)}
+.studio-tabs-count{flex:none;display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#94a3b81f;color:var(--ge-sidebar-copy);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.studio-tabs-chevron{transition:transform .16s ease}.studio-tabs[data-open] .studio-tabs-chevron{transform:rotate(180deg)}
+.studio-tabs-menu{position:absolute;left:0;top:calc(100% - 2px);width:min(360px,86vw);padding:6px;border:1px solid var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}
+.studio-tabs-heading{margin:4px 8px 6px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--ge-sidebar-muted)}
+.studio-tabs-menu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:min(60vh,420px);overflow-y:auto}
+.studio-tabs-menu li{display:flex;align-items:center;gap:2px;border-radius:10px}
+.studio-tabs-menu li:hover{background:var(--ge-sidebar-control-hover)}
+.studio-tabs-menu li[data-active]{background:var(--ge-sidebar-selection)}
+.studio-root .studio-tabs-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 9px;border:0;border-radius:10px;background:transparent;text-align:left;color:var(--ge-sidebar-copy)}
+.studio-tabs-open>svg{flex:none;color:var(--ge-sidebar-muted)}.studio-tabs-menu li[data-active] .studio-tabs-open>svg{color:var(--ge-ink)}
+.studio-tabs-open strong{display:block;font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ge-sidebar-text);overflow-wrap:anywhere}
+.studio-tabs-open small{display:block;margin-top:2px;font-size:11px;color:var(--ge-sidebar-muted)}.studio-tabs-menu li[data-active] small{color:var(--ge-ink)}
+.studio-root .studio-tabs-close{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-right:4px;border:0;border-radius:8px;background:transparent;color:var(--ge-sidebar-muted)}
+.studio-root .studio-tabs-close:hover:not(:disabled){background:#94a3b829;color:var(--ge-sidebar-text)}
+.studio-root .studio-tabs-open:focus-visible,.studio-root .studio-tabs-close:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--ge-sidebar-focus)}
+/* New (owner, 11 Dec 2026): one menu holds every way to start. */
+.studio-new-menu{position:relative;flex:none;z-index:45}
+.studio-new-options{position:absolute;left:0;top:calc(100% + 6px);width:300px;padding:6px;border:1px solid var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-popover);box-shadow:var(--ge-menu-depth)}
+.studio-root .studio-new-options>button{display:flex;align-items:flex-start;gap:11px;width:100%;min-height:0;padding:9px 10px;border:0;border-radius:9px;background:transparent;box-shadow:none;white-space:normal;text-align:left;font-size:12.5px;font-weight:600;color:var(--ge-sidebar-text)}
+.studio-new-options>button>span{min-width:0;overflow-wrap:break-word}
+.studio-new-options>button>svg{flex:none;margin-top:1px;color:var(--ge-sidebar-muted)}
+.studio-new-options>button small{display:block;margin-top:2px;font-size:11px;font-weight:400;line-height:1.4;color:var(--ge-sidebar-muted)}
+.studio-root .studio-new-options>button:hover,.studio-root .studio-new-options>button:focus-visible{outline:none;background:var(--ge-sidebar-control-hover)}
+.studio-new-options>button:hover>svg,.studio-new-options>button:focus-visible>svg{color:var(--ge-ink)}
+.studio-new-rule{display:block;height:1px;margin:5px 8px;background:var(--ge-sidebar-divider)}
+/* The next report's format, voice and research, as one quiet line. */
+.studio-style-bar>label{gap:0}
+.studio-style-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.studio-style-bar select{padding:5px 26px 5px 10px;border-radius:999px;font-size:11.5px}
+.studio-style-bar .studio-style-edit{width:28px;height:28px;padding:0;justify-content:center;border-radius:999px;margin-left:-4px}
+/* Owner, 12 Dec 2026: the header was clunky, had empty space in its rows and took a quarter of the report screen.
+   One row holds the next report's choices and the chat's actions; a saved report keeps its actions in its own sticky bar.
+   The "Read saved report" card is now a plain action: its title could not wrap under the shared no-wrap button rule
+   (added 9 Dec for tab titles) and ran over Export. */
+.studio-root{gap:8px}
+.studio-session{gap:8px}
+.studio-session-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding-inline:2px 0}
+.studio-session-bar>p{color:var(--ge-ink-3);font-size:12px}
+.studio-session-bar>.studio-document-actions{padding-inline:0;margin-left:auto}
+.studio-document-actions .studio-ready-report{border-color:var(--ge-sidebar-hover-border);color:var(--ge-sidebar-text)}
+.studio-notice{padding:6px 8px 6px 13px;align-items:center;line-height:1.45}
+/* The action stands beside the close button, not in the middle of the row. */
+.studio-notice>button:first-of-type{margin-left:auto}
+.studio-notice.studio-saved-state{flex-wrap:wrap;gap:4px 12px;padding:5px 10px 5px 14px;border-radius:12px}
+.studio-saved-state>span,.studio-saved-state>button{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:550}
+.studio-saved-state>span svg{color:var(--ge-accent);flex:none}
+.studio-notice.studio-saved-state>button{min-height:28px;padding:2px 6px;border-radius:7px;text-decoration:none;color:var(--ge-ink)}
+.studio-notice.studio-saved-state>button:is(:hover,:focus-visible){background:var(--ge-hair)}
+/* A long report title stays on one line while the header has room. */
+.studio-root .studio-tabs-trigger{max-width:min(640px,100%)}
+/* Below about 1,040 px the chat's secondary actions show their icon (name and tooltip kept) and the "Next report"
+   caption is read only by assistive technology, so the choices and the actions still share one row; "Read report"
+   keeps its words. */
+@container report-studio (max-width:1040px){
+  .studio-session-bar .studio-action-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .studio-session-bar .studio-document-actions>button:not(.studio-ready-report){padding:8px 9px}
+}
+
+/* Share: one panel for every way out of the studio, one way at a time. */
+.studio-publish{font-size:13px;color:var(--ge-ink-2)}
+.studio-publish>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 14px}
+.studio-publish>header h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.012em;color:var(--ge-ink)}
+.studio-publish>header p{margin:4px 0 0;font-size:12.5px;color:var(--ge-ink-3)}
+.studio-root .studio-publish>header button{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:11px;background:none;color:var(--ge-ink-3)}
+.studio-root .studio-publish>header button:hover{background:rgb(255 255 255/.07);color:var(--ge-ink)}
+.studio-share-ways{flex:none;flex-wrap:nowrap;justify-content:space-between;gap:2px;margin:0 16px;padding:4px;border-radius:21px;background:var(--ge-field)}
+html body .studio-share-ways .ge-tab{flex:1 1 auto;justify-content:center;padding:0 8px;font-size:13px}
+.studio-publish-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:18px 20px 24px}
+.studio-publish-body>small{font-size:12.5px;line-height:1.55;color:var(--ge-ink-3)}
+.studio-share-files{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.studio-root .studio-share-file{display:grid;align-content:start;gap:3px;min-height:124px;padding:14px;border:1px solid var(--ge-card-border);border-radius:18px;background:var(--ge-sidebar-card);text-align:left;color:var(--ge-ink-3);transition:border-color 180ms ease,color 180ms ease}
+.studio-share-file>i{display:grid;place-items:center;width:38px;height:38px;margin-bottom:9px;border-radius:13px;background:rgb(255 255 255/.07);color:var(--ge-ink)}
+.studio-share-file strong{font-size:14.5px;font-weight:600;color:var(--ge-ink)}
+.studio-share-file small{font-size:12.5px;line-height:1.4}
+.studio-root .studio-share-file:hover:not(:disabled){border-color:var(--ge-sidebar-hover-border);color:var(--ge-ink-2);background:linear-gradient(rgb(255 255 255/.04),rgb(255 255 255/.04)),var(--ge-sidebar-card)}
+.studio-share-rows{display:grid;gap:2px;margin-inline:-8px}
+.studio-root .studio-share-row{display:flex;align-items:flex-start;gap:13px;width:100%;padding:11px 12px;border:0;border-radius:14px;background:none;text-align:left}
+.studio-root .studio-share-row:hover:not(:disabled){background:rgb(255 255 255/.05)}
+.studio-share-row svg{flex:none;margin-top:1px;color:var(--ge-ink-3)}
+.studio-share-row strong{display:block;font-size:13.5px;font-weight:600;color:var(--ge-ink)}
+.studio-share-row small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--ge-ink-3)}
+.studio-share-working{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;border-radius:14px;background:var(--ge-field);color:var(--ge-ink)}
+.studio-share-working span{flex:1}
+.studio-root .studio-publish :is(.studio-share-working button,.studio-share-post footer button,.studio-share-end button,.studio-publish-confirm button){display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 13px;border:0;border-radius:12px;background:rgb(255 255 255/.075);color:var(--ge-ink);font-size:13px;font-weight:600;white-space:nowrap}
+.studio-root .studio-publish :is(.studio-share-working button,.studio-share-post footer button,.studio-share-end button,.studio-publish-confirm button):hover:not(:disabled){background:rgb(255 255 255/.12)}
+.studio-root .studio-publish .studio-share-main.studio-share-main.studio-share-main{background:var(--ge-go);color:var(--ge-go-ink);box-shadow:var(--ge-go-depth)}
+.studio-root .studio-publish .studio-share-main.studio-share-main.studio-share-main:hover:not(:disabled){background:linear-gradient(var(--ge-go-veil),var(--ge-go-veil)),var(--ge-go)}
+/* The post stands on the panel as it will read, with its room and its actions under it. */
+.studio-publish-targets{display:flex;gap:6px}
+.studio-root .studio-publish-targets button{height:30px;padding:0 13px;border:0;border-radius:15px;background:none;color:var(--ge-ink-3);font-size:13px;font-weight:550}
+.studio-root .studio-publish-targets button:hover{color:var(--ge-ink)}
+.studio-root .studio-publish-targets button[aria-checked=true]{background:rgb(255 255 255/.1);color:var(--ge-ink)}
+.studio-post-accounts{display:flex;flex-wrap:wrap;gap:8px}
+.studio-root .studio-post-accounts button{display:inline-flex;align-items:center;gap:9px;min-width:0;max-width:100%;min-height:38px;padding:5px 14px 5px 10px;border:1px solid var(--ge-card-border);border-radius:19px;background:var(--ge-sidebar-card);color:var(--ge-ink-2);font-size:13.5px;font-weight:550;text-align:left}
+.studio-post-accounts button>span{min-width:0;overflow-wrap:anywhere}
+.studio-post-accounts button>:is(svg,img){flex:none;width:17px;height:17px}
+.studio-root .studio-post-accounts button:hover{border-color:var(--ge-sidebar-hover-border);color:var(--ge-ink)}
+.studio-root .studio-post-accounts button[aria-checked=true]{border-color:var(--ge-sel-border);background:var(--ge-sidebar-selection);color:var(--ge-sel-ink)}
+.studio-root .studio-post-accounts .studio-post-edit{border-color:transparent;background:none;color:var(--ge-ink-3)}
+.studio-publish-targets{flex-wrap:wrap}
+.studio-post-known{display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px}
+.studio-root .studio-post-known button{min-height:28px;padding:3px 12px;border:0;border-radius:14px;background:rgb(255 255 255/.06);color:var(--ge-ink-2);font-size:12.5px;overflow-wrap:anywhere}
+.studio-root .studio-post-known button:is(:hover,[aria-pressed=true]){background:rgb(255 255 255/.12);color:var(--ge-ink)}
+.studio-publish .studio-post-target.studio-post-target{min-height:0;overflow-wrap:anywhere}
+.studio-root .studio-post-words footer button{flex:1 1 auto}
+.studio-post-words .studio-publish-count{flex-basis:100%;min-height:22px}
+.studio-root .studio-post-words footer .studio-share-main.studio-share-main{flex:1 1 100%;height:40px}
+.studio-post-note{margin:0;font-size:12.5px;line-height:1.55;color:var(--ge-ink-3)}
+.studio-post-setup{display:grid;gap:14px}
+.studio-post-setup-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.studio-post-setup-head strong{font-size:14.5px;font-weight:600;color:var(--ge-ink)}
+.studio-share-field select{width:100%;min-height:42px;padding:0 14px;border:1px solid var(--ge-sidebar-control-border);border-radius:14px;background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:14px}
+.studio-share-post{border:1px solid var(--ge-card-border);border-radius:20px;background:var(--ge-field)}
+.studio-share-post footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px}
+.studio-publish :is(textarea,input){width:100%;border:1px solid var(--ge-sidebar-control-border);border-radius:14px;background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:14px;line-height:1.55;padding:11px 14px;resize:none;outline:none;box-shadow:none}
+.studio-publish .studio-share-post textarea{padding:15px 17px 6px;border:0;border-radius:20px;background:none;font-size:15px}
+.studio-publish textarea{field-sizing:content;min-height:5.2em;overflow:hidden}
+.studio-publish-count{display:flex;flex:1 1 auto;align-items:center;gap:8px;padding-left:9px;font-size:12.5px;color:var(--ge-ink-3);font-variant-numeric:tabular-nums}
+.studio-publish-count i{flex:none;width:16px;height:16px;border-radius:50%;background:conic-gradient(currentColor calc(var(--full)*1turn),rgb(255 255 255/.12) 0);mask:radial-gradient(circle 5px,transparent 98%,#000)}
+.studio-publish-count[data-over=true]{flex-basis:100%;color:#f2c48d}
+.studio-share-field{display:grid;gap:6px}
+.studio-share-field>span,.studio-publish-field>span{font-size:12.5px;font-weight:600;color:var(--ge-ink-3)}
+.studio-share-field p{margin:0;font-size:14px;line-height:1.5;color:var(--ge-ink)}
+.studio-publish-field{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studio-publish-field select{padding:8px 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:13px}
+.studio-share-end{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.studio-publish-confirm{padding:14px;border:1px solid var(--ge-sidebar-control-border);border-radius:18px;background:var(--ge-field)}
+.studio-publish-confirm p{margin:0 0 11px;font-size:13.5px;line-height:1.5;color:var(--ge-ink)}
+.studio-publish-confirm>div{display:flex;flex-wrap:wrap;gap:8px}
+.studio-publish-result{margin:0;padding:12px 14px;border-radius:14px;background:var(--ge-field);color:var(--ge-ink);font-size:13px;line-height:1.55}
+.studio-publish-result[data-kind=error]{background:#2a1418;color:#f4c7c4}
+.studio-publish-result a{color:var(--ge-accent)}
+.studio-root .studio-publish button:disabled{opacity:.5;cursor:default}
+
+/* The start of a report. */
+.studio-compose{position:relative}
+.studio-start-art{position:absolute;inset:0 0 auto;width:100%;height:440px;pointer-events:none;mask-image:linear-gradient(#000 20%,transparent)}
+.studio-compose>.research-panel{position:relative}
+.studio-start{width:min(1000px,100%);margin:auto;padding:14px 0 6px}
+html body .studio-start h3{margin:0;font-family:ui-serif,"New York",Charter,Georgia,serif;font-size:clamp(27px,3.6cqw,40px);font-weight:600;letter-spacing:clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.02em);line-height:1.15;color:var(--ge-ink)}
+html body .studio-start>p{max-width:66ch;margin:10px 0 22px;font-size:15px;line-height:1.6;color:var(--ge-ink-3)}
+.studio-start-kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+.studio-root .studio-start-kinds button{display:flex;align-items:center;gap:13px;min-width:0;padding:11px 13px;border:1px solid var(--ge-card-border);border-radius:18px;background:var(--ge-sidebar-card);text-align:left;color:var(--ge-ink-3);transition:border-color 180ms ease,background 180ms ease}
+.studio-root .studio-start-kinds button:hover:not(:disabled){border-color:var(--ge-sidebar-hover-border)}
+.studio-root .studio-start-kinds button[aria-checked=true]{border-color:var(--ge-sel-border);background:var(--ge-sidebar-selection);color:var(--ge-sel-ink)}
+.studio-start-kinds span{min-width:0}
+.studio-start-kinds strong{display:block;font-size:14.5px;font-weight:600;color:var(--ge-ink)}
+.studio-start-kinds small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4}
+.studio-start-kinds svg{flex:none;fill:rgb(255 255 255/.2)}
+.studio-start-kinds .studio-page-sheet{fill:rgb(255 255 255/.045);stroke:rgb(255 255 255/.13)}
+.studio-start-kinds .studio-page-strong{fill:rgb(255 255 255/.52)}
+.studio-start-kinds [aria-checked=true] svg{fill:rgb(255 255 255/.36)}.studio-start-kinds [aria-checked=true] .studio-page-strong{fill:rgb(255 255 255/.9)}
+.studio-start-more{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:16px 0 0}
+.studio-start-more .studio-style-bar{position:relative}
+.studio-start-actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.studio-root .studio-start-actions button{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-sidebar-control);color:var(--ge-ink-2);font-size:13px;font-weight:550}
+.studio-root .studio-start-actions button:hover{color:var(--ge-ink);background:var(--ge-sidebar-control-hover)}
+.studio-start>ul{display:flex;flex-wrap:wrap;gap:4px 22px;margin:16px 0 0;padding:0;list-style:none}
+.studio-root .studio-start>ul button{padding:4px 0;border:0;background:none;color:var(--ge-ink-3);font-size:13.5px;text-decoration:underline;text-decoration-color:var(--ge-hair);text-underline-offset:4px}
+.studio-root .studio-start>ul button:hover{color:var(--ge-ink);text-decoration-color:currentColor}
+
+/* Evidence, AI Assist and Share are the same companion: one title size, one edge. */
+.studio-evidence-review{font-size:13.5px}
+.studio-root .studio-evidence-heading{align-items:flex-start;padding:20px 20px 14px;border:0}.studio-evidence-heading>svg{display:none}
+.studio-evidence-heading strong{font-size:19px;font-weight:600;letter-spacing:-.012em;color:var(--ge-ink)}.studio-evidence-heading small{margin-top:4px;font-size:12.5px}
+.studio-root .studio-evidence-heading button{width:32px;height:32px;border:0;border-radius:11px;background:none;color:var(--ge-ink-3)}
+.studio-root .studio-evidence-heading button:hover{background:rgb(255 255 255/.07);color:var(--ge-ink)}
+.studio-evidence-inspector .studio-evidence-body{padding:0 20px 24px}
+.studio-evidence-origin>span,.studio-evidence-origin>small,.studio-evidence-kind,.studio-evidence-gaps li,.studio-evidence-assessment strong,.studio-evidence-source>small,.studio-evidence-source blockquote,.studio-evidence-receipts small,.studio-evidence-stamp,.studio-evidence-snapshot,.studio-evidence-receipt-details,.studio-evidence-check{font-size:12.5px}
+.studio-evidence-origin h3,.studio-evidence-item h4{font-size:15.5px}
+.studio-evidence-assessment{font-size:13.5px;line-height:1.6}
+.studio-evidence-item{margin-top:12px;padding:16px;border:1px solid var(--ge-card-border);border-radius:18px;background:var(--ge-sidebar-card)}
+.studio-evidence-origin{border:0;padding-bottom:4px}
+.studio-evidence-gaps li{padding:4px 10px;border:0;border-radius:12px;background:rgb(255 255 255/.07)}
+.studio-root .studio-evidence-body button{border:0;border-radius:12px;background:rgb(255 255 255/.05);font-size:13px}
+.studio-root .studio-evidence-body button:hover:not(:disabled){background:rgb(255 255 255/.09);color:var(--ge-ink)}
+/* In a narrow window the open item takes the room that is left, so the files and the window's tools keep one row. */
+@container report-studio (max-width:1080px){.studio-header>.studio-tabs{flex:1 1 140px}.studio-header-actions{flex-wrap:nowrap}}

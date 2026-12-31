@@ -1,0 +1,80 @@
+/* A run inside a conversation: no frame. While it works: what it does now, the last steps, the newest sources. When it is
+   done: one line above the answer. */
+.research-run-card{display:flex;flex-direction:column;gap:12px;min-width:0;color:var(--ge-ink-2);font-size:13px}
+.research-run-current{display:flex;align-items:center;gap:11px;min-width:0}
+.research-run-icon{display:grid;flex:none;width:18px;place-items:center;color:var(--ge-ink-2)}
+.research-run-current>div{display:grid;flex:1;min-width:0;gap:1px}
+.research-run-current strong{color:var(--ge-ink);font-size:14.5px;font-weight:560;line-height:1.4}
+.research-run-current small{color:var(--ge-ink-3);font-size:13px;line-height:1.45;overflow-wrap:break-word}
+.research-run-clock{flex:none;color:var(--ge-ink-3);font-size:13px;font-variant-numeric:tabular-nums}
+.research-run-fold{display:grid;flex:none;place-items:center;width:28px;height:28px;margin-right:-6px;border-radius:9px;color:var(--ge-ink-3);cursor:pointer}
+.research-run-fold:hover{background:rgba(255,255,255,.06);color:var(--ge-ink)}
+.research-run-fold svg{transition:rotate 180ms ease}
+.research-run-fold[aria-expanded=true] svg{rotate:180deg}
+.research-run-line{margin:0;color:var(--ge-ink-3);font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+.research-run-line em{color:var(--ge-ink-2);font-style:normal}
+.research-run-line em.research-outcome-warning{color:#e4c68f}
+.research-run-card[data-state=failed] .research-run-line em{color:#f0b9b9}
+.research-run-log{color:var(--ge-ink-2);font-size:13px;text-align:left;text-decoration:underline;text-decoration-color:var(--ge-hair);text-underline-offset:3px;cursor:pointer}
+.research-run-line .research-run-log{margin-left:10px}
+.research-run-log:hover{color:var(--ge-ink);text-decoration-color:currentColor}
+.research-run-recent,.research-run-sources{display:grid;margin:0;padding:0 0 0 29px;list-style:none}
+.research-run-recent{gap:7px}
+.research-run-recent li{display:flex;align-items:flex-start;gap:10px;min-width:0;color:var(--ge-ink-2);transition:opacity 220ms ease}
+.research-run-recent li:nth-child(n+2){opacity:.62}
+.research-run-recent li[data-state=failed]{color:#f0b9b9}
+.research-run-recent svg{flex:none;margin-top:3px;color:var(--ge-ink-3)}
+.research-run-recent span{flex:1;min-width:0;font-size:13px;line-height:1.5;overflow-wrap:break-word}
+.research-run-recent time{flex:none;color:var(--ge-ink-3);font-size:12.5px;line-height:1.55;font-variant-numeric:tabular-nums}
+.research-run-sources li+li{border-top:1px solid var(--ge-hair)}
+.research-run-sources button{display:block;width:100%;padding:8px 0;color:var(--ge-ink-2);font-size:13px;line-height:1.45;text-align:left;cursor:pointer}
+.research-run-sources button:hover .research-run-source-title{color:var(--ge-ink)}
+.research-run-source-title{display:block;overflow-wrap:break-word}
+.research-run-sources small{display:block;color:var(--ge-ink-3);font-size:12.5px}
+/* Everything the run did, on request. */
+.research-run-details{display:grid;gap:14px;padding:14px 0;border-block:1px solid var(--ge-hair)}
+.research-run-bar{display:flex;gap:3px;height:12px;align-items:center}
+.research-run-bar button{flex:1 1 0;min-width:4px;height:4px;padding:0;border-radius:3px;background:#7f9db24d;transition:height 120ms ease,background-color 120ms ease}
+.research-run-bar button[data-state=running]{background:var(--ge-ink-2)}
+.research-run-bar button[data-state=failed]{background:#d98a8a}
+.research-run-bar button[data-state=cancelled]{background:#7f9db226}
+.research-run-bar button:hover,.research-run-bar button[data-selected]{height:7px;background:var(--ge-ink)}
+.research-run-detail{display:grid;gap:7px}
+.research-run-detail header{display:flex;align-items:center;gap:8px;min-width:0}
+.research-run-detail header strong{flex:1;min-width:0;color:var(--ge-ink);font-size:13.5px;font-weight:560;overflow-wrap:break-word}
+.research-run-detail header button{flex:none;width:24px;height:24px;border-radius:7px;color:var(--ge-ink-3)}
+.research-run-detail dl{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}
+.research-run-detail dl>div{display:flex;gap:6px}
+.research-run-detail dt{color:var(--ge-ink-3);font-size:12.5px}
+.research-run-detail dd{margin:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+.research-run-detail dd[data-state=failed]{color:#f0b9b9}
+.research-run-detail p{margin:0;color:var(--ge-ink-3);font-size:13px;overflow-wrap:anywhere}
+.research-run-chart{display:grid;gap:6px}
+.research-run-chart>:first-child{height:240px;overflow:hidden;border:1px solid var(--ge-hair);border-radius:14px}
+.research-run-chart small{color:var(--ge-ink-3);font-size:12.5px}
+@media (prefers-reduced-motion:reduce){.research-run-card *{animation:none!important;transition:none!important}}
+
+/* One background task that reports a status instead of steps (TaskRunCard.tsx): a small card in the host's own place. */
+.research-task-card{gap:9px;padding:11px 12px;border:1px solid var(--ge-hair);border-radius:16px;font-size:12px}
+.research-task-card .research-run-head{display:flex;align-items:center;gap:9px;min-width:0}
+.research-task-card .research-run-head>div{flex:1;min-width:0}
+.research-task-card .research-run-head strong{color:var(--ge-ink);font-size:12.5px;font-weight:600}
+.research-task-card .research-run-head :is(small,em){flex:none;color:var(--ge-ink-3);font-size:12px;font-style:normal;font-variant-numeric:tabular-nums}
+.research-task-card .research-run-current strong{font-size:12.5px;font-weight:500}
+.research-task-card .research-run-foot{display:flex;align-items:center;gap:8px;min-height:26px}
+.research-task-card .research-run-foot>span{margin-left:auto;color:var(--ge-ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.research-task-bar i{display:block;flex:1 1 0;min-width:4px;height:4px;border-radius:3px;background:#7f9db24d;transition:flex-grow 360ms cubic-bezier(.2,.8,.2,1)}
+.research-task-bar i[data-state=completed]{background:#a5c9dd}
+.research-task-bar i[data-state=running]{background:#7cc4e6}
+.research-task-bar i[data-state=failed]{background:#d98a8a}
+.research-task-bar i[data-state=waiting]{background:#7f9db226}
+.research-task-card .research-spin{animation:research-spin 1.1s linear infinite}
+@keyframes research-spin{to{transform:rotate(360deg)}}
+/* Neural Map keeps its header small, so enrichment is one row. */
+.research-task-card[data-surface=neural]{flex-direction:row;align-items:center;gap:10px;padding:3px 4px 3px 10px;border-radius:9px}
+.research-task-card[data-surface=neural] .research-run-head em{display:none}
+.research-task-card[data-surface=neural] .research-run-current{flex:0 1 auto;padding:0;background:none}
+.research-task-card[data-surface=neural] .research-run-current strong{font-weight:500;white-space:nowrap}
+.research-task-card[data-surface=neural] .research-run-clock{display:none}
+.research-task-card[data-surface=neural] .research-task-bar{flex:1 1 120px;min-width:60px}
+.research-task-card[data-surface=neural] .research-run-foot{min-height:0}

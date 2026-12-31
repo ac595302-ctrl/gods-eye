@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import express from 'express';
+import { EncryptedResearchConversationStore } from '../src/features/ask-ai/server/research/conversationStore';
+import { createResearchConversationPersistence } from '../src/features/ask-ai/server/research/conversationAdapter';
+import { ResearchService } from '../src/features/ask-ai/server/research/researchService';
+import { registerResearchRoutes } from '../src/features/ask-ai/server/research/routes';
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'gods-eye-goal-http-'));
+let calls=0,release:(()=>void)|undefined,block=false;
+const turnGoal={objective:'Synthetic goal',status:'active' as const,tokenBudget:null,tokensUsed:12,timeUsedSeconds:3};
+const service=new ResearchService({engines:[{id:'codex',status:async()=>({id:'codex',installed:true,authenticated:true,models:[{id:'fixture',name:'Fixture',efforts:[]}]}),login:async()=>({status:'unsupported'}),dispose:async()=>{},run:async input=>{input.session?.onThreadId('private-native-fixture');assert.equal(typeof input.onGoal,'function','a saved chat is told its goal inside its own turn');input.onGoal?.(turnGoal);input.onText('Synthetic reply');return 'Synthetic reply';},goal:async(session,command,signal)=>{calls++;assert.equal(session.threadId,'private-native-fixture');if(block)await new Promise<void>(resolve=>{release=resolve;});signal.throwIfAborted();return command.action==='clear'?null:{objective:'Synthetic goal',status:'active',tokenBudget:null,tokensUsed:0,timeUsedSeconds:0};}}],scope:()=>({gmail:{granted:false,labelIds:[]},x:{granted:false}}),policyBinding:()=> 'fixture',invoke:async()=>{throw Error('No sources permitted');}});
+const store=new EncryptedResearchConversationStore(path.join(root,'chats.json')),persistence=createResearchConversationPersistence(store);
+const app=express();app.use(express.json());registerResearchRoutes(app,{service,conversations:persistence,requireRead:(_req,_res,next)=>next(),requireMutation:(_req,_res,next)=>next(),assertOperator:()=>{}});
+const server=app.listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));const address=server.address();assert.ok(address&&typeof address!=='string');const base=`http://127.0.0.1:${address.port}/api/connectors/research`;
+const post=(route:string,body:unknown,headers:Record<string,string>={})=>fetch(base+route,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+try{
+  const project=await(await post('/conversations/projects',{name:'Goal fixture',workspace:'Qualification'})).json();
+  const chat=await(await post('/conversations',{projectId:project.id,title:'Synthetic'})).json();const endpoint=`/conversations/${chat.id}/goal`;
+  const empty=await post(endpoint,{action:'get'});assert.equal(empty.status,200);assert.deepEqual((await empty.json()).goal,null);assert.equal(calls,0);
+  const request={conversationId:chat.id,requestKey:crypto.randomUUID(),engine:'codex',model:'fixture',question:'Synthetic thread qualification',scope:{providers:[],dateFrom:'2026-10-08',dateTo:'2026-10-08',allowExternalProcessing:true}};
+  const answered=await(await post('/run',request)).text();
+  assert.match(answered,/"type":"goal","goal":\{"objective":"Synthetic goal"/,'the goal comes with the answer');
+  assert.equal(calls,0,'an answer starts no second engine to read the goal');
+  const result=await post(endpoint,{action:'set',objective:'Synthetic goal'});assert.equal(result.status,200);assert.match(result.headers.get('cache-control')!,/no-store/);assert.doesNotMatch(await result.text(),/private-native-fixture/);
+  assert.equal((await post(endpoint,{action:'get',threadId:'forged'})).status,400);
+  assert.equal((await post(endpoint,{action:'get'},{Authorization:'Bearer gek_v1.fixture'})).status,403);
+  block=true;const pending=post(endpoint,{action:'get'});while(!release)await new Promise(resolve=>setTimeout(resolve,1));
+  assert.equal((await post(endpoint,{action:'clear'})).status,409);
+  assert.equal((await post('/run',{...request,requestKey:crypto.randomUUID()})).status,409,'Goal lease protects its saved chat from overlapping turns');
+  release();assert.equal((await pending).status,200);block=false;
+  assert.equal((await post(`/conversations/${chat.id}/update`,{archived:true})).status,200);
+  assert.equal((await post(endpoint,{action:'get'})).status,409);assert.equal(calls,2);
+  console.log('Native goal HTTP ownership, operator gate, strict payload, idle lease, archived-state and private identifier boundaries passed.');
+}finally{release?.();await service.dispose();await new Promise<void>(resolve=>server.close(()=>resolve()));fs.rmSync(root,{recursive:true,force:true});}

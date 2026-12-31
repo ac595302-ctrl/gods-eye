@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { ipoStage, moveText, offerPrice, priceText, signedMoney } from '../src/features/stock-desk/ui/lib/marketNumbers';
+import { readDeskPlace, writeDeskPlace } from '../src/features/stock-desk/ui/lib/deskPlace';
+
+assert.equal(priceText(58277.82), '58,277.82');
+assert.equal(priceText(70.4), '70.40');
+assert.equal(priceText(0.0612345), '0.06123', 'a sub-dollar price keeps its digits');
+assert.equal(moveText(-0.00038, 0.0612), '-0.00038', 'and its move is never rounded away');
+assert.equal(moveText(5.2, 733.5), '+5.20');
+assert.equal(moveText(-2284.7, 58278), '-2,284.70');
+assert.equal(priceText(0), '0.00');
+assert.equal(signedMoney('($0.38)'), '-$0.38');
+assert.equal(signedMoney('$0.33'), '$0.33');
+assert.equal(signedMoney('$0.67653'), '$0.68', 'a forecast with more than two decimals is read in cents');
+assert.equal(signedMoney('($0.38249)'), '-$0.38');
+assert.equal(offerPrice('83.00'), '$83.00');
+assert.equal(offerPrice('10.00-12.00'), '$10.00–$12.00');
+assert.equal(offerPrice('TBD'), 'TBD');
+assert.equal(ipoStage('priced', 'priced'), 'Priced');
+assert.equal(ipoStage('filed', 'expected pricing date'), 'Filed, expected pricing date');
+assert.equal(ipoStage(undefined, undefined), 'Stage not supplied');
+
+const store = new Map<string, string>(), storage = { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); } };
+assert.equal(readDeskPlace(storage), null);
+writeDeskPlace({ view: 'asset', symbol: 'NVDA', overview: 'QQQ' }, storage);
+assert.deepEqual(readDeskPlace(storage), { view: 'asset', symbol: 'NVDA', overview: 'QQQ' });
+writeDeskPlace({ view: 'asset', overview: 'QQQ' }, storage);
+assert.deepEqual(readDeskPlace(storage), { view: 'dashboard', overview: 'QQQ' }, 'an asset page without its symbol is the overview');
+store.set('gods-eye:stock-place:v1', JSON.stringify({ view: 'somewhere' }));
+assert.equal(readDeskPlace(storage), null);
+store.set('gods-eye:stock-place:v1', JSON.stringify({ view: 'terminal', symbol: '<script>' }));
+assert.deepEqual(readDeskPlace(storage), { view: 'terminal' });
+console.log('stock desk number and place tests passed');

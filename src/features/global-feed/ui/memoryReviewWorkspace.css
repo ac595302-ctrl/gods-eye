@@ -1,0 +1,102 @@
+/* Global Feed's Review (22 Dec 2026): one line of tabs, then the decision, or a list with the whole article beside it.
+   The decision itself is in unified-memory/ui/review/reviewStage.css. No visible scrollbars, no cut text. */
+.memory-review-workspace { container: memory-review / inline-size; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; gap: 14px; }
+.mr-bar { position: relative; z-index: 3; display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.mr-bar .ge-tab > span { color: var(--ge-ink-3); font-variant-numeric: tabular-nums; }
+.mr-tools { position: relative; display: flex; gap: 6px; }
+.mr-settings { position: absolute; top: calc(100% + 8px); right: 0; width: min(420px, calc(100vw - 48px)); max-height: min(60vh, 460px); overflow: auto; padding: 8px 18px 18px; }
+.mr-settings-rows { margin: 0; padding: 0; list-style: none; }
+.mr-settings-rows .ge-row { padding-inline: 0; border: 0; }
+.mr-said { display: block; margin-top: 4px; }
+.mr-room { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.mr-bulk { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; color: var(--ge-ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.mr-undelivered { flex: none; color: var(--ge-ink-2); font-size: 13.5px; }
+.mr-undelivered summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; cursor: pointer; list-style: none; }
+.mr-undelivered summary::-webkit-details-marker { display: none; }
+.mr-undelivered ul { display: grid; gap: 10px; max-height: 30vh; margin: 10px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.mr-undelivered li { display: grid; gap: 2px; }
+.mr-undelivered strong { color: var(--ge-ink); font-weight: 600; }
+.mr-undelivered li span { color: var(--ge-ink-3); font-size: 13px; }
+
+/* Saved articles read back from Unified Memory, and the ones Memory no longer keeps, with the reason. */
+.memory-review-saved { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: 2px 2px 12px; }
+.memory-review-saved-note { margin: 0 2px 12px; font-size: 13px; line-height: 1.5; color: var(--ge-ink-3); }
+.memory-review-saved-unavailable { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--ge-hair); }
+.memory-review-saved-unavailable h3 { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--ge-ink); }
+.memory-review-saved-unavailable h3 span { font-size: 13px; font-weight: 500; color: var(--ge-ink-3); }
+.memory-review-saved-unavailable ul { display: grid; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.memory-review-saved-unavailable li { display: grid; gap: 2px; }
+.memory-review-saved-unavailable strong { font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--ge-ink-2); }
+.memory-review-saved-unavailable span, .memory-review-saved-unavailable small { font-size: 13px; line-height: 1.45; color: var(--ge-ink-3); }
+
+/* In Memory and Left out: the list, and the article to read. One surface; a thin line divides it. */
+.mr { display: grid; flex: 1; grid-template-columns: minmax(270px, 34fr) minmax(0, 66fr); min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--ge-card-border); border-radius: 22px; background: var(--ge-sidebar-card); color: var(--ge-ink); }
+.mr-queue { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--ge-hair); }
+.mr-filters { display: flex; flex: none; align-items: center; gap: 8px; padding: 16px 16px 10px; }
+.mr-filters .ge-field { flex: 1; min-width: 0; }
+.mr-list { flex: 1; min-height: 0; padding: 0 8px 20px; overflow-y: auto; outline: none; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+.mr-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 13px; width: 100%; padding: 9px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mr-row:not(:has(> img)) { grid-template-columns: minmax(0, 1fr); }
+.mr-row:hover { background: var(--ge-hair); }
+.mr-row[aria-current="true"] { background: var(--ge-track); }
+.mr-row > img { width: 78px; height: 56px; border-radius: 10px; object-fit: cover; }
+.mr-row-text { display: grid; gap: 4px; min-width: 0; }
+.mr-row-text strong { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.mr-row-text small { color: var(--ge-ink-3); font-size: 12.5px; line-height: 1.35; }
+.mr-more { display: flex; justify-content: center; padding: 10px 0 4px; }
+.mr-empty { margin: 0; padding: 10px; color: var(--ge-ink-3); font-size: 14px; line-height: 1.5; }
+
+.mr-detail { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.mr-placeholder { margin: 0; padding: 26px 30px; color: var(--ge-ink-3); font-size: 14px; }
+.mr-placeholder.is-late { animation: rv-late 1ms 400ms both; }
+.mr-alert { margin: 16px 30px 0; color: #f0b9b9; font-size: 13.5px; line-height: 1.45; }
+.mr-article { flex: 1; min-height: 0; padding: 0 30px 34px; overflow-y: auto; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+.mr-figure { position: relative; height: min(42cqw, 46vh); margin: 0 -30px 22px; overflow: hidden; background: var(--ge-inset); }
+.mr-figure:empty { display: none; }
+.mr-figure > img { width: 100%; height: 100%; object-fit: cover; object-position: var(--ge-photo-at); }
+.mr-figure > img[data-small] { position: absolute; bottom: 0; left: 30px; width: auto; max-width: calc(100% - 60px); height: auto; border-radius: 12px; }
+.mr-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding-top: 4px; color: var(--ge-ink-3); font-size: 13.5px; }
+.mr-article:not(:has(.mr-figure > img)) .mr-byline { padding-top: 28px; }
+.mr-byline .news-publisher-named { display: inline-flex; align-items: center; gap: 7px; color: var(--ge-ink-2); font-size: inherit; font-weight: 500; }
+.mr-byline .news-publisher-named .news-publisher-mark { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #f2f5f8; }
+.mr-byline .news-publisher-named .news-publisher-mark img { width: 100%; height: 100%; object-fit: contain; }
+.mr-article h2 { margin: 10px 0 0; font-size: 26px; font-weight: 600; line-height: 1.22; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -0.018em); text-wrap: pretty; }
+.mr-summary { margin: 14px 0 0; color: var(--ge-ink); font-size: 16px; line-height: 1.6; }
+.mr-body { margin-top: 16px; }
+.mr-body p { margin: 0 0 13px; color: var(--ge-ink-2); font-size: 15px; line-height: 1.68; }
+.mr-note { margin: 16px 0 0; color: var(--ge-ink-3); font-size: 13.5px; line-height: 1.5; }
+.mr-topics { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 18px 0 0; color: var(--ge-ink-3); font-size: 13.5px; }
+.mr-related { margin-top: 22px; }
+.mr-related h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.mr-related ul { display: grid; gap: 5px; margin: 0; padding: 0; color: var(--ge-ink-2); font-size: 14px; line-height: 1.45; list-style: none; }
+.mr-technical { margin-top: 24px; color: var(--ge-ink-2); font-size: 13px; line-height: 1.5; }
+.mr-technical summary { width: max-content; color: var(--ge-ink-3); cursor: pointer; }
+.mr-technical dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 14px 0 0; }
+.mr-technical dt { color: var(--ge-ink-3); }
+.mr-technical dd { margin: 0; overflow-wrap: anywhere; }
+.mr-technical code { font-size: 12px; }
+.mr-technical ol { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.mr-technical li p { margin: 2px 0 0; color: var(--ge-ink-3); }
+.mr-decide { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 20px 14px 30px; border-top: 1px solid var(--ge-hair); }
+.mr-decide > .ge-field { flex: 1 1 220px; }
+.mr-state { color: var(--ge-ink-2); font-size: 13.5px; }
+.mr-end { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+
+/* Nothing left to decide: the newest articles in Memory, as photos. */
+.mr-latest { margin-top: 34px; }
+.mr-latest h3 { margin: 0 0 14px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.mr-latest ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 26px 20px; margin: 0; padding: 0 0 20px; list-style: none; }
+.mr-latest button { display: grid; justify-items: start; align-content: start; gap: 7px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mr-latest .rv-thumb { width: 100%; margin-bottom: 3px; }
+.mr-latest .rv-thumb > img { transition: transform 320ms ease; }
+.mr-latest button:hover .rv-thumb > img { transform: scale(1.025); }
+.mr-latest strong { font-size: 15px; font-weight: 600; line-height: 1.36; }
+
+@container memory-review (max-width: 760px) {
+  .mr { display: block; overflow-y: auto; }
+  .mr-queue { border-right: 0; border-bottom: 1px solid var(--ge-hair); }
+  .mr-list { max-height: 260px; }
+  .mr-article { overflow: visible; mask-image: none; }
+  .mr-decide { position: sticky; bottom: 0; background: var(--ge-bg-2); }
+}
+@media (prefers-reduced-motion: reduce) { .mr-latest .rv-thumb > img { transition: none; } }

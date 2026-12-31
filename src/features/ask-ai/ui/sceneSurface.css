@@ -1,0 +1,35 @@
+/* One persistent chat runtime, with a real layout row for replies and the composer. */
+.ask-scene-canvas{position:relative;display:flex;flex:1;flex-direction:column;min-height:160px;min-width:0;color:var(--ge-ink-2);isolation:isolate;overflow:hidden}
+.ask-scene-toolbar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 24px 8px 16px}.ask-scene-toolbar>button{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--ge-ink-2);font-size:14px;cursor:pointer}.ask-scene-toolbar>button:hover{background:rgba(255,255,255,.07);color:var(--ge-ink)}.ask-scene-toolbar .ask-scene-options{position:relative;top:auto}.ask-scene-toolbar .ask-scene-options>button{opacity:1}
+.ask-scene-canvas>iframe{border:0;width:100%;flex:1;min-height:0;background:transparent}.ask-scene-before{overflow:auto;padding:16px;min-height:0;flex:1;display:flex}.ask-scene-original{opacity:1;max-width:none;margin:0;min-height:0;min-width:0;flex:1}
+.ask-scene-status{position:absolute;top:48px;left:18px;z-index:3;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;padding:8px 12px;background:#0c1d2ff2;font-size:12px;max-width:calc(100% - 36px)}.ask-scene-status button{margin-left:14px;color:var(--ge-ink-2);text-decoration:underline}
+.ask-scene-source{position:absolute;inset:48px 10px 10px;z-index:5;overflow:auto;padding:18px;border:1px solid var(--ge-sidebar-control-border);border-radius:14px;background:#081627fa}.ask-scene-source h4{font-size:12px;margin:0 0 15px}.ask-scene-source pre{white-space:pre-wrap;font:11px/1.65 ui-monospace,monospace}.ask-scene-source p{font-size:11px;color:var(--ge-ink-3)}
+@container(max-width:650px){.ask-scene-before{padding:10px}}
+
+/* In an answer a drawing stands on the page itself: no box, no bar. Its menu waits above its right corner. */
+.ask-scene-canvas.research-embedded-scene{position:relative;display:block;flex:none;min-width:0;min-height:0;margin:0;border:0;border-radius:0;overflow:visible;background:none}
+.research-embedded-scene>iframe{display:block;width:100%;min-height:80px;max-height:2400px;border:0;background:transparent}
+.ask-scene-options{position:absolute;top:-30px;right:0;z-index:4}
+.ask-scene-options>button{display:grid;place-items:center;width:30px;height:28px;border:0;border-radius:9px;background:none;color:var(--ge-ink-3);opacity:0;cursor:pointer;transition:opacity 140ms ease}
+.research-embedded-scene:is(:hover,:focus-within) .ask-scene-options>button,.ask-scene-options[data-open]>button{opacity:1}
+.ask-scene-options>button:is(:hover,[aria-expanded=true]){background:rgba(255,255,255,.07);color:var(--ge-ink)}
+@media(hover:none){.ask-scene-options>button{opacity:.7}}
+.ask-scene-menu{position:absolute;top:32px;right:0;display:grid;min-width:150px;padding:6px;border:1px solid var(--ge-sidebar-control-border);border-radius:14px;background:var(--ge-popover,#0b1626);box-shadow:0 12px 34px rgba(0,0,0,.36)}
+.ask-scene-menu button{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ge-ink-2);font-size:13.5px;cursor:pointer}.ask-scene-menu button:hover{background:rgba(255,255,255,.07);color:var(--ge-ink)}.ask-scene-menu button svg{color:var(--ge-ink-3)}
+.research-embedded-scene .ask-scene-source{position:relative;inset:auto;max-height:420px;margin:12px 0 0;overflow:auto;scrollbar-width:none}.research-embedded-scene .ask-scene-status{inset:-26px auto auto 0;border:0;padding:0;background:none;color:var(--ge-ink-3);font-size:13px;animation:ask-scene-late 0s 600ms both}
+.research-embedded-scene .ask-scene-status[data-error]{position:relative;inset:auto;margin:0;animation:none}
+/* An update takes some milliseconds; only one that takes longer says so. */
+@keyframes ask-scene-late{from{visibility:hidden}to{visibility:visible}}
+
+.research-embedded-scene .ask-scene-before{display:block;padding:0;overflow:visible}
+@media(prefers-reduced-motion:reduce){.ask-scene-options>button{transition:none}}
+
+/* One drawing over the whole view: the way back at the left, its menu at the right, nothing else. The drawing stays
+ * where it is in the page, because a frame that moves starts again; what stands around it steps aside instead. */
+.research-panel[data-visual-focus=true]:has(.research-immersive-stage)>.research-panel-header{display:none!important}
+html body .research-panel[data-visual-focus=true] .research-chat-canvas>.research-panel-scroll:has(.research-immersive-stage),html body .research-panel[data-visual-focus=true] .research-panel-scroll :has(.research-immersive-stage){display:contents!important}
+html body .research-panel[data-visual-focus=true] :is(.research-panel-scroll,.research-panel-scroll *):has(.research-immersive-stage)>:not(.research-immersive-stage,:has(.research-immersive-stage)){display:none!important}
+.research-panel[data-visual-focus=true] .research-chat-canvas{display:flex;flex:1;flex-direction:column;min-height:0}
+html body .research-panel[data-visual-focus=true] .research-immersive-stage{position:relative;display:flex;flex:1 1 0;flex-direction:column;width:100%;max-width:none;min-width:0;min-height:180px;margin:0;overflow:hidden;outline:none}
+.research-immersive-stage>.ask-scene-canvas{display:flex!important;flex:1;flex-direction:column;width:100%;min-height:0!important;margin:0}
+.research-immersive-stage .ask-scene-canvas>iframe{display:block;flex:1;width:min(100% - 48px,1180px);height:100%;min-height:0;margin:0 auto;border:0}

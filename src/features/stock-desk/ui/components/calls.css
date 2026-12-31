@@ -1,0 +1,84 @@
+/* Calls (approved drawing, 20 Dec 2026): the week, the call with its picture, three facts, the transcript, and the next
+   calls. Cards, rows, buttons and the picture header are the shared parts; only the arrangement is here. */
+.calls { container: calls / inline-size; min-width: 0; color: var(--ge-ink); }
+.calls :is(h3, p, ul, ol, blockquote) { margin: 0; }
+/* When the row runs past the view its last day fades out there, and the fade goes away at the end of the row. A row that
+   fits has no scroll, so it has no fade and ends in line with the column below it. */
+@property --calls-fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes calls-more { from, 90% { --calls-fade: 40px; } to { --calls-fade: 0px; } }
+.calls-week { display: flex; gap: 22px; padding-bottom: 14px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 calc(100% - var(--calls-fade)), transparent); animation: calls-more linear both; animation-timeline: scroll(self inline); }
+.calls-month { flex: 1 0 auto; }
+.calls-month > h3 { position: sticky; left: 0; width: max-content; margin: 0 4px 9px; color: var(--ge-ink); font-size: 15px; font-weight: 600; line-height: 1.25; }
+.calls-month > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); gap: 8px; }
+html body .calls-week button { padding: 11px 8px 12px; border: 1px solid var(--ge-card-border); border-radius: 18px; background: var(--ge-sidebar-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); color: var(--ge-ink-3); font: inherit; font-size: 13.5px; font-weight: 500; text-align: center; cursor: pointer; }
+.calls-week :is(span, b, small) { display: block; }
+.calls-week b { color: var(--ge-ink); font-size: 22px; font-weight: 640; line-height: 1.2; }
+.calls-week small { min-height: 1.3em; color: var(--ge-ink-2); font-size: 13px; }
+html body .calls-week button:hover:not(:disabled) { border-color: var(--ge-sidebar-hover-border); }
+html body .calls-week button[aria-pressed="true"] { border-color: var(--ge-sel-border); background: var(--ge-sidebar-selection); color: var(--ge-sel-ink); }
+html body .calls-week button:disabled { opacity: 0.5; cursor: default; }
+html body .calls-week button:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: -3px; }
+
+.calls-body { display: grid; gap: 18px; }
+.calls-room { display: grid; align-content: start; gap: 14px; min-width: 0; }
+/* In line with the cards under it; the shared header is wider than its column on purpose. */
+.calls-hero { margin: 0; padding-left: 16px; }
+/* It stands under the days and not under the window's top edge, so it fades there too. */
+.calls-hero .ge-picture-head-art { mask-image: linear-gradient(180deg, transparent, #000 20%, #000 52%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 91%, transparent); }
+.calls-hero .ge-picture-head-text { display: flex; flex-direction: column; align-items: flex-start; }
+.calls-hero h1 { order: 1; margin-top: 12px; }
+.calls-hero .ge-picture-head-text > p { order: 2; }
+.calls-state { display: inline-flex; align-items: center; min-height: 29px; padding: 4px 13px; border: 1px solid var(--ge-card-border); border-radius: 15px; background: rgba(6, 12, 24, 0.55); color: var(--ge-ink); font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.calls-state[data-live] { border-color: rgba(255, 140, 135, 0.45); background: rgba(150, 44, 42, 0.5); color: #ffd9d6; }
+.calls-actions { order: 3; display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+
+.calls-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@container calls (max-width: 620px) { .calls-facts { grid-template-columns: minmax(0, 1fr); } }
+.calls-facts > article { min-width: 0; padding: 14px 16px; }
+.calls-facts h3 { color: var(--ge-ink-3); font-size: 13.5px; font-weight: 400; }
+.calls-facts strong { display: block; font-size: 24px; font-weight: 640; line-height: 1.3; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.calls-facts article p { color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.4; }
+.calls-facts p[data-outcome="beat"] { color: #7fdcb4; }
+.calls-facts p[data-outcome="miss"] { color: #f08f86; }
+.calls-facts small { display: block; color: var(--ge-ink-3); font-size: 12.5px; }
+.calls-facts [data-second] { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ge-hair); }
+.calls-facts [data-second] strong { font-size: 18px; }
+.calls-facts ul { display: grid; gap: 7px; margin-top: 4px; padding: 0; color: var(--ge-ink); font-size: 14px; line-height: 1.42; list-style: none; text-wrap: pretty; }
+.calls-facts blockquote { margin-top: 6px; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.45; }
+html body .calls-link { margin-top: 5px; padding: 0; border: 0; background: none; color: var(--ge-ink-3); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+html body .calls-link:hover { color: var(--ge-ink); }
+.calls-note { grid-column: 1 / -1; padding: 2px 4px; color: var(--ge-ink-2); font-size: 13.5px; line-height: 1.5; text-wrap: pretty; }
+
+.calls-transcript > .ge-card { padding: 8px 22px 16px; }
+.calls-transcript ol { max-height: 440px; padding: 0; overflow-y: auto; scrollbar-width: none; list-style: none; }
+.calls-transcript li { display: flex; gap: 15px; padding: 11px 0; color: var(--ge-ink-2); font-size: 16px; line-height: 1.5; }
+.calls-transcript li[data-key] { color: var(--ge-ink); }
+.calls :is(.calls-transcript, .calls-keys) time { flex: none; width: 46px; padding-top: 2px; color: var(--ge-ink-3); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.calls-transcript mark { padding: 1px 5px; border-radius: 6px; background: rgba(150, 190, 250, 0.2); color: var(--ge-ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.calls-hint { padding: 10px 0; color: var(--ge-ink-2); font-size: 14.5px; line-height: 1.5; text-wrap: pretty; }
+.calls-listen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 10px; }
+.calls-listen select { max-width: 100%; height: 36px; font-size: 13.5px; }
+.calls-listen small { color: var(--ge-ink-3); font-size: 13px; }
+.calls-level { width: 90px; height: 4px; overflow: hidden; border-radius: 2px; background: var(--ge-track); }
+.calls-level > span { display: block; height: 100%; background: var(--ge-ink-2); transform: scaleX(0.02); transform-origin: left; }
+
+.calls-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.calls-pair .ge-card { padding: 14px 18px; }
+.calls-tone strong { display: block; font-size: 16px; font-weight: 600; }
+.calls-tone span, .calls-pair small { color: var(--ge-ink-3); font-size: 13px; line-height: 1.45; }
+.calls-bars { display: block; width: 100%; height: 64px; margin: 10px 0 6px; }
+.calls-bars line { stroke: var(--ge-hair); }
+.calls-bars .up { fill: #7fdcb4; }
+.calls-bars .down { fill: #f08f86; }
+.calls-keys { display: grid; gap: 10px; padding: 0; font-size: 14px; line-height: 1.45; list-style: none; }
+.calls-keys li { display: flex; gap: 12px; }
+
+.calls-next { min-width: 0; }
+.calls-next > .ge-field { width: 100%; margin-bottom: 10px; }
+.calls-next .ge-row-tile .asset-identity { width: 46px; height: 46px; border-radius: 14px; }
+.calls-next .ge-row[data-open] { background: rgba(150, 190, 250, 0.12); }
+.calls-next .ge-row-end { position: relative; z-index: 1; }
+@container calls (min-width: 980px) {
+  .calls-body { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); }
+  .calls-next > .ge-section-head { margin-top: 0; }
+}

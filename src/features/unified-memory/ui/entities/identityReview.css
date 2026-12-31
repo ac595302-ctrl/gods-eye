@@ -1,0 +1,61 @@
+/* Identity review queue: the sidebar's navy material, thin borders, restrained cyan; no glow. */
+.identity-review{container:comparisons/inline-size;display:grid;gap:14px;color:var(--ge-ink-2);font-size:13px;overflow-wrap:anywhere}
+.identity-review-intro,.identity-review-quiet{margin:0;color:var(--ge-sidebar-muted);font-size:12.5px;line-height:1.55}
+.identity-review-quiet button{margin-left:6px;border:0;background:none;color:var(--ge-ink-2);cursor:pointer}
+.identity-review>ul{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:0;list-style:none}
+.identity-review-pair{display:grid;gap:12px;padding:14px;border:1px solid var(--ge-card-border);border-radius:16px;background:var(--ge-inset)}
+.identity-review-pair[data-settled]{opacity:.72}
+.identity-review-sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.identity-review-side{position:relative;display:grid;gap:2px;min-width:0;align-content:start;padding:4px 38px 4px 4px}
+.identity-review-side strong{font-size:14px;font-weight:600;overflow-wrap:anywhere;color:var(--ge-ink)}
+.identity-review-side small{color:var(--ge-sidebar-muted);font-size:12px;text-transform:capitalize}
+.identity-review-summary{display:block;margin:3px 0 0;color:var(--ge-sidebar-muted);font-size:12px;line-height:1.45;overflow-wrap:break-word}
+.identity-review-side button{position:absolute;top:0;right:2px;display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-muted);cursor:pointer}
+.identity-review-side button:hover{background:#ffffff0f;color:var(--ge-sidebar-text)}
+.identity-review-evidence{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}
+.identity-review-strength{flex:none;padding:1px 7px;border:1px solid var(--ge-sidebar-control-border);border-radius:6px;color:var(--ge-sidebar-muted);font-size:12px}
+.identity-review-strength[data-strength=strong]{color:var(--ge-ink-2);border-color:#3f5f84}
+.identity-review-evidence ul{display:grid;gap:3px;margin:0;padding:0;list-style:none}
+.identity-review-evidence li{color:var(--ge-sidebar-copy);font-size:12.5px;line-height:1.45}
+.identity-review-evidence li[data-weight=weak]{color:var(--ge-sidebar-muted)}
+.identity-review-pair>footer{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.identity-review-pair>footer button,.identity-review-more{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 12px;white-space:normal;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:12px;cursor:pointer}
+.identity-review-pair>footer button:hover,.identity-review-more:hover:not(:disabled){background:var(--ge-sidebar-control-hover)}
+.identity-review-pair>footer button.is-primary{background:var(--ge-go);border-color:var(--ge-go-border);color:var(--ge-go-ink);box-shadow:var(--ge-go-depth)}
+.identity-review-more{justify-self:start}
+.identity-review-more:disabled{opacity:.5;cursor:default}
+.identity-review-note{display:inline-flex;align-items:center;gap:6px;color:var(--ge-sidebar-muted);font-size:12px}
+.identity-review-problem{margin:0;color:#efb7b1;font-size:12px}
+.identity-review-spin{animation:identity-review-spin 1s linear infinite}
+@keyframes identity-review-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.identity-review-spin{animation:none}}
+@container comparisons (max-width:560px){.identity-review-sides{grid-template-columns:1fr}}
+.identity-review-batch{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.identity-review-batch button{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 12px;white-space:normal;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:12px;cursor:pointer}
+.identity-review-batch button:hover{background:var(--ge-sidebar-control-hover)}
+.identity-review-batch button.is-primary{background:var(--ge-go);border-color:var(--ge-go-border);color:var(--ge-go-ink);box-shadow:var(--ge-go-depth)}
+/* Identity correction history: same control language as the review queue (no all-caps labels), and the date on
+   its own quiet line instead of running into the record titles. */
+.memory-merge-history>div{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--ge-sidebar-control-border)}
+.memory-merge-history>div>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.memory-merge-history>div>span:first-child strong{font-weight:500;color:var(--ge-sidebar-text);overflow-wrap:anywhere}
+.memory-merge-history>div>span:first-child small{font-size:12px;color:var(--ge-sidebar-muted)}
+.memory-merge-history .neural-command-button{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 12px;white-space:normal;font-size:12px;font-weight:500;letter-spacing:normal;text-transform:none;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-copy);cursor:pointer}
+.memory-merge-history .neural-command-button:hover:not(:disabled){background:var(--ge-sidebar-control-hover)}
+.memory-merge-history .neural-command-button:disabled{opacity:.55;cursor:default}
+
+.identity-review-group{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.identity-review-group-toggle{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:48px;padding:10px 16px;border:1px solid var(--ge-sidebar-control-border);border-radius:16px;background:var(--ge-sidebar-control);color:var(--ge-ink-3);text-align:left;cursor:pointer}
+.identity-review-group-toggle:hover{background:var(--ge-sidebar-control-hover)}
+.identity-review-group-toggle strong{color:var(--ge-ink);font-size:14px;font-weight:600}
+.identity-review-group-toggle span:last-child{margin-inline-start:auto;color:var(--ge-ink-2);font-weight:550}
+.identity-review-group-toggle[aria-expanded=true]{background:var(--ge-sidebar-selection);border-color:var(--ge-sel-border)}
+.identity-review-side summary{width:fit-content;padding:4px 0;color:var(--ge-ink-3);font-size:12px;cursor:pointer}
+.identity-review-side code{overflow-wrap:anywhere;white-space:normal;font-size:12px}
+.identity-review-evidence ul{flex:1 1 220px}
+.identity-review-problem button,.memory-merge-history p button{margin-left:8px;padding:6px 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;color:var(--ge-ink);background:var(--ge-sidebar-control);font-size:12px}
+.memory-merge-history>p{margin:6px 0 14px;color:var(--ge-ink-3)}
+.memory-merge-history>div{gap:10px;padding:14px 0}
+.memory-merge-history>div>span:first-child strong{color:var(--ge-ink);font-size:14px;font-weight:550}
+.memory-merge-history fieldset,.memory-merge-history section{min-width:0}
+@container library (min-width:760px){.memory-merge-history>div{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}.memory-merge-history>div>span:last-child{flex:none}}

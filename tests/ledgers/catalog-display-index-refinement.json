@@ -1,0 +1,10 @@
+{
+  "originCommit": "551494c6675879c835b2fdf32329b90fe2677405",
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "beforeSha256": "9dfb1c63a21addddf9d7a9d30aa3f4cd9b3b2b16d520cd31ba960aa33f3e82a1",
+  "sha256": "287cdb3e57791bcf36648b5cef36636e44147bf2a4ed35a781a5fefd0e3db7cc",
+  "before": "FROM intel_news_article_revisions r WHERE",
+  "after": "FROM intel_news_article_revisions r INDEXED BY idx_news_revision_display WHERE",
+  "count": 5,
+  "reason": "Read unchanged publication display/date/revision fields through the schema54 covering index without loading retained article bodies."
+}

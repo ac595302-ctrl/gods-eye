@@ -1,0 +1,18 @@
+@import "../../src/index.css";
+/* Runtime classes below are fixture-only; do not widen the production scanner. */
+@source "./resilience-ui-visual-fixture.tsx";
+.visual-fixture { height:100vh; padding:18px; font-family:ui-sans-serif,system-ui,sans-serif; overflow:auto; }
+.visual-columns { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.visual-card { min-width:0; padding:18px; border:1px solid #a5e9ff35; border-radius:20px; background:#071827; }
+.visual-label { margin-bottom:12px; color:#adc2d1; font-size:12px; }
+.visual-sidebar-row { display:flex; align-items:center; gap:22px; height:90px; }
+.visual-sidebar-header { position:relative; width:280px; height:80px; border-bottom:1px solid #a5e9ff19; }
+.visual-launch { display:flex; align-items:center; flex-direction:column; height:430px; }
+.visual-launch h1 { color:white; font-size:64px; font-weight:700; letter-spacing:-3.2px; margin-top:-88px; }
+.visual-launch small { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.28em; font-size:12px; }
+.visual-asset-samples { display:flex; justify-content:space-around; gap:12px; align-items:center; border-top:1px solid #a5e9ff19; padding-top:10px; }
+.visual-asset-samples img { width:80px; height:80px; object-fit:contain; }
+.visual-controls { display:flex; gap:12px; padding:8px; height:50px; }
+.visual-controls button { border:1px solid #a5e9ff35; border-radius:8px; padding:5px 12px; }
+.visual-research-surface { position:relative; height:810px; min-width:0; border:1px solid #a5e9ff35; border-radius:20px; overflow:hidden; }
+.visual-research-surface .ask-feed-layout { height:100%; }

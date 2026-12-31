@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { beforeMemoryPaging } from './reviewedMemoryPage';
+import fs from 'node:fs';
+const ledger=JSON.parse(fs.readFileSync('tests/ledgers/world-memory-source-reads-extraction.json','utf8'));
+const source=beforeMemoryPaging(ledger.module, fs.readFileSync(ledger.module,'utf8'));
+const reverse=(value:string)=>value.replace(/reader\.db/g,'this.db').replace(/reader\.sourceFromRow/g,'this.worldSourceFromRow');
+const listStart=source.indexOf('input:WorldMemorySourceListInput={}){')+'input:WorldMemorySourceListInput={}){'.length;
+assert.equal(reverse(source.slice(listStart,source.indexOf('\n}',listStart))),ledger.methods.list.slice(ledger.methods.list.indexOf('  } = {}) {')+'  } = {}) {'.length,ledger.methods.list.lastIndexOf('\n  }')));
+const getStart=source.indexOf('sourceId:string):WorldMemorySource|null{')+'sourceId:string):WorldMemorySource|null{'.length;
+assert.equal(reverse(source.slice(getStart,source.indexOf('\n}',getStart))),ledger.methods.get.slice(ledger.methods.get.indexOf(') {')+3,ledger.methods.get.lastIndexOf('\n  }')));
+assert.doesNotMatch(source,/\bthis\.|\b(?:INSERT INTO|UPDATE intel_|DELETE FROM)\b/);
+const store=fs.readFileSync(ledger.source,'utf8');
+assert.match(store,/listWorldMemorySources\(input: WorldMemorySourceListInput[\s\S]*?return readWorldMemorySources/);
+assert.match(store,/getWorldMemorySourceById\(sourceId: string\)[\s\S]*?return readWorldMemorySourceById/);
+console.log('Source page/detail queries have explicit read-only ownership; original filters, count and tombstone compatibility bytes are exact.');

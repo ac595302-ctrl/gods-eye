@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import crypto from 'node:crypto';
+import {FeedResearchSourceIndex,type FeedResearchSource} from '../src/features/ask-ai/server/research/feedSources';
+import {ResearchService} from '../src/features/ask-ai/server/research/researchService';
+import type {ResearchEngine,ResearchEvent} from '../src/shared/externalResearch';
+class Index extends FeedResearchSourceIndex {constructor(){super(':memory:');}override async read(s:FeedResearchSource){return{text:s.summary,coverage:'publisher_page_excerpt'};}}
+const index=new Index();index.register([{id:'alberta',title:'Alberta voters consider a provincial referendum',source:'Fixture News',link:'https://example.test/alberta',contentSnippet:'The selected report concerns a provincial vote.'},{id:'sports',title:'England prepares for France',source:'Fixture Sports',link:'https://example.test/sports',contentSnippet:'An unrelated match preview.'}]);
+let calls=0;const engine:ResearchEngine={id:'codex',login:async()=>({status:'unsupported'}),dispose:async()=>{},status:async()=>({id:'codex',installed:true,authenticated:true,models:[{id:'fixture',name:'Fixture',efforts:['low']}]}),run:async input=>{
+ calls++;assert.match(input.prompt,/FOCUSED FOLLOW-UP/);assert.match(input.developerInstructions||'',/Then ONE form carries the detail/);assert.match(input.developerInstructions||'',/no end that says the beginning again/);assert.doesNotMatch(input.prompt,/Host-observed initial date overview/);
+ const broad=await input.callTool('feed_search',{overview:true}) as any;assert.match(broad.error,/selected article/);
+ const offTopic=await input.callTool('feed_search',{query:'England'}) as any;assert.match(offTopic.error,/selected article/);
+ const relevant=await input.callTool('feed_search',{query:'Alberta'}) as any;assert.equal(relevant.sources.length,1);assert.equal(relevant.sources[0].title,'Alberta voters consider a provincial referendum');return 'Here is what the selected report supports [C1]. Would you like an investigation report?';}};
+const service=new ResearchService({engines:[engine],feedSources:index,scope:()=>({gmail:{granted:false,labelIds:[]},x:{granted:false}}),policyBinding:()=> 'isolated',invoke:async()=>{throw Error('No private connector');}}),events:ResearchEvent[]=[];
+try{await service.runFeed({requestKey:crypto.randomUUID(),surface:'feed',engine:'codex',model:'fixture',effort:'low',sceneMode:'reconstruct',question:'update?',selectedIds:['alberta']},e=>events.push(e),new AbortController().signal);assert.equal(calls,1);const completed=events.find(e=>e.type==='completed');assert.ok(completed&&completed.state==='completed',JSON.stringify(events.filter(e=>e.type==='completed')));assert.equal(events.some(e=>e.type==='citation'&&e.citation.remoteId==='sports'),false);}finally{await service.dispose();index.close();}
+console.log('Article-focused updates reject unrelated daily overviews and deliver one direct answer before an optional report.');

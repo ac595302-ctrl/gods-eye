@@ -1,0 +1,85 @@
+/* The sidebar is the material owner. Shared News controls reuse it directly. */
+.news-workspace-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 13px;border:1px solid var(--ge-sidebar-control-border);border-radius:11px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-copy);box-shadow:inset 0 1px var(--ge-sidebar-highlight);font-size:12px;line-height:1.5;font-weight:500;white-space:nowrap}
+.news-workspace-button:hover{background:var(--ge-sidebar-control-hover);border-color:var(--ge-sidebar-hover-border);color:var(--ge-sidebar-text)}
+.news-workspace-button:focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:3px}.news-workspace-button:disabled{opacity:.45;cursor:default}.news-workspace-button[aria-pressed=true]{background:var(--ge-sidebar-selection);border-color:var(--ge-sel-border);color:var(--ge-sel-ink)}.news-workspace-primary{background:var(--ge-go);border-color:var(--ge-go-border);color:var(--ge-go-ink);box-shadow:var(--ge-go-depth)}
+.news-publisher-mark{width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:#e9eef3;border:1px solid #d2dde5;overflow:hidden;color:#1c3042}.news-publisher-mark img{width:24px;height:24px;object-fit:contain}
+.news-source-assessment{color:var(--ge-ink-2);font-size:13.5px;line-height:1.55}
+.news-source-assessment>header{display:flex;align-items:center;gap:12px;margin:4px 0 10px}
+.news-source-assessment h3{margin:0;color:var(--ge-ink);font-size:16px;font-weight:620;letter-spacing:-.014em}
+.news-source-assessment p{margin:10px 0 0;color:var(--ge-ink-3);font-size:13px}
+.news-source-assessment>header p{margin:0}
+.news-source-assessment dl{margin:0}
+.news-source-assessment dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:8px 0;border-top:1px solid var(--ge-hair)}
+.news-source-assessment dl>div:last-child{border-bottom:1px solid var(--ge-hair)}
+.news-source-assessment dt{color:var(--ge-ink-3)}
+.news-source-assessment dd{margin:0;color:var(--ge-ink)}
+.news-source-assessment a{color:var(--ge-ink);text-decoration:underline;text-decoration-color:var(--ge-ink-4);text-underline-offset:3px}
+.news-source-assessment details{margin-top:14px}
+.news-source-assessment summary{color:var(--ge-ink);font-weight:550;cursor:pointer}
+/* Send reporting: the articles, then one plain list of what can be done with them. */
+.news-send-backdrop{position:fixed;inset:0;z-index:20000;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:24px;background:#01060dc9}
+.news-send-dialog{width:min(460px,100%);max-height:100%;overflow:auto;padding:20px 12px 18px;border:1px solid var(--ge-sidebar-border);border-radius:22px;background:var(--ge-sidebar-surface);box-shadow:0 24px 80px #0008;color:var(--ge-ink-2);font-size:13px;line-height:1.5;scrollbar-width:none}
+.news-send-dialog>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:0 4px 12px 12px}
+html body .news-send-dialog>header>.ge-btn-icon{flex:none;width:32px;height:32px;min-height:0;padding:0}
+.news-send-dialog h2{margin:0;color:var(--ge-ink);font-size:17px;font-weight:640;letter-spacing:-.015em}
+.news-send-dialog p{margin:0;color:var(--ge-ink-3)}
+.news-send-dialog>header p{margin-top:3px;text-wrap:pretty}
+.news-send-wait{padding:6px 12px 14px}
+.news-send-destinations{display:grid;gap:1px}
+html body .news-send-row{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:13px;width:100%;min-height:0;padding:8px 12px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ge-ink);font-size:14px;font-weight:500;line-height:1.35;text-align:left;white-space:normal;cursor:pointer}
+html body button.news-send-row:is(:hover,[aria-expanded=true]){background:rgba(150,190,250,.075)}
+button.news-send-row:focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:-2px}
+.news-send-row>svg{width:18px;height:18px;color:var(--ge-ink-3)}
+.news-send-row strong{display:block;font-weight:500}
+.news-send-row small{display:block;margin-top:1px;color:var(--ge-ink-3);font-size:12.5px;font-weight:400;line-height:1.4}
+html body .news-send-unavailable{color:var(--ge-ink-3);cursor:default}
+.news-send-dialog>footer{margin:12px 12px 0;padding-top:12px;border-top:1px solid var(--ge-hair);color:var(--ge-ink-3);font-size:12.5px}
+.reader-analysis-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--ge-sidebar-divider);padding-bottom:12px;margin-bottom:18px}.reader-analysis-tabs button{padding:9px 10px;border:1px solid transparent;border-radius:10px;font-size:11px;color:var(--ge-sidebar-muted);text-align:left}.reader-analysis-tabs button[aria-selected=true]{background:var(--ge-sidebar-selection);border-color:var(--ge-sidebar-control-border);color:var(--ge-sidebar-text);box-shadow:inset 0 1px var(--ge-sidebar-highlight)}.reader-analysis-tabs button:focus-visible{outline:2px solid var(--ge-sidebar-focus)}.reader-related-coverage{font-size:12px;color:var(--ge-sidebar-copy);line-height:1.7}.reader-related-coverage h3{font-size:18px;font-weight:550}.reader-related-coverage p{color:var(--ge-sidebar-muted);margin:10px 0}.reader-related-coverage article{border:1px solid var(--ge-sidebar-control-border);border-radius:14px;background:var(--ge-sidebar-card);padding:16px;margin:16px 0}.reader-related-coverage header{display:flex;gap:10px;align-items:center;font-size:11px}.reader-related-coverage article button{display:block;text-align:left;margin-top:12px;font-size:14px;font-weight:550;width:100%}.reader-related-coverage button span{display:block;color:var(--ge-cyan-soft);font-size:11px;margin-top:12px}
+/* Choosing several stories: the whole card is the target, and its mark stands where the save mark was. */
+.feed-card-select{position:absolute;inset:0;z-index:5;cursor:pointer;border-radius:22px}
+[data-selecting] .global-card-save{visibility:hidden}
+.feed-card-select input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.feed-card-select>span{position:absolute;top:20px;right:20px;display:grid;place-items:center;width:26px;height:26px;border:1.5px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(3,10,22,.55);color:transparent}
+.feed-card-select input:checked+span{border-color:transparent;background:var(--ge-ink);color:#07101d}
+.feed-card-select input:focus-visible+span{outline:2px solid var(--ge-sidebar-focus);outline-offset:3px}
+[data-selecting] .global-article-card{cursor:pointer}
+[data-selecting] .global-feed-card-slot:not(:has(.feed-card-select input:checked)) .global-article-visual{opacity:.72}
+
+/* Feed byline marks share the registered source asset owner with Coverage. */
+.global-article-source>.news-publisher-mark{width:28px;height:28px;min-width:28px;border-radius:50%;overflow:hidden;box-shadow:none;flex:none}
+.global-article-source>.news-publisher-mark img{width:100%;height:100%;object-fit:contain}
+
+/* Selection owns a slot, while the card still fills the shared grid row. */
+.global-feed-card-window{grid-auto-rows:1fr}
+.global-feed-card-slot{position:relative;display:flex;flex-direction:column;min-width:0}
+.global-feed-card-slot>.global-article-card{flex:1;width:100%;min-width:0}
+.news-send-enrich{display:grid;gap:8px;padding:4px 12px 2px}.news-send-enrich strong{color:var(--ge-ink);font-size:14px}.news-send-enrich>div{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+
+.news-send-passage{margin:0 12px 12px;max-height:170px;overflow:auto;color:var(--ge-ink);font-size:14px;line-height:1.55;white-space:pre-wrap;scrollbar-width:none}.news-send-passage small{display:block;margin-top:6px;color:var(--ge-ink-3);font-size:12.5px}
+
+/* F-194: day headers in a date-ordered feed; a quiet day summary for ranked views. */
+.feed-day-group+.feed-day-group{margin-top:22px}
+.feed-day-heading{display:flex;align-items:baseline;gap:10px;margin:4px 2px 12px;padding-bottom:6px;border-bottom:1px solid var(--ge-hair);font-size:13px;font-weight:600;color:var(--ge-ink);letter-spacing:.01em}
+.feed-day-heading small{font-size:11.5px;font-weight:400;color:var(--ge-ink-3)}
+/* Feed day window (F-194): a stepped slider with its value in words. */
+.feed-day-window{cursor:pointer}
+.feed-day-window input{appearance:none;-webkit-appearance:none;height:18px;margin:0;padding:0;border:0;background:transparent;cursor:pointer}
+.feed-day-window input:focus,.feed-day-window input:focus-visible{outline:none;box-shadow:none}
+.feed-day-window input::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(90deg,var(--ge-accent) 0 var(--feed-day-fill,0%),var(--ge-track) var(--feed-day-fill,0%) 100%)}
+.feed-day-window input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:50%;background:#f0f5fb;box-shadow:0 1px 3px #0005}
+.feed-day-window input:focus-visible::-webkit-slider-thumb{box-shadow:inset 0 0 0 3px var(--ge-accent)}
+.feed-day-window input::-moz-range-track{height:4px;border-radius:999px;background:var(--ge-track)}
+.feed-day-window input::-moz-range-progress{height:4px;border-radius:999px;background:var(--ge-accent)}
+.feed-day-window input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#f0f5fb}
+.feed-day-window input:disabled{cursor:default;opacity:.45}
+.feed-day-window:has(input:disabled){cursor:default}
+
+/* A problem the person can act on: the message, the articles it names and its one action, on one left edge. */
+.news-send-problem{display:grid;justify-items:start;gap:10px;padding:4px 12px 14px}.news-send-problem ul{display:grid;gap:4px;margin:0;padding-left:18px;color:var(--ge-ink)}
+.feed-as-of-more{display:flex;justify-content:center;margin:18px 0 6px}
+
+/* Each assessor's own published rating (17 Dec 2026): name and link, its label, then confidence, date and how it was seen. */
+.news-source-assessors{display:grid;gap:12px;margin:10px 0;padding:0;list-style:none}
+.news-source-assessors li{display:grid;gap:1px}
+.news-source-assessors span{color:var(--ge-ink-2)}
+.news-source-assessors small{color:var(--ge-ink-3);font-size:12.5px;line-height:1.45}

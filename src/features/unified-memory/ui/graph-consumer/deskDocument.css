@@ -1,0 +1,80 @@
+.desk-document-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(584px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--ge-ink);
+  background: var(--ge-bg-2);
+  border-radius: 18px;
+  border: 1px solid var(--ge-sidebar-control-border);
+  box-shadow: 0 18px 64px rgba(0,0,0,.38);
+}
+.desk-document-dialog[open] { display: flex; flex-direction: column }
+.desk-document-dialog::backdrop { background: rgba(2,7,16,.48) }
+.desk-document-dialog > header, .desk-document-dialog > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  flex: none;
+}
+.desk-document-dialog > header { border-bottom: 1px solid var(--ge-sidebar-divider) }
+.desk-document-dialog > header strong { font-size: 16px; letter-spacing: -.025em; margin-right: auto }
+.desk-document-dialog > header select { width: auto; max-width: 100%; font-size: 13px }
+.desk-document-dialog > footer { border-top: 1px solid var(--ge-sidebar-divider); justify-content: flex-end }
+.desk-document-dialog > footer p { flex: 1 1 220px; margin: 0; color: var(--ge-ink-2); font-size: 12px; line-height: 1.5 }
+.desk-document-scroll { min-height: 0; padding: 18px; overflow: auto; overscroll-behavior: contain }
+.desk-document-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: var(--ge-ink);
+  font: 13px/1.45 var(--ge-font, system-ui, sans-serif);
+}
+.desk-document-reading :is(p,dl,li,ul) { margin: 0 }
+.desk-document-reading .sports-review-rows { list-style: none; padding: 0 }
+.desk-document-heading, .desk-document-amount { display: grid; gap: 4px }
+.desk-document-heading strong { font-size: 18px; letter-spacing: -.025em; line-height: 1.25 }
+.desk-document-heading span, .desk-document-amount span, .desk-document-receipts dd {
+  color: var(--ge-ink-2);
+  font-size: 12px;
+}
+.desk-document-amount,.desk-document-terms {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--ge-sidebar-card);
+  border: 1px solid var(--ge-sidebar-control-border);
+}
+.desk-document-amount b { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.18 }
+.desk-document-amount small { font-size: 14px }
+.desk-document-receipts { padding: 10px 0 0; border-top: 1px solid var(--ge-sidebar-divider) }
+.desk-document-receipts summary { color: var(--ge-accent-text,var(--ge-ink)); font-size: 13px; cursor: pointer }
+.desk-document-receipts dt { margin-top: 10px; font-weight: 600 }
+.desk-document-receipts dd { margin: 3px 0 10px }
+.desk-document-arrival .graph-arrival-body {
+  width: min(100%, 660px);
+  margin-inline: auto;
+  padding: clamp(12px,4cqi,32px);
+  align-content: center;
+  align-content: safe center;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.desk-document-arrival .graph-arrival-options { margin: 0; padding: 0 }
+.desk-document-terms h3 { font-size: 16px; letter-spacing: -.02em; margin: 0 }
+.desk-document-terms p { margin: 8px 0 0; color: var(--ge-ink-2) }
+.desk-document-consent { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; overflow-wrap: anywhere }
+.desk-document-consent input { flex: none; width: 16px; height: 16px; margin: 3px 0 0 }
+@media(max-height:400px){
+  .desk-document-dialog[open] { overflow: auto; display: block }
+  .desk-document-scroll { overflow: visible }
+}

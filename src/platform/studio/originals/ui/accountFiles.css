@@ -1,0 +1,20 @@
+/* Opening a file from an account (22 Dec 2026). */
+.ge-account-dialog { width: min(520px, calc(100% - 24px)); }
+.ge-account-tabs { margin: 12px 16px 0; align-self: start; }
+.ge-account-body { min-height: 120px; }
+.ge-account-actions, .ge-account-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ge-account-find { position: relative; display: flex; flex: 1 1 200px; align-items: center; }
+.ge-account-find > svg { position: absolute; left: 10px; color: var(--ge-sidebar-muted); pointer-events: none; }
+.ge-account-find > .ge-studio-field { width: 100%; padding-left: 32px; }
+.ge-account-files { display: grid; gap: 2px; max-height: min(46vh, 380px); margin: 0 -8px; padding: 0 0 12px; overflow-y: auto; list-style: none; mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
+.ge-account-files button { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 8px; background: none; color: var(--ge-ink); font: inherit; font-size: 13px; line-height: 1.4; text-align: left; cursor: pointer; }
+.ge-account-files button:hover, .ge-account-files button:focus-visible { background: var(--ge-studio-hover); outline: none; }
+.ge-account-files svg { flex: none; margin-top: 1px; color: var(--ge-sidebar-muted); }
+.ge-account-files span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.ge-account-files strong { font-weight: 500; }
+.ge-account-files small { color: var(--ge-sidebar-muted); font-size: 12px; }
+.ge-account-files .ge-account-more { justify-content: center; color: var(--ge-sidebar-muted); }
+.ge-account-problem { display: grid; justify-items: start; gap: 8px; }
+.ge-account-problem p { margin: 0; color: #e0b45c; font-size: 13px; line-height: 1.45; }
+.ge-account-foot { flex-wrap: wrap; align-items: center; }
+.ge-account-foot > span { flex: 1 1 140px; min-width: 0; color: var(--ge-sidebar-muted); font-size: 12px; overflow-wrap: anywhere; }

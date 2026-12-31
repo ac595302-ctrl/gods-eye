@@ -1,0 +1,18 @@
+{
+  "src/features/article-reader/server/browserRuntime.ts": [
+    "9de7301b2",
+    "96e248325"
+  ],
+  "src/features/settings/contracts/configKeys.ts": [
+    "9de7301b2",
+    "96e248325"
+  ],
+  "src/server/bootstrap/deploymentHttpRuntime.ts": [
+    "9de7301b2",
+    "96e248325"
+  ],
+  "src/server/bootstrap/serveApplication.ts": [
+    "9de7301b2",
+    "96e248325"
+  ]
+}

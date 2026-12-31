@@ -1,0 +1,330 @@
+.world-map-glass { min-height: 0; display: flex; flex-direction: column; overflow: hidden; pointer-events: auto; border: 1px solid var(--ge-hair); border-radius: 20px; background: linear-gradient(180deg,rgba(5,17,33,.98),rgba(3,12,24,.985)),radial-gradient(circle at 50% 0%,rgba(39,137,249,.08),transparent 26%); box-shadow: inset 0 1px 0 #ffffff1a, inset 0 -1px 0 #5da7fb0e, 0 14px 38px #0005; color: var(--ge-ink); }
+/* Data layers takes the height its rail gives it. */
+.map-layer-panel { flex: 1; max-height: 100%; }
+[data-controls-only=true] > .world-map-glass { flex: 1; height: 100%; max-height: none; }
+.world-map-glass button:disabled { opacity: .45; cursor: not-allowed; }
+.world-map-glass button:focus-visible { outline: 2px solid #91b8d4; outline-offset: 2px; }
+.map-layer-search { display: flex; align-items: center; gap: 8px; margin: 12px 12px 7px; padding: 9px 10px; border: 1px solid var(--ge-hair); border-radius: 11px; background: #030c18; color: var(--ge-ink-3); }
+.map-layer-search input { width: 100%; min-width: 0; outline: none; background: transparent; color: var(--ge-ink-2); font-size: 11px; }
+.map-layer-search input::placeholder { color: var(--ge-ink-3); }
+.map-layer-search button { display: flex; flex-shrink: 0; }
+.map-layer-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 3px 10px 12px; }
+.map-layer-group + .map-layer-group { border-top: 1px solid var(--ge-hair); margin-top: 5px; }
+.map-layer-group-heading { width: 100%; display: flex; align-items: center; gap: 8px; padding: 12px 5px; color: var(--ge-ink-3); font-size: 11px; font-weight: 600; text-align: left; }
+.map-layer-group-heading > span { flex: 1; }
+.map-layer-group-heading small { font-size: 11px; font-weight: 400; color: var(--ge-ink-3); }
+.map-layer-group-heading svg:last-child { transition: transform 150ms; }
+.map-layer-group-heading svg[data-open=true] { transform: rotate(180deg); }
+.map-layer-entry { padding: 1px 0 4px; border-radius: 10px; }
+.map-layer-entry:hover { background: #ffffff03; }
+.map-layer-toggle { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 7px 3px; text-align: left; }
+.map-layer-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.map-layer-copy strong { font-size: 12px; font-weight: 500; color: var(--ge-ink-2); }
+.map-layer-entry[data-active=true] .map-layer-copy strong { color: var(--ge-ink); }
+.map-layer-copy > span { font-size: 11px; line-height: 1.4; color: var(--ge-ink-3); }
+.map-layer-count { font-size: 11px; color: var(--ge-ink-3); }
+.map-layer-switch { width: 23px; height: 13px; border-radius: 10px; background: #102237; border: 1px solid var(--ge-hair); position: relative; flex-shrink: 0; }
+.map-layer-switch::before { content: ''; position: absolute; top: 2px; left: 2px; width: 7px; height: 7px; border-radius: 50%; background: #62778b; transition: transform 150ms; }
+.map-layer-entry[data-active=true] .map-layer-switch { background: #1c3c56; border-color: var(--ge-sidebar-control-border); }
+.map-layer-entry[data-active=true] .map-layer-switch::before { transform: translateX(10px); background: #c0d7e9; }
+.map-layer-health { padding: 0 7px; display: flex; align-items: flex-start; gap: 5px; font-size: 11px; line-height: 1.5; color: var(--ge-ink-3); }
+.map-layer-health:has(>span:empty) { display: none; }
+.map-layer-health[data-warning=true] { color: #c0a779; }
+.map-layer-health svg { flex-shrink: 0; margin-top: 1px; }
+.map-layer-footer { border-top: 1px solid var(--ge-hair); padding: 10px 14px 12px; }
+.map-layer-footer-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.map-layer-footer p { margin-top: 5px; font-size: 11px; line-height: 1.5; color: var(--ge-ink-3); }
+.map-saved-search-form { padding: 0 0 8px; }
+.map-news-searches form { display: grid; gap: 10px; margin: 8px 5px 0; padding-top: 12px; border-top: 1px solid var(--ge-hair); }
+.map-news-searches form label { display: grid; gap: 5px; min-width: 0; color: var(--ge-ink-3); font-size: 11.5px; }
+.map-news-searches form .ge-field { min-width: 0; }
+.map-news-search-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.map-news-search-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.map-layer-entry > .map-news-search-actions { padding: 2px 7px 4px; }
+.map-news-searches form p { color: var(--ge-ink-2); font-size: 11.5px; line-height: 1.5; }
+.map-panel-empty { padding: 22px 13px; font-size: 11px; line-height: 1.7; color: var(--ge-ink-3); }
+.map-panel-empty small { display: block; font-size: 11px; margin-top: 5px; }
+@media (max-width:639px) { .map-layer-panel { max-height: 60vh; } }
+@media (prefers-reduced-motion:reduce) { .map-layer-switch::before,.map-layer-group-heading svg { transition: none; } }
+
+.map-layer-expanded{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}.map-layer-expanded[hidden]{display:none}.map-layer-type-icon{color:var(--ge-ink-3);flex:0 0 auto;align-self:flex-start;margin-top:4px}
+
+
+/* Launcher-derived layer browsing. Discovery scope never toggles map data. */
+.world-map-glass.map-layer-panel{border-radius:22px;animation:map-layer-enter 240ms cubic-bezier(.2,.8,.2,1)}
+.map-layer-panel .map-layer-search{margin:8px 14px;padding:10px;background:#04101c80}
+.map-layer-panel .map-layer-group-heading { font-size:12px; padding:9px 6px; color:var(--ge-sidebar-text); }
+.map-layer-group-heading .map-group-preview {
+  flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:10px;
+  background:var(--ge-sidebar-control); border:1px solid var(--ge-sidebar-divider);
+}
+.map-layer-group-heading .map-group-preview svg { width:27px; height:27px; }
+.map-layer-panel .map-layer-group-heading small { font-variant-numeric:tabular-nums; }
+.map-layer-panel .map-layer-group-heading small[data-active=true] { color:var(--ge-sidebar-text); }
+.map-layer-panel .map-layer-footer{display:flex;flex-wrap:wrap;gap:7px 14px;padding:12px 16px}
+.map-layer-panel .map-layer-footer p{flex-basis:100%;margin:0}
+@keyframes map-layer-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.world-map-glass.map-layer-panel{animation:none}}
+
+/* Your layers (made in Neural Map): same rows as the other layers, with the layer's colour and a Go to action. */
+.map-your-layer-color{flex-shrink:0;width:9px;height:9px;margin:0 3px;border-radius:50%}
+.map-your-layers .map-layer-health{align-items:center;justify-content:space-between}
+.map-your-layer-goto{flex-shrink:0;padding:2px 8px;border:1px solid var(--ge-hair);border-radius:7px;background:#0c1d30;color:var(--ge-ink-2);font-size:11px}
+.map-your-layer-goto:hover:not(:disabled){color:var(--ge-ink);border-color:var(--ge-sidebar-control-border)}
+.map-your-layer-goto:disabled{opacity:.45}
+.map-your-layers h4.map-layer-group-heading{margin:0}
+.map-your-layers-note{padding:4px 7px 6px;font-size:11px;line-height:1.5;color:var(--ge-ink-3)}
+
+/* World dataset layer editing (DataLayersPanel LayerEditControls): same materials as the layer rows. */
+.map-layer-edit{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 2px 26px}
+.map-layer-edit-modes{display:inline-flex;padding:2px;border:1px solid var(--ge-hair);border-radius:8px;background:#0a1a2b}
+.map-layer-edit-modes button{padding:2px 8px;border:0;border-radius:6px;background:transparent;color:var(--ge-ink-3);font-size:11px;cursor:pointer;transition:background-color .15s,color .15s}
+.map-layer-edit-modes button[aria-checked=true]{background:rgba(123,169,222,.16);color:var(--ge-ink)}
+.map-layer-edit-modes button:hover:not([aria-checked=true]){color:var(--ge-ink-2)}
+.map-layer-edit-open{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--ge-hair);border-radius:7px;background:#0c1d30;color:var(--ge-ink-2);font-size:11px;cursor:pointer}
+.map-layer-edit-open:hover{color:var(--ge-ink);border-color:var(--ge-sidebar-control-border)}
+@media (prefers-reduced-motion:reduce){.map-layer-edit-modes button{transition:none}}
+/* The note Data layers shows while only the layers that need attention are listed. */
+.map-layer-attention-note{display:flex;align-items:center;gap:7px;margin:2px 2px 8px;padding:7px 8px 7px 10px;border:1px solid rgba(231,185,138,.22);border-radius:10px;background:rgba(231,185,138,.06);color:#ead3b8;font-size:11.5px}
+.map-layer-attention-note svg{flex:none;color:#e7b98a}
+.map-layer-attention-note button{margin-left:auto;padding:3px 8px;border:1px solid var(--ge-sidebar-border);border-radius:7px;color:var(--ge-sidebar-copy);font-size:11px;background:var(--ge-sidebar-control)}
+.map-layer-attention-note button:hover{background:var(--ge-sidebar-control-hover)}
+/* A layer's own view under its row (LayerInsightView): figures, pictures, a distribution, top items, provenance. */
+.layer-insight-toggle { display:inline-flex; flex-shrink:0; align-items:center; gap:4px; margin-left:auto; padding:3px 8px; min-height:26px; border-radius:9px; font-size:11.5px; color:var(--ge-ink-2); border:1px solid var(--ge-sidebar-control-border); }
+.map-layer-entry .map-layer-health:has(.layer-insight-toggle) { align-items: center; }
+.map-layer-pin-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin: 6px 6px 4px; color:var(--ge-ink-2); font-size:11.5px; }
+.map-layer-pin-row .map-layer-pin { display:inline-flex; align-items:center; gap:6px; justify-content:center; padding:6px 10px; min-height:31px; border-radius:10px; border:1px solid var(--ge-sidebar-control-border); color:var(--ge-ink); font-weight:550; overflow-wrap:anywhere; text-align:left; }
+.map-layer-pin-row svg { flex-shrink:0; }
+.map-layer-pin-row .map-layer-pin:enabled:hover { background:var(--ge-sidebar-control-hover); }
+.map-layer-pin-row .map-layer-pin:disabled { color:var(--ge-sidebar-muted); }
+.layer-insight-toggle:hover{background:#12293e;color:var(--ge-ink)}
+.layer-insight-toggle svg{transition:transform 200ms ease}.layer-insight-toggle svg[data-open]{transform:rotate(180deg)}
+.layer-insight{display:grid;gap:10px;margin:2px 4px 8px 26px;padding:10px 10px 9px;border:1px solid var(--ge-hair);border-radius:11px;background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.01))}
+.layer-insight-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.layer-insight-figures>div{min-width:0;display:flex;flex-direction:column-reverse}
+.layer-insight-figures dd{margin:0;font-size:14px;font-weight:620;color:var(--ge-ink);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.layer-insight-figures dt{font-size:11px;line-height:1.3;color:var(--ge-ink-3)}
+.layer-insight-label{display:block;margin-bottom:4px;font-size:11px;color:var(--ge-ink-3)}
+.layer-insight-media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.layer-insight-thumb{position:relative;display:block;margin:0;padding:0;aspect-ratio:16/10;overflow:hidden;border-radius:7px;border:1px solid var(--ge-hair);background:#0b1a29}
+.layer-insight-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 300ms ease}
+.layer-insight-thumb:hover img{transform:scale(1.05)}
+.layer-insight-thumb :is(span,figcaption){position:absolute;left:0;right:0;bottom:0;padding:8px 5px 3px;font-size:11px;line-height:1.25;color:var(--ge-ink);text-align:left;background:linear-gradient(transparent,rgba(3,10,18,.88));display:block;overflow-wrap:break-word}
+.layer-insight-bars{display:grid;gap:3px}
+.layer-insight-bar{display:grid;grid-template-columns:minmax(0,1fr) 92px 38px;align-items:center;gap:7px;font-size:11px;color:var(--ge-ink-2)}
+.layer-insight-bar>span{overflow-wrap:break-word}
+.layer-insight-bar i{display:block;height:6px;border-radius:3px;background:rgba(167,193,222,.1);overflow:hidden}
+.layer-insight-bar b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,rgba(127,174,227,.55),rgba(160,215,245,.85))}
+.layer-insight-bar small{text-align:right;color:var(--ge-ink-3);font-variant-numeric:tabular-nums}
+.layer-insight-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0;padding:0;list-style:none;font-size:11px;color:var(--ge-ink-2)}
+.layer-insight-legend li{display:inline-flex;align-items:center;gap:5px}.layer-insight-legend i{width:12px;height:3px;border-radius:2px}
+.layer-insight-items ul{display:grid;gap:1px;margin:0;padding:0;list-style:none}
+.layer-insight-items :is(button,div){display:grid;width:100%;gap:1px;padding:5px 7px;border-radius:8px;text-align:left;color:var(--ge-ink)}
+.layer-insight-items button:hover{background:#12293e}
+.layer-insight-items strong{font-size:11px;font-weight:560;overflow-wrap:break-word}
+.layer-insight-items small{font-size:11px;color:var(--ge-ink-3);overflow-wrap:break-word}
+.layer-insight-source{display:block;width:max-content;margin:0 7px 7px;font-size:11px;color:#a8ceef;text-decoration:underline}
+.layer-insight-pages{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;padding-top:5px}
+.layer-insight-pages button{text-align:center}
+.layer-insight-pages button:disabled{opacity:.45;cursor:default}
+.layer-insight-note{margin:0;font-size:11px;line-height:1.4;color:var(--ge-ink-3)}
+
+/* The wide Geo Feed (owner, 17 Dec 2026: "expand the geo feed to the left of the screen"): the rail grows toward the
+ * left and the stories sit in as many columns as fit. The map measures the rail's new width (data-map-obstruction). */
+@media (min-width: 640px) {
+  .world-map-rails .map-geo-rail-wide {
+    position: absolute; right: 0; top: 0; width: 100%;
+    /* The rail and its measured free lane take their final widths together. */
+  }
+  .world-map-rails [data-map-obstruction=left][data-visible=true] ~ .map-geo-rail-wide {
+    width: max(0px, calc(100% - var(--map-rail-width) - 16px));
+  }
+  @media (min-height: 620px) {
+    .world-map-rails .map-geo-rail-wide { height: calc(100% - 84px); }
+  }
+}
+
+/* A map panel's head: its name, what it holds, then its controls. */
+.map-panel-heading { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 11px 10px 7px 18px; }
+.map-panel-title { flex: 1; min-width: 0; }
+.map-panel-title h3 { margin: 0; color: var(--ge-ink); font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.map-panel-count { color: var(--ge-ink-3); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.map-panel-header-actions { display: flex; align-items: center; gap: 1px; }
+.map-layer-panel .map-panel-header-actions { padding-right: 8px; }
+:is(.map-panel-header-actions, .map-geo-actions) :is(button, a) { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: var(--ge-ink-3); cursor: pointer; transition: background 150ms ease, color 150ms ease; }
+:is(.map-panel-header-actions, .map-geo-actions) :is(button, a):hover:not(:disabled), .map-panel-header-actions button[aria-expanded=true] { background: rgba(255, 255, 255, .07); color: var(--ge-ink); }
+.map-layer-scopes, .map-geo-tabs { padding: 2px 18px 8px; }
+html body :is(.map-layer-scopes, .map-geo-tabs) .ge-tab { height: 32px; padding: 0 14px; border-radius: 16px; font-size: 12.5px; }
+
+/* Keep the expanded feed, detached controls and map credits independent. */
+.world-map-rails {
+  --map-rail-width: 20rem;
+  --map-rail-height: calc(100% - 44px);
+}
+.world-map-rails > :is(.map-layer-rail, .map-geo-rail:not(.map-geo-rail-wide)) {
+  height: var(--map-rail-height);
+  min-height: 0;
+}
+@media (min-width: 640px) {
+  .world-map-rails > :is(.map-layer-rail, .map-geo-rail:not(.map-geo-rail-wide)) {
+    width: min(100%, var(--map-rail-width));
+    flex-shrink: 0;
+  }
+}
+.map-geo-rail-wide { height: 100%; }
+.map-geo-panel { flex: 1; width: 100%; min-height: 0; container: geo-feed / inline-size; }
+/* Only a height-bounded rail can contain both axes. An embedded feed in an
+   intrinsically sized host must still get its height from the stories. */
+.world-map-chrome .map-geo-panel { container-type: size; }
+.map-geo-panel .map-panel-heading { flex: none; min-height: 48px; padding: 8px 10px 8px 16px; gap: 6px; }
+.map-geo-panel .map-panel-header-actions { flex: none; gap: 3px; }
+.map-geo-panel .map-panel-header-actions button { width: 32px; height: 32px; }
+/* A long brief, expanded evidence or many topics can scroll without covering the stories or the feed footer. */
+.map-geo-controls, .map-geo-navigation { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 8px; scrollbar-width: none; }
+.map-geo-controls:empty { display: none; }
+.map-geo-navigation { flex: none; max-height: 48%; }
+.map-geo-controls:not(:empty) + .map-geo-navigation { max-height: 34%; }
+.map-geo-panel .map-geo-scroll { flex: 1 0 clamp(90px, 21%, 160px); }
+.map-geo-panel:has(.map-situation) .map-geo-tabs { padding-block: 2px; }
+.map-geo-panel:has(.map-situation) .map-geo-open-feed { min-height: 37px; }
+@supports (animation-timeline: scroll()) {
+  .map-geo-controls, .map-geo-navigation {
+    animation: geo-more-below linear both; animation-timeline: scroll(self); animation-range: calc(100% - 10px) 100%;
+  }
+  @keyframes geo-more-below {
+    from { mask-image: linear-gradient(black calc(100% - 16px), transparent); }
+    to { mask-image: none; }
+  }
+}
+.map-geo-scope { display: grid; gap: 8px; padding-bottom: 4px; }
+.map-geo-scope > :not(.map-geo-tabs) { margin: 0 16px; }
+.map-geo-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.map-geo-chips button { min-height: 30px; padding: 5px 10px; border: 1px solid var(--ge-hair); border-radius: 999px; color: var(--ge-ink-2); font-size: 11.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.map-geo-chips button:is(:hover, :focus-visible) { outline: none; background: rgba(255, 255, 255, .07); color: var(--ge-ink); }
+.map-geo-chips button[aria-pressed=true] { border-color: var(--ge-sel-border); background: var(--ge-sidebar-selection); color: var(--ge-sel-ink); }
+.map-geo-niches button { padding: 4px 9px; font-size: 11px; }
+.map-geo-search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 5px 0 11px; border: 1px solid var(--ge-hair); border-radius: 11px; background: var(--ge-field); color: var(--ge-ink-3); }
+.map-geo-search input, .map-geo-search input:is(:focus, :focus-visible) { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; box-shadow: none; color: var(--ge-ink); font-size: 12.5px; }
+.map-geo-search input::placeholder { color: var(--ge-ink-3); }
+.map-geo-search button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; color: var(--ge-ink-3); }
+.map-geo-search button:is(:hover, :focus-visible) { outline: none; background: rgba(255, 255, 255, .07); color: var(--ge-ink); }
+
+/* 24 hourly bars: all located stories, with the breaking share in full light. */
+.map-geo-pulse { display: grid; flex: none; gap: 8px; padding: 6px 18px 12px; }
+.map-geo-pulse-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; color: var(--ge-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.map-geo-pulse-meta > :first-child { color: var(--ge-ink-2); }
+.map-geo-pulse-meta strong { color: var(--ge-ink) !important; font-weight: 600; }
+.map-geo-pulse-clear { padding: 1px 7px; border-radius: 7px; color: var(--ge-ink); font-size: 12px; font-weight: 550; }
+.map-geo-pulse-clear:hover { background: rgba(255, 255, 255, .07); }
+.map-geo-pulse-bars { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); height: 42px; touch-action: none; cursor: pointer; }
+.map-geo-pulse-bars > button { display: flex; align-items: flex-end; min-width: 0; height: 100%; padding: 0 1px; border-radius: 4px; transition: background 140ms ease, opacity 140ms ease; }
+.map-geo-pulse-bars > button > i { display: block; width: 100%; height: max(2px, calc(var(--h) * 40px)); border-radius: 2px; background: linear-gradient(to top, #dceaff 0 calc(var(--b) * 100%), #4a6fa8 calc(var(--b) * 100%) 100%); }
+.map-geo-pulse-bars > button[data-empty] > i { height: 2px; background: var(--ge-hair); }
+.map-geo-pulse-bars > button:hover { background: rgba(255, 255, 255, .06); }
+.map-geo-pulse-bars[data-choosing] > button:not([data-in]) { opacity: .35; }
+
+.map-geo-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 10px; mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); }
+.map-geo-division { margin: 6px 10px 8px; color: var(--ge-ink-3); font-size: 12px; line-height: 1.45; }
+.map-geo-card { position: relative; display: flex; align-items: flex-start; border-radius: 14px; content-visibility: auto; contain-intrinsic-size: auto 92px; transition: background 150ms ease; }
+.map-geo-card::before { content: ''; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; background: var(--ge-hair); }
+.map-geo-card:first-child::before, .map-geo-division + .map-geo-card::before, .map-geo-card:hover::before, .map-geo-card:hover + .map-geo-card::before { opacity: 0; }
+.map-geo-card:is(:hover, :focus-within), .map-geo-card[data-front] { background: rgba(255, 255, 255, .045); }
+.map-geo-story { display: flex; flex: 1; align-items: flex-start; gap: 13px; min-width: 0; padding: 12px 4px 13px 10px; text-align: left; cursor: pointer; }
+.map-geo-media { flex: none; width: 64px; height: 64px; overflow: hidden; border-radius: 11px; background: var(--ge-inset); }
+.map-geo-media img { width: 100%; height: 100%; object-fit: cover; }
+.map-geo-media[data-kind=radio] { display: grid; place-items: center; }
+.map-geo-media[data-kind=radio] img { width: 78%; height: 78%; object-fit: contain; }
+.map-geo-story-copy { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; gap: 5px; min-width: 0; }
+.map-geo-story-copy :is(.map-geo-title, .map-geo-summary, .map-geo-meta, .map-geo-tags), .map-geo-panel .map-geo-division { overflow-wrap: anywhere; }
+.map-geo-title { color: var(--ge-ink); font-size: 13.5px; font-weight: 600; line-height: 1.36; overflow-wrap: break-word; }
+.map-geo-summary { color: var(--ge-ink-2); font-size: 12px; line-height: 1.5; overflow-wrap: break-word; }
+/* The dot stands in front of each part, left of its words. At the start of a line it is outside the box and is not drawn, so
+   a line that wraps never ends or begins with a loose dot. */
+.map-geo-meta { display: flex; flex-wrap: wrap; overflow-x: clip; color: var(--ge-ink-3); font-size: 12px; line-height: 1.45; overflow-wrap: break-word; }
+.map-geo-meta > * { position: relative; min-width: 0; margin: 0 11px 0 -11px; padding-left: 11px; }
+.map-geo-meta > *::before { content: '·'; position: absolute; left: 4px; color: var(--ge-ink-3); font-weight: 400; }
+.map-geo-priority { color: var(--ge-ink-2); font-weight: 550; }
+.map-geo-live { color: var(--ge-ink); font-weight: 650; }
+.map-geo-tags { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--ge-ink-3); font-size: 11.5px; }
+.map-geo-actions { display: grid; flex: none; gap: 1px; padding: 9px 6px 8px 0; opacity: 0; transition: opacity 150ms ease; }
+.map-geo-card:is(:hover, :focus-within) .map-geo-actions { opacity: 1; }
+@media (hover: none) { .map-geo-actions { opacity: 1; } }
+.map-geo-actions button:disabled { opacity: .4; }
+.world-map-glass .map-geo-scroll .map-panel-empty { display: grid; justify-items: start; gap: 12px; padding: 18px 12px; color: var(--ge-ink-2); font-size: 13px; line-height: 1.5; }
+.world-map-glass .map-geo-scroll .map-panel-empty svg { color: var(--ge-ink-3); }
+.map-geo-reading { padding: 4px 10px; }
+.map-geo-more { width: calc(100% - 20px); margin: 8px 10px; padding: 10px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 12px; background: var(--ge-sidebar-control); color: var(--ge-ink); font-size: 12.5px; font-weight: 550; }
+.map-geo-more:hover { background: var(--ge-sidebar-control-hover); }
+.map-geo-open-feed { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 0 18px; border-top: 1px solid var(--ge-hair); color: var(--ge-ink-2); font-size: 13px; text-align: left; transition: background 150ms ease, color 150ms ease; }
+.map-geo-open-feed:hover { background: rgba(255, 255, 255, .045); color: var(--ge-ink); }
+
+/* The wide feed: as many columns as fit, with each story's summary and tags. */
+.map-geo-panel[data-wide] .map-geo-scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-content: start; gap: 0 10px; }
+.map-geo-panel[data-wide] :is(.map-geo-division, .map-geo-more, .map-panel-empty) { grid-column: 1 / -1; }
+.map-geo-panel[data-wide] .map-geo-card:not(:hover)::before { opacity: 1; }
+.map-geo-panel[data-wide] .map-geo-media { width: 84px; height: 84px; }
+@container geo-feed (min-width: 620px) {
+  .map-geo-panel[data-wide] .map-geo-scope { grid-template-columns: minmax(0, 1fr) minmax(220px, 40%); align-items: start; }
+  .map-geo-panel[data-wide] .map-geo-tabs { grid-column: 1 / -1; }
+  .map-geo-panel[data-wide] :is(.map-geo-chips, .map-geo-niches) { grid-column: 1; }
+  .map-geo-panel[data-wide] .map-geo-search { grid-column: 2; grid-row: 2; }
+}
+@container geo-feed (max-width: 360px) {
+  .map-geo-panel .map-panel-heading { gap: 5px; padding-left: 14px; }
+  .map-geo-panel .map-panel-header-actions { gap: 2px; }
+  html body .map-geo-panel .map-geo-tabs .ge-tab { padding-inline: 10px; }
+  .map-geo-panel .map-geo-tabs { padding-inline: 12px; }
+  .map-geo-panel[data-wide] .map-geo-media { width: 64px; height: 64px; }
+}
+@container geo-feed (max-width: 265px) {
+  .map-geo-panel .map-panel-heading { padding-inline: 8px 4px; }
+  .map-geo-panel .map-panel-title h3 { font-size: 14px; }
+  .map-geo-panel .map-panel-header-actions button { width: 26px; }
+}
+@media (max-width: 639px) { .map-geo-rail { height: calc(100% - 58px); } }
+
+/* Radio and Social have no Topics row. Keep the filter beside the tabs in a wide feed. */
+@container geo-feed (min-width: 620px) {
+  .map-geo-panel[data-wide] .map-geo-scope:is([data-media=radio], [data-media=social]) { align-items: center; }
+  .map-geo-panel[data-wide] .map-geo-scope:is([data-media=radio], [data-media=social]) .map-geo-tabs { grid-column: 1; }
+  .map-geo-panel[data-wide] .map-geo-scope:is([data-media=radio], [data-media=social]) .map-geo-search { grid-row: 1; }
+}
+.map-geo-card[data-media] .map-geo-story { align-self: stretch; }
+.map-geo-card[data-media] .map-geo-actions { grid-auto-rows: max-content; }
+.map-geo-card[data-media="radio"] .map-geo-actions { opacity: 1; }
+.map-geo-card[data-media] .map-geo-title { overflow-wrap: anywhere; }
+.map-geo-division .map-geo-retry { color: var(--ge-ink); font-weight: 600; text-decoration: underline; min-height: 30px; padding: 2px 6px; }
+
+/* Detailed layer previews, with the same silhouette and count as the map. */
+.map-layer-panel .map-layer-model {
+  display:grid; place-items:center; width:38px; height:38px; flex:none; border-radius:11px;
+  background:var(--ge-sidebar-control); border:1px solid var(--ge-sidebar-divider); color:var(--ge-ink-2);
+}
+.map-layer-panel .map-layer-model svg { width:30px; height:30px; }
+.map-layer-panel .map-layer-entry[data-active=true] .map-layer-model {
+  color:var(--ge-accent); background:var(--ge-sidebar-selection); border-color:var(--ge-sidebar-control-border);
+}
+.map-layer-panel .map-layer-toggle { align-items:center; padding-block:9px 5px; }
+.map-layer-panel .map-layer-entry .map-layer-copy strong { font-size:13px; line-height:1.35; font-weight:600; overflow-wrap:anywhere; }
+.map-layer-panel .map-layer-entry .map-layer-copy > span { overflow-wrap:anywhere; }
+.map-layer-panel .map-layer-health:has(.layer-insight-toggle) { padding-bottom:6px; flex-wrap:wrap; }
+.map-layer-panel .map-layer-health > span { flex:1 1 90px; min-width:0; overflow-wrap:anywhere; }
+.map-layer-panel .map-layer-entry .layer-insight-toggle {
+  padding:5px 9px; min-height:28px; border-radius:10px; color:var(--ge-ink);
+  background:var(--ge-sidebar-control); border:1px solid var(--ge-sidebar-control-border); font-weight:550;
+}
+.map-layer-panel .map-layer-entry .layer-insight-toggle:is(:hover,:focus-visible,[aria-expanded=true]) { background:var(--ge-sidebar-selection); color:var(--ge-sel-ink); }
+.map-pin-summary .map-data-glyph { width:23px; height:23px; flex:none; }
+
+.map-radio-directory { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:4px 6px 12px; }
+.map-radio-directory small { width:100%; color:var(--ge-sidebar-muted); font-size:11px; line-height:1.4; }
+.map-radio-directory button {
+  max-width:100%; padding:7px 11px; font-size:12px; font-weight:550; border-radius:12px; text-align:left;
+  background:var(--ge-sidebar-control); border:1px solid var(--ge-sidebar-control-border);
+  color:var(--ge-sidebar-text); white-space:normal; overflow-wrap:anywhere;
+}
+.map-radio-directory button:is(:hover,[aria-pressed=true]) { background:var(--ge-sidebar-control-hover); }
+.map-radio-directory button:focus-visible { outline:2px solid var(--ge-sidebar-focus); }
+
+/* Narrow news inspection reserves the top for the open rail and the lower sheet for the story. */
+.world-map-rails[data-news-stacked] > :is(.map-layer-rail, .map-geo-rail, .map-sitrep) { height: max(100px, calc(43% - 72px)); }

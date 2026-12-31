@@ -1,0 +1,34 @@
+/* Ask Feed before the first question: the stories on the screen, large photo first. One surface, space and thin lines. */
+.ask-start{display:grid;gap:22px;width:100%;text-align:left}
+.ask-start :is(h3,h4,ul){margin:0;padding:0;list-style:none}
+.ask-start-photo{display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--ge-inset);cursor:pointer}
+.ask-start-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.ask-start-lead .ask-start-photo{aspect-ratio:16/9;max-height:34dvh;margin-bottom:14px}
+.ask-start-lead h3{color:var(--ge-ink);font-size:18px;font-weight:640;line-height:1.32;letter-spacing:-.012em;overflow-wrap:break-word;text-wrap:pretty}
+.ask-start small{display:block;margin-top:6px;color:var(--ge-ink-3);font-size:12.5px;line-height:1.4}
+.ask-start-lead ul{margin-top:10px}
+.ask-start-lead li+li{border-top:1px solid var(--ge-hair)}
+.ask-start-lead li button{display:block;width:calc(100% + 20px);margin:0 -10px;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--ge-ink-2);font-size:14px;line-height:1.4;text-align:left;cursor:pointer}
+.ask-start-lead li button:is(:hover,:focus-visible){background:rgba(255,255,255,.055);color:var(--ge-ink)}
+.ask-start-rest{display:grid}
+.ask-start-rest li{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--ge-hair)}
+.ask-start-rest li>div{flex:1;min-width:0}
+.ask-start-rest h4{color:var(--ge-ink);font-size:14px;font-weight:560;line-height:1.4;overflow-wrap:break-word;text-wrap:pretty}
+.ask-start-rest .ask-start-photo{flex:none;width:84px;height:63px;border-radius:10px}
+.ask-start-question{display:block;margin:4px -8px -6px;padding:6px 8px;border:0;border-radius:9px;background:transparent;color:var(--ge-ink-2);font-size:13.5px;line-height:1.4;text-align:left;cursor:pointer}
+.ask-start-question:is(:hover,:focus-visible){background:rgba(255,255,255,.055);color:var(--ge-ink)}
+.ask-start-own{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.ask-start-own:is(:hover,:focus-visible){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.ask-start :is(button):focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:-2px}
+.ask-start-none{margin:0;color:var(--ge-ink-3);font-size:14px;line-height:1.55;text-align:left}
+/* With room beside it, the other stories stand in a column of their own. */
+@container research-panel (min-width:820px){
+  .ask-start{grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:clamp(28px,4cqw,56px);align-items:start}
+  .ask-start-lead .ask-start-photo{border-radius:18px;max-height:42dvh;margin-bottom:18px}
+  .ask-start-lead h3{font-size:25px;line-height:1.24;letter-spacing:clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.02em)}
+  .ask-start-lead li button{font-size:15px;padding-block:11px}
+  .ask-start-rest li{padding:16px 0}
+  .ask-start-rest li:first-child{padding-top:0;border-top:0}
+  .ask-start-rest h4{font-size:15px}
+  .ask-start-rest .ask-start-photo{width:112px;height:78px}
+}

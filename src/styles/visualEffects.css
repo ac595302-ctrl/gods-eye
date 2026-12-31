@@ -1,0 +1,13 @@
+/* Light visual effects (src/platform/effects/visualEffects.ts): no blur behind panels, for weak graphics such as a TV or
+   an older computer. Measured 7 Dec 2026: with software drawing, the blur cost Neural Map's sidebar motion 4 to 6 of its
+   23 frames. Surfaces keep their own colours; the liquid glass uses the opaque tint it already uses for reduced
+   transparency. Nothing else changes. */
+html.ge-light-effects *,
+html.ge-light-effects *::before,
+html.ge-light-effects *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.ge-light-effects body :is(.ge-liquid, .window-dock, .sidebar-rail-label-body, .app-notification, .research-catalog-popover) {
+  --ge-liquid-tint: linear-gradient(155deg, #132a40, #08182a);
+}

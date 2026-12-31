@@ -1,0 +1,50 @@
+/* Cards and photos have no entry animation: on every return to the feed the whole page faded in again (22 Dec 2026). */
+
+/* Timeline: the header's search narrows it; its own row is the count and how to show the entries. */
+.global-timeline-shell{position:relative;container:feed-timeline/inline-size}
+.global-timeline-header{padding:2px 0 16px}
+.global-timeline-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.global-timeline-count{margin-right:auto;font-size:12.5px;color:var(--ge-ink-3);font-variant-numeric:tabular-nums}
+.global-timeline-group select{height:32px;padding:0 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:11px;background:var(--ge-sidebar-control);color:var(--ge-ink-2);font-size:12.5px}
+.global-timeline-group-label{margin:0;font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--ge-ink)}
+.global-timeline-track{position:relative}
+.global-timeline-track::before{content:'';position:absolute;left:7px;top:16px;bottom:16px;width:1px;background:var(--ge-sidebar-border)}
+.global-timeline-dot{background:var(--ge-ink-3);border:2px solid var(--ge-bg-2)}
+.global-timeline-entry{border:1px solid var(--ge-card-border);background:var(--ge-sidebar-card);box-shadow:var(--ge-sidebar-control-depth);transition:border-color 150ms ease,background-color 150ms ease}
+.global-timeline-entry:hover{border-color:var(--ge-sidebar-hover-border)}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .global-timeline-entry {
+    transition: none;
+  }
+}
+.global-wire-actions .flash-command-button { min-width:0; padding:8px 10px; gap:6px; font-size:11px; white-space:nowrap; }
+@media (max-width:420px) { .global-wire-actions { gap:5px; } .global-wire-actions .flash-command-button { padding:7px 6px; font-size:11px; } .global-wire-actions .flash-command-button svg { width:13px; height:13px; } }
+
+.global-timeline-selection{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--ge-hair);background:linear-gradient(130deg,#112842b3,#071522)}.global-timeline-selection>div{flex:1;min-width:220px}.global-timeline-selection h3{font-size:15px;font-weight:600;color:var(--ge-ink);margin:6px 0}.global-timeline-selection small{font-size:11px;color:var(--ge-ink-3)}.global-timeline-selection p{font-size:11px;color:var(--ge-ink-2);margin:5px 0}.global-timeline-selection button{font-size:11px;color:var(--ge-ink-2)}
+
+
+/* Timeline refresh (owner, 24 Nov 2026): plain chips, readable titles, a thumbnail when the source has one, and labelled
+   actions instead of unexplained icons. Videos and Bluesky posts share the same entry. */
+.global-timeline-time{display:flex;align-items:center;gap:6px;width:5.4rem;flex-shrink:0;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--ge-sidebar-muted)}
+.global-timeline-chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.global-timeline-chips>span{font-size:11px;font-weight:550;padding:1px 8px;border-radius:999px;border:1px solid var(--ge-sidebar-divider);color:var(--ge-ink-2);background:var(--ge-inset)}
+.global-timeline-title{margin:6px 0 0;font-size:14.5px;line-height:1.4;font-weight:600;color:var(--ge-ink)}
+.global-timeline-entry button:hover .global-timeline-title{color:var(--ge-ink)}
+.global-timeline-thumb{flex:none;width:108px;height:72px;border-radius:10px;object-fit:cover;object-position:var(--ge-photo-at);background:#0a1825;border:1px solid var(--ge-sidebar-divider)}
+.global-timeline-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0 5.4rem;padding-left:.75rem}
+.global-timeline-entry .min-w-0>.global-timeline-actions{margin-left:0;padding-left:0}
+.global-timeline-actions :is(button,a){display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink-2);font-size:11.5px;font-weight:550;text-decoration:none;cursor:pointer}
+.global-timeline-actions :is(button,a):hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+/* Time, story, picture in one row; in a narrow pane the time goes on its own line above (the row answers the pane, not
+   the browser window: a 570 px pane kept the wide row and put the picture over the story). */
+.global-timeline-row{display:flex;gap:12px;align-items:flex-start}
+@container global-feed (max-width:640px){.global-timeline-actions{margin-left:0;padding-left:0}.global-timeline-row{flex-wrap:wrap;gap:8px 12px}.global-timeline-time{width:100%}.global-timeline-row>.min-w-0{flex:1 1 0}}
+/* Timeline: what to show (articles, retained videos, Bluesky posts) and a play mark on video stills (24 Nov 2026). */
+.global-timeline-shown{display:inline-flex;gap:2px;padding:2px;border-radius:10px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control)}
+.global-timeline-shown button{height:26px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--ge-ink-3);font-size:11.5px;font-weight:560;cursor:pointer}
+.global-timeline-shown button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink)}
+.global-timeline-shown button:hover{color:var(--ge-ink)}
+.global-timeline-media-thumb{position:relative;display:grid;place-items:center;flex:none;color:var(--ge-ink)}
+.global-timeline-media-thumb svg{position:absolute;filter:drop-shadow(0 1px 3px #000a)}

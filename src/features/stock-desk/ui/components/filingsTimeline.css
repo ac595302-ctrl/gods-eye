@@ -1,0 +1,31 @@
+/* SEC filings and events (24 Nov 2026): sidebar navy card, thin borders, restrained cyan; a dense, readable ledger. */
+.stock-filings{display:grid;gap:12px;padding:18px 20px;border:1px solid var(--ge-sidebar-border);border-radius:20px;background:var(--ge-sidebar-card);color:var(--ge-sidebar-text)}
+.stock-filings>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stock-filings>header>div{display:flex;align-items:center;gap:8px;margin-right:auto}
+.stock-filings>header svg{color:var(--ge-ink-2)}
+.stock-filings h3{margin:0;font-size:15px;font-weight:620;letter-spacing:-.01em;color:var(--ge-ink)}
+.stock-filings nav{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--ge-inset);border:1px solid var(--ge-sidebar-divider)}
+.stock-filings nav button{border:0;background:none;color:var(--ge-ink-3);font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer}
+.stock-filings nav button:hover{color:var(--ge-ink)}
+.stock-filings nav button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink)}
+.stock-filings-handoff{display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap;font-size:12px!important;padding:6px 10px!important;border-radius:10px!important;border:1px solid var(--ge-sidebar-control-border)!important;background:var(--ge-inset)!important;color:var(--ge-ink-2)!important}
+.stock-filings-handoff:hover{background:var(--ge-sidebar-control-hover)!important}
+.stock-filings-handoff svg{flex-shrink:0}
+.stock-filings ol{list-style:none;margin:0;padding:0;display:grid}
+.stock-filings ol>li{display:grid;grid-template-columns:96px 64px minmax(0,1fr) auto;align-items:start;gap:12px;padding:11px 4px;border-top:1px solid var(--ge-sidebar-divider)}
+.stock-filings ol>li:first-child{border-top:0}
+.stock-filings ol>li[data-earnings]{background:linear-gradient(90deg,#81a3ca0d,transparent 60%);border-radius:8px}
+.stock-filings time{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ge-ink-2);padding-top:2px}
+.stock-filings-form{justify-self:start;font-size:11px;font-weight:620;letter-spacing:.02em;color:var(--ge-ink-2);padding:3px 8px;border-radius:7px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-inset);font-variant-numeric:tabular-nums}
+.stock-filings-body{display:grid;gap:3px;min-width:0}
+.stock-filings-body strong{font-size:13.5px;font-weight:560;color:var(--ge-ink)}
+.stock-filings-body small{font-size:12px;color:var(--ge-ink-3)}
+.stock-filings-body ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.stock-filings-body ul li{font-size:11.5px;color:var(--ge-ink-2);padding:2px 8px;border-radius:999px;background:#81a3ca14;border:1px solid var(--ge-hair)}
+.stock-filings ol>li>a{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--ge-ink-2);text-decoration:none;padding-top:2px;white-space:nowrap}
+.stock-filings ol>li>a:hover{text-decoration:underline}
+.stock-filings-more{justify-self:center;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink-2);font:inherit;font-size:12px;padding:6px 14px;border-radius:10px;cursor:pointer}
+.stock-filings-more:hover{background:var(--ge-sidebar-control-hover)}
+.stock-filings-quiet{margin:0;font-size:12.5px;line-height:1.6;color:var(--ge-ink-3)}
+.stock-filings-source{margin:0;font-size:11.5px;line-height:1.5;color:var(--ge-ink-3)}
+@container (max-width:560px){.stock-filings ol>li{grid-template-columns:84px minmax(0,1fr) auto}.stock-filings-form{grid-column:2;grid-row:1}.stock-filings-body{grid-column:1/-1;grid-row:2}}

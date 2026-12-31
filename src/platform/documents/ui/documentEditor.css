@@ -1,0 +1,533 @@
+/* Report Studio Document editor body styles.
+   Shared chrome (menubar, toolbar, menus, side panels, dialogs, buttons, footer) comes from studioChrome.css. */
+
+.ge-doc-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ---------- Outline panel (left docked, Sheet panel tokens) ---------- */
+.ge-doc-outline {
+  width: 224px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ge-studio-bar-low);
+  border-right: 1px solid var(--ge-studio-line);
+}
+
+.ge-doc-outline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px 18px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+}
+
+.ge-studio-editor .ge-doc-outline-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--ge-sidebar-copy, #cbd5e1);
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+
+.ge-studio-editor .ge-doc-outline-btn:hover {
+  background: var(--ge-studio-hover);
+  border-color: var(--ge-studio-hover-border);
+  color: #f1f8ff;
+}
+
+.ge-studio-editor .ge-doc-outline-btn[aria-current="true"] {
+  background: var(--ge-studio-on);
+  border-color: var(--ge-studio-on-border);
+  box-shadow: var(--ge-studio-on-shadow);
+  color: #eefaff;
+}
+
+.ge-doc-empty-hint {
+  margin: 4px 2px;
+  color: #8ca3b8;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ---------- Quiet paper surface on #050f1c ---------- */
+.ge-doc-canvas {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 24px 72px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: none;
+}
+
+.ge-doc-page {
+  width: 100%;
+  max-width: 760px;
+  min-height: 680px;
+  background: linear-gradient(180deg, #0a1830, #071225 320px);
+  border: 1px solid var(--ge-card-border);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+  padding: 40px 52px 56px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@container (max-width: 750px) {
+  .ge-doc-canvas {
+    padding: 16px 12px 48px;
+  }
+  .ge-doc-page {
+    padding: 24px 20px 36px 38px;
+  }
+}
+
+/* Beside a side panel the page had about 200px, so the outline overlays earlier than the rest narrows. */
+@container (max-width: 1040px) {
+  .ge-doc-outline {
+    position: absolute;
+    z-index: 25;
+    inset: 0 auto 0 0;
+    width: min(224px, 82%);
+    /* It lies over the page here, so the panel tint needs a solid base. */
+    background: var(--ge-studio-bar-low), #08162a;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ---------- Blocks with hover/focus left-edge handle + ⋯ ---------- */
+.ge-doc-block {
+  position: relative;
+  border-radius: 6px;
+  padding: 2px 4px;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+}
+
+.ge-doc-block[data-drop="before"] {
+  border-top-color: #6cc7ec;
+}
+
+.ge-doc-block[data-drop="after"] {
+  border-bottom-color: #6cc7ec;
+}
+
+.ge-doc-gutter {
+  position: absolute;
+  left: -42px;
+  top: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.ge-doc-block:hover .ge-doc-gutter,
+.ge-doc-block:focus-within .ge-doc-gutter,
+.ge-doc-block[data-menu-open="true"] .ge-doc-gutter {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ge-doc-gutter {
+    transition: none;
+  }
+}
+
+.ge-studio-editor .ge-doc-gutter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #7d93a8;
+  cursor: pointer;
+}
+
+.ge-studio-editor .ge-doc-gutter-btn[draggable="true"] {
+  cursor: grab;
+}
+
+.ge-studio-editor .ge-doc-gutter-btn:hover {
+  background: var(--ge-studio-hover);
+  color: #f1f8ff;
+}
+
+/* ---------- Typography (14.5px body, 1.6 line-height, restrained heading scale) ---------- */
+.ge-doc-textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  margin: 0;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.6;
+  outline: none;
+  box-shadow: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+
+.ge-doc-textarea:focus {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.ge-doc-textarea::placeholder {
+  color: #5b7188;
+}
+
+.ge-doc-textarea[data-kind="heading-1"] {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: #f1f7fc;
+  margin-top: 6px;
+}
+
+.ge-doc-textarea[data-kind="heading-2"] {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  color: #eaf3fa;
+  margin-top: 10px;
+}
+
+.ge-doc-textarea[data-kind="heading-3"] {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #dce8f3;
+  margin-top: 6px;
+}
+
+.ge-doc-textarea[data-kind="heading-4"] {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #c9d9e8;
+  margin-top: 4px;
+}
+
+.ge-doc-quote {
+  border-left: 2px solid rgba(111, 168, 233, 0.5);
+  padding: 2px 0 2px 14px;
+  color: #c3d5e5;
+  font-style: italic;
+}
+
+.ge-doc-callout {
+  border: 1px solid var(--ge-card-border);
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: rgba(16, 37, 60, 0.28);
+}
+
+.ge-doc-callout[data-tone="warning"] {
+  border-left-color: #e0b45c;
+}
+
+/* ---------- Lists (borderless inline inputs) ---------- */
+.ge-doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 2px;
+}
+
+.ge-doc-list-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ge-doc-list-marker {
+  min-width: 20px;
+  font-size: 13.5px;
+  color: #8ca3b8;
+  text-align: right;
+  user-select: none;
+}
+
+.ge-doc-list-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.55;
+  outline: none;
+  box-shadow: none;
+}
+
+.ge-doc-list-input:focus {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* ---------- Tables (Sheet-like grid + edge ⋯ menus) ---------- */
+.ge-doc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 4px 0;
+}
+
+.ge-doc-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ge-doc-table th,
+.ge-doc-table td {
+  position: relative;
+  border: 1px solid rgba(111, 168, 233, 0.16);
+  padding: 0; /* the input carries it, so the whole cell takes the click */
+  vertical-align: top;
+}
+
+.ge-doc-table th {
+  background: rgba(16, 37, 60, 0.42);
+  font-weight: 600;
+  color: #e6f2fb;
+  padding-right: 26px;
+}
+
+.ge-doc-table td:last-child {
+  padding-right: 26px;
+}
+
+.ge-doc-table input {
+  display: block;
+  padding: 6px 8px;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  box-shadow: none;
+}
+
+.ge-doc-table input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.ge-studio-editor .ge-doc-table-edge {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #8ca3b8;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ge-doc-table th:hover .ge-doc-table-edge,
+.ge-doc-table th:focus-within .ge-doc-table-edge,
+.ge-doc-table tr:hover .ge-doc-table-edge,
+.ge-doc-table tr:focus-within .ge-doc-table-edge {
+  opacity: 1;
+}
+
+.ge-studio-editor .ge-doc-table-edge:hover {
+  background: var(--ge-studio-hover);
+  color: #f1f8ff;
+}
+
+.ge-doc-divider {
+  border: 0;
+  border-top: 1px solid rgba(111, 168, 233, 0.16);
+  margin: 10px 0;
+}
+
+.ge-doc-live-meta {
+  font-size: 12px;
+  color: #8ca3b8;
+  margin-top: 2px;
+}
+
+.ge-doc-live .research-dataset {
+  margin: 4px 0;
+}
+
+/* ---------- Inline AI proposal preview (§2.5) ---------- */
+.ge-doc-ai-inline {
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--ge-inset);
+  font-size: 14px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ge-doc-ai-del {
+  color: #8ca3b8;
+  text-decoration: line-through;
+}
+
+.ge-doc-ai-ins {
+  color: #e6f6fd;
+  text-decoration: underline;
+  text-decoration-color: rgba(108, 199, 236, 0.75);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.ge-doc-ai-new-block {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ge-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ge-doc-ai-new-label {
+  font-size: 11px;
+  color: #8ca3b8;
+}
+
+/* A proposed new section reads as ordinary text: the left bar and the label mark it, not an underline. */
+.ge-doc-ai-new-heading {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #e6eef6;
+  overflow-wrap: anywhere;
+}
+
+.ge-doc-ai-new-body {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #d5e0eb;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Citations & Comments rows inside .ge-sheet-cf-list ---------- */
+.ge-doc-panel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.ge-doc-panel-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ge-doc-cite-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 8px 8px 10px;
+}
+
+.ge-doc-cite-row.is-focused {
+  border-radius: 7px;
+  background: rgba(111, 168, 233, 0.12);
+}
+
+.ge-doc-cite-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ge-doc-cite-title {
+  color: #e6f2fb;
+  font-weight: 500;
+}
+
+.ge-doc-cite-link {
+  color: #8fd3f0;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.ge-doc-cite-note {
+  color: #8ca3b8;
+  font-size: 11.5px;
+}
+
+/* ---------- Page setup dialog fields ---------- */
+.ge-doc-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ge-doc-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: #8ca3b8;
+}

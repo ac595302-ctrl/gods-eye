@@ -1,0 +1,119 @@
+/* YouTube app view (24 Nov 2026): YouTube's own arrangement (a guide, shelves of equal 16:9 cards, a watch page with
+   what plays next) in the app's navy material, thin borders and restrained cyan selection. */
+.youtube-host{display:flex;flex:1;min-height:0;min-width:0;container:youtube-view/inline-size}
+.youtube-workspace{display:grid;grid-template-columns:200px minmax(0,1fr);flex:1;min-height:0;min-width:0;color:var(--ge-ink-2)}
+.youtube-guide{display:flex;flex-direction:column;gap:4px;padding:14px 10px;border-right:1px solid var(--ge-sidebar-divider);overflow:auto;min-height:0}
+.youtube-brand{display:flex;align-items:center;gap:8px;margin:0 6px 10px;font-size:14px;font-weight:650;color:var(--ge-ink)}
+.youtube-brand .external-provider-glyph{width:22px;height:22px}
+.youtube-guide ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.youtube-guide button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ge-ink-2);font:inherit;font-size:12.5px;text-align:left;cursor:pointer;min-width:0}
+.youtube-guide button:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+.youtube-guide button[aria-current=page]{background:var(--ge-sidebar-selection);color:var(--ge-ink);border-color:var(--ge-sidebar-control-border)}
+.youtube-guide h3{margin:14px 10px 4px;font-size:11px;font-weight:600;color:var(--ge-ink-3)}
+.youtube-channels button{overflow-wrap:break-word}
+.youtube-channels em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#b8424fcc;border-radius:4px;padding:1px 5px}
+.youtube-main{display:flex;flex-direction:column;gap:18px;padding:16px 20px 28px;overflow:auto;min-height:0;min-width:0}
+.youtube-note{display:flex;align-items:center;gap:8px;margin:0;font-size:12.5px;color:var(--ge-ink-3)}
+.youtube-note button{font:inherit;color:var(--ge-ink-2);background:none;border:0;cursor:pointer;padding:0}
+.youtube-provenance{margin:0;font-size:11px;color:var(--ge-ink-3)}
+.youtube-shelf{display:grid;gap:12px}
+.youtube-shelf h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:600;color:var(--ge-ink)}
+.youtube-shelf h2 svg{color:#f08a93}
+.youtube-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 14px}
+.youtube-watch{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.youtube-watch-primary{display:grid;gap:14px;min-width:0}
+.youtube-back{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--ge-sidebar-divider);border-radius:9px;background:var(--ge-inset);color:var(--ge-ink-2);font:inherit;font-size:12px;cursor:pointer}
+.youtube-back:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+.youtube-watch .gf-watch-detail h2{font-size:18px}
+.youtube-up-next h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ge-ink)}
+.youtube-up-next ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.youtube-up-next button{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.youtube-up-next button>span:last-child{display:grid;align-content:start;gap:3px;min-width:0}
+.youtube-up-next strong{font-size:12.5px;font-weight:560;line-height:1.35;color:var(--ge-ink);display:block;overflow-wrap:break-word}
+.youtube-up-next small{font-size:11px;color:var(--ge-ink-3);overflow-wrap:break-word}
+.youtube-up-next button:hover .gf-watch-thumb img{transform:scale(1.02)}
+.youtube-up-next button:focus{outline:none}.youtube-up-next button:focus-visible .gf-watch-thumb{border-color:#8fcadb}
+.youtube-setup{display:grid;gap:10px;padding:16px 18px;border-radius:16px;border:1px solid var(--ge-sidebar-border);background:var(--ge-sidebar-card);max-width:760px}
+.youtube-setup header{display:flex;align-items:center;gap:8px;color:var(--ge-ink-2)}
+.youtube-setup h2{margin:0;font-size:14px;font-weight:600;color:var(--ge-ink)}
+.youtube-setup p,.youtube-setup li{margin:0;font-size:12.5px;line-height:1.55;color:var(--ge-ink-2)}
+.youtube-setup ol{margin:0;padding-left:20px;display:grid;gap:4px;list-style:decimal}
+.youtube-setup ol li::marker{color:var(--ge-ink-2)}
+.youtube-workspace .youtube-setup a{color:var(--ge-ink-2);text-decoration:underline;text-decoration-color:#9fd3e655;text-underline-offset:2px}
+.youtube-setup form{display:flex;flex-wrap:wrap;gap:8px}
+.youtube-setup input{flex:1 1 280px;min-width:0;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:12.5px;outline:none}
+.youtube-setup input:focus{outline:none;box-shadow:none}
+.youtube-setup button{height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink);font:inherit;font-size:12.5px;cursor:pointer}
+.youtube-setup button:hover:not(:disabled){background:var(--ge-sidebar-control-hover)}
+.youtube-setup button:disabled{opacity:.55;cursor:default}
+.youtube-setup-ok{color:#8fd3b0!important}.youtube-setup-error{color:#f2a1a8!important}
+.youtube-controls{display:flex;align-items:center;gap:8px}
+.youtube-search{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.youtube-search input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ge-ink)}
+@container youtube-view (max-width:980px){.youtube-watch{grid-template-columns:1fr}.youtube-up-next button{grid-template-columns:168px minmax(0,1fr)}}
+@container youtube-view (max-width:720px){.youtube-workspace{grid-template-columns:1fr}.youtube-guide{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--ge-sidebar-divider);max-height:none}.youtube-guide>ul:first-of-type{display:flex;flex-wrap:wrap}.youtube-guide h3,.youtube-channels,.youtube-brand{display:none}}
+/* Key banner, channel following and search results (owner, 24 Nov 2026: a full-width, less tall banner that can be
+   closed now or for good, and comes back from Add key). */
+.youtube-host{flex-direction:column}
+.youtube-key-banner{display:flex;align-items:center;gap:10px;padding:7px 16px;border-bottom:1px solid var(--ge-sidebar-divider);background:var(--ge-inset);color:var(--ge-ink-2);font-size:12px;min-width:0}
+.youtube-key-banner p{flex:1;min-width:0;margin:0;color:var(--ge-ink-2);overflow-wrap:break-word}
+.youtube-key-banner button{flex:none;height:26px;padding:0 10px;border-radius:7px;border:1px solid transparent;background:none;color:var(--ge-ink-3);font:inherit;font-size:12px;cursor:pointer}
+.youtube-key-banner button:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+.youtube-key-banner .youtube-banner-primary{border-color:var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink)}
+.youtube-setup header{justify-content:flex-start}
+.youtube-setup .youtube-setup-close{margin-left:auto;height:28px;width:28px;padding:0;display:grid;place-items:center;border-color:transparent;background:none;color:var(--ge-ink-3)}
+.youtube-guide h3{display:flex;align-items:center;justify-content:space-between}
+.youtube-guide .youtube-add-channel{width:22px;height:22px;padding:0;justify-content:center;border-radius:6px;color:var(--ge-ink-2)}
+.youtube-channels li{position:relative;display:flex;align-items:center}
+.youtube-channels li>button:first-child{flex:1}
+.youtube-guide .youtube-remove-channel{position:absolute;right:4px;width:20px;height:20px;padding:0;justify-content:center;border-radius:5px;color:var(--ge-ink-3);opacity:0}
+.youtube-channels li:hover .youtube-remove-channel,.youtube-guide .youtube-remove-channel:focus-visible{opacity:1}
+.youtube-add-form{display:grid;gap:6px;margin:2px 4px 8px;padding:8px;border-radius:10px;border:1px solid var(--ge-sidebar-border);background:var(--ge-inset)}
+.youtube-add-form input,.youtube-add-form select{height:30px;min-width:0;padding:0 8px;border-radius:7px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:12px;outline:none}
+.youtube-add-form input:focus,.youtube-add-form select:focus{outline:none;box-shadow:none}
+.youtube-add-form div{display:flex;gap:6px}
+.youtube-guide .youtube-add-form button{width:auto;flex:1;justify-content:center;padding:5px 8px;border-color:var(--ge-sidebar-control-border);font-size:12px}
+.youtube-guide .youtube-add-form button[type=submit]{background:var(--ge-inset);color:var(--ge-ink)}
+.youtube-guide .youtube-add-form button:disabled{opacity:.55;cursor:default}
+.youtube-add-form p{margin:0;font-size:11.5px;color:#f2a1a8}
+.youtube-add-form small{font-size:11px;line-height:1.4;color:var(--ge-ink-3)}
+.youtube-results h2 svg{color:var(--ge-ink-2)}
+.youtube-results h2 button{margin-left:auto;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:var(--ge-ink-3);cursor:pointer}
+.youtube-results h2 button:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
+@container youtube-view (max-width:720px){.youtube-key-banner p{white-space:normal}.youtube-key-banner{flex-wrap:wrap}}
+/* Search as YouTube offers it (24 Nov 2026): filters, channels, playlists, more pages. Sidebar navy, thin borders. */
+.youtube-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.youtube-type{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px}
+.youtube-type button{height:28px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ge-ink-3);font:inherit;font-size:12px;cursor:pointer}
+.youtube-type button[aria-checked=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink)}
+.youtube-filter select{height:32px;padding:0 28px 0 10px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:12px;outline:none}
+.youtube-filter select:focus{outline:none;box-shadow:none}
+.youtube-filter-toggle{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:transparent;color:var(--ge-ink-3);font:inherit;font-size:12px;cursor:pointer}
+.youtube-filter-toggle[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink)}
+.youtube-filters button:disabled,.youtube-filters select:disabled{opacity:.55;cursor:default}
+.youtube-channel-results{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.youtube-channel-results li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ge-sidebar-divider);border-radius:12px;background:var(--ge-inset)}
+.youtube-channel-results img,.youtube-channel-letter{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#123049;display:grid;place-items:center;color:var(--ge-ink-2);font-weight:600}
+.youtube-channel-results strong{display:block;font-size:13.5px;color:var(--ge-ink)}
+.youtube-channel-results p{margin:3px 0 0;font-size:12px;line-height:1.45;color:var(--ge-ink-3);display:block;overflow-wrap:break-word}
+.youtube-channel-results button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink);font:inherit;font-size:12px;cursor:pointer}
+.youtube-channel-results button:disabled{background:transparent;color:var(--ge-ink-3);cursor:default}
+.youtube-playlist-results{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.youtube-playlist-results button{display:flex;flex-direction:column;gap:6px;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.youtube-playlist-results .gf-watch-thumb b{display:inline-flex;align-items:center;gap:4px}
+.youtube-playlist-results strong{font-size:13px;color:var(--ge-ink);line-height:1.35}
+.youtube-playlist-results small{font-size:11.5px;color:var(--ge-ink-3)}
+.youtube-playlist h3{display:flex;align-items:baseline;gap:10px;margin:8px 0 12px;font-size:15px;color:var(--ge-ink)}
+.youtube-playlist h3 small{font-size:12px;font-weight:400;color:var(--ge-ink-3)}
+.youtube-more{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;height:34px;padding:0 16px;border-radius:10px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink);font:inherit;font-size:12.5px;cursor:pointer}
+.youtube-more:disabled{opacity:.6;cursor:default}
+.youtube-search-prompt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 16px;border:1px solid var(--ge-sidebar-divider);border-radius:12px;background:var(--ge-field)}
+.youtube-search-prompt p{margin:0;color:var(--ge-ink-2);font-size:13px}
+.youtube-search-prompt button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-field);color:var(--ge-ink);font:inherit;font-size:12.5px;cursor:pointer}
+.youtube-budget{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:end;gap:6px 10px;margin:10px 0}
+.youtube-budget label{display:grid;gap:4px;font-size:12px;color:var(--ge-ink-2)}
+.youtube-budget input{width:120px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-field);color:var(--ge-ink);font:inherit;outline:none}
+.youtube-budget input:focus{outline:none;box-shadow:none}
+.youtube-budget button{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink);font:inherit;font-size:12.5px;cursor:pointer}
+.youtube-budget button:disabled{opacity:.5;cursor:default}
+.youtube-budget small{grid-column:1/-1;font-size:11.5px;color:var(--ge-ink-3)}

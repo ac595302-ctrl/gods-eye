@@ -1,0 +1,94 @@
+/* Recycle Bin: one Trash list for chats, app items, saved files, originals and Memory records. One row of controls on the
+   page itself (kinds left, search and actions right), then the items on one glass card. */
+.recycle-bin{container-type:inline-size;display:flex;flex-direction:column;gap:14px;height:100%;min-height:0;padding:14px 24px 18px;color:var(--ge-ink-2);font-size:13px;line-height:1.5}
+.recycle-bin-bar{display:flex;flex:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.recycle-bin-tabs small{color:inherit;font-size:12px;font-variant-numeric:tabular-nums;opacity:.65}
+.recycle-bin-tabs .ge-tab[data-empty]:not([aria-pressed=true]){opacity:.6}
+.recycle-bin-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.recycle-bin button:not(.ge-tab,.recycle-bin-open){display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;outline:none;background:var(--ge-sidebar-control);color:var(--ge-ink);font:inherit;font-size:12.5px;font-weight:550;white-space:nowrap;cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.recycle-bin button:not(.ge-tab,.recycle-bin-open):hover:not(:disabled){border-color:var(--ge-sidebar-hover-border);background:var(--ge-sidebar-control-hover)}
+.recycle-bin button:not(.ge-tab,.recycle-bin-open):focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:2px}
+.recycle-bin button:not(.ge-tab,.recycle-bin-open):disabled{opacity:.45;cursor:default}
+.recycle-bin button.recycle-bin-danger{border-color:rgba(214,120,120,.32);color:#efc4c4}
+.recycle-bin button.recycle-bin-danger:hover:not(:disabled){border-color:rgba(214,120,120,.5);background:rgba(150,60,60,.2)}
+.recycle-bin-search{display:flex;flex:0 1 240px;align-items:center;gap:9px;min-width:150px;height:34px;padding:0 13px;border:1px solid var(--ge-sidebar-control-border);border-radius:12px;background:var(--ge-field);color:var(--ge-ink-3)}
+.recycle-bin-search input,.recycle-bin-search input:focus{flex:1;min-width:0;height:100%;padding:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:var(--ge-ink);font-size:13px}
+.recycle-bin-search input::placeholder{color:var(--ge-ink-3)}
+.recycle-bin-apps{display:flex;flex-wrap:wrap;gap:4px}
+.recycle-bin .recycle-bin-apps button{height:28px;padding:0 11px;border:1px solid transparent;border-radius:14px;background:none;color:var(--ge-ink-3);font-weight:500}
+.recycle-bin .recycle-bin-apps button:hover{background:rgba(255,255,255,.05);color:var(--ge-ink)}
+.recycle-bin .recycle-bin-apps button[aria-pressed=true]{border-color:var(--ge-sidebar-control-border);background:rgba(255,255,255,.1);color:var(--ge-ink)}
+.recycle-bin-apps small{font-size:12px;font-variant-numeric:tabular-nums;opacity:.65}
+.recycle-bin-confirm{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 18px;border:1px solid rgba(214,120,120,.3);border-radius:18px;background:linear-gradient(160deg,rgba(90,34,34,.34),rgba(40,16,18,.4))}
+.recycle-bin-confirm p{flex:1 1 100%;margin:0;color:var(--ge-ink)}
+.recycle-bin-confirm code{color:#efc4c4;font-family:ui-monospace,monospace}
+.recycle-bin-confirm input,.recycle-bin-confirm input:focus{flex:0 1 200px;min-width:0;height:32px;padding:0 12px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;outline:none;background:var(--ge-field);box-shadow:none;color:var(--ge-ink);font-size:13px}
+.recycle-bin-message{display:flex;flex:none;align-items:center;gap:10px;margin:0;color:var(--ge-ink-2)}
+.recycle-bin-message[role=alert]{color:#efc4c4}
+.recycle-bin-list{flex:0 1 auto;min-height:0;margin:0;padding:6px;overflow-y:auto;scroll-padding-bottom:16px;border:1px solid var(--ge-card-border);border-radius:22px;background:var(--ge-sidebar-card);box-shadow:var(--ge-card-depth);list-style:none}
+.recycle-bin-body{display:grid;flex:0 1 auto;grid-template:minmax(0,1fr)/minmax(0,1fr);min-height:0}
+.recycle-bin-body[data-open]{flex:1 1 0;grid-template-columns:minmax(280px,2fr) minmax(0,3fr);gap:14px}
+.recycle-bin-body[data-open] .recycle-bin-list{align-self:start;max-height:100%}
+.recycle-bin-body[data-open] .recycle-bin-list li{padding-right:0}
+.recycle-bin-body[data-open] .recycle-bin-open{padding-right:14px;grid-column:1/-1}
+.recycle-bin-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:0 10px 0 0;border-radius:16px}
+/* The whole row opens the preview; its actions stand beside it. */
+.recycle-bin-open{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;min-width:0;min-height:62px;padding:9px 0 9px 10px;border:0;border-radius:16px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.recycle-bin .recycle-bin-open:is(:hover,:active,:focus){background:none}
+.recycle-bin-open:focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:-2px}
+.recycle-bin-list li[data-open]{background:rgba(255,255,255,.09)}
+/* A straight divider: a shadow on the rounded row would curl at both ends. */
+.recycle-bin-list li+li{position:relative}
+.recycle-bin-list li+li::before{content:'';position:absolute;top:0;left:10px;right:10px;height:1px;background:var(--ge-hair)}
+.recycle-bin-list li:hover{background:rgba(255,255,255,.045)}
+.recycle-bin-kind{display:grid;place-items:center;overflow:hidden;width:44px;height:44px;border:1px solid var(--ge-hair);border-radius:12px;background:var(--ge-inset);color:var(--ge-ink-2)}
+.recycle-bin-kind img{display:block;width:100%;height:100%;object-fit:cover}
+.recycle-bin-name{display:grid;gap:1px;min-width:0}
+.recycle-bin-name strong{color:var(--ge-ink);font-size:14px;font-weight:550;overflow-wrap:break-word}
+.recycle-bin-name small{color:var(--ge-ink-3);font-size:12px;overflow-wrap:break-word}
+.recycle-bin-when{color:var(--ge-ink-3);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.recycle-bin-actions{display:inline-flex;align-items:center;gap:6px;color:var(--ge-ink-2)}
+.recycle-bin .recycle-bin-icon:not(.ge-tab,.recycle-bin-open){width:32px;padding:0;border-color:transparent;background:none;color:var(--ge-ink-3)}
+.recycle-bin .recycle-bin-icon:not(.ge-tab,.recycle-bin-open):hover:not(:disabled){border-color:rgba(214,120,120,.32);background:rgba(150,60,60,.2);color:#efc4c4}
+.recycle-bin .recycle-bin-more{display:flex;justify-content:center}
+.recycle-bin-empty{margin:0;color:var(--ge-ink-3)}
+.recycle-bin-empty .ge-btn{margin-top:10px}
+.recycle-bin-foot{flex:none;margin:auto 0 0;padding-left:4px;color:var(--ge-ink-3);font-size:12px;overflow-wrap:break-word}
+@container (max-width:760px){.recycle-bin-tools{flex:1 1 100%;margin-left:0}.recycle-bin-search{flex:1 1 auto}}
+/* What an item holds, on the same glass as the list. */
+.trash-preview{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--ge-card-border);border-radius:22px;background:var(--ge-sidebar-card);box-shadow:var(--ge-card-depth);overflow:hidden}
+.trash-preview>header{display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 14px 12px 20px}
+.trash-preview h2{margin:0;color:var(--ge-ink);font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.35;overflow-wrap:anywhere}
+.trash-preview header small{color:var(--ge-ink-3);font-size:12px}
+.trash-preview-body{display:flex;flex:1;flex-direction:column;gap:14px;min-height:0;padding:4px 20px 20px;overflow:auto;outline:none;color:var(--ge-ink-2);font-size:13.5px;line-height:1.6;user-select:text}
+.trash-preview-body>p{margin:0;color:var(--ge-ink-3)}
+.trash-preview-body>.trash-preview-none{margin:auto;max-width:36ch;text-align:center}
+.trash-preview-note{font-size:12.5px}
+.trash-preview-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.trash-preview-body pre{margin:0;padding:14px 16px;border:1px solid var(--ge-hair);border-radius:14px;background:var(--ge-inset);color:var(--ge-ink-2);font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+.trash-preview-picture{display:grid;flex:1;place-content:center;justify-items:center;gap:10px;min-height:0;margin:0}
+.trash-preview-picture img{display:block;max-width:100%;max-height:100%;min-height:0;border-radius:12px;object-fit:contain}
+.trash-preview-picture figcaption{color:var(--ge-ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.trash-preview-body>audio{width:100%;margin:auto 0}
+.trash-preview-body>video{width:100%;max-height:100%;min-height:0;margin:auto 0;border-radius:12px;background:#000}
+.trash-preview-body .pdf-pages{display:grid;gap:12px}
+.trash-preview-body .pdf-pages canvas{width:100%;height:auto;border-radius:8px}
+.trash-preview-table{overflow:auto;border:1px solid var(--ge-hair);border-radius:14px}
+.trash-preview-table table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.trash-preview-table :is(th,td){padding:7px 12px;border-bottom:1px solid var(--ge-hair);text-align:left;vertical-align:top;overflow-wrap:break-word}
+.trash-preview-table th{color:var(--ge-ink);font-weight:600;background:var(--ge-inset)}
+.trash-preview-table tr:last-child td{border-bottom:0}
+.trash-preview-turn{display:grid;gap:8px}
+.trash-preview-turn+.trash-preview-turn{padding-top:16px;border-top:1px solid var(--ge-hair)}
+.trash-preview-turn h3{margin:0;color:var(--ge-ink);font-size:13.5px;font-weight:600;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.trash-preview-names{display:grid;gap:4px;margin:0;padding:0;list-style:none;overflow-wrap:anywhere}
+.trash-preview-body dl{display:grid;gap:0;margin:0}
+.trash-preview-body dl>div{display:grid;grid-template-columns:minmax(110px,30%) minmax(0,1fr);gap:14px;padding:8px 0}
+.trash-preview-body dl>div+div{border-top:1px solid var(--ge-hair)}
+.trash-preview-body dt{color:var(--ge-ink-3)}
+.trash-preview-body dd{margin:0;color:var(--ge-ink);overflow-wrap:anywhere}
+.trash-preview>footer{display:flex;flex:none;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--ge-hair)}
+.trash-preview .recycle-bin-actions{flex-wrap:wrap;gap:8px}
+/* Too narrow for two columns: the preview takes the place of the list, and closing it brings the list back. */
+@container (max-width:760px){.recycle-bin-body[data-open]{grid-template-columns:minmax(0,1fr)}.recycle-bin-body[data-open] .recycle-bin-list{display:none}}
+@container (max-width:600px){.recycle-bin-open{grid-template-columns:44px minmax(0,1fr)}.recycle-bin-when{display:none}}

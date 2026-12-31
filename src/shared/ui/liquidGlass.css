@@ -1,0 +1,96 @@
+/* Liquid glass (owner, 6 Dec 2026). A floating surface is clear glass with a navy tint: what is behind it shows through,
+   blurred a little and bent near the rim by the lens filter (LiquidGlassFilters.tsx); a bright line runs along the top
+   edge, a faint one along the bottom, and a soft sheen lies over the upper half (a background layer, so it stays in
+   place when the dock's tabs scroll). The tint is thicker where the surface
+   carries reading text. Only small floating surfaces use it: the filter costs work only where one is on screen, and
+   only while what is behind it changes.
+   Motion: surfaces arrive with the launcher's settle (--ge-liquid, a slight overshoot), and controls give a little under
+   the finger and spring back. Transform and opacity only. */
+html body :is(.ge-liquid,.window-dock,.sidebar-rail-label-body,.app-notification,.research-catalog-popover){
+  --ge-liquid-tint:linear-gradient(155deg,rgb(32 70 104/.36),rgb(7 22 41/.5) 52%,rgb(3 12 26/.6));
+  --ge-liquid-sheen:linear-gradient(180deg,rgb(255 255 255/.075),rgb(255 255 255/0) 46%),radial-gradient(130% 70% at 18% -12%,rgb(186 230 253/.1),transparent 62%);
+  background:var(--ge-liquid-sheen),var(--ge-liquid-tint);
+  border:1px solid var(--ge-hair);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.2),inset 0 -1px 0 rgb(167 206 250/.07),inset 0 0 0 1px rgb(255 255 255/.02),0 16px 40px rgb(0 0 0/.4);
+  /* --ge-lens: a lens made for this surface's size and corners (liquidLens.ts); until then the shared stretched lens. */
+  backdrop-filter:var(--ge-lens,url(#ge-liquid-lens)) blur(6px) saturate(175%) brightness(1.04);
+}
+/* Two materials (reference: the clear, frosted and blurred glass compared in the owner's 6 Dec 2026 examples).
+   Clear: surfaces over pictures and maps (the dock, the rail label) keep the thin tint and a light blur, so what is behind
+   them stays readable through them. Frosted: surfaces that carry reading text (notifications, menus) get a thicker tint,
+   more blur and a fine grain, so the words sit on a quiet, even surface. The grain is one small tile, drawn once. */
+html body :is(.app-notification,.research-catalog-popover){
+  --ge-liquid-tint:linear-gradient(155deg,rgb(26 58 88/.72),rgb(8 23 41/.82) 55%,rgb(4 14 28/.86));
+  --ge-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Four layers: the grain, the two layers of the sheen, the tint. */
+  background:var(--ge-grain),var(--ge-liquid-sheen),var(--ge-liquid-tint);
+  background-size:120px 120px,auto,auto,auto;
+  backdrop-filter:var(--ge-lens,url(#ge-liquid-lens)) blur(14px) saturate(160%) brightness(1.02);
+}
+/* Notifications stay without a border line (their established look); the top light and the lens give the edge. */
+html body .app-notification{border:0}
+/* Arrivals: the dock, a notification and a menu settle into place. */
+html body .window-dock{animation:ge-liquid-rise 420ms var(--ge-liquid) both}
+html body .app-notification{animation:ge-liquid-drop 380ms var(--ge-liquid) both}
+html body .research-catalog-popover{transform-origin:var(--ge-popover-origin,50% 0%);animation:ge-liquid-open 300ms var(--ge-liquid) both}
+@keyframes ge-liquid-rise{from{opacity:0;translate:0 14px;scale:.96}}
+@keyframes ge-liquid-drop{from{opacity:0;translate:0 -8px;scale:.97}}
+@keyframes ge-liquid-open{from{opacity:0;scale:.94}}
+
+/* Press: a control gives a little and springs back (the sidebar's rows keep their own timing and only give). */
+html body .ge-btn{transition:scale 380ms var(--ge-liquid),background 200ms ease,border-color 200ms ease,box-shadow 200ms ease,color 200ms ease}
+html body .window-dock-tab{transition:scale 380ms var(--ge-liquid),background 150ms ease,border-color 150ms ease,color 150ms ease}
+html body .sidebar-rail-label button{transition:scale 380ms var(--ge-liquid),background 140ms ease,color 140ms ease}
+/* `scale`, not `transform`: a button that is placed by a transform keeps its place while it is pressed. */
+html body :is(.ge-btn,.window-dock-tab,.sidebar-rail-label button):active:not(:disabled){scale:.955;transition-duration:90ms}
+html body .sidebar-nav-item:active{transform:scale(.975);transition-duration:90ms}
+/* Every other button and tab darkens under the finger. No specificity, so a control's own press or filter wins; a filter,
+   so nothing placed or turned by a transform moves (switches have their own thumb). */
+@media (prefers-reduced-motion:no-preference){
+  :where(:is(button,[role=tab]):active:not(:disabled,[aria-disabled=true],[role=switch])){filter:brightness(.82)}
+  /* A title button that covers its whole card or row (::after, inset:0) takes no filter: a filter makes the button the
+     containing block, the cover shrinks to the title under the finger, and the click is lost. The card darkens instead. */
+  html body :is(.alerts-rule-open,.analytics-card-title,.cw-story h3 button,.desk-report-open,.desk-row-open strong button,.hub-open-row strong>button):active{filter:none}
+  :is(.alerts-rule-list .ge-row,.analytics-library-card,.desk-report,.desk-news-lead,.desk-row-open,.hub-open-row):has(:is(.alerts-rule-open,.analytics-card-title,.desk-report-open,strong button):active){filter:brightness(.9)}
+}
+
+/* Switches (reference: the glass switch in the owner's 6 Dec 2026 examples): under the finger the thumb turns to clear glass
+   and stretches toward the side it will go to; let go, it springs there. The stretch is anchored at the thumb's outer
+   edge: transform-origin adds the thumb's travel (--switch-travel) when it sits on the right. */
+html body :is(.memory-switch>span,.unified-storage-switch>span,.drive-switch>span,.askv-switch>i),html body .bg-switch>span::after{transform-origin:0 50%;transition:transform 420ms var(--ge-liquid),scale 220ms var(--ge-liquid),background 160ms ease,box-shadow 160ms ease}
+html body :is(.memory-switch,.unified-storage-switch){--switch-travel:14px}
+html body .askv-switch{--switch-travel:15px}
+html body .drive-switch{--switch-travel:16px}
+html body .bg-switch{--switch-travel:12px}
+html body :is(.memory-switch,.unified-storage-switch,.drive-switch)[aria-checked=true]>span,html body .askv-switch[aria-checked=true]>i,html body .bg-switch[aria-checked=true]>span::after{transform-origin:calc(100% + var(--switch-travel)) 50%}
+html body :is(.memory-switch,.unified-storage-switch,.drive-switch):active:not(:disabled)>span,html body .askv-switch:active:not(:disabled)>i,html body .bg-switch:active:not(:disabled)>span::after{scale:1.36 1;background:rgb(236 246 255/.38);box-shadow:inset 0 0 0 1px rgb(255 255 255/.62),inset 0 1px 1px rgb(255 255 255/.45),0 1px 4px rgb(0 0 0/.35)}
+/* The reasoning slider (one shared control): while it is dragged the thumb lifts into a clear glass drop, and the rail's
+   stops show through it. */
+.research-effort-slider::-webkit-slider-thumb{transition:transform 380ms var(--ge-liquid),background 160ms ease,box-shadow 160ms ease}
+.research-effort-slider:active:not(:disabled)::-webkit-slider-thumb{transform:scale(1.16);background:rgb(236 246 255/.26);box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.78),inset 0 3px 4px rgb(255 255 255/.26),inset 0 -2px 3px rgb(123 174 232/.24),0 3px 10px rgb(0 0 0/.38)}
+
+/* Action states (ActionStateIcon.tsx): a ring turns while the work runs (only then), and the check draws itself once. A
+   finished action rests in the sidebar's quiet selection colour. */
+.ge-action-icon{display:inline-grid;place-items:center;width:13px;height:13px;flex:none}
+.ge-action-ring{width:11px;height:11px;border:1.6px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ge-action-turn .8s linear infinite}
+.ge-action-icon svg path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ge-action-draw 420ms var(--ge-liquid) 60ms forwards}
+.ge-action-icon[data-state=done],.ge-action-icon[data-state=busy]{animation:ge-action-swap 300ms var(--ge-liquid) both}
+html body .ge-btn[data-action-state=done]{background:rgb(42 87 139/.32);border-color:var(--ge-sidebar-control-border);color:var(--ge-ink);opacity:1}
+@keyframes ge-action-turn{to{rotate:1turn}}
+@keyframes ge-action-draw{to{stroke-dashoffset:0}}
+@keyframes ge-action-swap{from{opacity:0;scale:.6}}
+
+@media (prefers-reduced-motion:reduce){
+  html body :is(.window-dock,.app-notification,.research-catalog-popover){animation:none}
+  html body :is(.ge-btn,.window-dock-tab,.sidebar-rail-label button,.sidebar-nav-item):active{transform:none;scale:none}
+  html body :is(.memory-switch,.unified-storage-switch,.drive-switch):active>span,html body .askv-switch:active>i,html body .bg-switch:active>span::after{scale:none}
+  .research-effort-slider:active::-webkit-slider-thumb{transform:none}
+  .ge-action-ring{animation-duration:2.4s}
+  .ge-action-icon svg path{animation:none;stroke-dashoffset:0}
+  .ge-action-icon[data-state]{animation:none}
+}
+/* A window being moved or resized keeps its backdrop still (featureWindow.css): the lens rests with it. */
+.window-is-interacting :is(.ge-liquid,.window-dock){backdrop-filter:none}
+@media (prefers-reduced-transparency:reduce){
+  html body :is(.ge-liquid,.window-dock,.sidebar-rail-label-body,.app-notification,.research-catalog-popover){backdrop-filter:none;--ge-liquid-tint:linear-gradient(155deg,#132a40,#08182a)}
+}

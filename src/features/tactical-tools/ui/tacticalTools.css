@@ -1,0 +1,206 @@
+/* Tactical Tools (22 Dec 2026): one product with Workflows and automations. One question per screen, then pictures of what
+   a person gets, or the answer on one surface. No title row, numbers, icon tiles or lines that explain the screen. */
+.tools-shell { --tool-sheet: #0d1f38; --tool-line: rgba(173, 216, 255, 0.2); --tool-soft: rgba(173, 216, 255, 0.13); position: relative; overflow: hidden; container: tools / inline-size; background: transparent; }
+html.theme-dark .tools-shell { --tool-sheet: #1b1c1f; --tool-line: rgba(255, 255, 255, 0.17); --tool-soft: rgba(255, 255, 255, 0.11); }
+.tools-top {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 24px 0;
+}
+.tools-home-scroll { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 24px 34px; container: home / size; }
+/* The lower edge fades instead of a cut through a line. */
+:is(.tools-home-scroll, .tools-make) { -webkit-mask-image: linear-gradient(0deg, transparent, #000 26px); mask-image: linear-gradient(0deg, transparent, #000 26px); }
+.tools-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 1280px; margin: 0 auto; }
+.tools-hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.tools-hero-copy h1 { margin: 0; color: var(--ge-ink); font-size: 25px; font-weight: 600; line-height: 1.2; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -0.018em); }
+
+.tools-lookup { display: grid; gap: 12px; }
+/* A composer with its caret is drawn above what follows, for its menus. These fields have no menu, and their soft shadow
+   greyed the first line of the answer. */
+.tools-shell :is(.tools-lookup, .inv-ask) .ge-composer:focus-within { z-index: 0; }
+html body .tools-lookup > form { gap: 12px; min-height: 56px; padding: 0 8px 0 20px; border-radius: 28px; }
+.tools-lookup form > svg { width: 18px; height: 18px; flex: none; color: var(--ge-ink-3); }
+html body .tools-lookup > form input { height: 54px; font-size: 15px; }
+.tools-lookup form > .ge-btn > svg { display: none; }
+.tools-lookup form > .ge-btn { flex: none; min-height: 40px; padding: 0 20px; border-radius: 20px; font-size: 13.5px; font-weight: 600; }
+/* The shell gives each button a shadow and a border under the pointer; words have neither. */
+.tools-shell :is(.inv-page, .tools-lookup) :is(button, a):not(.ge-btn, :disabled):hover { box-shadow: none; }
+.tools-shell :is(.inv-recent, .inv-cats, .inv-section, .tools-lookup-as, .tools-lookup-try, .inv-strip) :is(button, a):not(.ge-btn, [aria-current]):hover { border-color: transparent; }
+/* Under the field: words, not rows of buttons. The chosen kind of look-up is the only one with a fill. */
+:is(.tools-lookup-as, .tools-lookup-try, .inv-recent) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; padding: 0 20px; color: var(--ge-ink-3); font-size: 13px; }
+:is(.tools-lookup-as, .tools-lookup-try, .inv-recent) > span:first-child { margin-right: 4px; color: var(--ge-ink-3); }
+:is(.tools-lookup-as, .tools-lookup-try, .inv-recent) button { min-height: 28px; padding: 3px 7px; border: 0; border-radius: 9px; background: transparent; color: var(--ge-ink-2); font: inherit; overflow-wrap: anywhere; text-align: left; cursor: pointer; }
+:is(.tools-lookup-try, .inv-recent) button { text-decoration: underline; text-decoration-color: var(--ge-ink-4); text-underline-offset: 3px; }
+:is(.tools-lookup-as, .tools-lookup-try, .inv-recent) button:hover { color: var(--ge-ink); }
+:is(.tools-lookup-as, .tools-lookup-try, .inv-recent) button:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 1px; }
+.tools-lookup-as button[aria-pressed="true"] { padding: 3px 11px; border-radius: 14px; background: var(--ge-sidebar-selection); color: var(--ge-sel-ink); }
+/* Where the value goes stands in the same row, so the pictures below do not move when a person types. */
+.tools-lookup-as > p { flex: 1 1 300px; margin: 0 0 0 10px; color: var(--ge-ink-3); line-height: 1.45; }
+:is(.tools-lookup-as, .tools-lookup-try) { min-height: 28px; }
+/* Recent look-ups (Recent.tsx): the cross of one appears with the pointer or the keyboard on it. */
+.inv-recent > span:not(:first-child) { display: inline-flex; align-items: center; }
+.inv-recent { gap: 4px 0; }
+.inv-recent button:last-child { display: grid; place-items: center; width: 18px; min-height: 22px; padding: 0; margin-left: -5px; opacity: 0; text-decoration: none; color: var(--ge-ink-3); }
+.inv-recent > span:is(:hover, :focus-within) > button:last-child { opacity: 1; }
+@media (hover: none) { .inv-recent button:last-child { opacity: 1; } }
+
+/* What a person gets, as pictures: the same cards as the start of Workflows and automations. */
+.tools-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+/* Twelve look-ups fill whole rows of three or four; the directory of outside tools has the last row for itself. */
+@container home (min-width: 1080px) { .tools-home .tools-results { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container home (min-width: 641px) {
+  .tools-home .tools-results > li:last-child:nth-child(12n+1) { grid-column: 1 / -1; }
+  html body .tools-home .tools-results > li:last-child:nth-child(12n+1) button { flex-direction: row-reverse; align-items: center; justify-content: space-between; }
+  .tools-home .tools-results > li:last-child:nth-child(12n+1) button > span { flex: 0 0 auto; width: auto; border-top: 0; }
+  .tools-home .tools-results > li:last-child:nth-child(12n+1) .tool-pic { flex: 0 1 620px; height: auto; border: 0; background: none; container-type: normal; }
+}
+.tools-results > li { display: grid; min-width: 0; }
+html body .tools-results button { display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border-radius: 22px; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 180ms ease; }
+html body .tools-results button:hover { border-color: var(--ge-sidebar-hover-border); }
+.tools-results button:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: 2px; }
+.tools-results button > span { display: grid; gap: 1px; width: 100%; padding: 11px 18px 13px; border-top: 1px solid var(--ge-hair); }
+.tools-results button > span > strong { color: var(--ge-ink); font-size: 14.5px; font-weight: 600; }
+.tools-results button > span > small { color: var(--ge-ink-3); font-size: 13px; }
+
+.tool-pic { position: relative; display: grid; align-items: center; justify-items: center; width: 100%; height: clamp(64px, calc((100cqh - 334px) / 3), 128px); padding: 12px 20px; overflow: hidden; container: picture / size; color: var(--ge-ink-2); font-size: 12px; line-height: 1.35; }
+.tool-pic :is(dl, dd, dt, ul, ol) { margin: 0; padding: 0; list-style: none; }
+.tool-pic strong { color: var(--ge-ink); font-size: 13.5px; font-weight: 600; }
+.tool-lines { display: grid; gap: 8px; width: 100%; }
+.tool-lines i { display: block; height: 4px; border-radius: 2px; background: var(--tool-soft); }
+/* The first lines of a result, on the card itself: no box in a box. */
+.tool-pic-sheet { width: min(250px, 100%); }
+.tool-pic-sheet > strong { display: block; margin-bottom: 5px; }
+.tool-pic-sheet dl > div { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 23px; border-top: 1px solid var(--ge-hair); }
+.tool-pic-sheet dt { color: var(--ge-ink-3); }
+.tool-pic-sheet dd { color: var(--ge-ink); }
+.tool-pic-pages { align-self: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(250px, 100%); }
+.tool-pic-pages > div { display: grid; align-content: start; gap: 8px; height: 220px; padding: 16px 14px; border: 1px solid var(--tool-line); border-radius: 12px 12px 0 0; background: var(--tool-sheet); }
+.tool-pic-changed { margin: 0 -7px; padding: 7px; border-radius: 7px; background: color-mix(in srgb, var(--ge-accent) 20%, transparent); }
+.tool-pic-changed i { background: var(--ge-accent); opacity: 0.75; }
+.tool-pic-joined { position: relative; width: min(270px, 100%); height: 100%; }
+.tool-pic-joined > svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--tool-line); }
+.tool-pic-joined > strong { position: absolute; top: 50%; left: 50%; max-width: 62%; translate: -50% -50%; text-align: center; }
+.tool-pic-joined > span { position: absolute; width: 34%; padding: 2px 0; background: transparent; color: var(--ge-ink-2); translate: -50% -50%; text-align: center; }
+.tool-pic-tree { display: grid; justify-items: center; width: 100%; }
+.tool-pic-tree ul { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(300px, 100%); margin-top: 14px; border-top: 1px solid var(--tool-line); }
+.tool-pic-tree ul::before { content: ""; position: absolute; top: -14px; left: 50%; width: 1px; height: 14px; background: var(--tool-line); }
+.tool-pic-tree li { padding: 8px 4px 0; text-align: center; }
+.tool-pic-flow { width: min(300px, 100%); height: 100%; }
+.tool-pic-flow path { stroke: var(--ge-accent); opacity: 0.42; }
+.tool-pic-flow rect { fill: var(--tool-sheet); stroke: var(--tool-line); }
+.tool-pic-path { display: flex; align-items: center; justify-content: center; width: 100%; color: var(--ge-ink); font-size: 13px; }
+.tool-pic-path li { display: flex; align-items: center; }
+.tool-pic-path li + li::before { content: ""; width: 44px; height: 1px; margin: 0 10px; background: var(--ge-accent); opacity: 0.6; }
+.tool-pic-columns { width: min(300px, 100%); height: 100%; }
+.tool-pic-columns path { stroke: var(--tool-line); }
+.tool-pic-columns rect { fill: var(--ge-accent); opacity: 0.42; }
+.tool-pic-sun { width: min(300px, 100%); height: 100%; }
+.tool-pic-sun path { stroke: var(--tool-line); stroke-linecap: round; }
+.tool-pic-sun .post { stroke: var(--ge-ink); stroke-width: 3; }
+.tool-pic-sun .shade { stroke: var(--ge-accent); stroke-width: 4; }
+.tool-pic-sun circle { fill: #f2b877; }
+.tool-pic-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; width: min(270px, 100%); font-size: 13px; }
+
+/* Transformations: what to make, then the sources on one surface, with the one main action beside the search. */
+.tools-make { flex: 1; min-width: 0; display: grid; align-content: start; justify-content: center; grid-template-columns: minmax(0, 1280px); gap: 18px; padding: 24px 24px 34px; overflow-y: auto; color: var(--ge-ink-2); font-size: 13px; line-height: 1.5; }
+.tools-make :is(p, ul) { margin: 0; padding: 0; list-style: none; }
+.tools-make h1 { margin: 0; color: var(--ge-ink); font-size: 25px; font-weight: 600; line-height: 1.2; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -0.018em); }
+html body .tools-results button[aria-checked="true"] { border-color: var(--ge-accent); background: color-mix(in srgb, var(--ge-accent) 11%, var(--tool-sheet)); }
+.tools-make .tool-pic { height: 106px; }
+.tool-pic-dated { display: grid; width: min(290px, 100%); }
+.tool-pic-dated li { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 27px; }
+.tool-pic-dated li + li { border-top: 1px solid var(--ge-hair); }
+.tool-pic-dated b { color: var(--ge-ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+.tool-pic-dated span { color: var(--ge-ink); }
+.tool-pic-table { width: min(290px, 100%); }
+.tool-pic-table li { display: grid; grid-template-columns: 52px 1fr 1fr; align-items: center; gap: 12px; min-height: 27px; }
+.tool-pic-table b { color: var(--ge-ink-3); font-weight: 500; }
+.tool-pic-table span { color: var(--ge-ink); }
+.tool-pic-table li:first-child span { font-weight: 600; }
+.tool-pic-table li + li { border-top: 1px solid var(--ge-hair); }
+.tools-make-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; border: 1px solid var(--ge-hair); border-radius: 18px; background: var(--ge-inset); }
+.tools-make-done strong { display: flex; align-items: center; gap: 8px; color: var(--ge-ink); font-size: 15px; font-weight: 600; }
+.tools-make-done strong svg { width: 17px; height: 17px; flex: none; color: var(--ge-accent); }
+.tools-make-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools-make-sources { display: grid; gap: 12px; min-width: 0; padding: 16px 18px; }
+.tools-make-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tools-make-bar .ge-field { flex: 1 1 260px; min-width: 0; }
+.tools-make-bar > span { color: var(--ge-ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.tools-make-error { color: #f0b9b9; }
+.tools-make-empty { display: grid; justify-items: start; gap: 12px; padding: 6px 2px; }
+.tools-make-empty p { max-width: 70ch; color: var(--ge-ink-2); font-size: 14px; }
+.tools-make-sources li + li { border-top: 1px solid var(--ge-hair); }
+.tools-make-sources li > .ge-btn { margin-top: 12px; }
+.tools-make-sources li label { display: flex; align-items: flex-start; gap: 12px; padding: 9px 8px; border-radius: 10px; cursor: pointer; }
+.tools-make-sources li label:hover { background: rgba(255, 255, 255, 0.04); }
+.tools-make-sources li input { flex: none; width: 15px; height: 15px; margin: 3px 0 0; accent-color: var(--ge-check); }
+.tools-make-sources li strong { display: block; color: var(--ge-ink); font-size: 13.5px; font-weight: 500; overflow-wrap: anywhere; }
+.tools-make-sources li small { display: block; color: var(--ge-ink-3); font-size: 12px; }
+
+/* A low or narrow card shows fewer lines of its picture, never half a line. */
+@container picture (max-height: 92px) {
+  .tool-pic-sheet dl > div:nth-child(n+3), .tool-pic-dated li:nth-child(n+3), .tool-pic-table li:nth-child(n+3) { display: none; }
+}
+@container picture (max-height: 68px) {
+  .tool-pic-sheet dl > div:nth-child(n+2) { display: none; }
+  .tool-pic-tree ul { margin-top: 7px; }
+  .tool-pic-tree ul::before { top: -7px; height: 7px; }
+  .tool-pic-tree li { padding-top: 3px; }
+}
+@container picture (max-width: 230px) {
+  .tool-pic-tree li:nth-child(n+3), .tool-pic-words li:nth-child(n+6) { display: none; }
+  .tool-pic-tree ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* A low window (a laptop, a floating window) keeps all nine in the first view. */
+@container home (max-height: 620px) {
+  .tools-home { gap: 12px; }
+  .tools-hero-copy, .tools-lookup { gap: 9px; }
+  .tools-results { gap: 10px; }
+  .tools-results button > span { padding: 7px 16px 9px; }
+  .tool-pic { padding-block: 8px; }
+  html body .tools-lookup > form { min-height: 50px; border-radius: 25px; }
+  html body .tools-lookup > form input { height: 48px; }
+}
+@container tools (max-width: 880px) {
+  .tools-top { flex-wrap: nowrap; gap: 8px; padding: 10px 14px 0; }
+  /* The tabs need the room: the button beside them shows its icon alone, and keeps its name for a screen reader. */
+  :is(.tools-top, .tools-top-actions) > .ge-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tools-home-scroll { padding-inline: 18px; }
+  .tools-make { padding-inline: 18px; }
+  /* One line of tabs at every width: the rest is a swipe away, and a soft end shows that there is more. */
+  .tools-top > .ge-tabs { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scroll-padding-inline: 12px 24px; margin-left: -10px; padding-inline: 10px 22px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 22px), transparent); }
+  .tools-top > .ge-tabs > button { flex: none; }
+}
+@container tools (max-width: 640px) {
+  .tools-home-scroll { padding: 16px 14px 22px; }
+  .tools-top .ge-tabs { gap: 2px; }
+  html body .tools-top .ge-tab { height: 30px; padding: 0 10px; font-size: 12.5px; }
+  .tools-hero-copy h1, .tools-make h1 { font-size: 21px; }
+  html body .tools-lookup > form { gap: 6px; padding-left: 16px; }
+  html body .tools-lookup > form input { font-size: 14px; }
+  .tools-lookup form > svg { display: none; }
+  html body .tools-lookup form > .ge-btn { width: 40px; padding: 0; }
+  .tools-lookup form > .ge-btn > svg { display: block; width: 16px; height: 16px; }
+  .tools-lookup form > .ge-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :is(.tools-lookup-as, .tools-lookup-try, .inv-recent) { padding: 0 4px; }
+  .tools-lookup-as > p { flex-basis: 100%; margin-left: 0; }
+  /* No room for the pictures: the names alone, one under the other. */
+  .tools-results { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .tool-pic { display: none; }
+  html body .tools-results button { border-width: 0 0 1px; border-color: var(--ge-hair); border-radius: 0; background: none; box-shadow: none; }
+  html body .tools-results button::before { content: none; }
+  .tools-results button > span { padding: 10px 4px 11px; border-top: 0; }
+  html body .tools-results button[aria-checked="true"] { border-color: transparent; border-radius: 12px; background: color-mix(in srgb, var(--ge-accent) 11%, var(--tool-sheet)); }
+  html body .tools-results button[aria-checked="true"] > span { padding-inline: 12px; }
+  .tools-make { gap: 14px; padding: 16px 14px 22px; }
+  .tools-make-sources { padding: 14px; }
+}
+@container tools (max-width: 460px) {
+  .tools-top { gap: 6px; padding: 10px 10px 0; }
+  .tools-top .ge-tabs { gap: 2px 1px; }
+  html body .tools-top .ge-tab { padding: 0 5px; font-size: 11.5px; }
+}

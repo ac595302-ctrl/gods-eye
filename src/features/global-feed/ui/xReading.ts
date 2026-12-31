@@ -1,0 +1,28 @@
+import { useEffect, useState } from 'react';
+import { noJson } from '../../../shared/noJson';
+
+/** Public X posts without an X account, as the pages see it: on or off, and the people followed (server: xReading.ts).
+ * One copy for the whole app, so a person followed from a post stands in every view at once. */
+export type XPerson = { handle: string; name: string; avatar?: string };
+export type XReading = { on: boolean; people: XPerson[] };
+let held: XReading | null = null;
+const EVENT = 'ge:x-reading', tell = (value: XReading) => { held = value; window.dispatchEvent(new Event(EVENT)); };
+async function ask(path: string, init?: RequestInit): Promise<XReading> {
+  const response = await fetch(`/api/social/x${path}`, { credentials: 'same-origin', ...(init ? { headers: { 'Content-Type': 'application/json' }, ...init } : {}) }), body = await response.json().catch(noJson);
+  if (!response.ok || typeof body.on !== 'boolean') throw Error(body.error || 'X did not answer.');
+  const value = { on: body.on, people: Array.isArray(body.people) ? body.people : [] }; tell(value); return value;
+}
+export const turnXReading = (on: boolean) => ask('/reading', { method: 'POST', body: JSON.stringify({ on }) });
+export const followOnX = (account: string) => ask('/people', { method: 'POST', body: JSON.stringify({ account }) });
+export const unfollowOnX = (handle: string) => ask(`/people/${encodeURIComponent(handle)}`, { method: 'DELETE' });
+/** null until the first answer. A page that cannot ask reads as off. */
+export function useXReading(active = true): XReading | null {
+  const [value, setValue] = useState(held);
+  useEffect(() => {
+    if (!active) return;
+    const read = () => setValue(held); window.addEventListener(EVENT, read); read();
+    if (!held) ask('').catch(() => setValue({ on: false, people: [] }));
+    return () => window.removeEventListener(EVENT, read);
+  }, [active]);
+  return value;
+}

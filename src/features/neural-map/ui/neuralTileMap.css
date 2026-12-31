@@ -1,0 +1,24 @@
+.neural-tile-map{position:absolute;inset:0;z-index:3;overflow:hidden;background:#010813}
+.neural-tile-canvas{position:absolute;inset:0}
+.neural-tile-canvas canvas{display:block;width:100%;height:100%}
+.neural-tile-labels{position:absolute;inset:0;pointer-events:none}
+.neural-tile-label{position:absolute;left:0;top:0;display:grid;gap:1px;max-width:260px;padding:3px 7px;border-radius:7px;background:rgba(4,14,26,.72);border:1px solid var(--ge-hair)}
+.neural-tile-label strong{font-size:11px;font-weight:600;color:var(--ge-ink);overflow-wrap:break-word}
+.neural-tile-label small{font-size:11px;color:var(--ge-ink-3)}
+.neural-tile-hover{position:absolute;left:0;top:0;max-width:340px;padding:6px 9px;border-radius:9px;background:#071425;border:1px solid var(--ge-sidebar-control-border);color:var(--ge-ink-2);font-size:11.5px;line-height:1.45;pointer-events:none}
+.neural-tile-state{position:absolute;inset:0;display:grid;place-items:center;color:var(--ge-ink-3);font-size:13px}
+.neural-tile-summary{position:absolute;left:16px;bottom:12px;max-width:calc(100% - 32px);margin:0;padding:6px 10px;border-radius:10px;background:rgba(4,14,26,.78);border:1px solid var(--ge-hair);color:var(--ge-ink-3);font-size:11.5px}
+.neural-tile-record{position:absolute;top:44px;right:12px;bottom:12px;width:min(420px,calc(100% - 24px));overflow:auto;padding:16px;border-radius:16px;background:#06111e;border:1px solid var(--ge-sidebar-control-border)}
+.neural-tile-record>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--ge-sidebar-divider)}.neural-tile-record h3{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--ge-ink);line-height:1.35}.neural-tile-record small{font-size:11px;color:var(--ge-ink-3)}
+.neural-tile-record header>button{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;border:1px solid var(--ge-sidebar-control-border);background:#0a1a2b;color:var(--ge-ink-2);cursor:pointer}
+.neural-tile-tools{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;z-index:2}
+.neural-tile-segment{display:inline-flex;padding:2px;border-radius:10px;background:rgba(4,14,26,.82);border:1px solid var(--ge-sidebar-control-border)}
+.neural-tile-segment button,.neural-tile-toggle{height:26px;min-width:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ge-ink-3);font-size:11.5px;font-weight:600;cursor:pointer}
+.neural-tile-toggle{background:rgba(4,14,26,.82);border:1px solid var(--ge-sidebar-control-border);border-radius:10px;height:30px}
+.neural-tile-segment button[aria-pressed=true],.neural-tile-toggle[aria-pressed=true]{background:rgba(59,119,187,.22);color:var(--ge-ink)}
+.neural-tile-segment button:hover,.neural-tile-toggle:hover{color:var(--ge-ink)}
+.neural-tile-map:has(.neural-tile-record) .neural-tile-tools{right:calc(min(420px,100% - 24px) + 24px)}
+/* Waiting for meaning vectors: an explanation, not an error. */
+.neural-tile-state.neural-tile-waiting{place-items:center;align-content:center;gap:8px;padding:24px;text-align:center}
+.neural-tile-waiting strong{color:var(--ge-ink);font-size:14px;font-weight:600}
+.neural-tile-waiting span{max-width:460px;color:var(--ge-ink-3);font-size:12.5px;line-height:1.55}

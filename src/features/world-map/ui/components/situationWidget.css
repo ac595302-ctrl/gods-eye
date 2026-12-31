@@ -1,0 +1,48 @@
+.map-geo-actions .map-geo-pin[aria-pressed=true] { background: var(--ge-sidebar-selection); color: var(--ge-sel-ink); }
+.map-geo-card:has(.map-geo-pin) .map-geo-actions { opacity: 1; grid-auto-rows: max-content; align-content: center; }
+.map-situation-card.map-widget:not([data-open]) { width: min(262px, calc(50% - 6px)); }
+.map-widget-head { display: grid; width: 100%; text-align: left; padding: 12px 14px; gap: 7px; }
+.map-widget-head > span { display: flex; align-items: center; gap: 8px; }
+.map-widget-head > span:first-child { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--ge-ink-2); }
+.map-widget-head svg:first-child, .map-widget-source, .map-widget-line button { color: var(--ge-accent); }
+.map-widget-head svg:last-child { margin-left: auto; }
+.map-widget-head[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.map-widget-headline img { object-fit: cover; width: 48px; height: 45px; border-radius: 10px; flex-shrink: 0; }
+.map-widget-headline span:empty { display: none; }
+.map-widget-headline strong { line-height: 1.35; font-weight: 650; font-size: 14px; letter-spacing: -.015em; }
+.map-widget-head[aria-expanded=false] strong { display: block; overflow-wrap: anywhere; }
+.map-widget small { font-size: 11.5px; color: var(--ge-ink-2); font-weight: 500; }
+.map-widget-post { display: block; width: 100%; border-radius: 10px; max-height: 160px; object-fit: cover; }
+.map-widget-post[hidden] { display: none; }
+.map-widget-source { display: inline-flex; align-items: center; gap: 6px; padding-block: 4px; }
+.map-widget-radio { display: grid; padding: 0 14px 11px; gap: 7px; }
+.map-widget-player { display: grid; grid-template-columns: 31px minmax(0,1fr) 16px; align-items: center; gap: 10px; }
+.map-widget .map-widget-player button { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 100%; background: #dceeff; color: #071b30; }
+.map-widget .map-widget-player button:enabled:hover { background: #a2d2ff; color: #071b30; }
+.map-widget-player input { min-width: 0; width: 100%; accent-color: var(--ge-accent); cursor: pointer; }
+.map-widget-line { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.map-widget-line button { font-weight: 600; margin-left: auto; min-height: 24px; border-radius: 8px; padding-inline: 3px; }
+.map-widget-transcript { border-top: 1px solid var(--ge-sidebar-control-border); padding-top: 8px; max-height: 140px; overflow: auto; overscroll-behavior: contain; }
+.map-widget-transcript p { white-space: pre-line; margin: 3px 0; }
+@container situation-cards (max-width: 445px) {
+  .map-widget-headline img { display: none; }
+  .map-widget-head { padding: 10px; }
+  .map-widget-radio { padding: 0 10px 8px; }
+}
+
+.map-widget-head .map-widget-preview { position:relative; border-radius:10px; overflow:hidden; aspect-ratio:16/9; background:var(--ge-sidebar-card); }
+.map-widget-head .map-widget-preview[hidden] { display:none; }
+.map-widget-preview img { width:100%; height:100%; object-fit:cover; }
+.map-widget-head .map-widget-preview svg { position:absolute; bottom:7px; left:7px; padding:4px; box-sizing:content-box; background:#061122cc; border-radius:7px; color:#fff; }
+.map-situation-card.map-widget[data-media=video] .gf-video-player { min-width:0; width:100%; aspect-ratio:16/9; }
+.map-situation-card.map-widget[data-media=video] .gf-video-away { inset:8px; align-content:center; gap:5px; overflow:auto; }
+.map-situation-card.map-widget[data-media=video] .gf-video-away p { font-size:12px; }
+@container situation-cards (min-width:660px) and (min-height:530px) {
+  .map-situation-card.map-widget[data-media=video] { width:min(365px,calc(50% - 10px)); max-height:calc(100% - 185px); }
+  .map-situation-card.map-widget[data-media=video]:not([data-open]) { width:min(320px,calc(50% - 10px)); }
+  .map-situation-cards[data-viewing] .map-situation-card:not([data-open]) { max-height:170px; }
+}
+@container situation-cards (max-width:659.99px) or (max-height:529.99px) {
+  .map-situation-cards[data-viewing] .map-situation-card:not([data-open]) { display:none; }
+  .map-widget-head .map-widget-preview { display:none; }
+}

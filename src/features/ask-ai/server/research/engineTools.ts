@@ -1,0 +1,4 @@
+/** Every God's Eye tool the app may supply to an engine: one list for Codex and OpenCode. Each engine once kept its own,
+ * and a tool offered without being listed refused the run before it started: Stock Desk on Codex (24 Nov 2026), and
+ * every message in the OpenCode view, which always offers memory_search and memory_read (owner, 19 Dec 2026). */
+export const ENGINE_TOOLS: ReadonlySet<string> = new Set(['public_source_media', 'research_search', 'research_read', 'live_search', 'live_map', 'feed_search', 'feed_read', 'neural_search', 'neural_read', 'memory_search', 'memory_read', 'map_context', 'market_read', 'market_history', 'market_bars', 'run_program', 'market_fundamentals', 'market_strategy', 'dataset_read', 'sports_read', 'research_ui', 'research_plugin', 'research_plugin_image', 'research_gmail_action', 'research_experts']);

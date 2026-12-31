@@ -1,0 +1,125 @@
+/* World Map looks (mapThemes.ts). Paint only, on the map frame: the Google 3D map element takes one colour filter
+ * (MapLookFilters), a static layer above it draws the vignette and grid, and our WebGL overlays (z-index 1) stay above in
+ * their own colours. No blend modes, which made the whole window composite again for each frame, and no animation. */
+.world-globe-frame[data-map-theme=night] gmp-map-3d { filter: url(#map-look-night); }
+.world-globe-frame[data-map-theme=ops] gmp-map-3d { filter: url(#map-look-ops); }
+.world-globe-frame[data-map-theme=neon] gmp-map-3d { filter: url(#map-look-neon); }
+.world-globe-frame:is([data-hologram=true], [data-map-theme=construct]) gmp-map-3d { filter: url(#map-look-construct) !important; }
+.world-look-filters { position: absolute; }
+
+.world-theme-tint { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
+.world-theme-light { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
+.world-theme-light::before, .world-theme-light::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.world-globe-frame:not([data-map-theme=realistic]) .world-theme-light, .world-globe-frame[data-hologram=true] .world-theme-light { opacity: 1; }
+.world-globe-frame:not([data-map-theme=realistic]) .world-theme-tint { opacity: 1; }
+
+/* Night: the gray-blue of a printed night chart. */
+.world-globe-frame[data-map-theme=night] .world-theme-light::after { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(2, 8, 18, .55) 100%); }
+
+/* Neon (neon noir, 29 Nov 2026). Dark imagery with restrained midtones; the colour is in the light: a cool teal-to-
+ * violet cast, magenta and cyan glows as from signs, a warm amber haze rising from the lower frame, fine scan lines and
+ * a deep violet-black vignette. Original to this app (the genre's look, not any one film or game). */
+.world-globe-frame[data-map-theme=neon] .world-theme-tint { background: linear-gradient(150deg, rgba(13, 143, 180, .1) 0%, rgba(31, 111, 216, .07) 32%, rgba(138, 47, 208, .08) 64%, rgba(255, 47, 126, .12) 100%); }
+.world-globe-frame[data-map-theme=neon] .world-theme-light::before { background:
+  radial-gradient(ellipse 85% 50% at 50% 115%, rgba(255, 138, 40, .3), transparent 70%),
+  radial-gradient(circle at 84% 14%, rgba(255, 46, 136, .18), transparent 44%),
+  radial-gradient(circle at 12% 38%, rgba(0, 226, 255, .12), transparent 46%); }
+.world-globe-frame[data-map-theme=neon] .world-theme-light::after { background:
+  repeating-linear-gradient(0deg, rgba(255, 220, 240, .028) 0 1px, transparent 1px 4px),
+  radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(14, 2, 22, .72) 100%); }
+
+/* Keep the chart grid quieter than the relief and the corner shading light over native labels. */
+.world-globe-frame[data-map-theme=ops] .world-theme-light::before { background:
+  linear-gradient(rgba(190, 210, 236, .035) 1px, transparent 1px) 0 0 / 96px 96px,
+  linear-gradient(90deg, rgba(190, 210, 236, .035) 1px, transparent 1px) 0 0 / 96px 96px; }
+.world-globe-frame[data-map-theme=ops] .world-theme-light::after { background: radial-gradient(ellipse at 50% 48%, transparent 62%, rgba(3, 7, 16, .16) 100%); }
+
+/* Theme picker in the map toolbar. */
+.world-theme-picker { position: relative; }
+.world-theme-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 90; width: 232px; padding: 6px; border-radius:16px;
+  border:1px solid var(--ge-sidebar-control-border); background:var(--ge-popover);
+  box-shadow:var(--ge-menu-depth); }
+.world-theme-option { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; width: 100%; padding: 7px 8px; border-radius: 10px; text-align: left; color: var(--ge-sidebar-copy); }
+.world-theme-option:hover { background: rgba(120, 170, 220, .08); }
+.world-theme-option[aria-checked=true] { background: var(--ge-sidebar-selection); }
+.world-theme-option strong { display: block; font-size: 12.5px; font-weight: 600; }
+.world-theme-option small { display: block; font-size: 11px; color: var(--ge-sidebar-muted); line-height: 1.3; }
+.world-theme-swatch { width: 34px; height: 24px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, .12); }
+.world-theme-swatch[data-theme=realistic] { background: linear-gradient(135deg, #2c4a2b, #3d6d8f 55%, #c9b98c); }
+.world-theme-swatch[data-theme=night] { background: linear-gradient(135deg, #0d1b2e, #2b4a6e 60%, #6fb6ff); }
+.world-theme-swatch[data-theme=construct] { background: linear-gradient(135deg, #02121c, #0b4a63 55%, #7af0ff); }
+.world-theme-swatch[data-theme=neon] { background: radial-gradient(circle at 75% 25%, #ff2e88 0, transparent 45%), radial-gradient(ellipse at 50% 120%, #ff8a28 0, transparent 60%), linear-gradient(135deg, #0a0614, #2a4fd6 55%, #7b35e8); }
+.world-theme-swatch[data-theme=ops] { background: linear-gradient(135deg, #10151d, #4b5f75 60%, #e8c46a); }
+@media (prefers-reduced-motion: reduce) { .world-theme-tint, .world-theme-light { transition: none; } }
+
+/* Construct reveal host (ConstructRevealScene): above the map and tint with the other overlays, never a click target. */
+.world-construct-reveal-host { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+/* Lane layout (mapLane.ts). The search and the bottom island share the globe's centre line (owner: Ask Map stays centred on
+ * the globe); tool panels, which are tall, open in the free lane between the rails. */
+.world-map-chrome { --world-chrome-pad: 12px; }
+@media (min-width: 640px) { .world-map-chrome { --world-chrome-pad: 20px; } }
+/* The feed stepping aside for a docked card: kept mounted (its scroll and selection survive), not a click target. */
+[data-yielded=true] { pointer-events: none !important; }
+[data-yielded=true] * { pointer-events: none !important; }
+/* Tool panels open in the lane, never over a rail. */
+.world-memory-panel.world-memory-panel { left: var(--map-panel-center, 50%); width: min(690px, calc(var(--map-panel-width, 100%) - 24px)); max-height: calc(100% - 92px - max(96px, var(--ask-map-occupied, 0px))) !important; }
+.computed-layer.computed-layer { right: auto; left: var(--map-panel-center, 50%); transform: translateX(-50%); width: min(420px, calc(var(--map-panel-width, 100%) - 24px)); }
+/* The tray is already inside WorldViewDock’s measured free lane. Its centre is relative to that dock. */
+.world-view-dock .world-camera-tray { left: 50%; max-width: min(680px, 100%); }
+
+/* The Construct look, and Ask Map's expanded view: the same live map as a hologram construct surface. Paint only. The map
+ * takes the Construct colours and, in the look, a fine grid; overlays draw above in the hologram palette (GlobeView).
+ * The sweep that passed over it and the ring at its entrance are gone (owner, 29 Nov 2026). */
+.world-globe-frame:is([data-hologram=true], [data-map-theme=construct]) .world-theme-tint { display: none; }
+.world-globe-frame[data-map-theme=construct] .world-theme-light::before { background:
+  linear-gradient(rgba(120, 210, 255, .035) 1px, transparent 1px) 0 0 / 64px 64px,
+  linear-gradient(90deg, rgba(120, 210, 255, .035) 1px, transparent 1px) 0 0 / 64px 64px !important; }
+.world-globe-frame[data-map-theme=construct] .world-theme-light::after { background: radial-gradient(ellipse at 50% 48%, transparent 62%, rgba(0, 10, 20, .18) 100%) !important; }
+/* The shared sky pass covers only space outside Earth. */
+.world-globe-frame[data-hologram=true] .world-theme-light { display: none; }
+
+/* Record card actions in the sidebar language: sentence case, the app's type, calm fills; the first action is primary. */
+.world-map-chrome .map-detail-actions { background: transparent !important; box-shadow: none !important; border-top-color: var(--ge-sidebar-control-border) !important; padding: 10px 14px !important; }
+.world-map-chrome .map-detail-actions :is(button, a) { font-family: inherit !important; font-size: 12px !important; font-weight: 550; letter-spacing: 0 !important; text-transform: none !important;
+  min-height: 34px; border-radius: 10px !important; border: 1px solid var(--ge-sidebar-control-border) !important; background: var(--ge-sidebar-control) !important; color: var(--ge-sidebar-copy) !important; }
+.world-map-chrome .map-detail-actions :is(button, a):hover:not(:disabled) { border-color: var(--ge-sidebar-hover-border) !important; background: rgba(120, 170, 220, .1) !important; }
+.world-map-chrome .map-detail-action-grid > button:first-child { background: var(--ge-sidebar-selection) !important; color: #fff !important; }
+.world-map-chrome .map-detail-drag-header { color: var(--ge-sidebar-copy) !important; background: transparent !important; border-bottom-color: var(--ge-sidebar-control-border) !important; }
+.world-map-chrome .map-detail-drag-header h3 { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; font-weight: 600 !important; }
+.world-map-chrome .map-detail-drag-header svg { color: var(--ge-sidebar-muted) !important; }
+/* In Ask Map's full view the globe's frame grows past the view's top and right edges, so the globe sits a little above
+ * and right of the centre (AskMapPane sets the amounts). Its left and bottom edges, with the map's attribution, stay. */
+.world-globe-frame[data-hologram=true] { width: calc(100% + 2 * var(--hologram-shift-x, 0px)) !important; height: calc(100% + 2 * var(--hologram-shift-y, 0px)) !important; margin-top: calc(-2 * var(--hologram-shift-y, 0px)); }
+.world-globe-host:has(> .world-globe-frame[data-hologram=true]) { clip-path: inset(0 round 22px); }
+/* Camera readout: centre and range of the settled view, above the map's attribution. Quiet, never a click target. */
+.world-camera-readout { position: absolute; left: 26px; bottom: 42px; z-index: 2; pointer-events: none;
+  font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ge-ink-3); text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+/* Where the bottom row reaches the left edge, the readout stands above it. */
+@container (max-width: 1240px) { .world-camera-readout { bottom: 78px; } }
+.world-record-tip { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; max-width: 280px; padding: 5px 9px; border-radius: 8px; overflow-wrap: break-word;
+  font-size: 11.5px; line-height: 1.35; color: var(--ge-ink); background: rgba(7, 18, 32, .94); border: 1px solid var(--ge-sidebar-control-border); }
+.world-globe-frame[data-over-record] gmp-map-3d { cursor: pointer; }
+/* Ask Map's full view states its own capture; the readout would sit under its pieces. */
+.world-globe-frame[data-hologram=true] .world-camera-readout { display: none; }
+
+/* A pin says what it is: pressed and checked when the record is on the map. */
+.world-map-chrome .map-detail-actions .map-detail-pin { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 10px; text-decoration: none; }
+.world-map-chrome .map-detail-actions .map-detail-pin[aria-pressed=true] { background: rgba(30, 110, 168, .42) !important; border-color: rgba(120, 200, 245, .5) !important; color: var(--ge-ink) !important; }
+
+/* World Map's camera controls (MapCameraControls): one pill beside Ask Map, as tall as it. */
+.world-globe-host { container-type: inline-size; }
+/* The map fills its workspace to the edge; the bar, the panels and the bottom row stand on it, all 20 px in. */
+.world-globe-frame { border-radius: 22px; background: #02060e; }
+.world-globe-frame::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border: 1px solid var(--ge-card-border); border-radius: inherit; }
+.world-globe-frame[data-hologram=true]::after { display: none; }
+.world-map-camera-controls { display: flex; align-items: center; gap: 1px; height: 46px; padding: 0 6px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 23px; background: var(--ge-composer); box-shadow: var(--ge-composer-depth); color: var(--ge-ink-2); pointer-events: auto; }
+.world-map-camera-controls:not([data-place=row]) { position: absolute; right: 20px; bottom: 20px; z-index: 40; }
+.world-map-camera-controls button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 34px; height: 34px; border-radius: 17px; color: inherit; font-size: 12.5px; font-weight: 550; line-height: 1; transition: background 160ms ease, color 160ms ease; }
+.world-map-camera-controls .world-map-fit { padding: 0 11px 0 10px; }
+.world-map-camera-controls button:is(:hover:not(:disabled), :focus-visible) { outline: none; background: rgba(255, 255, 255, .08); color: var(--ge-ink); }
+.world-map-camera-controls button:disabled { opacity: .45; cursor: default; }
+.world-map-camera-controls button[aria-pressed=true] { background: var(--ge-sidebar-selection); color: var(--ge-sel-ink); }
+.world-map-compass svg { width: 18px; height: 18px; }
+.world-map-compass .north { fill: var(--ge-ink); }
+.world-map-compass .south { fill: var(--ge-ink-3); opacity: .6; }

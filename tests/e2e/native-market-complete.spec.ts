@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+test('complete native stock turn renders one price/event axis with all observations and actual source controls',async({page})=>{
+  test.skip(!fs.existsSync('output/ask-ai-repair/native/stock.json'),'Explicit completed native qualification unavailable.');
+  const capture=JSON.parse(fs.readFileSync('output/ask-ai-repair/native/stock.json','utf8'));
+  const history=capture.events.findLast((event:any)=>event.type==='view')?.view.marketHistory;
+  expect(history.points).toHaveLength(53);
+  const citations=capture.events.filter((event:any)=>event.type==='citation').map((event:any)=>event.citation);
+  const q2=citations.find((citation:any)=>/second-quarter/i.test(citation.title)),source=citations.find((citation:any)=>/historical closes/i.test(citation.title));
+  let runs=0;
+  await page.route('**/api/**',route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname.endsWith('scene-frame.html'))return route.continue();
+    if(url.pathname.endsWith('/feed/run')){runs++;return route.fulfill({contentType:'application/x-ndjson',body:capture.events.map((event:unknown)=>JSON.stringify(event)).join('\n')+'\n'});}
+    if(url.pathname.endsWith('/goal'))return route.fulfill({json:{goal:null}});
+    return route.fulfill({json:{engines:[{id:'codex',installed:true,authenticated:true,models:[{id:'gpt-6-luna',name:'Luna completed native replay',efforts:['xhigh']}]}],scope:{gmail:{granted:false,labelIds:[]},x:{granted:false}},projects:[],conversations:[],enabled:false,text:''}});
+  });
+  await page.setViewportSize({width:1550,height:1120});await page.goto('/tests/e2e/fixtures/native-market.html?complete');
+  const input=page.getByRole('textbox',{name:'Research question'});await input.fill('Show the captured TSLA closes and supplied results dates on one calendar axis');await page.getByRole('button',{name:'Run research',exact:true}).click();
+  const frame=page.frameLocator('iframe[title="Model-authored interactive scene"]');
+  await expect(page.locator('iframe[title="Model-authored interactive scene"]')).toHaveCount(1);
+  await expect(page.locator('.stock-research-workbench')).toHaveCount(0);
+  await expect(frame.locator('body')).toContainText('53 weekly buckets');
+  const plot=frame.locator('svg');await expect(plot).toHaveCount(1);
+  const curve=plot.locator('path');await expect(curve).toHaveCount(1);
+  expect((await curve.getAttribute('d'))!.match(/[ML]/g)).toHaveLength(53);
+  await expect(plot.locator('text.mark')).toHaveCount(3);
+  await frame.getByRole('combobox').selectOption(q2.id);await expect(frame.locator('.event')).toContainText('second-quarter');
+  await expect(page.locator('iframe[title="Model-authored interactive scene"]')).toHaveAttribute('aria-busy','false');
+  const sourceButton=frame.locator('[data-scene-source="'+q2.id+'"]');await sourceButton.scrollIntoViewIfNeeded();await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await sourceButton.click();await expect(page.getByLabel('Opened market source')).toContainText(q2.title);
+  const range=frame.getByRole('slider',{name:'Choose weekly observation'});await range.fill('30');
+  await expect(frame.locator('.inspect .stat')).toContainText(Number(history.points[30].close).toFixed(2));
+  await expect(page.locator('.research-answer-markdown').last()).toContainText('historical public observations');
+  expect(source.id).toBeTruthy();await expect(page.getByRole('button',{name:new RegExp(source.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).first()).toBeVisible();
+  await input.fill('Keep the combined price and source context');
+  await page.locator('.research-panel-scroll').evaluate(node=>{const target=node.querySelector('.ask-scene-canvas')!;node.scrollTop+=target.getBoundingClientRect().top-node.getBoundingClientRect().top;});
+  const root=path.resolve(process.env.GODS_EYE_UI_ARTIFACT_ROOT||'artifacts/refinement-oct11-renewed');fs.mkdirSync(root,{recursive:true});await page.screenshot({path:root+'/stock-completed-native-current-document.png'});
+  await page.setViewportSize({width:780,height:900});await expect(input).toHaveValue('Keep the combined price and source context');await expect(input).toBeVisible();
+  expect(await frame.locator('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(runs).toBe(1);
+});

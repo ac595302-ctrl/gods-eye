@@ -1,0 +1,42 @@
+/* The origin map retains the user's camera and history. This view has only
+   the chosen records and a local camera. The list remains useful without WebGL. */
+.neural-arrival{container:arrival / inline-size;display:flex;flex:1;min-width:0;min-height:0;height:100%;flex-direction:column;gap:10px;padding:12px;color:var(--ge-ink);font-size:13px;line-height:1.45;overflow:auto}
+.neural-arrival>header,.neural-arrival>header>div,.neural-arrival button,.na-heading,.na-chip{display:flex;align-items:center;gap:8px}
+.neural-arrival>header{flex-wrap:wrap}
+.neural-arrival>header>div{margin-right:auto;font-weight:650;font-size:15px;letter-spacing:-.02em}
+.neural-arrival>header>div>span,.na-heading span,.neural-arrival p,.neural-arrival small,.na-details{color:var(--ge-ink-2)}
+.neural-arrival>header button,.na-chip{border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);padding:7px 10px;border-radius:10px}
+.neural-arrival button,.neural-arrival summary{cursor:pointer}
+.neural-arrival :is(button,summary):focus-visible{outline:2px solid var(--ge-sel-border);outline-offset:-2px}
+.neural-arrival>header button:hover,.na-split li button:hover,.na-split [data-lit] button{background:var(--ge-sidebar-control-hover)}
+.na-split{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(255px,31%,355px);grid-template-rows:minmax(0,1fr);gap:10px;min-height:235px}
+.na-plot,.na-split aside{border-radius:17px;border:1px solid var(--ge-sidebar-divider);overflow:hidden;min-height:0;min-width:0}
+.na-plot{position:relative;background:radial-gradient(ellipse at center,#0d233e,#040c19)}
+.na-plot>p{padding:40px 20px}
+.na-chip{position:absolute;left:12px;top:12px;background:var(--ge-sidebar-surface);color:var(--ge-ink-2);font-size:11.5px;gap:6px;pointer-events:none}
+.na-split aside{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--ge-sidebar-surface);padding:15px}
+.na-heading{justify-content:space-between}
+.na-heading strong{font-size:17px;letter-spacing:-.025em}
+.na-split aside>p{margin:6px 0 15px}
+.na-split ol,.na-details{display:grid;gap:7px}
+.na-split li{min-width:0}
+.na-split li button{align-items:flex-start;min-width:0;width:100%;font-size:13.5px;text-align:left;padding:11px;border-radius:11px;border:1px solid var(--ge-sidebar-divider);font-weight:600;overflow-wrap:anywhere}
+.na-split li button[aria-pressed=true]{border-color:var(--ge-sel-border);background:var(--ge-sidebar-selection)}
+.na-split li button svg{flex:none;margin-top:2px}
+.na-split small{display:block;margin-top:4px;text-transform:capitalize;font-size:12px;font-weight:450}
+.na-details{padding:10px 9px;font-size:12px;overflow-wrap:anywhere}
+.na-details summary{color:var(--ge-sel-ink)}
+.na-details span,.na-details code{display:block}
+.na-details span{font-weight:600;margin-top:6px}
+.na-details code{font-size:11px;user-select:text}
+@container arrival (max-width:579px){.na-split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,1.3fr) minmax(144px,1fr);min-height:374px}}
+.na-views{display:flex;margin-top:12px;gap:4px;padding:3px;background:var(--ge-sidebar-control);border-radius:12px}
+.na-views button{flex:1;justify-content:center;border-radius:9px;padding:6px;font-size:12px;font-weight:600}
+.na-views button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-sel-ink)}
+.na-range{display:grid;grid-template-rows:auto minmax(145px,1fr) auto;height:100%;overflow:auto;gap:8px;padding:16px;text-align:center;color:#e6f1ff}
+.na-range strong,.na-range small{display:block;text-transform:none;overflow-wrap:anywhere}
+.na-range small{color:#aac5df;font-variant-numeric:tabular-nums}
+.na-range>svg{width:100%;height:100%}
+.na-range [role=button]{cursor:pointer}
+.na-range [role=button]:is(:hover,:focus-visible) circle:first-of-type{stroke:#fff}
+.na-range button{margin:7px auto 0}

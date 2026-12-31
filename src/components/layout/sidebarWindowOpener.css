@@ -1,0 +1,82 @@
+/* Open in window, built into the sidebar row (owner, 6 Dec 2026). Navy glass with a thin cyan rim, like the sidebar's own
+   controls. Every change is transform, opacity or clip-path on a small element: no layout while it moves. */
+
+/* Expanded sidebar: a bead at the row's right end. Its box is the circle (the pointer is over the row whenever it is
+   over the bead, so the bead is showing); the words widen out of it to the left. */
+.sidebar-window-bead{
+ position:absolute;right:14px;top:50%;z-index:2;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;
+ color:rgb(186 230 253/.86);font-family:inherit;font-size:11.5px;font-weight:500;line-height:1;letter-spacing:.01em;cursor:pointer;
+ opacity:0;transform:translateY(-50%) translateX(-5px) scale(.55);transform-origin:right center;
+ transition:opacity 130ms ease,transform 230ms cubic-bezier(.34,1.45,.64,1);
+}
+/* A clear glass drop: a light line along its top, a faint one along its bottom, and the window mark (WindowGlyph). */
+.sidebar-window-bead-icon{
+ position:relative;z-index:1;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;--ge-window-glyph-fill:#10284a;
+ background:linear-gradient(180deg,rgb(255 255 255/.08),rgb(255 255 255/0) 55%),linear-gradient(180deg,rgb(30 64 104/.66),rgb(10 30 54/.74));
+ box-shadow:inset 0 1px rgb(255 255 255/.16),inset 0 -1px rgb(165 243 252/.08),inset 0 0 0 1px rgb(125 211 252/.14);transition:box-shadow 160ms ease,background 160ms ease;
+}
+/* The pill that widens behind the words (the icon says its name); at rest it is clipped to the circle under the icon.
+   The same glass as the drop, so the drop seems to stretch into it. */
+.sidebar-window-bead-pill{
+ position:absolute;right:0;top:0;display:flex;align-items:center;height:22px;padding:0 29px 0 11px;border-radius:11px;white-space:nowrap;pointer-events:none;
+ background:linear-gradient(180deg,rgb(255 255 255/.08),rgb(255 255 255/0) 55%),linear-gradient(180deg,rgb(24 58 94/.97),rgb(9 28 50/.97));
+ box-shadow:inset 0 1px rgb(255 255 255/.17),inset 0 -1px rgb(165 243 252/.08),inset 0 0 0 1px rgb(125 211 252/.14),0 6px 16px rgb(2 8 20/.36);
+ clip-path:inset(0 0 0 calc(100% - 22px) round 11px);opacity:0;transition:clip-path 210ms cubic-bezier(.22,1,.36,1),opacity 120ms ease;
+}
+.sidebar-window-bead-pill>span{opacity:0;transform:translateX(8px);transition:opacity 140ms ease,transform 210ms cubic-bezier(.22,1,.36,1)}
+
+.sidebar-nav-row:hover .sidebar-window-bead,.sidebar-nav-row:focus-within .sidebar-window-bead,.sidebar-window-bead[data-open]{opacity:1;transform:translateY(-50%)}
+.sidebar-window-bead:hover,.sidebar-window-bead:focus-visible{color:var(--ge-ink)}
+.sidebar-window-bead:hover .sidebar-window-bead-pill,.sidebar-window-bead:focus-visible .sidebar-window-bead-pill{clip-path:inset(0 round 11px);opacity:1;pointer-events:auto}
+.sidebar-window-bead:hover .sidebar-window-bead-pill>span,.sidebar-window-bead:focus-visible .sidebar-window-bead-pill>span{opacity:1;transform:none}
+.sidebar-window-bead:hover .sidebar-window-bead-icon,.sidebar-window-bead:focus-visible .sidebar-window-bead-icon{background:transparent;box-shadow:none}
+/* Pointing at the bead: the pill carries the glass, so the mark's fill follows the pill's colour. */
+.sidebar-window-bead:is(:hover,:focus-visible) .sidebar-window-bead-icon{--ge-window-glyph-fill:#0f2c4c}
+/* An open window: the drop is tinted cyan and the mark shows the feature's sheet out of the app. */
+.sidebar-window-bead[data-open] .sidebar-window-bead-icon{color:var(--ge-ink);--ge-window-glyph-fill:#0c3349;background:linear-gradient(180deg,rgb(255 255 255/.08),rgb(255 255 255/0) 55%),linear-gradient(180deg,rgb(21 94 117/.55),rgb(8 47 73/.7));box-shadow:inset 0 1px rgb(255 255 255/.16),inset 0 -1px rgb(165 243 252/.1),inset 0 0 0 1px rgb(103 232 249/.3)}
+.sidebar-window-bead:focus-visible{outline:none}
+.sidebar-window-bead:focus-visible .sidebar-window-bead-pill{box-shadow:inset 0 0 0 1.5px rgb(165 243 252/.75)}
+
+/* The row stays lit while the pointer is on its bead or its rail label, and its name gives way to the bead's words. */
+.sidebar-nav-row:has(.sidebar-window-bead:hover) .sidebar-nav-item,.sidebar-nav-row[data-rail-label] .sidebar-nav-item{
+ transform:translate3d(0,-1px,0) scale(1.015);color:var(--ge-ink);border-color:var(--ge-sidebar-control-border);
+ background:linear-gradient(145deg,rgba(43,112,199,.36),rgba(8,32,64,.62)),radial-gradient(circle at 42% 0%,rgba(187,233,255,.16),transparent 48%);
+ box-shadow:inset 0 1px rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.24);
+}
+.app-performance-shell .sidebar-nav-row:has(.sidebar-window-bead:hover) .sidebar-nav-item,.app-performance-shell .sidebar-nav-row[data-rail-label] .sidebar-nav-item{transform:translate3d(0,-.5px,0)}
+.sidebar-nav-name{padding-right:8px;transition:opacity 150ms ease}
+/* The unread count beside Alerts: quiet navy, amber only while an Interrupt is unread. */
+.sidebar-nav-count{display:inline-block;margin-left:7px;padding:0 6px;border-radius:8px;background:rgba(56,140,200,.18);color:var(--ge-ink);font-size:11px;font-weight:600;line-height:16px;vertical-align:1px}
+.sidebar-nav-count[data-interrupt]{background:rgba(125,211,252,.16);color:var(--ge-ink)}
+.sidebar-nav-row:has(.sidebar-window-bead:hover) .sidebar-nav-name,.sidebar-nav-row:has(.sidebar-window-bead:focus-visible) .sidebar-nav-name{opacity:0}
+.sidebar-nav-icon{opacity:.65;transition:opacity 160ms ease}
+.sidebar-nav-item:hover .sidebar-nav-icon,.sidebar-nav-row[data-rail-label] .sidebar-nav-icon,.sidebar-nav-row:has(.sidebar-window-bead:hover) .sidebar-nav-icon{opacity:.95}
+
+/* Collapsed rail: the row's name and the same action in a label beside the rail. The outer box carries the place (a
+   transform, so moving between rows glides); the body carries the glass and the entrance. */
+.sidebar-rail-label{position:fixed;left:0;top:0;z-index:10050;transition:transform 180ms cubic-bezier(.22,1,.36,1);will-change:transform}
+.sidebar-rail-label-body{
+ display:flex;align-items:center;gap:2px;height:34px;padding:3px;border-radius:17px;transform-origin:left center;
+ background:linear-gradient(180deg,rgb(16 40 68/.95),rgb(6 20 37/.95));border:1px solid var(--ge-sidebar-control-border);
+ box-shadow:0 12px 30px rgb(0 0 0/.4),inset 0 1px rgb(255 255 255/.08);backdrop-filter:blur(16px) saturate(1.3);
+ animation:sidebar-rail-label-in 170ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes sidebar-rail-label-in{from{opacity:0;transform:translateX(-6px) scale(.96)}to{opacity:1;transform:none}}
+.sidebar-rail-label button{display:flex;align-items:center;height:28px;border:0;border-radius:14px;background:none;cursor:pointer;white-space:nowrap;transition:background 140ms ease,color 140ms ease}
+.sidebar-rail-label-name{padding:0 12px;color:var(--ge-ink);font-family:inherit;font-size:13px;font-weight:600;line-height:1}
+.sidebar-rail-label-name:hover{background:rgb(56 189 248/.1)}
+.sidebar-rail-label-rule{width:1px;height:16px;background:rgb(125 211 252/.16)}
+.sidebar-rail-label-window{gap:7px;padding:0 11px 0 9px;color:rgb(186 230 253/.9);font-family:inherit;font-size:12px;font-weight:500;line-height:1;--ge-window-glyph-fill:#0c2340}
+.sidebar-rail-label-window:hover{--ge-window-glyph-fill:#153b5f}
+.sidebar-rail-label-window:hover{background:rgb(56 189 248/.14);color:var(--ge-ink)}
+.sidebar-rail-label-window[data-open]{color:var(--ge-ink)}
+.sidebar-rail-label button:focus-visible{outline:1.5px solid rgb(165 243 252/.75);outline-offset:-1.5px}
+
+@media (prefers-reduced-motion:reduce){
+ .sidebar-window-bead,.sidebar-window-bead-pill,.sidebar-window-bead-pill>span{transition:opacity 120ms linear}
+ .sidebar-window-bead{transform:translateY(-50%)}
+ .sidebar-window-bead-pill>span{transform:none}
+ .sidebar-rail-label{transition:none}
+ .sidebar-rail-label-body{animation:none}
+ .sidebar-nav-name,.sidebar-nav-icon{transition:none}
+}

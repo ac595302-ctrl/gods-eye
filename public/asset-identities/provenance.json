@@ -1,0 +1,94 @@
+{
+  "retrievedAt": "2026-10-19",
+  "use": "Official issuer website icons, unmodified, retained for instrument identification. Trademarks belong to their owners. GOOG uses the same Alphabet icon; DIA uses the same issuer icon as SPY. File extensions reflect actual binary formats rather than the publisher favicon suffix.",
+  "icons": [
+    {
+      "symbol": "AAPL",
+      "url": "https://apple.com/favicon.ico",
+      "type": "image/x-icon",
+      "bytes": 22382,
+      "file": "aapl.ico",
+      "sha256": "5493c61cf725cf3a1d63cd9d07de75b0d6faa5564e772f7d0a6074f341442938"
+    },
+    {
+      "symbol": "NVDA",
+      "url": "https://nvidia.com/favicon.ico",
+      "type": "image/vnd.microsoft.icon",
+      "bytes": 25214,
+      "file": "nvda.ico",
+      "sha256": "bedcb14e0470ff8abe26405a630e9604ac4fa581b385a7cfb00420c22f541b6e"
+    },
+    {
+      "symbol": "TSLA",
+      "url": "https://tesla.com/favicon.ico",
+      "type": "image/vnd.microsoft.icon",
+      "bytes": 5430,
+      "file": "tsla.ico",
+      "sha256": "aba1b9c85aa6ce15759adcdf3aff2b1001ea26d70156ec93e5b9179bd870c2b4"
+    },
+    {
+      "symbol": "MSFT",
+      "url": "https://www.microsoft.com/favicon.ico",
+      "type": "image/vnd.microsoft.icon",
+      "bytes": 17174,
+      "file": "msft.ico",
+      "sha256": "90cdaf487716184e4034000935c605d1633926d348116d198f355a98b8c6cd21"
+    },
+    {
+      "symbol": "AMZN",
+      "url": "https://amazon.com/favicon.ico",
+      "type": "image/x-icon",
+      "bytes": 15086,
+      "file": "amzn.ico",
+      "sha256": "5866636f18764cd66366ae6eb682e972b4eae1771512cd76b304b6dd3c0f1d2d"
+    },
+    {
+      "symbol": "NFLX",
+      "url": "https://netflix.com/favicon.ico",
+      "type": "image/x-icon",
+      "bytes": 16958,
+      "file": "nflx.ico",
+      "sha256": "abe8012eb65c0dc0ac3e87dcc1e60e1908ebd8f12b7c47a5df1856f7a7bb1edd"
+    },
+    {
+      "symbol": "AMD",
+      "url": "https://www.amd.com/content/dam/code/images/favicon/favicon.ico",
+      "type": "image/x-icon",
+      "bytes": 1150,
+      "file": "amd.ico",
+      "sha256": "028434e4bbb42cfd4554998bd89f7e6eb71f32a2cbc8ca618d0470280cd1e28a"
+    },
+    {
+      "symbol": "META",
+      "url": "https://static.xx.fbcdn.net/rsrc.php/y5/r/m4nf26cLQxS.ico",
+      "type": "image/x-icon",
+      "bytes": 5558,
+      "file": "meta.ico",
+      "sha256": "b96d739c3a8ac4ef0b34212c8a2b7f23dcb7b039e0dd14ef170d8e9232972bf7"
+    },
+    {
+      "symbol": "QQQ",
+      "url": "https://invesco.com/favicon.ico",
+      "type": "image/x-icon",
+      "bytes": 9854,
+      "file": "qqq.ico",
+      "sha256": "43159a4d4025fc0777f0534320fb93b09367da16f7242c5e03f7b46442afece9"
+    },
+    {
+      "symbol": "GOOGL",
+      "url": "https://abc.xyz/favicon.ico",
+      "type": "image/x-icon",
+      "bytes": 822,
+      "file": "googl.bmp",
+      "sha256": "cd3693fd6329c574f3da976d291172c5b38b4c434eb5c1b4941aa17953812739"
+    },
+    {
+      "symbol": "SPY",
+      "url": "https://ssga.com/favicon.ico",
+      "type": "image/x-icon",
+      "bytes": 162,
+      "file": "spy.gif",
+      "sha256": "66f16187cdd512312368f6f9ed380b35e1af57f5929f28d72e466030f41864c8"
+    }
+  ]
+}

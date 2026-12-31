@@ -1,0 +1,2272 @@
+{
+  "open-secrets-watch": {
+    "url": "https://opensecrets.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "open-secrets-finance-watch": {
+    "url": "https://opensecrets.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-ca-windsor-star": {
+    "url": "https://windsorstar.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-windsor-news-today": {
+    "url": "https://windsornewstoday.ca/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-ca-cbc-windsor": {
+    "url": "https://www.cbc.ca/news/canada/windsor",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "regional-ca-ctv-windsor": {
+    "url": "https://www.ctvnews.ca/arc/outboundfeeds/sitemap-news/latest/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "only": [
+        "/windsor/"
+      ]
+    }
+  },
+  "regional-ca-am800": {
+    "url": "https://www.am800cklw.com/arc/outboundfeeds/sitemap-news/latest/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-biz-x": {
+    "url": "https://bizxmagazine.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:25.196Z",
+    "verification": "feed-items"
+  },
+  "regional-ca-toronto-star": {
+    "url": "https://www.thestar.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc&k%5B%5D=%23topstory",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:24.435Z",
+    "verification": "feed-items"
+  },
+  "regional-ca-cbc-toronto": {
+    "url": "https://www.cbc.ca/news/canada/toronto",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "regional-ca-cp24": {
+    "url": "https://www.cp24.com/arc/outboundfeeds/sitemap-news/latest/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-citynews-toronto": {
+    "url": "https://toronto.citynews.ca/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-ca-ctv-toronto": {
+    "url": "https://www.ctvnews.ca/arc/outboundfeeds/sitemap-news/latest/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "only": [
+        "/toronto/"
+      ]
+    }
+  },
+  "regional-ca-insauga": {
+    "url": "https://insauga.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-ca-hamilton-spectator": {
+    "url": "https://www.thespec.com/tncms/sitemap/news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-cbc-hamilton": {
+    "url": "https://www.cbc.ca/news/canada/hamilton",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "regional-ca-london-free-press": {
+    "url": "https://lfpress.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-ctv-london": {
+    "url": "https://www.ctvnews.ca/arc/outboundfeeds/sitemap-news/latest/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "only": [
+        "/london/"
+      ]
+    }
+  },
+  "regional-ca-waterloo-record": {
+    "url": "https://www.therecord.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-ca-cbc-kitchener-waterloo": {
+    "url": "https://www.cbc.ca/news/canada/kitchener-waterloo",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "regional-ca-ctv-kitchener": {
+    "url": "https://www.ctvnews.ca/arc/outboundfeeds/sitemap-news/latest/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "only": [
+        "/kitchener/"
+      ]
+    }
+  },
+  "regional-ca-guelph-today": {
+    "url": "https://guelphtoday.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-ca-kingston-whig-standard": {
+    "url": "https://www.thewhig.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-kingstonist": {
+    "url": "https://www.kingstonist.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-ottawa-citizen": {
+    "url": "https://ottawacitizen.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-cbc-ottawa": {
+    "url": "https://www.cbc.ca/news/canada/ottawa",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "regional-ca-ctv-ottawa": {
+    "url": "https://www.ctvnews.ca/arc/outboundfeeds/sitemap-news/latest/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "only": [
+        "/ottawa/"
+      ]
+    }
+  },
+  "regional-ca-sudbury-dot-com": {
+    "url": "https://www.sudbury.com/sitemaps/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-tbnewswatch": {
+    "url": "https://tbnewswatch.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-ca-netnewsledger": {
+    "url": "https://www.netnewsledger.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-peterborough-examiner": {
+    "url": "https://www.thepeterboroughexaminer.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-ca-kawartha-now": {
+    "url": "https://kawarthanow.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:25.333Z",
+    "verification": "feed-items"
+  },
+  "regional-ca-st-catharines-standard": {
+    "url": "https://www.stcatharinesstandard.ca/search/?f=rss&t=article&l=50&s=start_time&sd=desc&k%5B%5D=%23topstory",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:25.423Z",
+    "verification": "feed-items"
+  },
+  "regional-ca-durham-region": {
+    "url": "https://www.durhamregion.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-ca-soo-today": {
+    "url": "https://www.sootoday.com/sitemaps/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-bay-today": {
+    "url": "https://www.baytoday.ca/sitemaps/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-barrie-today": {
+    "url": "https://barrietoday.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-ca-montreal-gazette": {
+    "url": "https://montrealgazette.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-la-presse": {
+    "url": "https://www.lapresse.ca/newsSitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-halifax-chronicle-herald": {
+    "url": "https://halifaxherald.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-vancouver-sun": {
+    "url": "https://vancouversun.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-victoria-times-colonist": {
+    "url": "https://timescolonist.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-ca-calgary-herald": {
+    "url": "https://calgaryherald.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-edmonton-journal": {
+    "url": "https://edmontonjournal.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-winnipeg-free-press": {
+    "url": "https://www.winnipegfreepress.com/feed",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:25.772Z",
+    "verification": "feed-items"
+  },
+  "regional-ca-saskatoon-star-phoenix": {
+    "url": "https://thestarphoenix.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-ca-regina-leader-post": {
+    "url": "https://leaderpost.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-texas-tribune": {
+    "url": "https://feeds.texastribune.org/feeds/main/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:26.428Z",
+    "verification": "feed-items"
+  },
+  "regional-us-texas-standard": {
+    "url": "https://texasstandard.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:27.952Z",
+    "verification": "feed-items"
+  },
+  "regional-us-austin-american-statesman": {
+    "url": "https://www.statesman.com/sitemap/news/local.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-kut": {
+    "url": "https://www.kut.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-austin-monitor": {
+    "url": "https://austinmonitor.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:25.892Z",
+    "verification": "feed-items"
+  },
+  "regional-us-kxan": {
+    "url": "https://kxan.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-houston-chronicle": {
+    "url": "https://www.houstonchronicle.com/sitemap/news/local.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-houston-public-media": {
+    "url": "https://www.houstonpublicmedia.org/rsslatest.xml",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:27.347Z",
+    "verification": "feed-items"
+  },
+  "regional-us-click2houston": {
+    "url": "https://www.click2houston.com/arc/outboundfeeds/rss/category/news/local/?outputType=xml&size=10",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-dallas-morning-news": {
+    "url": "https://www.dallasnews.com/sitemap/news/local.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-kera": {
+    "url": "https://keranews.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-fort-worth-report": {
+    "url": "https://fortworthreport.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:26.158Z",
+    "verification": "feed-items"
+  },
+  "regional-us-fort-worth-star-telegram": {
+    "url": "https://feeds.mcclatchy.com/star-telegram/stories",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:29.186Z",
+    "verification": "feed-items"
+  },
+  "regional-us-san-antonio-express-news": {
+    "url": "https://www.expressnews.com/sitemap/news/local.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-san-antonio-report": {
+    "url": "https://sanantonioreport.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:26.347Z",
+    "verification": "feed-items"
+  },
+  "regional-us-texas-public-radio": {
+    "url": "https://www.tpr.org/index.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-el-paso-times": {
+    "url": "https://www.elpasotimes.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-kvia": {
+    "url": "https://kvia.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:26.580Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ktep": {
+    "url": "https://ktep.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-us-bryan-college-station-eagle": {
+    "url": "https://theeagle.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc&k%5B%5D=%23topstory",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:26.783Z",
+    "verification": "feed-items"
+  },
+  "regional-us-kbtx": {
+    "url": "https://www.kbtx.com/arc/outboundfeeds/news-sitemap/category/news/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-wtaw": {
+    "url": "https://wtaw.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:27.173Z",
+    "verification": "feed-items"
+  },
+  "regional-us-lubbock-avalanche-journal": {
+    "url": "https://www.lubbockonline.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-kcbd": {
+    "url": "https://www.kcbd.com/arc/outboundfeeds/news-sitemap/category/news/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-denton-record-chronicle": {
+    "url": "https://dentonrc.com/tncms/sitemap/news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-waco-tribune-herald": {
+    "url": "https://wacotrib.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc&k%5B%5D=%23topstory",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:27.133Z",
+    "verification": "feed-items"
+  },
+  "regional-us-kwtx": {
+    "url": "https://www.kwtx.com/arc/outboundfeeds/news-sitemap/category/news/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-san-marcos-record": {
+    "url": "https://www.sanmarcosrecord.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-corpus-christi-caller-times": {
+    "url": "https://www.caller.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-kiiitv": {
+    "url": "https://www.kiiitv.com/feeds/syndication/rss/news",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:27.651Z",
+    "verification": "feed-items"
+  },
+  "regional-us-my-rgv": {
+    "url": "https://myrgv.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:27.638Z",
+    "verification": "feed-items"
+  },
+  "regional-us-krgv": {
+    "url": "https://www.krgv.com/home/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-us-beaumont-enterprise": {
+    "url": "https://www.beaumontenterprise.com/sitemap/news/local.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-tyler-morning-telegraph": {
+    "url": "https://tylerpaper.com/sitemap-news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-kltv": {
+    "url": "https://www.kltv.com/arc/outboundfeeds/news-sitemap/category/news/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-abilene-reporter-news": {
+    "url": "https://www.reporternews.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-wichita-falls-times-record-news": {
+    "url": "https://www.timesrecordnews.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-nacogdoches-daily-sentinel": {
+    "url": "https://www.dailysentinel.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-huntsville-item": {
+    "url": "https://www.itemonline.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-big-bend-sentinel": {
+    "url": "https://bigbendsentinel.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:27.970Z",
+    "verification": "feed-items"
+  },
+  "regional-us-al-al-com": {
+    "url": "https://al.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-al-apr": {
+    "url": "https://www.apr.org/news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:28:52.013Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-al-reflector": {
+    "url": "https://alabamareflector.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ak-adn": {
+    "url": "https://www.adn.com/arc/outboundfeeds/rss/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ak-public-media": {
+    "url": "https://alaskapublic.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ak-beacon": {
+    "url": "https://alaskabeacon.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-az-central": {
+    "url": "https://www.azcentral.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-az-kjzz": {
+    "url": "https://www.kjzz.org/kjzz-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-az-mirror": {
+    "url": "https://azmirror.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ar-democrat-gazette": {
+    "url": "https://www.arkansasonline.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-us-ar-kuar": {
+    "url": "https://www.ualrpublicradio.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/npr-news"
+      ]
+    }
+  },
+  "regional-us-ar-advocate": {
+    "url": "https://arkansasadvocate.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ca-la-times": {
+    "url": "https://www.latimes.com/california/rss2.0.xml",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T15:22:27.676318Z",
+    "verification": "verified-rss"
+  },
+  "regional-us-ca-kqed": {
+    "url": "https://ww2.kqed.org/news/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:30.912Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ca-calmatters": {
+    "url": "https://calmatters.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:28.454Z",
+    "verification": "feed-items"
+  },
+  "regional-us-co-denver-post": {
+    "url": "https://www.denverpost.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-co-cpr": {
+    "url": "https://cpr.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-co-sun": {
+    "url": "https://coloradosun.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:28.563Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ct-courant": {
+    "url": "https://www.courant.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ct-public": {
+    "url": "https://www.ctpublic.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20"
+      ]
+    }
+  },
+  "regional-us-ct-mirror": {
+    "url": "https://ctmirror.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:28.714Z",
+    "verification": "feed-items"
+  },
+  "regional-us-de-news-journal": {
+    "url": "https://www.delawareonline.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-de-public": {
+    "url": "https://www.delawarepublic.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/npr-headlines"
+      ]
+    }
+  },
+  "regional-us-de-wdel": {
+    "url": "https://www.wdel.com/tncms/sitemap/news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-fl-tampa-bay-times": {
+    "url": "https://www.tampabay.com/arc/outboundfeeds/rss/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-fl-wusf": {
+    "url": "https://www.wusf.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20"
+      ]
+    }
+  },
+  "regional-us-fl-phoenix": {
+    "url": "https://floridaphoenix.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ga-ajc": {
+    "url": "https://feeds.ajc.com/arc/outboundfeeds/news-sitemap/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ga-gpb": {
+    "url": "https://www.gpb.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-us-ga-recorder": {
+    "url": "https://georgiarecorder.com/feed/localFeed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:29.636Z",
+    "verification": "feed-items"
+  },
+  "regional-us-hi-star-advertiser": {
+    "url": "https://www.staradvertiser.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:29.439Z",
+    "verification": "feed-items"
+  },
+  "regional-us-hi-public-radio": {
+    "url": "https://www.hawaiipublicradio.org/local-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:28:52.013Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-hi-civil-beat": {
+    "url": "https://www.civilbeat.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:29.643Z",
+    "verification": "feed-items"
+  },
+  "regional-us-id-statesman": {
+    "url": "https://feeds.mcclatchy.com/idahostatesman/stories",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:33.114Z",
+    "verification": "feed-items"
+  },
+  "regional-us-id-public-radio": {
+    "url": "https://www.boisestatepublicradio.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/npr-news",
+        "/music"
+      ]
+    }
+  },
+  "regional-us-id-capital-sun": {
+    "url": "https://idahocapitalsun.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-il-tribune": {
+    "url": "https://www.chicagotribune.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-il-wbez": {
+    "url": "https://www.wbez.org/rss/index.xml",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:29.954Z",
+    "verification": "feed-items"
+  },
+  "regional-us-il-capitol-news": {
+    "url": "https://capitolnewsillinois.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:29.707Z",
+    "verification": "feed-items"
+  },
+  "regional-us-in-star": {
+    "url": "https://www.indystar.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-in-wfyi": {
+    "url": "https://www.wfyi.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-in-capital-chronicle": {
+    "url": "https://indianacapitalchronicle.com/feed/localFeed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:30.165Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ia-register": {
+    "url": "https://www.desmoinesregister.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ia-public-radio": {
+    "url": "https://www.iowapublicradio.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/news-from-npr"
+      ]
+    }
+  },
+  "regional-us-ia-capital-dispatch": {
+    "url": "https://iowacapitaldispatch.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ks-eagle": {
+    "url": "https://feeds.mcclatchy.com/kansas/stories",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:33.273Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ks-public-radio": {
+    "url": "https://www.kansaspublicradio.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/npr"
+      ]
+    }
+  },
+  "regional-us-ks-reflector": {
+    "url": "https://kansasreflector.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-ky-courier-journal": {
+    "url": "https://www.courier-journal.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ky-lpm": {
+    "url": "https://www.lpm.org/latest.rss",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:30.579Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ky-lantern": {
+    "url": "https://kentuckylantern.com/feed/localFeed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:30.906Z",
+    "verification": "feed-items"
+  },
+  "regional-us-la-nola": {
+    "url": "https://www.nola.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-la-wwno": {
+    "url": "https://www.wwno.org/local-regional-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:28:52.013Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-la-illuminator": {
+    "url": "https://lailluminator.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-me-press-herald": {
+    "url": "https://www.pressherald.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:30.961Z",
+    "verification": "feed-items"
+  },
+  "regional-us-me-public": {
+    "url": "https://www.mainepublic.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/npr-news"
+      ]
+    }
+  },
+  "regional-us-me-bdn": {
+    "url": "https://www.bangordailynews.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:30.973Z",
+    "verification": "feed-items"
+  },
+  "regional-us-md-baltimore-sun": {
+    "url": "https://www.baltimoresun.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-md-wypr": {
+    "url": "https://www.wypr.org/wypr-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:28:52.013Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-md-matters": {
+    "url": "https://marylandmatters.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ma-boston-globe": {
+    "url": "https://www.bostonglobe.com/arc/outboundfeeds/news-sitemap/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ma-gbh": {
+    "url": "https://www.wgbh.org/news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ma-commonwealth-beacon": {
+    "url": "https://commonwealthbeacon.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:31.171Z",
+    "verification": "feed-items"
+  },
+  "regional-us-mi-free-press": {
+    "url": "https://www.freep.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-mi-public": {
+    "url": "https://www.michiganpublic.org/index.rss",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:31.752Z",
+    "verification": "feed-items"
+  },
+  "regional-us-mi-bridge": {
+    "url": "https://bridgemi.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:31.383Z",
+    "verification": "feed-items"
+  },
+  "regional-us-mn-star-tribune": {
+    "url": "https://startribune.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "regional-us-mn-mpr": {
+    "url": "https://www.mprnews.org/feed/homepage",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:32.139Z",
+    "verification": "feed-items"
+  },
+  "regional-us-mn-minnpost": {
+    "url": "https://www.minnpost.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:31.642Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ms-clarion-ledger": {
+    "url": "https://www.clarionledger.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ms-mpb": {
+    "url": "https://www.mpbonline.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-us-ms-today": {
+    "url": "https://mississippitoday.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:31.910Z",
+    "verification": "feed-items"
+  },
+  "regional-us-mo-post-dispatch": {
+    "url": "https://www.stltoday.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc&k%5B%5D=%23topstory",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:32.553Z",
+    "verification": "feed-items"
+  },
+  "regional-us-mo-kcur": {
+    "url": "https://www.kcur.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-mo-independent": {
+    "url": "https://missouriindependent.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-mt-missoulian": {
+    "url": "https://missoulian.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc&k%5B%5D=%23topstory",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:32.254Z",
+    "verification": "feed-items"
+  },
+  "regional-us-mt-public-radio": {
+    "url": "https://www.mtpr.org/montana-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:28:52.013Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-mt-free-press": {
+    "url": "https://montanafreepress.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:32.056Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ne-world-herald": {
+    "url": "https://omaha.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc&k%5B%5D=%23topstory",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:32.340Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ne-public-media": {
+    "url": "https://nebraskapublicmedia.org/en/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-us-ne-flatwater": {
+    "url": "https://flatwaterfreepress.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:32.384Z",
+    "verification": "feed-items"
+  },
+  "regional-us-nv-review-journal": {
+    "url": "https://reviewjournal.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-nv-knpr": {
+    "url": "https://www.knpr.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/npr"
+      ]
+    }
+  },
+  "regional-us-nv-independent": {
+    "url": "https://thenevadaindependent.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:34.020Z",
+    "verification": "feed-items"
+  },
+  "regional-us-nh-union-leader": {
+    "url": "https://unionleader.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-nh-public-radio": {
+    "url": "https://www.nhpr.org/nh-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:28:52.013Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-nh-bulletin": {
+    "url": "https://newhampshirebulletin.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-nj-nj-com": {
+    "url": "https://nj.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-nj-spotlight": {
+    "url": "https://www.njspotlightnews.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:33.119Z",
+    "verification": "feed-items"
+  },
+  "regional-us-nj-monitor": {
+    "url": "https://newjerseymonitor.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-nm-journal": {
+    "url": "https://www.abqjournal.com/news?lab_viewport=newssitemap",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-nm-kunm": {
+    "url": "https://www.kunm.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/npr-news"
+      ]
+    }
+  },
+  "regional-us-nm-source": {
+    "url": "https://sourcenm.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ny-times-union": {
+    "url": "https://www.timesunion.com/sitemap/news/local.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ny-gothamist": {
+    "url": "https://gothamist.com/feed",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:32.976Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ny-city-state": {
+    "url": "https://www.cityandstateny.com/rss/all/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-nc-news-observer": {
+    "url": "https://feeds.mcclatchy.com/newsobserver/stories",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:35.771Z",
+    "verification": "feed-items"
+  },
+  "regional-us-nc-wunc": {
+    "url": "https://www.wunc.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20"
+      ]
+    }
+  },
+  "regional-us-nc-newsline": {
+    "url": "https://ncnewsline.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-nd-inforum": {
+    "url": "https://www.inforum.com/index.rss",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:33.414Z",
+    "verification": "feed-items"
+  },
+  "regional-us-nd-prairie-public": {
+    "url": "https://news.prairiepublic.org/local-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-nd-monitor": {
+    "url": "https://northdakotamonitor.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-oh-cleveland": {
+    "url": "https://cleveland.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-oh-statehouse-news": {
+    "url": "https://www.statenews.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-oh-capital-journal": {
+    "url": "https://ohiocapitaljournal.com/feed/localFeed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:33.792Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ok-oklahoman": {
+    "url": "https://www.oklahoman.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ok-kgou": {
+    "url": "https://www.kgou.org/oklahoma-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:28:52.013Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ok-voice": {
+    "url": "https://oklahomavoice.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-or-oregonian": {
+    "url": "https://oregonlive.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-or-opb": {
+    "url": "https://www.opb.org/arc/outboundfeeds/rss/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-or-capital-chronicle": {
+    "url": "https://oregoncapitalchronicle.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-pa-inquirer": {
+    "url": "https://www.inquirer.com/sitemaps/48hour-news-sitemap-partner.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-pa-witf": {
+    "url": "https://www.witf.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-pa-capital-star": {
+    "url": "https://penncapital-star.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ri-providence-journal": {
+    "url": "https://www.providencejournal.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ri-public-radio": {
+    "url": "https://thepublicsradio.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ri-current": {
+    "url": "https://rhodeislandcurrent.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-sc-post-courier": {
+    "url": "https://www.postandcourier.com/tncms/sitemap/news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-sc-public-radio": {
+    "url": "https://www.southcarolinapublicradio.org/sc-news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:28:52.013Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-sc-daily-gazette": {
+    "url": "https://scdailygazette.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-sd-argus-leader": {
+    "url": "https://www.argusleader.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-sd-sdpb": {
+    "url": "https://www.sdpb.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-sd-searchlight": {
+    "url": "https://southdakotasearchlight.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-tn-tennessean": {
+    "url": "https://www.tennessean.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-tn-wpln": {
+    "url": "https://wpln.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:34.226Z",
+    "verification": "feed-items"
+  },
+  "regional-us-tn-lookout": {
+    "url": "https://tennesseelookout.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-ut-salt-lake-tribune": {
+    "url": "https://www.sltrib.com/arc/outboundfeeds/rss/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:35.033Z",
+    "verification": "feed-items"
+  },
+  "regional-us-ut-kuer": {
+    "url": "https://www.kuer.org/news.rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-ut-news-dispatch": {
+    "url": "https://utahnewsdispatch.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-vt-digger": {
+    "url": "https://vtdigger.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:34.357Z",
+    "verification": "feed-items"
+  },
+  "regional-us-vt-public": {
+    "url": "https://www.vermontpublic.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20"
+      ]
+    }
+  },
+  "regional-us-vt-seven-days": {
+    "url": "https://www.sevendaysvt.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:34.640Z",
+    "verification": "feed-items"
+  },
+  "regional-us-va-pilot": {
+    "url": "https://www.pilotonline.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-va-vpm": {
+    "url": "https://www.vpm.org/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-va-mercury": {
+    "url": "https://virginiamercury.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-wa-seattle-times": {
+    "url": "https://www.seattletimes.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:35.541Z",
+    "verification": "feed-items"
+  },
+  "regional-us-wa-knkx": {
+    "url": "https://www.knkx.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20",
+        "/ticket-giveaways"
+      ]
+    }
+  },
+  "regional-us-wa-standard": {
+    "url": "https://washingtonstatestandard.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-wv-gazette-mail": {
+    "url": "https://www.wvgazettemail.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-wv-public": {
+    "url": "https://wvpublic.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "regional-us-wv-watch": {
+    "url": "https://westvirginiawatch.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-wi-journal-sentinel": {
+    "url": "https://www.jsonline.com/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-wi-public-radio": {
+    "url": "https://www.wpr.org/feed",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:35.783Z",
+    "verification": "feed-items"
+  },
+  "regional-us-wi-examiner": {
+    "url": "https://wisconsinexaminer.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "regional-us-wy-star-tribune": {
+    "url": "https://trib.com/tncms/sitemap/news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-wy-public-media": {
+    "url": "https://www.wyomingpublicmedia.org/news-sitemap-content.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "paths": {
+      "not": [
+        "/20"
+      ]
+    }
+  },
+  "regional-us-wy-wyofile": {
+    "url": "https://wyofile.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:35.741Z",
+    "verification": "feed-items"
+  },
+  "regional-us-dc-post": {
+    "url": "https://washingtonpost.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "regional-us-dc-wamu": {
+    "url": "https://wamu.org/feed/podcast",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:36.112Z",
+    "verification": "feed-items"
+  },
+  "regional-us-dc-news-now": {
+    "url": "https://dcnewsnow.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-pr-elnuevodia": {
+    "url": "https://www.elnuevodia.com/arc/outboundfeeds/news-sitemap/?outputType=xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "regional-us-pr-cpi": {
+    "url": "https://periodismoinvestigativo.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "regional-us-pr-noticel": {
+    "url": "https://noticel.com/rss.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-angola-angop": {
+    "url": "https://angop.ao/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "google-africa-angola-jornal-de-angola": {
+    "url": "https://jornaldeangola.ao/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-africa-botswana-mmegi": {
+    "url": "https://www.mmegi.bw/rssFeed/1",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-botswana-voice-botswana": {
+    "url": "https://thevoicebw.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:36.724Z",
+    "verification": "feed-items"
+  },
+  "google-africa-burkina-faso-sidwaya": {
+    "url": "https://www.sidwaya.info/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:41.750Z",
+    "verification": "feed-items"
+  },
+  "google-africa-burundi-rtnb": {
+    "url": "https://rtnb.bi/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "ENOTFOUND"
+  },
+  "google-africa-cabo-verde-a-nacao": {
+    "url": "https://www.anacao.cv/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:37.446Z",
+    "verification": "feed-items"
+  },
+  "google-africa-cabo-verde-expresso-das-ilhas": {
+    "url": "https://expressodasilhas.cv/rss",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:38.325Z",
+    "verification": "feed-items"
+  },
+  "google-africa-cameroon-cameroon-tribune": {
+    "url": "https://cameroon-tribune.cm/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-africa-central-african-republic-oubangui-medias": {
+    "url": "https://oubanguimedias.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-comoros-al-watwan": {
+    "url": "https://alwatwan.net/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "did-not-answer"
+  },
+  "google-africa-congo-democratic-republic-of-the-radio-okapi": {
+    "url": "https://www.radiookapi.net/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-africa-congo-republic-of-the-les-depeches-de-brazzaville": {
+    "url": "https://www.adiac-congo.com/flux_rss_home",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "publisher-named",
+    "clock": {
+      "zone": "Africa/Brazzaville",
+      "dayFirst": true
+    }
+  },
+  "google-africa-congo-republic-of-the-vox-congo": {
+    "url": "https://www.vox.cg/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:39.259Z",
+    "verification": "feed-items"
+  },
+  "google-africa-cote-d-ivoire-abidjan-net": {
+    "url": "https://www.abidjan.net/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-africa-djibouti-agence-djiboutienne-d-information": {
+    "url": "https://adi.dj/rss",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "feed-items",
+    "asleep": "ENOTFOUND"
+  },
+  "google-africa-djibouti-la-nation": {
+    "url": "https://lanation.dj/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "wrong certificate"
+  },
+  "google-africa-egypt-ahram-online": {
+    "url": "https://english.ahram.org.eg/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "google-africa-equatorial-guinea-guinea-ecuatorial-press": {
+    "url": "http://www.guineaecuatorialpress.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-africa-eswatini-swaziland-news": {
+    "url": "https://swazilandnews.co.za/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "clock": {
+      "zone": "Africa/Mbabane"
+    }
+  },
+  "google-africa-eswatini-times-of-eswatini": {
+    "url": "https://times.co.sz/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:42.969Z",
+    "verification": "feed-items"
+  },
+  "google-africa-ethiopia-ethiopian-news-agency": {
+    "url": "https://www.ena.et/web/eng/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "ENOTFOUND"
+  },
+  "google-africa-guinea-bissau-ang": {
+    "url": "https://ang.gw/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-guinea-bissau-o-democrata": {
+    "url": "https://www.odemocratagb.com/?feed=rss2",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:43.537Z",
+    "verification": "feed-items"
+  },
+  "google-africa-kenya-nation": {
+    "url": "https://nation.africa/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "google-africa-kenya-standard": {
+    "url": "https://www.standardmedia.co.ke/sitemaps/googlenews.php",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-lesotho-reporter-lesotho": {
+    "url": "https://www.thereporter.co.ls/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:46.456Z",
+    "verification": "feed-items"
+  },
+  "google-africa-madagascar-l-express-de-madagascar": {
+    "url": "https://www.lexpress.mg/feeds/posts/default",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:43.100Z",
+    "verification": "feed-items"
+  },
+  "google-africa-malawi-nation-malawi": {
+    "url": "https://mwnation.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:43.475Z",
+    "verification": "feed-items"
+  },
+  "google-africa-mali-l-essor": {
+    "url": "https://lessor.ml/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "google-africa-mauritania-cridem": {
+    "url": "https://cridem.org/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "answers-as-page"
+  },
+  "google-africa-mauritius-defi-media": {
+    "url": "https://defimedia.info/news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-morocco-le360": {
+    "url": "https://fr.le360.ma/arc/outboundfeeds/sitemap-news/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-mozambique-o-pais": {
+    "url": "https://opais.co.mz/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:46.271Z",
+    "verification": "feed-items"
+  },
+  "google-africa-namibia-namibian-sun": {
+    "url": "https://www.namibiansun.com/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-africa-namibia-namibian": {
+    "url": "https://www.namibian.com.na/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:44.695Z",
+    "verification": "feed-items"
+  },
+  "google-africa-niger-niger-inter": {
+    "url": "https://nigerinter.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:45.418Z",
+    "verification": "feed-items"
+  },
+  "google-africa-sao-tome-and-principe-jornal-transparencia": {
+    "url": "https://jornaltransparencia.st/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "ENOTFOUND"
+  },
+  "google-africa-sao-tome-and-principe-stp-press": {
+    "url": "https://www.stp-press.st/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:49.832Z",
+    "verification": "feed-items"
+  },
+  "google-africa-senegal-aps": {
+    "url": "https://aps.sn/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:46.967Z",
+    "verification": "feed-items"
+  },
+  "google-africa-senegal-seneweb": {
+    "url": "https://www.seneweb.com/feed",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:47.733Z",
+    "verification": "feed-items"
+  },
+  "google-africa-seychelles-seychelles-nation": {
+    "url": "https://nation.sc/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-africa-somalia-hiiraan-online": {
+    "url": "https://hiiraan.com/news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:46.996Z",
+    "verification": "feed-items"
+  },
+  "google-africa-tanzania-daily-news-tanzania": {
+    "url": "https://dailynews.co.tz/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:54.711Z",
+    "verification": "feed-items"
+  },
+  "google-africa-tanzania-mwananchi": {
+    "url": "https://nation.africa/kenya/rss.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "feed-items",
+    "asleep": "HTTP 403"
+  },
+  "google-africa-tanzania-citizen": {
+    "url": "https://www.thecitizen.co.tz/tanzania/rss.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-tunisia-mosaique-fm": {
+    "url": "https://www.mosaiquefm.net/fr/google-news.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-africa-tunisia-tunis-afrique-presse": {
+    "url": "https://tap.info.tn/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "wrong certificate"
+  },
+  "google-africa-uganda-daily-monitor": {
+    "url": "https://monitor.co.ug/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "google-africa-uganda-new-vision": {
+    "url": "https://newvision.co.ug/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-asia-pacific-bhutan-bhutan-times": {
+    "url": "https://bhutantimes.bt/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:40:13.085Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-china-cgtn": {
+    "url": "https://www.cgtn.com/sitemap_latestnews.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "clock": {
+      "zone": "Asia/Shanghai",
+      "labelledUtc": true
+    }
+  },
+  "google-asia-pacific-china-xinhua": {
+    "url": "https://english.news.cn/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-asia-pacific-cook-islands-rnz-pacific": {
+    "url": "https://www.rnz.co.nz/rss/pacific.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-kiribati-pacific-islands-news-association": {
+    "url": "https://pina.com.fj/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:50.641Z",
+    "verification": "feed-items"
+  },
+  "google-asia-pacific-laos-lao-news-agency": {
+    "url": "https://kpl.gov.la/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-asia-pacific-laos-vientiane-times": {
+    "url": "https://vientianetimes.org.la/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-asia-pacific-macau-tdm-macau": {
+    "url": "https://tdm.com.mo/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "wrong certificate"
+  },
+  "google-asia-pacific-maldives-avas": {
+    "url": "https://avas.mv/en/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "google-asia-pacific-marshall-islands-pacific-islands-news-association": {
+    "url": "https://pina.com.fj/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:50.882Z",
+    "verification": "feed-items"
+  },
+  "google-asia-pacific-marshall-islands-rnz-pacific": {
+    "url": "https://www.rnz.co.nz/rss/pacific.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-micronesia-fsm-government": {
+    "url": "https://gov.fm/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:52.679Z",
+    "verification": "feed-items"
+  },
+  "google-asia-pacific-micronesia-rnz-pacific": {
+    "url": "https://www.rnz.co.nz/rss/pacific.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-micronesia-kaselehlie-press": {
+    "url": "https://kpress.info/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-asia-pacific-nauru-nauru-media-news": {
+    "url": "https://naurugov.nr/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "wrong certificate"
+  },
+  "google-asia-pacific-nauru-rnz-pacific": {
+    "url": "https://www.rnz.co.nz/rss/pacific.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-niue-bcn-niue": {
+    "url": "https://tvniue.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:51.813Z",
+    "verification": "feed-items"
+  },
+  "google-asia-pacific-niue-rnz-pacific": {
+    "url": "https://www.rnz.co.nz/rss/pacific.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-palau-rnz-pacific": {
+    "url": "https://www.rnz.co.nz/rss/pacific.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-south-korea-korea-joongang-daily": {
+    "url": "https://www.koreajoongangdaily.com/tag/korea/business/lifestyle/entertainment/sports/opinion/world/?lab_viewport=newssitemap",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-sri-lanka-daily-mirror": {
+    "url": "https://www.dailymirror.lk/rss/breaking_news/108",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named",
+    "clock": {
+      "zone": "Asia/Colombo"
+    }
+  },
+  "google-asia-pacific-timor-leste-dili-weekly": {
+    "url": "https://thediliweekly.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:52.958Z",
+    "verification": "feed-items"
+  },
+  "google-asia-pacific-timor-leste-timor-post": {
+    "url": "https://timorpost.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:54.361Z",
+    "verification": "feed-items"
+  },
+  "google-asia-pacific-turkmenistan-turkmenistan-golden-age": {
+    "url": "https://turkmenistan.gov.tm/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-tuvalu-rnz-pacific": {
+    "url": "https://www.rnz.co.nz/rss/pacific.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "google-asia-pacific-tuvalu-tuvalu-government": {
+    "url": "https://tuvalu-legislation.tv/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-asia-pacific-tuvalu-tuvalu-tv": {
+    "url": "https://www.tuvalu.tv/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-asia-pacific-vanuatu-vanuatu-independent": {
+    "url": "https://www.vanuatuindependent.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:55.168Z",
+    "verification": "feed-items"
+  },
+  "google-asia-pacific-vanuatu-vbtc": {
+    "url": "https://vbtc.vu/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:54.783Z",
+    "verification": "feed-items"
+  },
+  "google-europe-andorra-altaveu": {
+    "url": "https://www.altaveu.com/uploads/feeds/feed_altaveu_ca.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "publisher-named"
+  },
+  "google-europe-andorra-diari-d-andorra": {
+    "url": "https://www.diariandorra.ad/rss/home.xml",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:03:55.632Z",
+    "verification": "feed-items"
+  },
+  "google-europe-liechtenstein-liechtensteiner-vaterland": {
+    "url": "https://www.vaterland.li/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-europe-liechtenstein-radio-liechtenstein": {
+    "url": "https://www.radio.li/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-europe-luxembourg-luxembourg-times": {
+    "url": "https://luxtimes.lu/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "HTTP 403"
+  },
+  "google-europe-monaco-monaco-matin": {
+    "url": "https://www.nicematin.com/monaco/rss",
+    "transport": "rss",
+    "checkedAt": "2026-10-19T06:04:00.144Z",
+    "verification": "feed-items"
+  },
+  "google-europe-vatican-city-holy-see-press-office": {
+    "url": "https://press.vatican.va/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "no usable public feed"
+  },
+  "google-europe-vatican-city-l-osservatore-romano": {
+    "url": "https://osservatoreromano.va/",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "offers-nothing",
+    "asleep": "ENOTFOUND"
+  },
+  "google-asia-pacific-nauru-nauru-bulletin": {
+    "url": "https://www.nauru.gov.nr/government-information-office/naoero-bulletin.aspx",
+    "transport": "publisher-index",
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "verification": "official-publisher-archive-no-verified-rss",
+    "asleep": "no usable public feed"
+  },
+  "techradar": {
+    "url": "https://www.techradar.com/feeds.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-africa-gambia-standard-gambia": {
+    "url": "https://standard.gm/news-sitemap.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-africa-liberia-new-dawn-liberia": {
+    "url": "https://www.thenewdawnliberia.com/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-asia-pacific-bangladesh-daily-star": {
+    "url": "https://www.thedailystar.net/googlenews.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-asia-pacific-pakistan-news-international": {
+    "url": "https://www.thenews.com.pk/assets/uploads/google_news_latest.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-europe-austria-die-presse": {
+    "url": "https://www.diepresse.com/rss//",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-europe-moldova-moldova-org": {
+    "url": "https://www.moldova.org/feed/",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-europe-lithuania-delfi-lithuania": {
+    "url": "https://www.delfi.lt/news/sitemap/latest.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-europe-italy-corriere-della-sera": {
+    "url": "https://www.corriere.it/feed-hp/homepage-restyle-2025.xml",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:26:03.407Z",
+    "verification": "publisher-named"
+  },
+  "global-asia-pacific-philippines-inquirer": {
+    "clock": {
+      "zone": "Asia/Manila",
+      "labelledUtc": true
+    }
+  },
+  "times-of-israel": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "cybernews": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "nasa-earth": {
+    "url": "https://science.nasa.gov/feed/earth-observatory/image-of-the-day",
+    "transport": "rss",
+    "checkedAt": "2026-12-22T07:38:00.628Z",
+    "verification": "publisher-named"
+  },
+  "global-africa-gambia-foroyaa": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 404"
+  },
+  "global-africa-zimbabwe-zimlive": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "global-asia-pacific-afghanistan-tolonews": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "global-asia-pacific-china-china-daily": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 404"
+  },
+  "global-asia-pacific-turkmenistan-orient": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 404"
+  },
+  "global-europe-kosovo-gazeta-express": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "global-europe-lithuania-15min": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "global-europe-montenegro-cdm": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "global-europe-monaco-monaco-tribune": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "global-europe-san-marino-san-marino-fixing": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "HTTP 403"
+  },
+  "threatpost": {
+    "checkedAt": "2026-12-22T07:37:49.708Z",
+    "asleep": "ENOTFOUND"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "originCommit": "f49a019",
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "sha256": "0f327142a901dd6df969fde70d89cd0b8560e504d08a68ff48d5912eb6b5c7eb",
+  "reason": "Explicit source provenance, source-receipt intersection and eligible current-publication reads; read-only policy/snapshot/timing ownership retained. Indexed lexical name aliases supplement, but never authorize, identity admission; a surname cannot be buried by the chronological article page.",
+  "runtimeTests": [
+    "surfaceRemediation.test.ts",
+    "memoryProvenanceContinuity.test.ts",
+    "worldMemoryReadPathPerf.test.ts",
+    "worldMemoryGraphV2.test.ts",
+    "entityLexicalDiscovery.test.ts"
+  ],
+  "previousSha256": "90693ebb2efff305adb9d80fd55910bc938d48d9658422f1d26ebfbe2e8b6f86"
+}

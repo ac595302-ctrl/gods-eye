@@ -1,0 +1,16 @@
+.neural-scoped-title{min-width:0;flex:0 1 250px;font-size:13px;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.neural-scoped-body{--neural-overlay-bottom:60px;--neural-overlay-right:12px}
+.neural-scoped-body .neural-map-drawing{overflow:hidden}
+.neural-scoped-wait{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:var(--ge-ink-2);font-size:12px}
+@container neural-workspace (max-width:700px){.neural-scoped-title{flex:1 1 100%;max-width:none}.neural-scoped-body{--neural-overlay-bottom:56px;--neural-overlay-right:8px}}
+
+/* This route also mounts before the full Neural workspace has loaded. Keep
+   the graph and the reader separate even on a cold launch. */
+.neural-scoped-body>.neural-map-stage>.neural-graph-viewport{min-height:0;overflow:hidden}
+.neural-scoped-body>.desk-trace-panel{position:relative;inset:auto;flex:0 0 clamp(292px,36%,392px);width:auto;min-height:0;max-height:none;box-shadow:none;border-radius:14px}
+.neural-scoped-body .desk-trace-body{grid-auto-rows:max-content;scrollbar-width:thin}
+.neural-scoped-body .neural-stage-status{bottom:12px}
+@container neural-workspace (max-width:630px){
+ .neural-scoped-body>.desk-trace-panel{position:absolute;inset:6px;max-width:none}
+ .neural-scoped-body:has(>.desk-trace-panel)>.neural-map-stage{visibility:hidden}
+}

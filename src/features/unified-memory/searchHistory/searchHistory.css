@@ -1,0 +1,19 @@
+/* Settings › Memory › Search history. The Memory settings' material: navy, thin rules, restrained cyan. */
+.search-history-settings{display:grid;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--ge-sidebar-divider);color:var(--ge-sidebar-text)}
+.search-history-settings>header{display:flex;align-items:flex-start;gap:10px}
+.search-history-settings>header>svg{flex:none;margin-top:2px;color:var(--ge-ink-2)}
+.search-history-settings>header>div{display:grid;gap:4px;flex:1;min-width:0}
+.search-history-settings h3{margin:0;font-size:13px;font-weight:600}
+.search-history-settings>header p,.search-history-settings>footer p{margin:0;color:var(--ge-sidebar-muted);font-size:12px;line-height:1.6}
+.search-history-settings table{width:100%;border-collapse:collapse;font-size:12px}
+.search-history-settings thead th{padding:0 10px 8px;color:var(--ge-sidebar-muted);font-size:11px;font-weight:550;text-align:left;letter-spacing:.02em}
+.search-history-settings tbody tr{border-top:1px solid var(--ge-sidebar-divider)}
+.search-history-settings tbody th{display:grid;gap:3px;padding:10px;font-weight:400;text-align:left}
+.search-history-settings tbody th strong{font-size:12.5px;font-weight:550}
+.search-history-settings tbody th small{color:var(--ge-sidebar-muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.search-history-settings td{padding:10px;vertical-align:middle;font-variant-numeric:tabular-nums}
+.search-history-settings tr[data-off] th strong,.search-history-settings tr[data-off] td:nth-child(2){color:var(--ge-sidebar-muted)}
+.search-history-settings>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.search-history-clear{display:inline-flex;flex-wrap:wrap;gap:5px}
+.search-history-clear button{height:26px;padding:0 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:11px;white-space:nowrap;cursor:pointer}
+.search-history-clear button:hover{background:var(--ge-sidebar-control-hover)}

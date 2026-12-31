@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "kind": "source-referenced multilingual primary-release regression; narrow developer-labelled sample, not independently adjudicated or a representative corpus",
+  "checkedOn": "2026-10-18",
+  "independentAdjudication": "pending; source URLs and rationales are provided for a separate blind reviewer",
+  "records": [
+    {
+      "id": "ecb-june-en",
+      "language": "en",
+      "title": "Monetary policy decisions",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240606~2148ecdb3c.en.html",
+      "publishedAt": "2024-06-06T12:15:00Z",
+      "group": "ecb-june-2024",
+      "titleBasis": "publisher headline"
+    },
+    {
+      "id": "ecb-june-fr",
+      "language": "fr",
+      "title": "Décisions de politique monétaire",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240606~2148ecdb3c.fr.html",
+      "publishedAt": "2024-06-06T12:15:00Z",
+      "group": "ecb-june-2024",
+      "titleBasis": "publisher headline"
+    },
+    {
+      "id": "ecb-june-de",
+      "language": "de",
+      "title": "Geldpolitische Beschlüsse",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240606~2148ecdb3c.de.html",
+      "publishedAt": "2024-06-06T12:15:00Z",
+      "group": "ecb-june-2024",
+      "titleBasis": "publisher headline"
+    },
+    {
+      "id": "ecb-june-es",
+      "language": "es",
+      "title": "Decisiones de política monetaria",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240606~2148ecdb3c.es.html",
+      "publishedAt": "2024-06-06T12:15:00Z",
+      "group": "ecb-june-2024",
+      "titleBasis": "publisher headline"
+    },
+    {
+      "id": "ecb-june-it",
+      "language": "it",
+      "title": "Decisioni di politica monetaria",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240606~2148ecdb3c.it.html",
+      "publishedAt": "2024-06-06T12:15:00Z",
+      "group": "ecb-june-2024",
+      "titleBasis": "publisher headline"
+    },
+    {
+      "id": "ecb-june-pt",
+      "language": "pt",
+      "title": "Decisões de política monetária",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240606~2148ecdb3c.pt.html",
+      "publishedAt": "2024-06-06T12:15:00Z",
+      "group": "ecb-june-2024",
+      "titleBasis": "publisher headline"
+    },
+    {
+      "id": "ecb-july-en",
+      "language": "en",
+      "title": "Monetary policy decisions",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2024/html/ecb.mp240718~b9e0ddd9d5.en.html",
+      "publishedAt": "2024-07-18T12:15:00Z",
+      "group": "ecb-july-2024",
+      "titleBasis": "publisher headline"
+    },
+    {
+      "id": "who-2024-en",
+      "language": "en",
+      "title": "WHO declares mpox outbreak emergency",
+      "url": "https://www.who.int/news/item/14-08-2024-who-director-general-declares-mpox-outbreak-a-public-health-emergency-of-international-concern",
+      "publishedAt": "2024-08-14T12:00:00Z",
+      "group": "who-mpox-2024",
+      "titleBasis": "authored short paraphrase of linked release, not an exact headline"
+    },
+    {
+      "id": "who-2024-es",
+      "language": "es",
+      "title": "La OMS declara emergencia por mpox",
+      "url": "https://www.who.int/es/news/item/14-08-2024-who-director-general-declares-mpox-outbreak-a-public-health-emergency-of-international-concern",
+      "publishedAt": "2024-08-14T12:00:00Z",
+      "group": "who-mpox-2024",
+      "titleBasis": "authored short paraphrase of linked release, not an exact headline"
+    },
+    {
+      "id": "who-2024-fr",
+      "language": "fr",
+      "title": "OMS : flambée de mpox, urgence internationale",
+      "url": "https://www.who.int/fr/news/item/14-08-2024-who-director-general-declares-mpox-outbreak-a-public-health-emergency-of-international-concern",
+      "publishedAt": "2024-08-14T12:00:00Z",
+      "group": "who-mpox-2024",
+      "titleBasis": "authored short paraphrase of linked release, not an exact headline"
+    },
+    {
+      "id": "who-2022-en",
+      "language": "en",
+      "title": "WHO declares monkeypox outbreak emergency",
+      "url": "https://www.who.int/europe/news/item/23-07-2022-who-director-general-declares-the-ongoing-monkeypox-outbreak-a-public-health-event-of-international-concern",
+      "publishedAt": "2022-07-23T12:00:00Z",
+      "group": "who-mpox-2022",
+      "titleBasis": "authored short paraphrase of linked release, not an exact headline"
+    }
+  ],
+  "pairs": [
+    {
+      "a": "ecb-june-en",
+      "b": "ecb-june-fr",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "ecb-june-de",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "ecb-june-es",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "ecb-june-it",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "ecb-june-pt",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "ecb-july-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "who-2024-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "who-2024-es",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "who-2024-fr",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-en",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "ecb-june-de",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "ecb-june-es",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "ecb-june-it",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "ecb-june-pt",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "ecb-july-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "who-2024-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "who-2024-es",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "who-2024-fr",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-fr",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-de",
+      "b": "ecb-june-es",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-de",
+      "b": "ecb-june-it",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-de",
+      "b": "ecb-june-pt",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-de",
+      "b": "ecb-july-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-de",
+      "b": "who-2024-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-de",
+      "b": "who-2024-es",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-de",
+      "b": "who-2024-fr",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-de",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-es",
+      "b": "ecb-june-it",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-es",
+      "b": "ecb-june-pt",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-es",
+      "b": "ecb-july-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-es",
+      "b": "who-2024-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-es",
+      "b": "who-2024-es",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-es",
+      "b": "who-2024-fr",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-es",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-it",
+      "b": "ecb-june-pt",
+      "related": true,
+      "rationale": "Publisher language selector identifies one document."
+    },
+    {
+      "a": "ecb-june-it",
+      "b": "ecb-july-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-it",
+      "b": "who-2024-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-it",
+      "b": "who-2024-es",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-it",
+      "b": "who-2024-fr",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-it",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-pt",
+      "b": "ecb-july-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-pt",
+      "b": "who-2024-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-pt",
+      "b": "who-2024-es",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-pt",
+      "b": "who-2024-fr",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-june-pt",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-july-en",
+      "b": "who-2024-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-july-en",
+      "b": "who-2024-es",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-july-en",
+      "b": "who-2024-fr",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "ecb-july-en",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "who-2024-en",
+      "b": "who-2024-es",
+      "related": true,
+      "rationale": "Linked WHO announcements describe the same dated declaration."
+    },
+    {
+      "a": "who-2024-en",
+      "b": "who-2024-fr",
+      "related": true,
+      "rationale": "Linked WHO announcements describe the same dated declaration."
+    },
+    {
+      "a": "who-2024-en",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "who-2024-es",
+      "b": "who-2024-fr",
+      "related": true,
+      "rationale": "Linked WHO announcements describe the same dated declaration."
+    },
+    {
+      "a": "who-2024-es",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    },
+    {
+      "a": "who-2024-fr",
+      "b": "who-2022-en",
+      "related": false,
+      "rationale": "Different dated policy/health announcements; a shared agency or title is insufficient."
+    }
+  ]
+}

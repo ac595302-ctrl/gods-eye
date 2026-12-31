@@ -1,0 +1,376 @@
+/* Shared AI Assist side panel: inherits Sheet's .ge-sheet-find.ge-sheet-cf surface, spacing, and button tokens. */
+
+.ge-ai-panel {
+  width: 340px;
+  max-width: min(340px, 100%);
+  min-width: 260px;
+}
+
+.ge-ai-panel * {
+  scrollbar-width: none;
+}
+
+.ge-ai-panel *::-webkit-scrollbar {
+  display: none;
+}
+
+.ge-ai-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+}
+
+.ge-ai-section-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ge-ink-3);
+  line-height: 1.3;
+}
+
+/* Suggestions: full sentences, one per line, that fill the request field. */
+.ge-ai-chips {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.ge-studio-editor .ge-ai-chip {
+  display: block;
+  min-height: 28px;
+  padding: 6px 9px;
+  border: 1px solid var(--ge-hair);
+  border-radius: 7px;
+  background: var(--ge-inset);
+  color: var(--ge-ink-2);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.ge-ai-summary {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ge-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.ge-ai-summary {
+  color: var(--ge-ink-2);
+}
+
+.ge-studio-editor .ge-ai-chip:hover:not(:disabled) {
+  background: var(--ge-studio-hover);
+  border-color: var(--ge-studio-hover-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--ge-ink);
+}
+
+.ge-studio-editor .ge-ai-chip:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* Other open items to read: a row of small toggles that wrap; the selected ones use the shared "on" fill. */
+.ge-ai-reads-pick .ge-ai-chips {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.ge-studio-editor .ge-ai-read-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 4px 9px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.ge-studio-editor .ge-ai-read-chip[aria-pressed='true'] {
+  background: var(--ge-studio-on);
+  border-color: var(--ge-studio-hover-border);
+  color: var(--ge-ink);
+}
+
+.ge-ai-read-chip svg {
+  flex: 0 0 auto;
+  color: var(--ge-ink-3);
+}
+
+.ge-ai-model-slot {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ge-studio-editor .ge-ai-panel .research-catalog-trigger span {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.ge-ai-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e0b45c;
+}
+
+.ge-ai-warn-icon {
+  flex: none;
+  margin-top: 2px;
+  color: #e0b45c;
+}
+
+.ge-ai-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ge-ai-check-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e0b45c;
+}
+
+.ge-studio-editor .ge-ai-check-link {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e0b45c;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.ge-studio-editor .ge-ai-check-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ge-ai-hidden-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ge-ai-hidden-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #e0b45c;
+}
+
+.ge-studio-editor .ge-ai-inline-link {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ge-accent);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.ge-studio-editor .ge-ai-inline-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: transparent;
+}
+
+.ge-ai-hidden-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ge-ink-2);
+}
+
+.ge-ai-receipts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ge-hair);
+  background: var(--ge-inset);
+  font-size: 12px;
+  color: var(--ge-ink-2);
+}
+
+.ge-ai-proposal-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ge-ink-3);
+}
+
+.ge-ai-proposal-meta strong {
+  font-weight: 500;
+  color: var(--ge-ink);
+}
+
+.ge-ai-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ge-ai-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--ge-hair);
+  border-radius: 8px;
+  background: var(--ge-inset);
+  cursor: pointer;
+}
+
+.ge-ai-row:hover {
+  border-color: var(--ge-sidebar-control-border);
+  background: rgba(16, 37, 60, 0.35);
+}
+
+.ge-ai-row input[type="checkbox"] {
+  margin: 2px 0 0;
+  accent-color: #4fb3dd;
+  flex: none;
+}
+
+.ge-ai-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ge-ai-row-summary {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ge-ink);
+}
+
+.ge-ai-row-place {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--ge-ink-3);
+}
+
+/* Owner, 11 Dec 2026: "AI Assist looks awful … doesn't look like a modern agentic system". One dark field: the request
+   as a message, the real steps (read, drafted, checks), the summary and each change as a card with its before and
+   after text; the composer sits at the bottom with the items to read and the model choice inside it. */
+.ge-ai-panel { width: 360px; max-width: min(360px, 100%); }
+.ge-ai-body { padding: 10px 14px 18px; gap: 14px; mask-image: linear-gradient(transparent, #000 10px, #000 calc(100% - 18px), transparent); }
+/* Before the first request: the starting points stand directly above the message field, as quiet lines (25 Dec 2026). */
+.ge-ai-body:has(> .ge-ai-intro:last-child) { justify-content: flex-end; padding-bottom: 6px; mask-image: none; }
+.ge-ai-panel .ge-ai-head { border-bottom: 0; }
+.ge-ai-intro { display: flex; flex-direction: column; gap: 8px; }
+.ge-ai-intro > p { margin: 0; padding: 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--ge-ink-3); }
+.ge-ai-intro .ge-ai-chips { gap: 0; }
+.ge-studio-editor .ge-ai-start { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 38px; padding: 7px 10px; border: 0; border-radius: 11px; background: none; box-shadow: none; color: var(--ge-ink); font: inherit; font-size: 13px; line-height: 1.4; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ge-studio-editor .ge-ai-start small { font-size: 12px; color: var(--ge-ink-3); }
+.ge-studio-editor .ge-ai-start:hover:not(:disabled) { background: rgba(255, 255, 255, 0.055); }
+.ge-studio-editor .ge-ai-start:focus-visible { outline: 2px solid var(--ge-sidebar-focus); outline-offset: -2px; }
+.ge-ai-intro > .ge-ai-applied { display: flex; align-items: flex-start; gap: 7px; padding: 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--ge-ink-2); overflow-wrap: anywhere; }
+.ge-ai-applied svg { flex: none; margin-top: 2px; color: var(--ge-accent-text); }
+.ge-ai-thread { display: flex; flex-direction: column; gap: 12px; }
+.ge-ai-request { align-self: flex-end; max-width: 88%; margin: 0; padding: 8px 11px; border-radius: 12px 12px 4px 12px; background: var(--ge-inset); border: 1px solid var(--ge-hair); color: var(--ge-ink); font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ge-ai-agent { display: flex; flex-direction: column; gap: 8px; }
+.ge-ai-agent-label { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ge-ink-3); }
+.ge-ai-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ge-ai-steps li { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; line-height: 1.45; color: var(--ge-ink-2); overflow-wrap: anywhere; }
+.ge-ai-steps li svg { flex: none; margin-top: 2px; color: var(--ge-accent-text); }
+.ge-ai-steps li[data-state='warn'] svg { color: #e0b45c; }
+.ge-ai-steps li[data-state='stopped'] svg { color: var(--ge-ink-3); }
+.ge-ai-spin { animation: ge-ai-spin 0.9s linear infinite; }
+@keyframes ge-ai-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ge-ai-spin { animation: none; } }
+.ge-ai-summary { font-size: 12.5px; line-height: 1.5; }
+.ge-ai-changes { display: flex; flex-direction: column; gap: 8px; }
+.ge-ai-proposal-meta { align-items: center; justify-content: flex-start; }
+.ge-ai-proposal-meta strong { margin-right: auto; }
+.ge-ai-card { border: 1px solid var(--ge-hair); border-radius: 10px; background: var(--ge-inset); overflow: hidden; transition: opacity 120ms ease; }
+.ge-ai-card[data-off='true'] { opacity: 0.55; }
+.ge-ai-card .ge-ai-row { border: 0; border-radius: 0; background: transparent; padding: 9px 10px; }
+.ge-ai-card .ge-ai-row:hover { background: rgba(16, 37, 60, 0.35); }
+.ge-ai-diff { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; padding: 8px 10px 12px 30px; border-top: 1px solid var(--ge-hair); font-size: 12px; line-height: 1.5; mask-image: linear-gradient(#000 calc(100% - 10px), transparent); }
+.ge-ai-diff-pair { display: flex; flex-direction: column; gap: 4px; }
+.ge-ai-diff-where { font-size: 11px; color: var(--ge-ink-3); font-variant-numeric: tabular-nums; }
+.ge-ai-diff-before, .ge-ai-diff-after { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ge-ai-diff-before { color: var(--ge-ink-3); text-decoration: line-through; text-decoration-color: rgba(226, 150, 140, 0.6); }
+.ge-ai-diff-after { color: var(--ge-ink); }
+.ge-ai-dock { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 4px 12px 12px; }
+.ge-ai-apply-bar { display: flex; justify-content: flex-end; gap: 8px; }
+.ge-studio-editor .ge-ai-apply-bar .ge-sheet-filter-button { white-space: nowrap; }
+.ge-ai-dock .ge-ai-reads-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 12px 16px 0; }
+.ge-ai-dock .ge-composer { border-radius: 22px; }
+/* Grows down only: with no set width, field-sizing also widened the panel to the left on each typed word (16 Dec 2026). */
+html body .ge-ai-dock .ge-composer textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-height: 42px; padding: 14px 16px 6px; line-height: 1.45; }
+/* One row under the words at every width of the panel: web, model and reasoning, send. A long model name takes a second
+   line inside its own button; nothing moves to a row of its own. */
+.ge-ai-dock .ge-composer-row { flex-wrap: nowrap; gap: 0; padding: 2px 7px 7px 8px; }
+html body .ge-ai-dock .ge-ai-web { flex: none; justify-content: center; width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; }
+html body .ge-ai-dock .ge-ai-web[aria-pressed="true"]:not(:hover) { background: none; }
+html body .ge-ai-dock .ge-composer-send { width: 34px; height: 34px; min-height: 34px; margin-left: 6px; box-shadow: none; }
+html body .ge-ai-dock .research-catalog-trigger { height: auto; min-height: 34px; max-width: 100%; padding: 0 9px; }
+.ge-ai-dock .ge-ai-reads-pick .ge-ai-section-label { font-size: 11px; margin-right: 2px; }
+.ge-studio-editor .ge-ai-dock .ge-ai-read-chip { min-height: 24px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; }
+.ge-ai-diff-cells { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; align-items: baseline; }
+.ge-ai-diff-cell { display: contents; }
+.ge-ai-diff-cell > span:last-child { color: var(--ge-ink); overflow-wrap: anywhere; }
+.ge-ai-diff-cells .ge-ai-diff-before { text-decoration: line-through; }
+
+/* A fixed-width dock on the editor's right edge (owner, 16 Dec 2026: it "doesn't stay in a fixed spot"). */
+/* The sheet's own wrapper: not .ge-ai-dock, which is the composer's padded column inside the panel. */
+.ge-ai-sheet-dock { width: min(372px, 100%); }
+.ge-ai-sheet-dock > .ge-sheet-find.ge-sheet-cf.is-docked.ge-ai-panel { width: 100%; max-width: none; min-width: 0; border-top: 1px solid var(--ge-hair); }
+
+.ge-ai-web-pages { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 3px; }
+.ge-ai-web-pages a { color: var(--ge-accent-text); text-decoration: none; overflow-wrap: anywhere; }
+.ge-ai-web-pages a:hover { text-decoration: underline; }
+
+/* A drawing in a change: the real one, with the values that the report does not state. */
+.ge-ai-drawing { padding: 12px 12px 10px; border-top: 1px solid var(--ge-hair); }
+.ge-ai-drawing .ask-scene-options { display: none; }
+.ge-ai-drawing-wait { margin: 0; min-height: 220px; font-size: 12px; color: var(--ge-ink-3); }
+.ge-ai-drawing-note { margin: 0; padding-top: 8px; font-size: 12px; line-height: 1.5; color: var(--ge-ink-3); overflow-wrap: anywhere; }
+.ge-ai-card > .ge-ai-drawing-note { padding: 8px 12px 12px; border-top: 1px solid var(--ge-hair); }

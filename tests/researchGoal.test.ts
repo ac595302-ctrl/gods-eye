@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {parseGoalCommand} from '../src/shared/researchGoal';import {publicNativeGoal,researchGoalCommandSchema} from '../src/shared/researchGoalSchema';
+assert.throws(()=>parseGoalCommand('/goal '+'x'.repeat(4001)));assert.deepEqual(parseGoalCommand('/goal '+'x'.repeat(4000)),researchGoalCommandSchema.parse({action:'set',objective:'x'.repeat(4000)}));
+
+assert.deepEqual(parseGoalCommand('/goal'),{action:'get'});assert.deepEqual(parseGoalCommand('/goal pause'),{action:'pause'});assert.deepEqual(parseGoalCommand('/goal resume'),{action:'resume'});assert.deepEqual(parseGoalCommand('/goal clear'),{action:'clear'});assert.deepEqual(parseGoalCommand('/goal Investigate the transit proposal'),{action:'set',objective:'Investigate the transit proposal'});assert.equal(parseGoalCommand('/goalish'),null);
+assert.throws(()=>researchGoalCommandSchema.parse({action:'set',objective:'Goal',threadId:'attacker-thread'}));assert.throws(()=>researchGoalCommandSchema.parse({action:'set',objective:'Goal',tokenBudget:0}));
+const goal=publicNativeGoal({threadId:'never-expose',objective:'Recorded goal',status:'active',tokensUsed:10,timeUsedSeconds:1,tokenBudget:null});assert.equal('threadId' in goal!,false);assert.equal(goal?.tokensUsed,10);assert.equal(publicNativeGoal(null),null);assert.throws(()=>publicNativeGoal({objective:'x',status:'fake'}));
+console.log('Native /goal commands, explicit budgets, status bounds and host-only thread identity passed.');

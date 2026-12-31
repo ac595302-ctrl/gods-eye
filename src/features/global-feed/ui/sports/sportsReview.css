@@ -1,0 +1,72 @@
+/* Sports observations use the shared Blue/Dark tokens in the receipt and map. */
+.sports-review-shell,.sports-review-section{min-width:0;color:var(--ge-ink)}
+.sports-review-shell{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.sports-review-shell-header{flex:none;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--ge-sidebar-divider)}
+.sports-review-shell-header h2{margin:0;font-size:23px;font-weight:620;letter-spacing:-.04em;overflow-wrap:anywhere}
+.sports-review-shell-header p{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap}
+.sports-review-verified{display:inline-flex;align-items:center;gap:5px;color:var(--ge-accent-text,var(--ge-ink-2))}
+.sports-review-shell-header p,.sports-review-note{font-size:12px;color:var(--ge-ink-2);margin:4px 0;line-height:1.5;overflow-wrap:anywhere}
+.sports-review-shell-header .sports-review-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sports-review-shell-body{flex:1;overflow:auto;min-height:0;overscroll-behavior:contain;padding:16px 20px;display:grid;align-content:start;gap:13px}
+.sports-review-receipt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.sports-review-receipt-summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;color:var(--ge-ink-2);font-size:12px;background:var(--ge-sidebar-card);border:1px solid var(--ge-sidebar-control-border);border-radius:12px}
+.sports-review-receipt-summary strong{color:var(--ge-ink);font-size:14px;font-weight:600}
+.sports-review-section{padding:14px;background:var(--ge-sidebar-card);border:1px solid var(--ge-sidebar-control-border);border-radius:13px;display:grid;gap:10px}
+.sports-review-section[data-compact=true]{border:0;border-top:1px solid var(--ge-sidebar-divider);background:transparent;padding:12px 0 0;border-radius:0}
+.sports-review-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.sports-review-heading h3{margin:0;font-size:14px;font-weight:620;line-height:1.4;color:var(--ge-ink)}
+.sports-review-heading p{font-size:11px;line-height:1.5;color:var(--ge-ink-2);margin:4px 0 0;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sports-review-count{color:var(--ge-ink-2);font-size:11px;white-space:nowrap}
+.sports-review-scoreboard,.sports-review-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:6px}
+.sports-review-scoreboard>:is(div,button),.sports-review-totals>button{display:grid;gap:5px;min-width:0;padding:9px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-inset)}
+.sports-review-scoreboard span,.sports-review-totals span{font-size:11px;color:var(--ge-ink-2);overflow-wrap:anywhere}
+.sports-review-scoreboard strong,.sports-review-totals strong{font-size:25px;line-height:1.15;letter-spacing:-.04em;font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sports-review-totals strong{font-size:19px;letter-spacing:normal}
+.sports-review-filters{display:flex;gap:4px;flex-wrap:wrap}
+.sports-review-filters button{border:1px solid var(--ge-sidebar-control-border);background:transparent;border-radius:7px;font-size:11px;min-height:30px;padding:4px 8px;color:var(--ge-ink-2)}
+.sports-review-filters button[aria-pressed=true]{color:var(--ge-ink);border-color:var(--ge-sidebar-focus);background:var(--ge-studio-hover)}
+.sports-review-filters button span{font-variant-numeric:tabular-nums;opacity:.8}
+.sports-review-search{display:flex;min-width:0;align-items:center;gap:6px;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;padding:6px 9px;color:var(--ge-ink-2);background:var(--ge-inset)}
+.sports-review-search input{min-width:0;width:100%;color:var(--ge-ink);background:transparent;border:0;font:inherit;font-size:12px}
+.sports-review-rows{list-style:none;padding:0;margin:0;display:grid;gap:0;min-width:0}
+.sports-review-row{border-top:1px solid var(--ge-sidebar-divider);min-width:0}
+.sports-review-row-button{border:0;text-align:left;background:transparent;color:var(--ge-ink);width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) 15px;align-items:start;gap:8px;padding:8px 3px;font-size:12px;line-height:1.45;min-height:40px}
+.sports-review-row-button:hover,.sports-review-row-button[aria-expanded=true]{background:var(--ge-studio-hover)}
+.sports-review-row-label,.sports-review-row-value{min-width:0;overflow-wrap:anywhere}
+.sports-review-row-label time,.sports-review-row-label small{display:block;color:var(--ge-ink-2);font-size:11px}
+.sports-review-row-value{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;flex-wrap:wrap;text-align:right;font-variant-numeric:tabular-nums}
+.sports-review-row-value strong{font-weight:550}
+.sports-review-row-button>svg{margin-top:2px;color:var(--ge-ink-2)}
+.sports-review-result{font-variant-numeric:tabular-nums;font-size:11px;border-radius:5px;border:1px solid var(--ge-sidebar-control-border);padding:1px 5px}
+.sports-review-section [data-result=W]{--outcome:#6cdec0}
+.sports-review-section [data-result=L]{--outcome:#ffb485}
+.sports-review-section [data-result=D]{--outcome:var(--ge-accent)}
+.sports-review-section [data-result=unclassified]{--outcome:var(--ge-ink-3)}
+.sports-review-section .sports-review-result[data-result]{color:var(--outcome);border-color:color-mix(in srgb,var(--outcome) 32%,transparent);background:color-mix(in srgb,var(--outcome) 8%,transparent)}
+.sports-review-band{display:flex;gap:3px;border-radius:6px;overflow:hidden;margin:2px 0 10px}
+.sports-review-band>span{background:var(--outcome);height:6px;min-width:2px}
+.sports-review-totals{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sports-review-totals>button{text-align:left;color:var(--outcome);align-content:space-between}
+.sports-review-totals>button:disabled{opacity:.65}
+.sports-review-totals>button:enabled:hover,.sports-review-totals>button[aria-pressed=true]{border-color:var(--outcome);background:color-mix(in srgb,var(--outcome) 8%,transparent)}
+.sports-review-results{container-type:inline-size}
+@container (max-width:380px){.sports-review-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.sports-review-totals>button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;padding:6px 8px}}
+.sports-review-shell-body{grid-template-columns:minmax(0,1fr);scroll-padding:16px}
+.sports-review-section,.sports-review-section .sports-review-rows{grid-template-columns:minmax(0,1fr)}
+.sports-review-row-detail{background:var(--ge-inset);border-radius:7px;padding:8px 10px;margin:0 0 6px;font-size:11px;color:var(--ge-ink-2)}
+.sports-review-row-detail[hidden]{display:none}
+.sports-review-row-detail p{margin:3px 0;display:flex;align-items:center;gap:4px}.sports-review-row-detail dl{margin:4px 0}
+.sports-review-row-detail dl>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:6px}
+.sports-review-row-detail dd{margin:0;color:var(--ge-ink);overflow-wrap:anywhere}
+.sports-review-pager{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--ge-ink-2)}
+.sports-review-note svg{vertical-align:middle;margin-right:2px}
+.sports-review-source{font-size:11px;color:var(--ge-ink-2);min-width:0}
+.sports-review-source summary{cursor:pointer;min-height:30px;display:list-item;padding-top:5px}
+.sports-review-source p{overflow-wrap:anywhere;user-select:text;margin:0}
+.sports-review-shell :is(button,input,summary):focus-visible,.sports-review-section :is(button,input,summary):focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:2px}
+@media(max-width:520px){.sports-review-shell-header,.sports-review-shell-body{padding:12px}.sports-review-section{padding:10px}.sports-review-row-button{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) 12px;gap:5px}}
+@media(prefers-reduced-motion:reduce){.sports-review-shell *,.sports-review-section *{scroll-behavior:auto!important;transition:none!important}}
+
+.sports-review-scoreboard>button{align-content:start;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.sports-review-scoreboard>button b{font-size:12px;line-height:1.25;font-weight:560}
+.sports-review-scoreboard>button:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--ge-sidebar-focus);color:var(--ge-sidebar-focus)}

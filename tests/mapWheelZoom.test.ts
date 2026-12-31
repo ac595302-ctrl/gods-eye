@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {mapWheelZoomFactor,zoomCapturedMap} from '../src/features/world-map/runtime/mapWheelZoom';
+const frame={left:200,top:100,width:200,height:100},anchor={x:250,y:150};
+for(const [delta,mode] of [[-96,0],[-6,1],[-.24,2]])assert.equal(mapWheelZoomFactor(delta,mode,400),Math.exp(.24));
+for(const [delta,mode,height] of [[0,0,400],[NaN,0,400],[Infinity,0,400],[1,3,400],[1,0,0]])assert.equal(mapWheelZoomFactor(delta,mode,height),null);
+assert.equal(mapWheelZoomFactor(-1e10,0,400),mapWheelZoomFactor(-240,0,400));
+const next=zoomCapturedMap(frame,2,mapWheelZoomFactor(-96,0,400)!,anchor)!;
+assert.ok(next.zoom>2);assert.ok(Math.abs((anchor.x-next.frame.left)/next.frame.width-(anchor.x-frame.left)/frame.width)<1e-12);
+assert.ok(Math.abs((anchor.y-next.frame.top)/next.frame.height-(anchor.y-frame.top)/frame.height)<1e-12);
+const restored=zoomCapturedMap(next.frame,next.zoom,mapWheelZoomFactor(96,0,400)!,anchor)!;
+assert.ok(Math.abs(restored.zoom-2)<1e-10);assert.ok(Math.abs(restored.frame.left-frame.left)<1e-10);
+assert.equal(zoomCapturedMap(frame,4,10,anchor)!.zoom,4);assert.equal(zoomCapturedMap(frame,1,.1,anchor)!.zoom,1);
+const wrapped=zoomCapturedMap({left:680,top:0,width:100,height:50},2,2,{x:770,y:-100})!;
+assert.ok(wrapped.centre.x>=0&&wrapped.centre.x<720);assert.equal(wrapped.frame.top,0);
+assert.equal(zoomCapturedMap(frame,0,1,anchor),null);assert.equal(zoomCapturedMap(frame,2,NaN,anchor),null);
+assert.equal(zoomCapturedMap(frame,2,1,{x:NaN,y:10}),null);
+console.log('Wheel delta units, bounded bursts, pointer anchoring, reciprocal zoom, pole/dateline limits and invalid geometry pass.');

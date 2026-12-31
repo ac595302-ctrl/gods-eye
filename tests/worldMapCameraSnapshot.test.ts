@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { eligiblePublicCameraSnapshot, reconcilePublicCameraSnapshot, reconcileTexasCameraSnapshot, type TexasCameraSnapshot } from '../src/features/world-map/ui/cameraSnapshot';
+import { summarizeCameraHealth } from '../src/features/world-map/ui/layerRegistry';
+import type { PublicTrafficCameraResponse, PublicTrafficCamera } from '../src/features/world-map/runtime/geographic-data/publicTrafficCameraApi';
+
+const camera = (provider: string): PublicTrafficCamera => ({ id: provider, provider, providerLabel: provider, jurisdiction: 'test', name: provider, latitude: 30, longitude: -97, sourceType: 'official-city', requiresKey: false });
+const previous: PublicTrafficCameraResponse = { cameras: ['a', 'b', 'removed'].map(camera), providers: ['a', 'b', 'removed'].map(id => ({ id, label: id, status: 'ok', count: 1 })) };
+const incoming: PublicTrafficCameraResponse = { cameras: [], providers: [{ id: 'a', label: 'a', status: 'error', count: 0 }, { id: 'b', label: 'b', status: 'ok', count: 0 }] };
+const retained = reconcilePublicCameraSnapshot(incoming, previous, ['a', 'b']);
+assert.deepEqual(retained.cameras.map(row => row.id), ['a'], 'failed source retained; healthy empty and disabled sources clear');
+assert.equal(retained.providers[0].status, 'error', 'stale data never conceals provider failure');
+assert.equal(retained.providers[0].stale, true);
+assert.equal(retained.providers[0].count, 1);
+const health = summarizeCameraHealth(['a', 'b'], retained.providers);
+assert.equal(health.state, 'partial'); assert.equal(health.count, 1); assert.match(health.message!, /last successful snapshot/);
+assert.equal(summarizeCameraHealth(['a'], retained.providers).state, 'error');
+assert.equal(reconcilePublicCameraSnapshot({ cameras: [], providers: [{ id: 'a', label: 'a', status: 'missing-key', count: 0 }] }, previous, ['a']).cameras.length, 0, 'revoked credentials must not retain provider rows');
+assert.equal(reconcilePublicCameraSnapshot(incoming, null, ['a', 'b']).cameras.length, 0);
+assert.throws(() => reconcilePublicCameraSnapshot({ cameras: [], providers: [] }, previous, ['a']), /Missing camera provider result/);
+assert.equal(previous.cameras.length, 3); assert.equal(incoming.providers[0].count, 0, 'inputs are not mutated');
+const narrowed = eligiblePublicCameraSnapshot(previous, new Set(['a']));
+assert.deepEqual(narrowed.cameras.map(row => row.id), ['a']);
+assert.deepEqual(eligiblePublicCameraSnapshot(narrowed, new Set(['a','b'])).cameras.map(row=>row.id), ['a'], 're-enabling a removed provider cannot resurrect its old retained rows');
+const revoked = eligiblePublicCameraSnapshot({ ...previous, providers: [{ id:'a', label:'a', status:'missing-key', count:1 }] }, new Set(['a']));
+assert.equal(revoked.cameras.length, 0, 'permission-denied providers cannot seed the fallback, even with an outdated row');
+assert.equal(eligiblePublicCameraSnapshot(retained, new Set(['a'])).cameras.length, 1, 'the existing transient-failure result remains readable when still eligible');
+
+const texas: TexasCameraSnapshot = { rows: ['a', 'b', 'removed'].map(districtCode => ({ icd_Id: districtCode, name: districtCode, latitude: 30, longitude: -97, districtCode, roadway: 'I-35', statusDescription: 'ok' })), failures: 0, districts: ['a', 'b', 'removed'].map(code => ({ code, status: 'ok' })) };
+const partial = reconcileTexasCameraSnapshot({ rows: [], failures: 1, districts: [{ code: 'a', status: 'error' }, { code: 'b', status: 'ok' }] }, texas);
+assert.deepEqual(partial.rows.map(row => row.icd_Id), ['a']);
+assert.equal(partial.districts[0].stale, true);
+assert.equal(partial.failures, 1); assert.equal(texas.rows.length, 3);
+console.log('Camera partial failures preserve only scoped last-good rows, without masking errors or credentials.');

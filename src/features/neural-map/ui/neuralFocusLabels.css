@@ -1,0 +1,96 @@
+.neural-focus-labels{position:absolute;inset:0;pointer-events:none;z-index:15;overflow:clip}.neural-focus-labels button{position:absolute;left:0;top:0;pointer-events:auto;width:190px;padding:8px 10px;text-align:left;background:#091522e8;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;box-shadow:0 6px 24px #0004;color:var(--ge-ink-2)}.neural-focus-labels button>span{display:flex;gap:7px;align-items:flex-start}.neural-focus-labels svg{flex-shrink:0;margin-top:2px;color:var(--ge-ink-3)}.neural-focus-labels strong{font-size:11px;font-weight:500;line-height:1.45;display:block;overflow-wrap:break-word}.neural-focus-labels button.is-selected{border-color:#93d2e3;background:#152436f5;width:215px}.neural-focus-labels img{width:100%;height:76px;object-fit:cover;border-radius:5px;margin-bottom:8px}.neural-focus-labels small{font-size:11px;color:var(--ge-ink-3);display:block;margin-top:5px;overflow-wrap:break-word}.neural-focus-labels button:hover{border-color:#acd0e1}.neural-focus-labels button:focus-visible{outline:2px solid #b2dcf0;outline-offset:3px}
+
+/* The stage's own colour (neuralNodeTokens.ts mapBackground): names are outlined in it, so they cut through lines. */
+.neural-map-shell,.neural-focus-labels{--neural-stage:#050f1a}
+html.theme-dark :is(.neural-map-shell,.neural-focus-labels){--neural-stage:#0a0a0b}
+/* A far record's name steps back with its token. */
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected):not(.is-aside):not(:hover):not(:focus-visible):not([data-label-inside="true"]){opacity:calc(1 - .5*var(--far,0))}
+
+@media(max-width:800px){.neural-focus-labels button{width:160px}.neural-focus-labels button.is-selected{width:185px}}
+
+.neural-focus-labels .is-entity-label:not(.is-selected){width:max-content;max-width:155px;padding:5px 7px;border-color:transparent;box-shadow:none;background:#07131dd9}
+.neural-focus-labels .is-entity-label strong{font-weight:500}
+
+/* Story owns a measured reading layout. Every caption stays with its neuron;
+   no selected thumbnail, two-line clamp or collision-driven disappearance. */
+.neural-focus-labels.is-arranged-story button{transform-origin:top left;padding:8px 10px}
+.neural-focus-labels.is-arranged-story strong{display:block;overflow:visible;-webkit-line-clamp:unset;overflow-wrap:anywhere;line-height:1.45}
+.neural-focus-labels.is-arranged-story .is-entity-label{padding:5px 7px;max-width:none}
+.neural-focus-labels.is-arranged-story .is-story-lead{background:#132131f0;border-color:#769eae80}
+.neural-focus-labels.is-arranged-story .is-story-lead strong{font-weight:600}
+
+.neural-focus-labels button.is-compact-caption{width:190px;max-width:190px;padding:3px 5px;border-color:transparent;box-shadow:none;background:var(--ge-sidebar-surface)}
+.neural-focus-labels button.is-compact-caption strong{display:block;overflow:visible;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;-webkit-line-clamp:unset;font-size:11px;line-height:1.4}
+.neural-focus-labels button.is-compact-caption svg{display:none}
+
+/* On the map a name sits beside its token with a dark outline around its letters: it stays readable over connections and
+   covers nothing (a plate cut the tokens behind it in half). Subjects (people,
+   places, topics) are the larger names; a source's headline is one quieter line and is complete in its card. */
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected){width:max-content;max-width:150px;padding:1px 5px;border:0;border-radius:6px;background:none;box-shadow:none;backdrop-filter:none;text-shadow:none}
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected) strong{display:block;overflow-wrap:break-word;font-size:11.5px;font-weight:550;line-height:1.5;letter-spacing:.005em;color:var(--ge-ink);-webkit-text-stroke:3.5px var(--neural-stage);paint-order:stroke fill}
+.neural-focus-labels:not(.is-arranged-story) .is-source-label:not(.is-selected){max-width:172px}
+.neural-focus-labels:not(.is-arranged-story) .is-source-label:not(.is-selected) strong{font-size:11px;font-weight:450;color:var(--ge-ink-2)}
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected):hover{background:#0d2438;z-index:2}
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected):hover strong{color:var(--ge-ink)}
+
+.neural-label-leaders{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}.neural-label-leaders line{stroke:#8bb6c4;stroke-opacity:.28;stroke-width:1}
+
+/* Owner, 12 Dec 2026, with a reference picture: a name sits beside its node, on the side away from the middle of the
+   map (neuralLabelPlacement.ts), in a clear bold face; a source's headline is a quieter second voice. A name's width
+   does not depend on its side (only its alignment does), so placing it never changes its size: a size change made names
+   flicker between records. A long headline wraps to more lines in full. */
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected){max-width:210px}
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected) svg{display:none}
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected) strong{font-size:13px;font-weight:620;line-height:1.35;letter-spacing:.006em;color:var(--ge-ink);-webkit-text-stroke:2.6px var(--neural-stage)}
+.neural-focus-labels:not(.is-arranged-story) button.is-source-label:not(.is-selected){max-width:190px}
+.neural-focus-labels:not(.is-arranged-story) button.is-source-label:not(.is-selected) strong{font-size:11px;font-weight:500;line-height:1.4;color:var(--ge-ink-2);-webkit-text-stroke:2.4px var(--neural-stage)}
+.neural-focus-labels:not(.is-arranged-story) button[data-label-side="1"]:not(.is-selected){text-align:right}
+.neural-focus-labels:not(.is-arranged-story) button[data-label-side="1"]:not(.is-selected)>span{justify-content:flex-end}
+.neural-focus-labels:not(.is-arranged-story) button[data-label-side="2"]:not(.is-selected),.neural-focus-labels:not(.is-arranged-story) button[data-label-side="3"]:not(.is-selected){text-align:center}
+.neural-focus-labels:not(.is-arranged-story) button[data-label-side="2"]:not(.is-selected)>span,.neural-focus-labels:not(.is-arranged-story) button[data-label-side="3"]:not(.is-selected)>span{justify-content:center}
+/* The chosen record's name while its details are open (no picture card): the same name, brighter, on a soft filled
+   pill that fits the text, not an empty card. */
+.neural-focus-labels:not(.is-arranged-story) button.is-selected.is-compact-selected{width:max-content;max-width:230px;padding:2px 9px;border:1px solid var(--ge-sidebar-control-border);border-radius:8px;background:#0f2135eb;box-shadow:0 4px 16px #0007}
+.neural-focus-labels:not(.is-arranged-story) button.is-selected.is-compact-selected svg{display:none}
+.neural-focus-labels:not(.is-arranged-story) button.is-selected.is-compact-selected strong{font-size:13.5px;font-weight:650;line-height:1.45;color:#fff}
+/* A record not linked to the chosen one: its name steps back with its token, and comes forward on hover or focus. */
+.neural-focus-labels:not(.is-arranged-story) button.is-aside:not(:hover):not(:focus-visible){opacity:.42}
+/* A relation's name on the chosen record's connection: a small level chip on the line, in the sidebar's materials. */
+.neural-relation-name{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;padding:1px 7px;border:1px solid var(--ge-sidebar-control-border);border-radius:7px;background:#0a1825;font-size:11px;font-weight:500;line-height:1.5;letter-spacing:.012em;color:var(--ge-ink-2);will-change:transform}
+/* overflow:clip above: a name's card that grows past the stage while the placement catches up must never scroll the
+   page (focus on a clicked name scrolled the map page and moved Build and the camera controls). Placement keeps every
+   shown name inside the stage. */
+
+/* Owner, 12 Dec 2026, second reference picture: the name under its node in a clear bold face, its kind (type or
+   publisher) on a quieter second line. */
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected) .neural-label-kind{display:block;margin-top:0;font-size:11px;font-weight:500;line-height:1.35;letter-spacing:.01em;color:var(--ge-ink-3);-webkit-text-stroke:2.2px var(--neural-stage);paint-order:stroke fill;overflow-wrap:break-word}
+.neural-focus-labels:not(.is-arranged-story) button.is-source-label:not(.is-selected) .neural-label-kind{font-size:11px;color:var(--ge-ink-3)}
+.neural-focus-labels:not(.is-arranged-story) button:not(.is-selected):hover .neural-label-kind{color:var(--ge-ink-2)}
+/* A subject's name that crosses source tokens in a dense centre sits on a small plate in the sidebar's materials. Same
+   padding and no border, so the plate never changes the name's size (a size change moves names between sides). */
+/* A name with no room for its kind line shows the name alone; the line leaves the flow but stays measurable, at its own
+   full width: in the width of a short name the place kept for both was too small, and the line ran under a neighbour. */
+.neural-focus-labels button[data-label-compact="true"] .neural-label-kind{position:absolute;visibility:hidden;width:max-content;max-width:200px}
+.neural-focus-labels:not(.is-arranged-story) button[data-label-over="true"]:not(.is-selected){background:#08141feb;box-shadow:inset 0 0 0 1px #8ca6c324,0 2px 10px #0006}
+
+/* Owner, 12 Dec 2026: a named thing with no picture carries its name inside its node. The disc is the node: the token's
+   navy fill and thin ring in its type's toned colour (neuralNodeTokens.ts), its type's sign above the whole name. No
+   glow, no shadow. Beside its node the same name keeps the look above; the sign shows only inside. */
+.neural-focus-labels .neural-disc-sign{display:none}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"]{width:var(--disc);height:var(--disc);max-width:none;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid var(--disc-ring);border-radius:50%;background:#0d1e2d;box-shadow:none;backdrop-filter:none}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"]>span{display:flex;flex-direction:column;align-items:center;gap:0;transform:translateY(var(--disc-shift))}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"]>span>svg:not(.neural-disc-sign),.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"] small{display:none}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"] .neural-disc-sign{display:block;flex-shrink:0;margin:0 0 2px;color:color-mix(in srgb,#d6e5f2 78%,var(--disc-ring))}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"] strong{font-size:11.5px;font-weight:600;line-height:14px;letter-spacing:0;color:var(--ge-ink);-webkit-text-stroke:0}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"] .neural-disc-line{display:block;white-space:nowrap}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"]:hover{background:#11263a;border-color:color-mix(in srgb,var(--disc-ring) 55%,#ffffff)}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc[data-label-inside="true"]:hover strong{color:var(--ge-ink)}
+/* The chosen record: a brighter ring and the token's thin outer ring, apart from it by a small gap. */
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc.is-selected[data-label-inside="true"]{background:#122637;border-color:#eef6fc;box-shadow:0 0 0 3px var(--neural-stage),0 0 0 4.5px #d2e3f6b0}
+/* A record not linked to the chosen one steps back by its colours: an opaque disc keeps the token under it hidden. */
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc.is-aside[data-label-inside="true"]:not(:hover):not(:focus-visible){opacity:1;background:#0a1824;border-color:color-mix(in srgb,var(--disc-ring) 45%,#0a1824)}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc.is-aside[data-label-inside="true"]:not(:hover):not(:focus-visible) strong{color:var(--ge-ink-3)}
+.neural-focus-labels:not(.is-arranged-story) button.is-name-disc.is-aside[data-label-inside="true"]:not(:hover):not(:focus-visible) .neural-disc-sign{opacity:.5}
+/* 17 Dec 2026 (owner: "super ugly when expanded out … NOR READABLE"): the outline around a name was a heavy black rim
+   (4 px) that read as a halo; it is now a thin rim in the stage's own colour, enough to keep a name clear of the lines
+   behind it. */

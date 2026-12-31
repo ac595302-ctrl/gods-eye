@@ -1,0 +1,1370 @@
+{
+  "schemaVersion": 1,
+  "manifestVersion": 1,
+  "generatedFrom": "src/platform/featureManifest.ts",
+  "features": [
+    {
+      "id": "command-center",
+      "label": "Command Center",
+      "host": "route",
+      "status": "stable",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "command-center-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "dashboard",
+          "routePath": "/dashboard"
+        },
+        {
+          "host": "window",
+          "hostId": "dashboard"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "neural-map",
+      "label": "Neural Map",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "unified-memory-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "neural-map",
+          "routePath": "/dashboard/neural-map"
+        },
+        {
+          "host": "window",
+          "hostId": "neural-map"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Inferred links require review.",
+        "Large graph updates remain bounded."
+      ]
+    },
+    {
+      "id": "world-map",
+      "label": "World Map",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "world-map-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "world-map",
+          "routePath": "/dashboard/world-map"
+        },
+        {
+          "host": "window",
+          "hostId": "world-map"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "intel-search",
+      "label": "Intel Search",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "intel-search-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "intel-search",
+          "routePath": "/dashboard/intel-search"
+        },
+        {
+          "host": "window",
+          "hostId": "intel-search"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "global-feed",
+      "label": "Global Feed",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "global-feed-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "global-feed",
+          "routePath": "/dashboard/global-feed"
+        },
+        {
+          "host": "window",
+          "hostId": "global-feed"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Sports remains available through a compatibility route while saved windows migrate."
+      ]
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "analytics-dataset-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "analytics",
+          "routePath": "/dashboard/analytics"
+        },
+        {
+          "host": "window",
+          "hostId": "analytics"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "alerts",
+      "label": "Alerts",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": false,
+      "memoryPolicy": "alerts-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "alerts",
+          "routePath": "/dashboard/alerts"
+        },
+        {
+          "host": "window",
+          "hostId": "alerts"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "The score ranks; it is not a probability.",
+        "Agents, Grok and email are one click: nothing runs or sends unattended."
+      ]
+    },
+    {
+      "id": "predictions",
+      "label": "Predictions",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": true,
+      "modelLaunchable": false,
+      "memoryPolicy": "predictions-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "predictions",
+          "routePath": "/dashboard/predictions"
+        },
+        {
+          "host": "window",
+          "hostId": "predictions"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Categorical outcomes only; no probabilities.",
+        "Local-only private sources stay off cloud models."
+      ]
+    },
+    {
+      "id": "flash-wire",
+      "label": "External Apps",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "flash-wire-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "flash-wire",
+          "routePath": "/dashboard/flash-wire"
+        },
+        {
+          "host": "window",
+          "hostId": "flash-wire"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "The canonical feature id remains flash-wire during compatibility migration.",
+        "Planned connectors remain visibly unavailable until production integrations exist."
+      ]
+    },
+    {
+      "id": "market-terminal",
+      "label": "Global Feed · Stock Desk",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "market-terminal-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "alco",
+          "routePath": "/dashboard/alco"
+        },
+        {
+          "host": "window",
+          "hostId": "alco"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "sports",
+      "label": "Sports · Global Feed",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "sports-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "sports",
+          "routePath": "/dashboard/sports"
+        },
+        {
+          "host": "window",
+          "hostId": "sports"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Compatibility route; primary navigation is Global Feed."
+      ]
+    },
+    {
+      "id": "tools",
+      "label": "Tactical Tools",
+      "host": "route",
+      "status": "stable",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "tools-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "tools",
+          "routePath": "/dashboard/tools"
+        },
+        {
+          "host": "window",
+          "hostId": "tools"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "notepad",
+      "label": "Notepad",
+      "host": "route",
+      "status": "stable",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "notepad-private-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "notepad",
+          "routePath": "/dashboard/notepad"
+        },
+        {
+          "host": "window",
+          "hostId": "notepad"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "database",
+      "label": "Entity Catalog",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "unified-memory-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "database",
+          "routePath": "/dashboard/database"
+        },
+        {
+          "host": "window",
+          "hostId": "database"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Compatibility route; the standalone Entity Database store has been retired."
+      ]
+    },
+    {
+      "id": "files",
+      "label": "Unified Files",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "files-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "files",
+          "routePath": "/dashboard/files"
+        },
+        {
+          "host": "window",
+          "hostId": "files"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "timeline",
+      "label": "Timeline",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "timeline-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "timeline",
+          "routePath": "/dashboard/timeline"
+        },
+        {
+          "host": "window",
+          "hostId": "timeline"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "recycle-bin",
+      "label": "Recycle Bin",
+      "host": "route",
+      "status": "stable",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": false,
+      "memoryPolicy": "recycle-bin-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "recycle-bin",
+          "routePath": "/dashboard/recycle-bin"
+        },
+        {
+          "host": "window",
+          "hostId": "recycle-bin"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "lens",
+      "label": "Lens",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "lens-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "lens",
+          "routePath": "/dashboard/lens"
+        },
+        {
+          "host": "window",
+          "hostId": "lens"
+        },
+        {
+          "host": "route",
+          "hostId": "biometric",
+          "routePath": "/dashboard/biometric"
+        },
+        {
+          "host": "window",
+          "hostId": "biometric"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Never names a person from a face or body.",
+        "Searching the web by picture needs the operator’s own Google Vision key.",
+        "Subjects, printed words and measured likeness are read on macOS only."
+      ]
+    },
+    {
+      "id": "report-studio",
+      "label": "Report Studio",
+      "host": "route",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "dossier-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "report-studio",
+          "routePath": "/dashboard/report-studio"
+        },
+        {
+          "host": "window",
+          "hostId": "report-studio"
+        },
+        {
+          "host": "route",
+          "hostId": "dossier",
+          "routePath": "/dashboard/dossier"
+        },
+        {
+          "host": "window",
+          "hostId": "dossier"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "echo",
+      "label": "Echo Memos",
+      "host": "route",
+      "status": "preview",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "echo-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "echo",
+          "routePath": "/dashboard/echo"
+        },
+        {
+          "host": "window",
+          "hostId": "echo"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "terminal",
+      "label": "Legacy Terminal",
+      "host": "route",
+      "status": "disabled",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": false,
+      "modelLaunchable": false,
+      "memoryPolicy": "no-memory",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "terminal",
+          "routePath": "/dashboard/terminal"
+        },
+        {
+          "host": "window",
+          "hostId": "terminal"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Retired; use Market Terminal."
+      ]
+    },
+    {
+      "id": "add-entity",
+      "label": "Add Entity",
+      "host": "route",
+      "status": "stable",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "unified-memory-default",
+      "hostBindings": [
+        {
+          "host": "route",
+          "hostId": "add-entity",
+          "routePath": "/dashboard/add-entity"
+        },
+        {
+          "host": "window",
+          "hostId": "add-entity"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "host": "modal",
+      "status": "stable",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": false,
+      "memoryPolicy": "no-memory",
+      "hostBindings": [
+        {
+          "host": "modal",
+          "hostId": "settings"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "reader",
+      "label": "Article Reader",
+      "host": "modal",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": true,
+      "memoryPolicy": "reader-default",
+      "hostBindings": [
+        {
+          "host": "modal",
+          "hostId": "reader"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "mail-reader",
+      "label": "Gmail Reader",
+      "host": "modal",
+      "status": "experimental",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": false,
+      "modelLaunchable": false,
+      "memoryPolicy": "authenticated-mail-session",
+      "hostBindings": [
+        {
+          "host": "modal",
+          "hostId": "gmail-reader"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "automation",
+      "label": "Automation",
+      "host": "background",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": false,
+      "memoryPolicy": "automation-default",
+      "hostBindings": [
+        {
+          "host": "embedded",
+          "hostId": "automation",
+          "parentFeatureId": "tools"
+        },
+        {
+          "host": "background",
+          "hostId": "automation-engine"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "unified-memory",
+      "label": "Unified Memory",
+      "host": "service",
+      "status": "beta",
+      "publicReleaseAllowed": true,
+      "enabledByDefault": true,
+      "modelLaunchable": false,
+      "memoryPolicy": "unified-memory-default",
+      "hostBindings": [
+        {
+          "host": "service",
+          "hostId": "world-memory"
+        },
+        {
+          "host": "embedded",
+          "hostId": "memory-controls",
+          "parentFeatureId": "settings"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "secure-browser",
+      "label": "Secure Browser",
+      "host": "service",
+      "status": "experimental",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": false,
+      "modelLaunchable": false,
+      "memoryPolicy": "browser-capture-sensitive",
+      "hostBindings": [
+        {
+          "host": "service",
+          "hostId": "browser-account-broker"
+        },
+        {
+          "host": "embedded",
+          "hostId": "secure-browser",
+          "parentFeatureId": "intel-search"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Operator-only and disabled by default."
+      ]
+    },
+    {
+      "id": "pipeline-builder",
+      "label": "Pipeline Builder",
+      "host": "embedded",
+      "status": "preview",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": true,
+      "modelLaunchable": false,
+      "memoryPolicy": "pipeline-default",
+      "hostBindings": [
+        {
+          "host": "embedded",
+          "hostId": "pipeline-builder",
+          "parentFeatureId": "tools"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "Not yet a standalone governed pipeline runtime."
+      ]
+    },
+    {
+      "id": "calendar",
+      "label": "Calendar",
+      "host": "embedded",
+      "status": "preview",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": true,
+      "modelLaunchable": false,
+      "memoryPolicy": "calendar-session-default",
+      "hostBindings": [
+        {
+          "host": "embedded",
+          "hostId": "market-calendar",
+          "parentFeatureId": "market-terminal"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": [
+        "No standalone calendar application."
+      ]
+    },
+    {
+      "id": "session-creator",
+      "label": "Session Creator",
+      "host": "planned",
+      "status": "planned",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": false,
+      "modelLaunchable": false,
+      "memoryPolicy": "session-profile-default",
+      "hostBindings": [
+        {
+          "host": "planned",
+          "hostId": "session-creator"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "ai-chat",
+      "label": "AI Chat",
+      "host": "planned",
+      "status": "planned",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": false,
+      "modelLaunchable": false,
+      "memoryPolicy": "ai-chat-session-default",
+      "hostBindings": [
+        {
+          "host": "planned",
+          "hostId": "ai-chat"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    },
+    {
+      "id": "media-studio",
+      "label": "Media Studio",
+      "host": "planned",
+      "status": "planned",
+      "publicReleaseAllowed": false,
+      "enabledByDefault": false,
+      "modelLaunchable": false,
+      "memoryPolicy": "generated-media-session",
+      "hostBindings": [
+        {
+          "host": "planned",
+          "hostId": "media-studio"
+        }
+      ],
+      "tests": {
+        "unit": false,
+        "e2e": false,
+        "performance": false
+      },
+      "testEvidence": {
+        "unit": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "e2e": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        },
+        "performance": {
+          "status": "unverified",
+          "reason": "No explicit verification evidence is recorded by the catalog generator."
+        }
+      },
+      "knownLimitations": []
+    }
+  ]
+}

@@ -1,0 +1,894 @@
+[
+  {
+    "source": "src/features/neural-map/server/data-flows/dataFlowRoutes.ts",
+    "gitCommit": "f49a019",
+    "sha256": "06d912164c21ddabb04c314a0ddb0efaf9fab66efc6f87231fe0d90ad1619341"
+  },
+  {
+    "source": "src/features/neural-map/server/data-flows/dataFlowStore.ts",
+    "gitCommit": "f49a019",
+    "sha256": "110df8ec4577881e3aea9e46003c3a706986ce93ab6814823097a7bc138d465e"
+  },
+  {
+    "source": "src/features/neural-map/ui/data-flows/AppDataFlows.tsx",
+    "gitCommit": "f49a019",
+    "sha256": "80e2862e015e61f9d1db45b51af4579c7fe33c1c4a54b63b6b1edcff3bb47f10"
+  },
+  {
+    "source": "src/features/neural-map/ui/data-flows/DataFlowGraph.tsx",
+    "gitCommit": "f49a019",
+    "sha256": "d2c4f4e829b2528bbe8566a94575996a30144bafe1ebec9a018898c2b4823eca"
+  },
+  {
+    "source": "src/features/neural-map/ui/data-flows/DataFlowInspector.tsx",
+    "gitCommit": "f49a019",
+    "sha256": "e7462d34f785482cc85b633e9c53cf17c2b75daf2259d2f564d27e2b31dc0736"
+  },
+  {
+    "source": "src/features/neural-map/ui/data-flows/NeuralMapModeToggle.tsx",
+    "gitCommit": "f49a019",
+    "sha256": "b2c83f749d8f9b9701d2fcb4119feb5fe70e94188290f4a2306c71fcf2b630c8"
+  },
+  {
+    "source": "src/features/neural-map/ui/data-flows/api.ts",
+    "gitCommit": "f49a019",
+    "sha256": "95a54e54d52c225f4e5018f734a7103262f17873e068c2549ba341064d003686"
+  },
+  {
+    "source": "src/features/neural-map/ui/data-flows/index.tsx",
+    "gitCommit": "f49a019",
+    "sha256": "0b57c6f52cfb0030dc812c9595a5cee8404c62ec61d02e3a0490be4237bd55e4"
+  },
+  {
+    "source": "src/features/neural-map/ui/data-flows/model.test.ts",
+    "gitCommit": "f49a019",
+    "sha256": "615ec22d1c7601dc8f4e8fec10593248fa5d2c2e25b53f5636fde22e66f991f6"
+  },
+  {
+    "source": "src/features/neural-map/ui/data-flows/model.ts",
+    "gitCommit": "f49a019",
+    "sha256": "593c419a955434d14beadad364526bfcf347e2605727b9d1658d2bb80478bac5"
+  },
+  {
+    "source": "src/features/unified-memory/ui/entities/EntityCatalog.tsx",
+    "gitCommit": "d10b9487dc6a2de10c1cfd24e16432616c49d6e6",
+    "sha256": "06fe6279c53cc6c50a5028f4ba85f6e234d727c8ef0bd93e4d345015025165dc",
+    "retiredAt": "2a1f516600295d9b3852ac08fa1402fc87359aba",
+    "reason": "Superseded Library and exact-ID navigation replaced duplicate catalog/import runtime; retained only as immutable migration proof."
+  },
+  {
+    "source": "src/features/unified-memory/ui/entities/EntityFirstResults.tsx",
+    "gitCommit": "d10b9487dc6a2de10c1cfd24e16432616c49d6e6",
+    "sha256": "907167a1165e43725ddefc205b174fef030cb30da85ca9d697abc7f7017091a7",
+    "retiredAt": "2a1f516600295d9b3852ac08fa1402fc87359aba",
+    "reason": "Superseded Library and exact-ID navigation replaced duplicate catalog/import runtime; retained only as immutable migration proof."
+  },
+  {
+    "source": "src/features/unified-memory/ui/entities/entityFirstResults.css",
+    "gitCommit": "d10b9487dc6a2de10c1cfd24e16432616c49d6e6",
+    "sha256": "f74e3e2d284b728a1b2a9682f8349f957c132961cdcd0d04a1746ff467331682",
+    "retiredAt": "2a1f516600295d9b3852ac08fa1402fc87359aba",
+    "reason": "Superseded Library and exact-ID navigation replaced duplicate catalog/import runtime; retained only as immutable migration proof."
+  },
+  {
+    "source": "src/features/neural-map/ui/neuralAppDataImport.ts",
+    "gitCommit": "d10b9487dc6a2de10c1cfd24e16432616c49d6e6",
+    "sha256": "f3bf27ba1520c76b38d774f3a19db6085f37665da47c5c7d831b3b3f078754eb",
+    "retiredAt": "2a1f516600295d9b3852ac08fa1402fc87359aba",
+    "reason": "Superseded Library and exact-ID navigation replaced duplicate catalog/import runtime; retained only as immutable migration proof."
+  },
+  {
+    "source": "src/features/unified-memory/runtime/entityCatalogFreshness.ts",
+    "gitCommit": "d10b9487dc6a2de10c1cfd24e16432616c49d6e6",
+    "sha256": "1d9f8b624f9e157216adf32414efaf5b168f7c620b2be6da60b73a52468df41b",
+    "retiredAt": "2a1f516600295d9b3852ac08fa1402fc87359aba",
+    "reason": "Retired duplicate catalog freshness owner; canonical Library owns reads."
+  },
+  {
+    "source": "src/components/intel/swarm/SwarmDesigner.tsx",
+    "gitCommit": "f6dee429",
+    "sha256": "0e79834e4f78c86ed7c39d99bfbc51834bd05c76380676b0abf744ddf626971a"
+  },
+  {
+    "source": "src/components/intel/swarm/SwarmCanvasNode.tsx",
+    "gitCommit": "f6dee429",
+    "sha256": "4efadf64d0e3ee8b19c4383c754ae893d9a9b172df20fda75bc29ec37de6b5a5"
+  },
+  {
+    "source": "src/components/intel/swarm/SwarmWorkflowPreview.tsx",
+    "gitCommit": "f6dee429",
+    "sha256": "25da8d5379f9e7782801c507aacc1090e67e6772c3036fbd344da30cdacb081d"
+  },
+  {
+    "source": "src/components/intel/swarm/index.ts",
+    "gitCommit": "f6dee429",
+    "sha256": "273ab930ef368e82f853f86c6c3f6d511906aa368bafe777724a1b9fed44bb99"
+  },
+  {
+    "source": "src/features/analytics/ui/agents/index.ts",
+    "gitCommit": "f6dee429",
+    "sha256": "bbafcd4232cdec03309024884c0ac5a568babcdbf52d02eb80f2b8cbb9065373"
+  },
+  {
+    "source": "src/features/analytics/ui/components/ConfigurationPanel.tsx",
+    "gitCommit": "f6dee429",
+    "sha256": "baa15790840faed9e983f77b351e390672000d99667885ead049cf7d6bfc8291"
+  },
+  {
+    "source": "src/features/analytics/ui/components/IngestionPanel.tsx",
+    "gitCommit": "f6dee429",
+    "sha256": "37a2f8fa28beb96e87917775eddda70adaa84ac4ced1000d514cbb3b9fa30b56"
+  },
+  {
+    "source": "src/alco/world-model/WorldModelCascade.ts",
+    "gitCommit": "f6dee429",
+    "sha256": "f93e609346ded13a85a2f2c684db21ecd8fcf5768b3338d077b587bddc0f2469"
+  },
+  {
+    "source": "src/components/intel-preserved/QueryScopeSidebar.tsx",
+    "gitCommit": "f6dee429",
+    "sha256": "c69d600f01420eeb6d4332f8ad14001d289b6c955bd8f81a16853d5bc27cf905"
+  },
+  {
+    "source": "reference/tactical-tools-retired/PlanningCanvas.tsx.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "9c09f44a200b43145455f7cd8c033c5cca1e19a7acf941332f25615acf6eb6b7"
+  },
+  {
+    "source": "reference/tactical-tools-retired/AgentSettingsPane.tsx.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "c3340ce65bee4f2735885a190bfe1ea72582ef57f28dc8043e0d9aa9644593f8"
+  },
+  {
+    "source": "reference/echo-memos-retired/gemini.ts.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "a812c804e3e28dac9bc8fb791e6e9c81d46159f9368bd5f02e34bc38bb31985e"
+  },
+  {
+    "source": "reference/stock-desk-retired/StrategiesView.tsx.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "7bc39290aabdab3e6e941b4187fc066903a704f5451911ff32807571aa463ada"
+  },
+  {
+    "source": "reference/stock-desk-retired/strategy-utils.ts.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "e2ba1a4d187a127ffb62f5bf4790ca262c3f91c810278e5128752a59818a14d0"
+  },
+  {
+    "source": "reference/stock-desk-retired/input.tsx.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "295effd20ca18e8b70531304a4d719893056d04e1e47c03753d049389c43888c"
+  },
+  {
+    "source": "reference/stock-desk-retired/useDebounce.ts.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "56258cd9b4f7f25cc50b19321214fe1a29bd318e36232de0aabc08a7e334a418"
+  },
+  {
+    "source": "reference/stock-desk-retired/ai-router.ts.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "9ea93e11c3a1f1e07e8cfdea3da48137c93a2c07842e08fca9bfb30cab538713"
+  },
+  {
+    "source": "reference/stock-desk-retired/unifiedReasoningContext.ts.txt",
+    "gitCommit": "f6dee429",
+    "sha256": "252cc524c56fccab80cca724884a1f29f81cbbd890259a778fe3a89bc6026fc8"
+  },
+  {
+    "source": "src/features/article-reader/runtime/readerAnalysisCache.ts",
+    "gitCommit": "eb9dfa5810e5284320be9d07b384c50e6eb15a33",
+    "sha256": "7977ddc253668d2435f204a91566e91e15c0b8c402181cde613488655181b588",
+    "reason": "Feed reads revision-checked canonical Reader analysis. The old browser marker has no remaining production reader; stop its unused cache writer and preserve exact code/history in Git. Existing browser data is not deleted."
+  },
+  {
+    "source": "src/components/intel/PixelRagSettingsLauncher.tsx",
+    "gitCommit": "7477e898",
+    "sha256": "c3c0d3f2f43b5e4d15acecf27c32fff498648870faaf8b04abc102ba4af0859c"
+  },
+  {
+    "source": "src/components/intel/PixelRagSettingsPanel.tsx",
+    "gitCommit": "7477e898",
+    "sha256": "de66e09533052c8aa112bd6723655a8bdd5b9bedfed1793521e84a7a3df54cbe"
+  },
+  {
+    "source": "src/features/ask-ai/server/pixel-rag/pixelRagIndexManager.ts",
+    "gitCommit": "7477e898",
+    "sha256": "a7d7ca4f626c0638cb53d570b0b1c2fec5b9a1b2ee8f8d395e0eee281cb39ae5"
+  },
+  {
+    "source": "src/features/ask-ai/server/pixel-rag/pixelRagIndexRoutes.ts",
+    "gitCommit": "7477e898",
+    "sha256": "7c855eebbbe5db0d1c137f0867b1e7d85feffa5f0ebfc977146d0e0aa8b00a0c"
+  },
+  {
+    "source": "src/features/intel-search/runtime/settings/pixelRagSettings.ts",
+    "gitCommit": "7477e898",
+    "sha256": "d1c81a8b990f3f6c31dca10c8f4a638154ff0ae83ce03ade9b768709f2f8caa2"
+  },
+  {
+    "source": "tests/pixelRagEnvFileSafety.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "fe13a252079b58012129e3361272f7563be221c427254a669641aec1a0369049"
+  },
+  {
+    "source": "src/components/intel/DossierChat.tsx",
+    "gitCommit": "7477e898",
+    "sha256": "e914f06ca7f7f2f2921bb8c0c6a44635bef73f5e74310f3b74c5e7bc3ce10b79"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/geminiCallAgentStream.ts",
+    "gitCommit": "7477e898",
+    "sha256": "42ee62f02db6375707b0c9bf01869f50e0525ec21ec600504e9cd41d7c71ff7f"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/geminiService.ts",
+    "gitCommit": "7477e898",
+    "sha256": "0b9f51633107a9fcb4477e81f804fa44eaa735357325d3ff9ca2cfbaca826a22"
+  },
+  {
+    "source": "src/store/useIntelligenceGraphStore.ts",
+    "gitCommit": "7477e898",
+    "sha256": "5075eb0a727fb0bc7b294b9ff6d4931eb52cef62304615af6fd1f71c6e1174ae"
+  },
+  {
+    "source": "src/store/useIntelSearchStore.ts",
+    "gitCommit": "7477e898",
+    "sha256": "2be90489da2d45926d97b9c254f2e04d8b53f67a524cb0a73496808b617eaf8b"
+  },
+  {
+    "source": "src/components/intel/swarm/swarmDesignerModel.ts",
+    "gitCommit": "7477e898",
+    "sha256": "a6f19219e9f42638b665ad43ebc454a086d36b57389191c4710c1f780a17b50f"
+  },
+  {
+    "source": "src/constants/jepaNode.ts",
+    "gitCommit": "7477e898",
+    "sha256": "4d3c065e5e5313bc3941d3227c402563e5eb349e7ce3037a412b1309b59bdd94"
+  },
+  {
+    "source": "src/features/analytics/ui/analyticsFileIngestion.ts",
+    "gitCommit": "7477e898",
+    "sha256": "4b4ef422c79fb070feb06ce810810e13dd4ac458ab174a06a96511d65904cbbd"
+  },
+  {
+    "source": "src/features/external-apps/runtime/externalSourceRegistry.ts",
+    "gitCommit": "7477e898",
+    "sha256": "88c826d1f912e25124054ced7e0c18c694f38ff6fb6b5056fc5cf26cfffe4fbc"
+  },
+  {
+    "source": "src/features/global-feed/server/ingestion/cache/feedSnapshotCache.ts",
+    "gitCommit": "7477e898",
+    "sha256": "a21566b66bda2f72e030c8fe287edf7446029a91e223502d4462d8aaece5e6e9"
+  },
+  {
+    "source": "src/features/global-feed/server/ingestion/cache/feedSourceRecovery.ts",
+    "gitCommit": "7477e898",
+    "sha256": "728be3cf3f9c5fed986e8c25e655f06654730edf8159e9b4e9a010c6ed762fb2"
+  },
+  {
+    "source": "src/features/global-feed/server/ingestion/cache/rssConditionalCache.ts",
+    "gitCommit": "7477e898",
+    "sha256": "9361528b313f437466f014c04aeb256b42ad1cc1ce53209f274fd60d6f59a2e4"
+  },
+  {
+    "source": "src/features/intel-search/compat/runtime/alcoV4SpecialistMap.ts",
+    "gitCommit": "7477e898",
+    "sha256": "3dde34efaa6f88410031b0459d0200200f0eb63968015294a39c84a5f5a8db35"
+  },
+  {
+    "source": "src/features/intel-search/compat/runtime/deepThinkRuntimeProfile.ts",
+    "gitCommit": "7477e898",
+    "sha256": "a5ca6fed1e33258e79f1abe389435b223198c8101e9dd28b3a47847974a8c7f4"
+  },
+  {
+    "source": "src/features/intel-search/compat/runtime/reasoningEngineV3.ts",
+    "gitCommit": "7477e898",
+    "sha256": "2ca034250833ee0ea66cb1b6731c05cd608a63878e58d507c73376663ab7bb2a"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelAbort.ts",
+    "gitCommit": "7477e898",
+    "sha256": "096309f895f2b02143a248627e617bd4ba8001931d866777055b3f30154c17d6"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelConversationSearch.ts",
+    "gitCommit": "7477e898",
+    "sha256": "8d0927b75b75a540d6321febbfd414da4933beeee346b2eac4c64b9450a6df7f"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelExpertRouter.ts",
+    "gitCommit": "7477e898",
+    "sha256": "ede3dd5f2f379940381965fc6c9db43086a231ece93de289ed2d7591fff16e78"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelHandoffState.ts",
+    "gitCommit": "7477e898",
+    "sha256": "16c2e1f039b921852e2dad5f6c708a1fcf3d2d176e3bd2c084ba468a1296c1a0"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelModelFailover.ts",
+    "gitCommit": "7477e898",
+    "sha256": "a69644424d83e91d8165cd106edec15dcfbe1dd43fb648c39e282fbc83f9741f"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelOsintToolRegistry.ts",
+    "gitCommit": "7477e898",
+    "sha256": "e81c3c14a06db745c5926c2a8a6bf3b4c16b6c6a7b9ebd55a980383c1beb7178"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelSearchQueryGuard.ts",
+    "gitCommit": "7477e898",
+    "sha256": "438e1122608fec0b29b7c5d5130e73ca1b152d8d25e2751b904da9456053937c"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelStatePrompt.ts",
+    "gitCommit": "7477e898",
+    "sha256": "e0fdf3238b1c653e7b1ea2e750f4bdb174faea60a683e02dbee36012762b8cb8"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelStateRuntime.ts",
+    "gitCommit": "7477e898",
+    "sha256": "62084c7669432be3bfcaac2c2553023a116077a171489786165ede02abf74fbe"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/meaningEngine.ts",
+    "gitCommit": "7477e898",
+    "sha256": "164823caf76081264c1118b46b2542193ff77cacaaba9d9384e7edfc8280e1d3"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/neuralContextClient.ts",
+    "gitCommit": "7477e898",
+    "sha256": "13339492f29fdaa594480dd3958a86e41e8a26f27ef67800d0bd6d69f191b070"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/worldModelLibrary.ts",
+    "gitCommit": "7477e898",
+    "sha256": "589ddb549865ae2a38dd1f000eae756a8556630b1ed45fe96b494920bb2a305c"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/expertRAG.ts",
+    "gitCommit": "7477e898",
+    "sha256": "83b397b27b7b6bfeb77e676891b369414fc4ddc3f38e3e0f14ff333c0ff56d97"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/expertRAG_coding_engineering.ts",
+    "gitCommit": "7477e898",
+    "sha256": "07e729372d759187a6de747db4b0d480dd28ac6e915e5ab341abeaaa5d42bc0d"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/expertRAG_finance.ts",
+    "gitCommit": "7477e898",
+    "sha256": "a68a69d29c58f317aa4a958f46d544216857d2dfc203086b93dfdd1f706e896d"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/expertRAG_finance_strategies.ts",
+    "gitCommit": "7477e898",
+    "sha256": "751cdd137cb234a4ad7386c8adf7fa0a677cb47fe91a616592dc1aa07017aad3"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/expertRAG_orchestration.ts",
+    "gitCommit": "7477e898",
+    "sha256": "0ad6d5ce96e6fb4f4b5824793de286e38e256821280c2db0b21d0b6eff98f905"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/expertRAG_playbooks.ts",
+    "gitCommit": "7477e898",
+    "sha256": "db80a6d44deba7f240d17c1b6c4ed94dace373e4746f6e92fba8c87b5db38f89"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/expertRAG_skills_memory.ts",
+    "gitCommit": "7477e898",
+    "sha256": "7fd476ed1324f3cec4a496077fbd248497756ccb41c63339db2c7381d84a7b41"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_analysis.ts",
+    "gitCommit": "7477e898",
+    "sha256": "ff49f0fe7e82346c1b387feaccdfb52da9d4099eb961c0082e6f23472628c312"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_catalog.ts",
+    "gitCommit": "7477e898",
+    "sha256": "a534062f3240169a3066a665ebfc1ab85f8b96257015e7a9e1ccc99cdebb5067"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_finance.ts",
+    "gitCommit": "7477e898",
+    "sha256": "35ffc11bf30c9968a5b77a52b11e2accc3ca904d477a4386e7a2aa35a93e4221"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_financial.ts",
+    "gitCommit": "7477e898",
+    "sha256": "03741574abc220ef4a4938b8d7b1fca1a71edce1da0779317089cf4d699a8f50"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_footprint.ts",
+    "gitCommit": "7477e898",
+    "sha256": "3f95add1703a7e2d98b20b9dd477932b360db8d82c1d4b6a5b8ba0598cc2fce5"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_logistics.ts",
+    "gitCommit": "7477e898",
+    "sha256": "bfe57280c05eb89e362738cd57a413eec9876d02812a350059ddfca940072cf1"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_macro.ts",
+    "gitCommit": "7477e898",
+    "sha256": "b403513a0dd0bf424dae390db50d3a68a4bdcf443959aac7bceeb34735baaae4"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_platform.ts",
+    "gitCommit": "7477e898",
+    "sha256": "f319c042c2857beb432eea70928d293739a6c68ebf729cd7ce5e46672d582a53"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_relational.ts",
+    "gitCommit": "7477e898",
+    "sha256": "f38da485c773278b7a8b2866770b157d56964628f427bf33e94bb90b706e6597"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_security.ts",
+    "gitCommit": "7477e898",
+    "sha256": "e0dc58706b002a68d086c13e9c6c48c8eeb1c3fbac43e192aeb0b986096b7a58"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_strategy.ts",
+    "gitCommit": "7477e898",
+    "sha256": "8dbe791000468149335e308fe2b8210c969cf1f740e2628db72ba4c4e23bd285"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_synthesis.ts",
+    "gitCommit": "7477e898",
+    "sha256": "27422f22893b1205f00339d409a7b5818af859fb8e419d3cd7b018dd8a33b807"
+  },
+  {
+    "source": "src/features/intel-search/runtime/expert-knowledge/generated/expertRAG_technical.ts",
+    "gitCommit": "7477e898",
+    "sha256": "3e7fbb1ceedb5617fe8e2e6e32f7bdbc0ea081b6d44a67fd3ce4e6fb7ff0ccd3"
+  },
+  {
+    "source": "src/features/intel-search/runtime/swarms/swarmAppToolRuntime.ts",
+    "gitCommit": "7477e898",
+    "sha256": "c8e28582e6821a717acfb9c8e5dfca39e50e94a2350cbdec6cafafdfcbd8ad51"
+  },
+  {
+    "source": "src/features/intel-search/runtime/swarms/swarmHandoffRuntime.ts",
+    "gitCommit": "7477e898",
+    "sha256": "0c4ffa80e05cb6c842ed9ea6938b10f51c37a6de8e1d8896ed29a71378857411"
+  },
+  {
+    "source": "src/features/intel-search/runtime/swarms/swarmModelRuntime.ts",
+    "gitCommit": "7477e898",
+    "sha256": "2c9106946faecced4d31dd19bf3f32ea11f44030843a01164db671f47040cb42"
+  },
+  {
+    "source": "src/features/neural-map/runtime/analysis/neuralAnalysisEvidence.ts",
+    "gitCommit": "7477e898",
+    "sha256": "44c2f29d424780344368a301f5c0865a8cf93cc4fa12fdf19295c5a2760ad8a3"
+  },
+  {
+    "source": "src/features/neural-map/runtime/analysis/neuralAnalysisReport.ts",
+    "gitCommit": "7477e898",
+    "sha256": "f3f06f51febe757341e9c6abe3a2e4ae71177305fdc234544869fed017dc03be"
+  },
+  {
+    "source": "src/features/report-studio/compat/uploadSafety.ts",
+    "gitCommit": "7477e898",
+    "sha256": "18eb5e47e991d287f74309fff39691ea53322361d6a8d4e64e2e3321fd95068b"
+  },
+  {
+    "source": "src/features/unified-memory/runtime/approvedIntelligencePacketProjection.ts",
+    "gitCommit": "7477e898",
+    "sha256": "6484dfc14dad76be453dc4173e1714f73c0c1ddb8ce68125a3188328c16597eb"
+  },
+  {
+    "source": "src/platform/ai/runtime/openaiWrapper.ts",
+    "gitCommit": "7477e898",
+    "sha256": "0ad05a5bb60f27824c832eab0717341876c4691693d7755a5cf1b64241462eee"
+  },
+  {
+    "source": "src/platform/workflows/runtime/workflowEffectWorker.ts",
+    "gitCommit": "7477e898",
+    "sha256": "2c7da1a3c71076e1b646311bfee35006dd39a0b9bbf2104feac5ed7d92c3af85"
+  },
+  {
+    "source": "tests/appToolRegistry.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "36e4b3b9f2c68dcd7e0ac688f17f778e7e96bb6f0ffced676e78a730f6a6428c"
+  },
+  {
+    "source": "tests/approvedIntelligencePacketProjection.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "f4d8d4d0325fa60854cccbc1620f6901098137f68ae3153f95b8627d509a9e45"
+  },
+  {
+    "source": "tests/expertRagRetirement.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "3d26f4a17768b40bcd3df522f73828b4a83f63ea46da41a6dee09cd0dd2f8219"
+  },
+  {
+    "source": "tests/feedSnapshotCache.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "917631b5ad67390f068019b8efc13f1b69b036d55b21fa2c848eb5d335009a0a"
+  },
+  {
+    "source": "tests/feedSourceRecovery.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "32edaf0d568234162c2f9f5a19c1e8249ab987d5582040e5bf937328a12744ad"
+  },
+  {
+    "source": "tests/intelAbortHandling.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "89ea8976f1b63559b8a5cbe7f5e497d5ef9015c28272675b30eb944a8121fcb9"
+  },
+  {
+    "source": "tests/intelConversationSearch.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "81edb2cbde3a03854a730e482c46b68134cd8d25dc74dcbfda2c2bd303597f57"
+  },
+  {
+    "source": "tests/intelModelFailover.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "1c4ab8b03bfcddedc582b3c792c87363f0fece2080b736b5290e2c358cf3aa59"
+  },
+  {
+    "source": "tests/neuralAnalysisEvidence.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "fea006ce0a8d789f489360cf254481baf87ce0c739f72cfdc64eff3d0e128384"
+  },
+  {
+    "source": "tests/neuralAnalysisReport.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "f4117c06a9468958851b4fcf7b47377a36bb9368e47afb2eb7435c51f3ade103"
+  },
+  {
+    "source": "tests/neuralContextClient.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "b06271399f94d16e9a44762016dd692b86733edeebeb008a3bc2d1795e49be5c"
+  },
+  {
+    "source": "tests/rssConditionalCache.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "ee0882f9dfe68634aadeea4db2cb384bfc84367aa2fbeb3a1cdb12f82d6aaeb8"
+  },
+  {
+    "source": "tests/swarmAppToolRuntime.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "12d3ccb63409974e6518837b43e9fc0a009c70096e47fce593bb49d7d7e52fde"
+  },
+  {
+    "source": "tests/swarmHandoffRuntime.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "d06799fda925c316b24908904e3f0c6524a6cedd862223ec82ad3218b9c58102"
+  },
+  {
+    "source": "tests/workflowEffectWorker.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "8e9ba2596a9e41c7c809a007331fd15a4314d8a2c76905b3538e862d8346d3e7"
+  },
+  {
+    "source": "tests/alcoKernelQualification.test.ts",
+    "gitCommit": "7477e898",
+    "sha256": "522273435288961fb8c328539d6d9d0aca6b283e9d84b59881fe2c8ca11dd012"
+  },
+  {
+    "source": "src/features/neural-map/ui/NodeBuildPreview.tsx",
+    "gitCommit": "913c4779",
+    "sha256": "6a8bc890c959c425e77a09342ed490146e989c73e17263c3aa1a18e472a9d5dc",
+    "reason": "Replaced by NeuralBuildPresentation attached to the existing main-map renderer; no second live preview canvas."
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessCustomExecution.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "5c413735872bc6e60af00a450af286c9b3bebaeaa4c0320e1d055c32eccfd9e5"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessGraph.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "d5025110dd7d6be0cd0f6e6e4e3c0526544df6f4c8c3d8b94ec4ae4f87d28c24"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessQualifiedStore.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "ff211f1bddca9f011e50cf7e5960f5b291d9e95e2f0bf74c6d0d5589ddaec2fd"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRequestPrincipal.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "1e87c36fe97d7dababe5cd10e24ed727076abb35690e282a1ad515de369e377c"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRoutes.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "93ccf84bbb8a82c7529c9cab004a469b074405ec5a92372e68c9f9a6d8b4d9e0"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRuntime.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "7648d96def06a91d248baa4ab65d37d67b89ca173219c2a45ea4cc5fac943921"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRuntimeKernel.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "1ea7145fd356af6b40e35c8698240ebc5772f7f23975f299c6f27f5a0d747d37"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRuntimeQualified.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "a557ea78f6dd1e45b07aa3db76f82801b92a1efea550dce5848d2791dd1b6137"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRuntimeV3.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "78f0288655b053933479bccbba4593427a02d5ab4e22a8c135a8eea2cd07d924"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRuntimeV4.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "79c32b33c8652022649963142da3ac79c724cb4ffde9e5aeed7fc6c7c1ca2f6e"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRuntimeV5.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "45b1d0c668d57c4532c1bf8cd9e4b281f2f590a574597fa83fd4c74f9ac4206b"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRuntimeV6.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "e755c78388536a2b5828018b5f749a395285e0c22911f47c3c9bc48148c4ec00"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessRuntimeV7.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "f359ef2b2a9642194d98f6f747a017cc9679b67ee0da3685c10540ba0b571f83"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessStore.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "3139da5d42b9723ff2a301089155a1930aca7937c7cc0f54ae42d36fd68eb9b8"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessWorkflowLibrary.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "584fe3fa556c1fd5c77f1050d0d790cc4d46bf6944b0bd8af946aa19652722ee"
+  },
+  {
+    "source": "src/features/sentinel/server/harness/alcoHarnessWorkflowRoutes.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "eac109769c7c77040237c99a03c07cababdca8f68892dd02e87861a5c65d41c7"
+  },
+  {
+    "source": "src/features/sentinel/server/memory/alcoMemoryAuthorizationStore.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "3e9ce322ceb867e7bfa8568c6cd644632196277c422a860dfddf380968d1572b"
+  },
+  {
+    "source": "src/features/sentinel/server/memory/alcoMemoryFileRoutes.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "489d723ba77dbcc30b750af5a8f37c6374b1ae9494b2a65002512b2e46ca9d7e"
+  },
+  {
+    "source": "src/features/sentinel/server/memory/alcoMemoryFileService.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "a6865558b97ecb18389412ccf725d66301ae3e2e152dfb2fba9b95561b7757c3"
+  },
+  {
+    "source": "src/alco/memory/InvestigationMemoryPromoter.ts",
+    "gitCommit": "6921a56e",
+    "sha256": "5b4ade41b685ce9040379cc90c88d8d06704c92e37eb9873227fd71fcd35eed6"
+  },
+  {
+    "source": "src/components/ai/AIAssistant.tsx",
+    "gitCommit": "5ddb3a20",
+    "sha256": "b12141a089006af885a9b09f042a33036df1321d9003ae37465d471a375b727b"
+  },
+  {
+    "source": "src/components/ui/MissionNotificationBridge.tsx",
+    "gitCommit": "5ddb3a20",
+    "sha256": "d9f5fc8943e6c09d2e60e889c6ed631bd0fb2ac02fb19ee69f9bf89551c20fc0"
+  },
+  {
+    "source": "src/features/sentinel/runtime/missions/missionControlClient.ts",
+    "gitCommit": "5ddb3a20",
+    "sha256": "1eccd23f44570dd8635ccadd7af5a2cc4b05ea8d91e7eafb5cbec7b7cdb8a6c7"
+  },
+  {
+    "source": "src/features/sentinel/runtime/missions/missionSnapshotBridge.ts",
+    "gitCommit": "5ddb3a20",
+    "sha256": "688fac86b092bf0c7f05e287e5923427c540220944d275bbfe8472b6b4024a84"
+  },
+  {
+    "source": "src/features/sentinel/server/missions/missionControl.ts",
+    "gitCommit": "5ddb3a20",
+    "sha256": "a6015e783cfc4e9020ddd83bf36c2d90616fb0b35502903b41df72c96503af39"
+  },
+  {
+    "source": "src/features/sentinel/server/missions/missionRegistrySanitizer.ts",
+    "gitCommit": "5ddb3a20",
+    "sha256": "0d47467899471c0cc123e90809e48e6a49659fe7f8d7d483a2c2ddd3b52317cf"
+  },
+  {
+    "source": "src/application/adapters/context/appDataContext.ts",
+    "gitCommit": "5ddb3a20",
+    "sha256": "6c641c06f966ce34aecb4a0b7d3cb6f93434e00a7fc7c176baafd83628b57e75"
+  },
+  {
+    "source": "src/features/intel-search/runtime/settings/professionalModes.ts",
+    "gitCommit": "5ddb3a20",
+    "sha256": "d0743901cdc28732cccae313a301b95fb6f2cbae8e32c202ac12c945f48de983"
+  },
+  {
+    "source": "src/constants/alcoV4PromptModules.ts",
+    "gitCommit": "6a5003ab",
+    "sha256": "6fba6a8a736a5022a05d6a701c54064beddcb5d4d526c957ca7356245bd8f2c3"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/intelV4Supervisor.ts",
+    "gitCommit": "6a5003ab",
+    "sha256": "b05965fbf25b1d824903f059aadf9c3da4ddaa59cca2fd067cdb749d682f8f07"
+  },
+  {
+    "source": "src/features/intel-search/ui/IntelActivityBar.tsx",
+    "gitCommit": "c9bb48ca",
+    "sha256": "5f449ea7bd87b1a6b278194f6292f2aa2d8199f2d5a581328987156b36f8a966"
+  },
+  {
+    "source": "src/features/biometric-scan/ui/biometricImage.ts",
+    "gitCommit": "2534ad09",
+    "sha256": "6421612aab5704975c247b91c49bff7bdc3205db8e817df252c907ac8027bcaa"
+  },
+  {
+    "source": "src/features/biometric-scan/ui/biometricPolicy.ts",
+    "gitCommit": "2534ad09",
+    "sha256": "d2f85db69ed1f2ef500dbdf336b9b7adf1898c42bcf7a4400d300f18d4c3ac5a"
+  },
+  {
+    "source": "src/features/biometric-scan/ui/index.tsx",
+    "gitCommit": "01d660c5",
+    "sha256": "6660e38e9a38b02e0c4fbe1153f8069d1eef04b987dfd9ecb2b1a202dc461221"
+  },
+  {
+    "source": "src/features/biometric-scan/ui/prompts.ts",
+    "gitCommit": "2534ad09",
+    "sha256": "b033b582fd3acbc8d9731e75b170ce3b6545b344f8a11837152fee45a432132a"
+  },
+  {
+    "source": "src/features/biometric-scan/ui/services/biometricModels.ts",
+    "gitCommit": "9bfa7745",
+    "sha256": "d1c400b1c977a6ec2211274c7f6cc1df86a76548ab73c760490c5a6ac574d96e"
+  },
+  {
+    "source": "src/features/biometric-scan/ui/services/gemini.ts",
+    "gitCommit": "9bfa7745",
+    "sha256": "464d5dd6341c8a98ac4ad88970014c25b716c554887a5f65d56988bacba8ba89"
+  },
+  {
+    "source": "src/features/biometric-scan/ui/types.ts",
+    "gitCommit": "2534ad09",
+    "sha256": "1bbcb80fc1086127c0bbdc9f385811e81bd67dc2a27a472c033f587f5f0a19fb"
+  },
+  {
+    "source": "src/features/intel-search/runtime/execution/localOsintToolkit.ts",
+    "gitCommit": "7925f39c",
+    "sha256": "aa31be23ffb8d9790f5c32b9862c8aeafba09da119d2ce2ad76eaaaf850e225f"
+  },
+  {
+    "source": "src/platform/ai/runtime/appInferenceModels.ts",
+    "gitCommit": "7925f39c",
+    "sha256": "394adeb4cd21aeec5b101cb1510bb2f2b7528012dee67639d73e18833c59c959"
+  },
+  {
+    "source": "src/utils/aiJson.ts",
+    "gitCommit": "094e83ce",
+    "sha256": "7bf9cc2a88c375dc30927512cf691d650de5455d49a1e7c38346fb682e1d77e2"
+  },
+  {
+    "source": "src/features/recycle-bin/runtime/geminiRecycleBinService.ts",
+    "gitCommit": "72dbda6b",
+    "sha256": "fa3bd5a07bc59b16ff3f897a9fc69dae1e64726878c9593eb9e313a9de016999"
+  },
+  {
+    "source": "src/platform/workflows/runtime/workflowRuntimeClient.ts",
+    "gitCommit": "835723cfb",
+    "sha256": "6383b988a8ef2ea336ea1b064a61fd2fcf40053e9dce18d7459ad0404dde6f4e"
+  },
+  {
+    "source": "src/platform/workspace/client/workspaceClient.ts",
+    "gitCommit": "835723cfb",
+    "sha256": "a3c0483de3544a64803d798d1312726e953ffc9edd0abdcf70cd3923444f99af"
+  },
+  {
+    "source": "src/platform/workflows/server/workflowRuntimeRoutes.ts",
+    "gitCommit": "a50ab188d",
+    "sha256": "8d111c836e319eb263dd208fe8ce8e0790e3ef089a65a1a64a4cbd788d46d641"
+  },
+  {
+    "source": "src/platform/workflows/server/workflowScheduler.ts",
+    "gitCommit": "a50ab188d",
+    "sha256": "5f54961d6c04e23e19ae089a5fc0a4ac0eaa1821b33c98ce32dcb8eb17885398"
+  },
+  {
+    "source": "src/platform/workflows/server/workflowExecutionService.ts",
+    "gitCommit": "a50ab188d",
+    "sha256": "fd9e7d8565b62a70fe2042e7a86a1e6e1bc690eabd9eeab9a28739a64a204483"
+  },
+  {
+    "source": "src/platform/workflows/server/workflowRuntimeStore.ts",
+    "gitCommit": "a50ab188d",
+    "sha256": "5df520eaebc3a65f37d383276e2c9db4f3f3bb9ddfe9bb63f0a50a559bdef8f8"
+  },
+  {
+    "source": "src/platform/workflows/runtime/workflowStageRuntime.ts",
+    "gitCommit": "a50ab188d",
+    "sha256": "adc32cbaf5ad9c81e3153905349256ece3463fab1fbee3e692eb762db530a4b8"
+  },
+  {
+    "source": "src/features/intel-search/runtime/swarms/swarmNodeExecutorRegistry.ts",
+    "gitCommit": "a50ab188d",
+    "sha256": "92242edacc3778acaa6734c31e40d978fa21f7d7d68026ee5ef7dee4ed0603c1"
+  },
+  {
+    "source": "src/types/workflowRuntime.ts",
+    "gitCommit": "a50ab188d",
+    "sha256": "0843f9accc5c95a02becb8150dd1be02c196473edc9f8718320f7593adcb943d"
+  },
+  {
+    "source": "src/features/automation/runtime/automationEngine.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "ad091e5f54ff92efeb10266117582e027b54e3c4d40ce8b29adef8c09b261a14"
+  },
+  {
+    "source": "src/features/automation/runtime/automationMemory.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "16730c5a0fba9682304568e4982a195fb00117ca1e1aeec9789be78d00e04872"
+  },
+  {
+    "source": "src/features/automation/runtime/automationWorkflowCompatibility.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "329249440f0c418dab20f2473a0fee087e9e99f902dce13e363423f8ec5780ac"
+  },
+  {
+    "source": "src/features/automation/runtime/workflowApps.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "f03188105c55de7891bd89fc3b9fc6afe6f52af1741cdfaa5deebaf38f3ca3e1"
+  },
+  {
+    "source": "src/constants/alcoNaturalLanguage.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "871e1fa8c71a010dee9f0918b3c377b4269fdd95c9ea76e3862eff8d334a011c"
+  },
+  {
+    "source": "src/constants/alco_memory.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "d16b036839208b944dcae922176cda4704b470d2e4ab1626454fba2f899f959e"
+  },
+  {
+    "source": "src/constants/alco_soul.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "ebd7be1b756afcaf5cd2d9a9478dabd595be00bf840323affcd7505bd8b57534"
+  },
+  {
+    "source": "src/constants/intelPromptContract.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "9def1f0b270bf1d0867d0193ac7a630567bdfc8d68255f3091496f53f1df351e"
+  },
+  {
+    "source": "src/constants/prompts.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "fda187f765b0ea13f9042a8a4f647dc73bd5b2c6304a854bf5e672e85a8aaa23"
+  },
+  {
+    "source": "src/platform/ai/runtime/alcoV3Pro.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "6b0a270f96f9f49a6830fbc84fb4c0fbd8acbeb3d755184372f44b1c0fb19511"
+  },
+  {
+    "source": "src/prompts/alco-v5/assembly/assembleDynamicContract.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "e1d1382aa14e0099d59e1b35204946366c9599334d30cf9f8281c5a4a6051625"
+  },
+  {
+    "source": "src/prompts/alco-v5/assembly/assemblePromptEnvelope.ts",
+    "gitCommit": "6c80239e8",
+    "sha256": "834984841c2df8095467b899b60824e81044852dd6f4071ca2b2f176693276fb"
+  }
+]

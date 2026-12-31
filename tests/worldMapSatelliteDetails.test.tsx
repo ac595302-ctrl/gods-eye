@@ -1,0 +1,16 @@
+import {registerHooks} from 'node:module';
+registerHooks({load(url,context,next){return url.endsWith('.css')?{format:'module',source:'',shortCircuit:true}:next(url,context);}});
+import assert from 'node:assert/strict';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import type {SatelliteReadout} from '../src/features/world-map/runtime/orbits';
+const {default:SatelliteDetails}=await import('../src/features/world-map/ui/components/SatelliteDetails');
+const snapshot:SatelliteReadout={noradId:10967,name:'SEASAT 1',objectId:'1978-064A',lat:64.2606,lng:45.7938,altitudeKm:750,speedKmS:7.48,epochAgeHours:12,epoch:'2026-11-09T07:00:00Z',calculatedAt:'2026-11-09T19:00:00Z',inclination:108,periodMinutes:100};
+const html=renderToStaticMarkup(React.createElement(SatelliteDetails,{satellite:snapshot}));
+for(const fact of ['10967','1978-064A','750 km','7.48 km/s','108°','100 min','64.2606° N','45.7938° E','CelesTrak','2026-11-09T19:00:00Z'])assert.ok(html.includes(fact),fact);
+assert.ok(!/<img|NO_SIGNAL|SAT_IMG/.test(html),'a satellite has orbital facts, not a fake image feed');
+assert.match(html,/calculated position, not a satellite image/);
+const missing=renderToStaticMarkup(React.createElement(SatelliteDetails,{satellite:{...snapshot,lat:NaN,lng:NaN,objectId:''}}));
+assert.ok(!missing.includes('0.0000°'),'missing location cannot become a coordinate at zero');
+assert.match(missing,/Not recorded/);
+console.log('Native satellite detail presentation: exact orbital values, time/source basis and explicit missing coordinates, no placeholder camera.');

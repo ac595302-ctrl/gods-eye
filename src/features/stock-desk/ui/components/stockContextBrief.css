@@ -1,0 +1,27 @@
+/* What the Ask dock knows of the open Stock Desk page: a title, plain rows with thin lines, one measured line. */
+.stock-context-brief { display:grid; gap:12px; box-sizing:border-box; width:100%; padding:6px 0 10px; color:var(--ge-ink); }
+.stock-context-brief :is(h2, h3, p, dl, dd, ul, figure) { margin:0; padding:0; }
+.stock-context-brief h2 { font-size:18px; font-weight:600; line-height:1.35; letter-spacing:-.01em; }
+.stock-context-brief h3 { font-size:13.5px; font-weight:600; }
+.stock-context-brief :is(p, figcaption) { color:var(--ge-ink-3); font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+.stock-context-brief .stock-brief-logic { color:var(--ge-ink); font-size:14px; line-height:1.5; }
+.stock-context-brief dl > div { display:grid; grid-template-columns:118px minmax(0, 1fr); gap:12px; padding:8px 0; border-bottom:1px solid var(--ge-hair); font-size:12.5px; line-height:1.5; }
+.stock-context-brief dl > div:last-child { border-bottom:0; }
+.stock-context-brief dt { color:var(--ge-ink-3); }
+.stock-context-brief dd { color:var(--ge-ink-2); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.stock-brief-measured { display:grid; gap:8px; padding-top:4px; }
+.stock-brief-measured dd { color:var(--ge-ink); }
+.stock-brief-measured figure { display:grid; gap:6px; }
+.stock-brief-measured figure > svg { display:block; width:100%; height:auto; }
+.stock-brief-market { list-style:none; }
+.stock-brief-market li { display:grid; grid-template-columns:minmax(0, 1fr) auto 74px; gap:12px; padding:8px 0; border-bottom:1px solid var(--ge-hair); font-size:13px; font-variant-numeric:tabular-nums; }
+.stock-brief-market li:last-child { border-bottom:0; }
+.stock-brief-market :is(strong, b) { font-weight:550; }
+.stock-brief-market b { text-align:right; color:var(--ge-ink-3); }
+.stock-brief-market b[data-tone="up"] { color:#84c6ae; }
+.stock-brief-market b[data-tone="down"] { color:#d699a8; }
+.stock-brief-starters { list-style:none; border-top:1px solid var(--ge-hair); }
+.stock-brief-starters li { border-bottom:1px solid var(--ge-hair); }
+.stock-brief-starters button { display:grid; gap:3px; width:100%; padding:12px 8px; border-radius:10px; text-align:left; }
+.stock-brief-starters strong { font-size:13.5px; font-weight:550; }
+.stock-brief-starters span { color:var(--ge-ink-3); font-size:12.5px; line-height:1.45; }

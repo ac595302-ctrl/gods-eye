@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { ReaderFlights } from '../src/features/article-reader/server/readerFlights';
+const owner=new ReaderFlights();let signal:AbortSignal|undefined,finish:((value:string)=>void)|undefined,calls=0;
+const load=(input:AbortSignal)=>{calls++;signal=input;return new Promise<string>(resolve=>finish=resolve);};
+const a=new AbortController(),b=new AbortController();const first=owner.run('shared',load,a.signal),second=owner.run('shared',load,b.signal);
+await Promise.resolve();assert.equal(calls,1);a.abort();await assert.rejects(first);assert.equal(signal?.aborted,false,'one consumer cannot cancel another');finish!('full article');assert.equal(await second,'full article');assert.equal(owner.size,0);
+const c=new AbortController();const closed=owner.run('closed',load,c.signal);await Promise.resolve();c.abort();await assert.rejects(closed);assert.equal(signal?.aborted,true);assert.equal(owner.size,0);finish!('late result');await Promise.resolve();
+assert.equal(await owner.run('closed',async()=> 'fresh full article'),'fresh full article');
+const before=owner.run('never-start',load,AbortSignal.abort());await assert.rejects(before);assert.equal(owner.size,0);
+console.log('Reader flight subscriber ownership, final-disconnect abort, late result rejection and clean retry passed.');

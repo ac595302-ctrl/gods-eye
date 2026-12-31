@@ -1,0 +1,38 @@
+/* Host-scoped refinements: routed desktop layouts retain their original breakpoints. */
+/* The title strip of the macOS app window (desktop/main.cjs): the page draws it in the app's own background and the
+   system's window buttons sit on it. Its height comes from the system; it is 0 in a browser, in full screen and on
+   Windows and Linux. The strip is the window's drag handle, so nothing that can be pressed lies under it. */
+:root { --ge-strip: env(titlebar-area-height, 0px); }
+#root::before { content: ""; position: fixed; inset: 0 0 auto 0; z-index: 2147482000; height: var(--ge-strip); -webkit-app-region: drag; }
+/* The strip is the shell's top border, so the page's own ground runs up behind the window buttons without a darker band. */
+.app-below-strip { box-sizing: border-box; height: 100vh; border-top: var(--ge-strip) solid transparent; background-origin: border-box; }
+.launcher-page :is(button, a, input, select) { -webkit-app-region: no-drag; }
+
+/* In-app windows and the windows on the desktop share one frame: the sidebar's surface made solid, one bar, one title.
+   Solid on purpose: a window over a live map filtered the map behind it on every frame, for an effect its content hid. */
+.window-container.liquid-glass {
+  border: 1px solid var(--ge-sidebar-border);
+  background: var(--ge-window);
+  box-shadow: var(--ge-menu-depth);
+  backdrop-filter: none;
+}
+.window-container.liquid-glass::after { content: none; }
+.window-container.liquid-glass:not(.is-front):not(.ge-detached-window) { border-color: var(--ge-sidebar-control-border); }
+.window-bar {
+  position: relative; display: flex; flex: none; align-items: center; justify-content: space-between; height: 44px; padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--ge-hair); cursor: move; user-select: none;
+  z-index: auto; /* .liquid-glass gives its children a layer of their own; the bar's buttons must stand above the resize corners */
+}
+.window-bar-title { flex: 1; min-width: 0; padding: 0 8px; color: var(--ge-ink-3); font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.is-front > .window-bar > .window-bar-title { color: var(--ge-ink); }
+.window-bar .ge-window-popout { color: var(--ge-ink-3); }
+.window-bar .ge-window-popout:hover { color: var(--ge-ink); background: rgba(255, 255, 255, 0.07); }
+/* A feature's own dialogs are position: fixed. Inside a window they filled the whole window, bar included, so the close
+   button and the drag bar went under them (owner, 19 Dec 2026). The body holds them: they start under the bar and stay
+   put while the feature scrolls. The title strip is the app window's, so nothing in here leaves room for it. */
+.window-body { --ge-strip: 0px; position: relative; display: flex; min-width: 0; min-height: 0; flex: 1; contain: layout; }
+.window-snap-preview { position: fixed; z-index: 9999; border: 1px solid var(--ge-sel-border); border-radius: 18px; background: var(--ge-sidebar-selection); opacity: 0.55; pointer-events: none; transition: all 200ms ease; }
+@container feature-window (max-width: 1000px) {
+  [data-testid=unified-memory-entity-catalog]>header>div:first-child>div:last-child { flex-wrap:wrap; min-width:0; }
+}
+

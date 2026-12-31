@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {noteAndFileReferences} from '../src/features/investigations/ui/localSourceReferences';
+import {notepadLaunchSourceRefs,requestedNotepadId} from '../src/features/notepad/ui/launchContext';
+import type {NotepadNote} from '../src/store/useNotepadStore';
+import type {InvestigationContext} from '../src/shared/investigationContext';
+const context:InvestigationContext={kind:'analytics',title:'Original file',sourceId:randomUUID(),sourceRevision:'a'.repeat(64),unitId:randomUUID()};
+const note:NotepadNote={id:'note_'+randomUUID(),title:'Retained note',kind:'note',body:'Original file is mentioned in prose',tags:[],attachments:[],sourceRefs:notepadLaunchSourceRefs({investigationContext:context}),createdAt:1,updatedAt:2,pinned:false,completed:false};
+const file={id:randomUUID(),type:'file',timestamp:3,content:{name:'Saved note copy',data:{sourceRefs:note.sourceRefs}}};
+const result=noteAndFileReferences([note],[file],context);assert.deepEqual(result.map(row=>row.kind),['file','note']);assert.equal(result[0].references[0].version,'a'.repeat(64)+':active');assert.equal(result[0].references[0].unitId,context.unitId);assert.equal(noteAndFileReferences([{...note,sourceRefs:[]}],[],context).length,0,'prose names never create references');assert.equal(noteAndFileReferences([note],[],{...context,sourceId:randomUUID()}).length,0);assert.equal(noteAndFileReferences([{...note,sourceRefs:[{source:'legacy',createdAt:1,context:{...context,sourceId:'not-an-id'} as any}]}],[],context).length,0);assert.equal(requestedNotepadId({noteId:note.id}),note.id);assert.equal(requestedNotepadId({noteId:'a'.repeat(181)}),undefined);assert.ok(notepadLaunchSourceRefs({investigationContext:{...context,sourceId:'bad'}}).every(ref=>!('context' in ref)));
+console.log('Typed note/file backlinks preserve versions and locators without prose matches or invalid-context authority.');

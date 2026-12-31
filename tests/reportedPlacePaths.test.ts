@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { warmNewsCityGazetteer, releaseNewsCityGazetteer, resolveNewsLocationDetailed, mergeNewsGeoPoints, extractNewsGeoPointBatch } from '../src/features/world-map/runtime/geographic-data/newsGeoExtraction';
+import { resolveArticlePlace } from '../src/features/world-map/runtime/geographic-data/articlePlaceResolver';
+import { isCurrentArticlePlace } from '../src/features/world-map/runtime/geographic-data/articlePlace';
+import { isPlacePath, matchesPlacePath } from '../src/shared/placePath';
+import { searchSituationPlaces } from '../src/features/world-map/server/situationPlaces';
+
+await warmNewsCityGazetteer();
+try {
+  const place = (title: string) => resolveArticlePlace({ title }).place;
+  const path = (title: string) => place(title)?.placePath;
+  const labels = (title: string) => path(title)?.map(step => step.label);
+  const la = 'Public transport resumes in Los Angeles, California';
+  assert.deepEqual(labels(la), ['Los Angeles','Los Angeles County','California','United States']);
+  assert.deepEqual(labels('New parks in Los Angeles County'), ['Los Angeles County','California','United States']);
+  assert.deepEqual(labels('Power cuts in California'), ['California','United States']);
+  assert.equal(path('Wildfires in Los Ángeles, Chile')?.[0].id, 'registry:geonames:3882428');
+  const county = 'registry:geonames:5368381';
+  assert.equal(matchesPlacePath(path(la), county), false);
+  assert.equal(matchesPlacePath(path(la), county, true), true);
+  assert.equal(path('Flooding in Cartagena'), undefined);
+  assert.equal(place('Inundaciones en Cartagena, Colombia')?.placePath?.[0].id, 'registry:geonames:3687238');
+  assert.equal(labels('Inundaciones en Cartagena, Bolívar')?.at(-2), 'Bolívar');
+  assert.equal(labels('Inundaciones en Cartagena, España')?.at(-1), 'Spain');
+  assert.equal(path('Roads close in Cartagena, Spain')?.[0].id, 'registry:geonames:2520058');
+  assert.equal(labels('Bridge reopens in Cape Town, South Africa')?.at(-1), 'South Africa');
+  assert.equal(labels('Rail repairs in München, Deutschland')?.at(-1), 'Germany');
+  assert.equal(labels('Subway repairs in 東京, Japan')?.at(-1), 'Japan');
+  assert.equal(labels('Repairs in São Paulo, Brazil')?.at(-1), 'Brazil');
+  assert.equal(labels('Market in Nairobi, Kenya')?.at(-1), 'Kenya');
+  assert.equal(labels('Paro en La Habana')?.[0], 'Havana');
+  const bay = path('Ships wait in Guantánamo Bay');
+  assert.deepEqual(bay?.map(step=>step.label), ['Guantánamo Bay','Guantánamo Province','Cuba']);
+  assert.equal(path('Ferries in Guantanamo Bay')?.[0].id, bay?.[0].id);
+  assert.notEqual(path('Ferries in Guantánamo, Cuba')?.[0].id, bay?.[0].id);
+  assert.equal(path('News from Cuba')?.length, 1);
+  assert.equal(place('News from Cuba')?.precision, 'region');
+  assert.notEqual(place('News from Cuba')?.lat, place('News from Havana')?.lat);
+  assert.equal(path('Talks in Qwertyville'), undefined);
+  assert.equal(place('League championship in Cuba')?.placePath?.[0].level,'country');
+  assert.equal(place('League championship in Cuba')?.region,'latin-america');
+  assert.equal(place('Cargo in Cartagena, Colombia')?.region,'latin-america');
+  assert.equal(place('Flooding in Luxembourg')?.placePath?.[0].level,'country');
+  assert.equal(place('Flooding in Paris, Cuba'),undefined,'Conflicting country cannot fall through to a French capital alias');
+  assert.equal(resolveArticlePlace({title:'Storm update',content:'Inundaciones en Cartagena, España'}).place?.placePath?.[0].id,'registry:geonames:2520058');
+  assert.equal(resolveArticlePlace({title:'Talks in Havana',content:'Meetings last year took place in Guantánamo Bay'}).place?.label,'Havana');
+  assert.equal(resolveArticlePlace({title:'Guantanamo',summary:'Bay activity'}).place?.placePath?.[0].level,undefined);
+  assert.equal(resolveArticlePlace({title:'Storm in Sao Paulo, Brazil'}).place?.spans[0]?.text,'Sao Paulo');
+  assert.equal(path('Flooding forces evacuations in Valencia'),undefined,'The city cannot use its own name as an administrative qualifier');
+  assert.equal(path('Flooding in Valencia, Venezuela')?.[0].id,'registry:geonames:3625549');
+  assert.equal(path('Talks in Atlantis, South Africa')?.[0].id,'registry:geonames:3370352');
+  assert.equal(resolveNewsLocationDetailed({title:'News from Havana',metadata:{lat:11,lng:12}})?.placePath,undefined);
+  assert.equal(resolveArticlePlace({title:'New service begins',source:'Cuba',tags:['Havana']}).place,undefined);
+  assert.equal(isPlacePath([...(bay||[]),...(path(la)||[])]),false);
+  assert.equal(isCurrentArticlePlace({...resolveArticlePlace({title:la}),resolverVersion:'news-geo-2026-10-31'}),false);
+  assert.equal(isCurrentArticlePlace({...resolveArticlePlace({title:la}),place:{...place(la),placePath:bay}}),false);
+  assert.equal(isCurrentArticlePlace({...resolveArticlePlace({title:la}),place:{...place(la),spans:[]}}),false);
+  assert.equal(isCurrentArticlePlace({...resolveArticlePlace({title:la}),place:{...place(la),spans:[{field:'title',start:-1,end:6,text:'missing'}]}}),false);
+  const options = await searchSituationPlaces('Cartagena');
+  assert.ok(options.some(option=>option.placePath?.[0].id==='registry:geonames:3687238'));
+  assert.ok(options.some(option=>option.placePath?.[0].id==='registry:geonames:2520058'));
+  assert.ok((await searchSituationPlaces('Los Angeles County')).some(option=>option.placePath?.[0].id===county));
+  assert.equal((await searchSituationPlaces('Guantanamo Bay'))[0]?.placePath?.[0].id,bay?.[0].id);
+  const point = (title:string,revision:string,at:string) => extractNewsGeoPointBatch({articles:[{
+    id:'article',title,link:'https://example.org/one',source:'Synthetic',canonicalArticleId:'one',
+    canonicalRevisionId:revision,pubDate:at,articlePlace:resolveArticlePlace({title}),
+  } as any]})[0];
+  const first=point(la,'r1','2026-01-01T00:00:00Z'), second=point('News from Cuba','r2','2026-01-02T00:00:00Z');
+  const merged=mergeNewsGeoPoints([first],[second])[0];
+  assert.equal(merged.canonicalRevisionId,'r2');
+  assert.equal(merged.geoPrecision,'region');
+  assert.deepEqual(merged.placePath,second.placePath);
+  assert.equal(merged.locationName,'Cuba');
+  console.log('Country, district, city and geographic feature paths preserve registry identity, source precision and revision.');
+} finally { releaseNewsCityGazetteer(); }

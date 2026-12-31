@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gods-eye-intel-notes-'));
+process.env.GODS_EYE_DATA_DIR = root;
+const [{ EncryptedResearchConversationStore }, { createResearchConversationPersistence }, { emptyIntelInvestigation, intelInvestigationSchema }] = await Promise.all([import('../src/features/ask-ai/server/research/conversationStore'), import('../src/features/ask-ai/server/research/conversationAdapter'), import('../src/shared/intelInvestigation')]);
+try {
+  const file = path.join(root, 'chats.json');
+  const store = new EncryptedResearchConversationStore(file);
+  const project = store.createProject({ name: 'Investigations', workspace: 'Intel Search' });
+  const chat = store.createConversation({ projectId: project.id, title: 'Evidence investigation' });
+  const requestKey = crypto.randomUUID();
+  store.acceptQuestion(chat.id, { requestKey, question: 'Trace the source' });
+  store.appendCompletedMessage(chat.id, { requestKey, text: 'A finding [C1]', finalStatus: 'completed', citations: [{ id: 'C1', remoteId: 'record-1', provider: 'memory', title: 'Recorded observation' }], traces: [], agents: [{ id: 'expert-1', name: 'Verifier', task: 'Check support', state: 'completed', summary: 'Uncertainty retained.' }] });
+  const annotation = { id: crypto.randomUUID(), kind: 'claim' as const, assessment:{support:'supports' as const,independence:'unknown' as const,rationale:'Exact retained evidence, awaiting corroboration.'}, text: 'A private unverified operator claim', evidence: [{ turnId: requestKey, citationId: 'C1' }] };
+  const saved = store.setInvestigation(chat.id, { ...emptyIntelInvestigation(), annotations: [annotation] });
+  assert.equal(saved.investigation?.revision, 1);
+  assert.throws(() => store.setInvestigation(chat.id, { ...emptyIntelInvestigation(), annotations: [] }), /changed/);
+  assert.equal(store.getConversation(chat.id).investigation?.annotations.length, 1, 'stale saves never erase notes');
+  assert.throws(() => store.setInvestigation(chat.id, { ...saved.investigation!, annotations: [{ ...annotation, evidence: [{ turnId: 'foreign-turn', citationId: 'C1' }] }] }), /saved citation/);
+  assert.equal(intelInvestigationSchema.safeParse({ ...saved.investigation, annotations: [annotation, annotation] }).success, false);
+  assert.equal(intelInvestigationSchema.safeParse({ ...saved.investigation, verified: true }).success, false, 'operator claims cannot smuggle verified authority');
+  const resolved=store.setInvestigation(chat.id,{...saved.investigation!,annotations:[{...annotation,assessment:undefined,kind:'question',questionState:'resolved',context:{kind:'analytics',title:'A retained source',sourceId:crypto.randomUUID(),sourceRevision:'a'.repeat(64),unitId:crypto.randomUUID(),quote:'Retained location'}}]});
+  assert.equal(resolved.investigation?.annotations[0].questionState,'resolved');
+  // Restore the original annotation for the existing fork receipt checks below.
+  const restored=store.setInvestigation(chat.id,{...resolved.investigation!,annotations:[annotation]});
+  const context={kind:'analytics' as const,title:'Private retained document',sourceId:crypto.randomUUID(),sourceRevision:'a'.repeat(64),unitId:crypto.randomUUID()};
+  const {contextCheckBaseline}=await import('../src/shared/investigationChecks');
+  const contextCheck={checkedAt:'2026-10-16T00:00:00.000Z',state:'changed' as const,detail:'Private version comparison receipt',baseline:contextCheckBaseline(context)};
+  const contextChange={baseline:contextCheckBaseline(context),observedVersion:context.sourceRevision+':withdrawn',firstDetectedAt:contextCheck.checkedAt,detectedAt:contextCheck.checkedAt,state:'changed' as const,updates:1};
+  const pinned={id:crypto.randomUUID(),kind:'note' as const,text:'Pinned retained source',evidence:[],context,contextCheck,contextChange};
+  saved.investigation=store.setInvestigation(chat.id,{...restored.investigation!,annotations:[annotation,pinned]}).investigation;
+  assert.equal(intelInvestigationSchema.safeParse({...saved.investigation,annotations:[{...pinned,context:{...context,sourceId:crypto.randomUUID()}}]}).success,false,'a check cannot be copied to a different source');
+  assert.equal(intelInvestigationSchema.safeParse({...saved.investigation,annotations:[{...pinned,contextCheck:{...contextCheck,verified:true}}]}).success,false,'saved checks never assert verified authority');
+  const restarted = new EncryptedResearchConversationStore(file);
+  assert.deepEqual(restarted.getConversation(chat.id).investigation, saved.investigation);
+  assert.doesNotMatch(fs.readFileSync(restarted.chatPath(chat.id), 'latin1'), /private unverified operator claim|Private version comparison receipt|Private retained document/);
+  const adapter = createResearchConversationPersistence(restarted);
+  assert.equal(adapter.getConversation(chat.id).turns[0].agents?.[0].summary, 'Uncertainty retained.');
+  assert.doesNotMatch(JSON.stringify(adapter.getContext(chat.id)), /operator claim/, 'annotations are never model instructions or implicit context');
+  const fork = restarted.forkConversation(chat.id);
+  assert.equal(fork.nativeSessions, undefined);
+  assert.equal(fork.investigation?.revision, 0);
+  assert.notEqual(fork.investigation?.annotations[0].evidence[0].turnId, requestKey);
+  assert.equal(fork.investigation?.annotations[0].evidence[0].turnId, fork.messages[0].requestKey);
+  assert.deepEqual(fork.investigation?.annotations[1].contextCheck,contextCheck,'forks keep the timestamped observation and original context, without a model session');
+  assert.deepEqual(fork.investigation?.annotations[1].contextChange,contextChange,'forks retain pending source-review work');
+  restarted.setInvestigation(fork.id, fork.investigation!);
+  // Budget stays valid across revision 9→10 and 16-char request-key→UUID forks.
+  const nearBudget = { ...emptyIntelInvestigation(), revision: 9, annotations: Array.from({ length: 9 }, () => ({ id: crypto.randomUUID(), kind: 'note' as const, text: 'x'.repeat(2850), evidence: [{ turnId: 'abcdefghijklmnop', citationId: 'C1' }] })) };
+  assert.equal(intelInvestigationSchema.safeParse(nearBudget).success, true);
+  assert.equal(intelInvestigationSchema.safeParse({ ...nearBudget, revision: 10, annotations: nearBudget.annotations.map(item => ({ ...item, evidence: [{ turnId: crypto.randomUUID(), citationId: 'C1' }] })) }).success, true);
+  restarted.updateConversation(chat.id, { archived: true });
+  assert.throws(() => restarted.setInvestigation(chat.id, saved.investigation!), /Restore/);
+  console.log('Intel annotations: encrypted restart, strict schemas, optimistic revisions, receipt ownership, fork remapping and no model/memory authority passed.');
+} finally { fs.rmSync(root, { recursive: true, force: true }); }

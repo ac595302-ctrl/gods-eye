@@ -1,0 +1,7 @@
+# Preserve verbatim third-party licenses and the inert legacy source archive.
+public/third-party/docx-preview-LICENSE.txt -text -whitespace
+public/third-party/jszip-LICENSE.txt -text -whitespace
+INSTALL/*.sh text eol=lf
+INSTALL/*.command text eol=lf
+INSTALL/*.cmd text eol=crlf
+INSTALL/*.ps1 text eol=crlf

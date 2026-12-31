@@ -1,0 +1,29 @@
+{
+  "originCommit": "91e6b89",
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "beforeSha256": "1d40cbbbeec27ec0f6ea77b4b1cda85dd8c93b7a2b90f3439a0f718cda62d07e",
+  "sha256": "7aba7da004a299c29db9895bd46cf4dd8891905d8385015a7f665ae01e541d87",
+  "replacements": [
+    {
+      "before": "FROM intel_world_memory_sources s WHERE",
+      "after": "FROM intel_world_memory_sources s INDEXED BY sqlite_autoindex_intel_world_memory_sources_1 WHERE",
+      "count": 1
+    },
+    {
+      "before": "FROM intel_world_memory_sources provenance_source WHERE",
+      "after": "FROM intel_world_memory_sources provenance_source INDEXED BY sqlite_autoindex_intel_world_memory_sources_1 WHERE",
+      "count": 1
+    },
+    {
+      "before": "FROM intel_world_memory_sources scope_source WHERE",
+      "after": "FROM intel_world_memory_sources scope_source INDEXED BY sqlite_autoindex_intel_world_memory_sources_1 WHERE",
+      "count": 2
+    }
+  ],
+  "reason": "Force source-ID seeks for object and relationship endpoint provenance. The source-deletion index otherwise scans the full source corpus for each correlated receipt membership. No eligibility, scope, ordering, row limit or source data changes.",
+  "runtimeTests": [
+    "worldMemoryPublicationReadPlan.test.ts",
+    "memoryProvenanceContinuity.test.ts",
+    "surfaceRemediation.test.ts"
+  ]
+}

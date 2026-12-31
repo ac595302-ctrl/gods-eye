@@ -1,0 +1,12 @@
+.map-satellite-readout{color:var(--ge-ink-2);font-size:13px;line-height:1.5}
+.world-overlay-status{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.world-satellite-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.map-satellite-position{display:grid;gap:4px;margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--ge-hair)}
+.map-satellite-position span,.map-satellite-position time,.map-satellite-readout dt{color:var(--ge-ink-3);font-size:12px}
+.map-satellite-position strong{font-size:15px;font-weight:550;font-variant-numeric:tabular-nums}
+.map-satellite-readout dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:0 0 18px}
+.map-satellite-readout dl div{min-width:0}.map-satellite-readout dd{margin:3px 0 0;font-size:14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.map-satellite-readout details{border-top:1px solid var(--ge-hair);padding-top:12px}.map-satellite-readout summary{cursor:pointer;color:var(--ge-ink-2);font-size:12px}.map-satellite-readout details p{margin:9px 0;color:var(--ge-ink-3);font-size:12px}.map-satellite-readout a{color:var(--ge-ink-2);text-decoration:underline;text-underline-offset:3px}
+
+.map-satellite-finder{display:grid;gap:6px;margin:6px 0 2px;padding:8px 0 0;border-top:1px solid var(--ge-sidebar-border)}.map-satellite-finder .map-layer-search{margin:0}.map-satellite-finder ul{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}.map-satellite-finder li button{width:100%;display:flex;flex-direction:column;gap:2px;text-align:left;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--ge-sidebar-text);font:inherit;font-size:12px;cursor:pointer}.map-satellite-finder li button:hover{background:var(--ge-sidebar-control-hover)}.map-satellite-finder li small,.map-satellite-finder>p{color:var(--ge-sidebar-muted);font-size:11px;line-height:1.45;margin:0;padding:0 2px}.map-satellite-finder button:focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:1px}.world-construct-captions{position:absolute;left:18px;bottom:76px;z-index:2;display:grid;gap:4px;max-width:min(420px,60%);margin:0;padding:0;list-style:none;pointer-events:none}
+.world-construct-captions li{padding:5px 10px;border-radius:9px;border:1px solid var(--ge-hair);background:rgba(5,16,29,.78);color:var(--ge-ink-2);font-size:11.5px;line-height:1.35;backdrop-filter:blur(6px)}

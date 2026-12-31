@@ -1,0 +1,6 @@
+{
+  "originCommit": "5e3d66b",
+  "module": "src/features/ask-ai/server/providerRoutes.ts",
+  "sha256": "f3333e536f8e519244dce78422eb22eafb25b26f86efa95a003df82a2d3b6cfc",
+  "reason": "Retain the reviewed Reader provider-selection and reasoning changes from 70315d2 while preserving the immutable pre-extraction token digest. Reader provider attribution and cancellation tests are independent."
+}

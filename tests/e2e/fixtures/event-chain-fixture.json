@@ -1,0 +1,425 @@
+{
+ "subjectId": "wmobj_c40ba3c02e6e9c8caa339843",
+ "chainId": "analysis-chain:65ffa1bdbe32ba080fc8affaabd7bf53",
+ "recordId": "wmobj_e9d42a64f89d9562492dc27b",
+ "upstream": {
+  "contract": "gods-eye.event-chain/v1",
+  "subject": {
+   "id": "wmobj_c40ba3c02e6e9c8caa339843",
+   "label": "Brook plant output fell",
+   "kind": "event"
+  },
+  "direction": "upstream",
+  "depth": 3,
+  "nodes": [
+   {
+    "id": "wmobj_c40ba3c02e6e9c8caa339843",
+    "label": "Brook plant output fell",
+    "kind": "event",
+    "subtype": "event",
+    "revision": 2,
+    "time": {
+     "value": "2026-09",
+     "iso": "2026-09",
+     "precision": "month",
+     "basis": "occurrence"
+    },
+    "challenges": []
+   },
+   {
+    "id": "wmobj_0a22a04ac50fc06668c1e41d",
+    "label": "Brook plant strike",
+    "kind": "event",
+    "subtype": "event",
+    "revision": 1,
+    "time": {
+     "value": "2026-09-15",
+     "iso": "2026-09-15",
+     "precision": "day",
+     "basis": "occurrence"
+    },
+    "challenges": []
+   },
+   {
+    "id": "wmobj_c2e2366de57d1b92f6f8caf3",
+    "label": "Supplier shipments delayed",
+    "kind": "event",
+    "subtype": "event",
+    "revision": 1,
+    "time": {
+     "value": "2026-09-05",
+     "iso": "2026-09-05",
+     "precision": "day",
+     "basis": "occurrence"
+    },
+    "challenges": []
+   },
+   {
+    "id": "wmobj_e414dad3ed4174e65244de74",
+    "label": "Northgate terminal closed",
+    "kind": "event",
+    "subtype": "event",
+    "revision": 1,
+    "time": {
+     "value": "2026-09-02",
+     "iso": "2026-09-02",
+     "precision": "day",
+     "basis": "occurrence"
+    },
+    "challenges": []
+   }
+  ],
+  "edges": [
+   {
+    "id": "wmrel_3ca14ebe5cbe559897aae26c",
+    "relationType": "contributes_to",
+    "edgeClass": "causal",
+    "from": "wmobj_0a22a04ac50fc06668c1e41d",
+    "to": "wmobj_c40ba3c02e6e9c8caa339843",
+    "review": "hypothesized",
+    "epistemicStatus": "hypothesized",
+    "revision": 2,
+    "mechanism": "Two production lines stopped.",
+    "sources": [
+     {
+      "sourceId": "wm-union",
+      "title": "Union statement (synthetic)",
+      "sourceApp": "global-feed",
+      "contentHash": "b7b48411b8f99a08",
+      "excerpts": [
+       "Workers at the Brook plant walked out on 15 September, the union said, halting two lines."
+      ],
+      "modelProcessing": "allowed"
+     }
+    ],
+    "independentSources": 1,
+    "withdrawnSources": 0,
+    "namedAlternatives": []
+   },
+   {
+    "id": "wmrel_7fe4240e895584c875dff8cf",
+    "relationType": "contributes_to",
+    "edgeClass": "causal",
+    "from": "wmobj_c2e2366de57d1b92f6f8caf3",
+    "to": "wmobj_c40ba3c02e6e9c8caa339843",
+    "review": "hypothesized",
+    "epistemicStatus": "hypothesized",
+    "revision": 2,
+    "sources": [
+     {
+      "sourceId": "wm-incident",
+      "title": "Northgate incident report (synthetic)",
+      "sourceApp": "unified-files",
+      "contentHash": "f20eefb6dc0bcdb6",
+      "excerpts": [
+       "Factory output at the Brook plant fell in late September."
+      ],
+      "modelProcessing": "allowed"
+     }
+    ],
+    "independentSources": 1,
+    "withdrawnSources": 0,
+    "namedAlternatives": []
+   },
+   {
+    "id": "wmrel_8ab2c3f5adbf84a76add327c",
+    "relationType": "causes",
+    "edgeClass": "causal",
+    "from": "wmobj_e414dad3ed4174e65244de74",
+    "to": "wmobj_c2e2366de57d1b92f6f8caf3",
+    "review": "reported",
+    "epistemicStatus": "asserted",
+    "revision": 2,
+    "mechanism": "Containers could not be unloaded.",
+    "sources": [
+     {
+      "sourceId": "wm-incident",
+      "title": "Northgate incident report (synthetic)",
+      "sourceApp": "unified-files",
+      "contentHash": "f20eefb6dc0bcdb6",
+      "excerpts": [
+       "The Northgate terminal closed on 2 September after a crane collapse, and supplier shipments were delayed from 5 September because containers could not be unloaded."
+      ],
+      "modelProcessing": "allowed"
+     }
+    ],
+    "independentSources": 1,
+    "withdrawnSources": 0,
+    "namedAlternatives": []
+   }
+  ],
+  "paths": [
+   {
+    "nodeIds": [
+     "wmobj_0a22a04ac50fc06668c1e41d",
+     "wmobj_c40ba3c02e6e9c8caa339843"
+    ],
+    "edgeIds": [
+     "wmrel_3ca14ebe5cbe559897aae26c"
+    ],
+    "kind": "direct",
+    "weakest": "hypothesized",
+    "hasGap": false
+   },
+   {
+    "nodeIds": [
+     "wmobj_e414dad3ed4174e65244de74",
+     "wmobj_c2e2366de57d1b92f6f8caf3",
+     "wmobj_c40ba3c02e6e9c8caa339843"
+    ],
+    "edgeIds": [
+     "wmrel_8ab2c3f5adbf84a76add327c",
+     "wmrel_7fe4240e895584c875dff8cf"
+    ],
+    "kind": "indirect",
+    "weakest": "hypothesized",
+    "hasGap": true
+   }
+  ],
+  "explanations": [
+   {
+    "effectId": "wmobj_c40ba3c02e6e9c8caa339843",
+    "edgeIds": [
+     "wmrel_3ca14ebe5cbe559897aae26c",
+     "wmrel_7fe4240e895584c875dff8cf"
+    ]
+   }
+  ],
+  "associations": [],
+  "gaps": [
+   {
+    "kind": "mechanism-unstated",
+    "edgeId": "wmrel_7fe4240e895584c875dff8cf",
+    "text": "No source states how “Supplier shipments delayed” led to “Brook plant output fell”."
+   }
+  ],
+  "truncated": {
+   "nodes": false,
+   "edges": false,
+   "paths": false
+  },
+  "graphRevision": 57,
+  "policyProfile": "investigative",
+  "limits": [
+   "A path shows recorded steps; it is not proof that its first event caused its last.",
+   "Confidence values are not calibrated probabilities and are not multiplied along a path.",
+   "Several reports of one source statement are not independent corroboration."
+  ]
+ },
+ "review": {
+  "status": "available",
+  "bundle": {
+   "title": "Event chain: Brook plant output fell",
+   "contract": "gods-eye.analysis-chain-bundle/v1",
+   "question": "Why did Brook plant output fall?",
+   "subject": {
+    "id": "wmobj_c40ba3c02e6e9c8caa339843",
+    "label": "Brook plant output fell",
+    "kind": "event"
+   },
+   "direction": "upstream",
+   "depth": 3,
+   "nodes": [
+    {
+     "id": "wmobj_0a22a04ac50fc06668c1e41d",
+     "label": "Brook plant strike",
+     "kind": "event",
+     "revision": 1,
+     "time": {
+      "value": "2026-09-15",
+      "iso": "2026-09-15",
+      "precision": "day",
+      "basis": "occurrence"
+     }
+    },
+    {
+     "id": "wmobj_c2e2366de57d1b92f6f8caf3",
+     "label": "Supplier shipments delayed",
+     "kind": "event",
+     "revision": 1,
+     "time": {
+      "value": "2026-09-05",
+      "iso": "2026-09-05",
+      "precision": "day",
+      "basis": "occurrence"
+     }
+    },
+    {
+     "id": "wmobj_c40ba3c02e6e9c8caa339843",
+     "label": "Brook plant output fell",
+     "kind": "event",
+     "revision": 2,
+     "time": {
+      "value": "2026-09",
+      "iso": "2026-09",
+      "precision": "month",
+      "basis": "occurrence"
+     }
+    },
+    {
+     "id": "wmobj_e414dad3ed4174e65244de74",
+     "label": "Northgate terminal closed",
+     "kind": "event",
+     "revision": 1,
+     "time": {
+      "value": "2026-09-02",
+      "iso": "2026-09-02",
+      "precision": "day",
+      "basis": "occurrence"
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "wmrel_3ca14ebe5cbe559897aae26c",
+     "relationType": "contributes_to",
+     "edgeClass": "causal",
+     "from": "wmobj_0a22a04ac50fc06668c1e41d",
+     "to": "wmobj_c40ba3c02e6e9c8caa339843",
+     "review": "hypothesized",
+     "mechanism": "Two production lines stopped.",
+     "sources": [
+      {
+       "sourceId": "wm-union",
+       "title": "Union statement (synthetic)",
+       "contentHash": "b7b48411b8f99a08",
+       "passageHash": "2c26cf04a5652aa5a31512717aa204f0c36e89af1aa221d755592726bcb21ce5"
+      }
+     ]
+    },
+    {
+     "id": "wmrel_7fe4240e895584c875dff8cf",
+     "relationType": "contributes_to",
+     "edgeClass": "causal",
+     "from": "wmobj_c2e2366de57d1b92f6f8caf3",
+     "to": "wmobj_c40ba3c02e6e9c8caa339843",
+     "review": "hypothesized",
+     "sources": [
+      {
+       "sourceId": "wm-incident",
+       "title": "Northgate incident report (synthetic)",
+       "contentHash": "f20eefb6dc0bcdb6",
+       "passageHash": "c6a6841ab45517766ab70e689f28d9b133834d060bfc0b6e4a121812b1a838f2"
+      }
+     ]
+    },
+    {
+     "id": "wmrel_8ab2c3f5adbf84a76add327c",
+     "relationType": "causes",
+     "edgeClass": "causal",
+     "from": "wmobj_e414dad3ed4174e65244de74",
+     "to": "wmobj_c2e2366de57d1b92f6f8caf3",
+     "review": "reported",
+     "mechanism": "Containers could not be unloaded.",
+     "sources": [
+      {
+       "sourceId": "wm-incident",
+       "title": "Northgate incident report (synthetic)",
+       "contentHash": "f20eefb6dc0bcdb6",
+       "passageHash": "32185e8d8eb2600c3e22eaa6f4ec79cfe7a900c2df8299d949d648b82bd5eda5"
+      }
+     ]
+    }
+   ],
+   "paths": [
+    {
+     "nodeIds": [
+      "wmobj_0a22a04ac50fc06668c1e41d",
+      "wmobj_c40ba3c02e6e9c8caa339843"
+     ],
+     "edgeIds": [
+      "wmrel_3ca14ebe5cbe559897aae26c"
+     ],
+     "kind": "direct",
+     "weakest": "hypothesized",
+     "hasGap": false
+    },
+    {
+     "nodeIds": [
+      "wmobj_e414dad3ed4174e65244de74",
+      "wmobj_c2e2366de57d1b92f6f8caf3",
+      "wmobj_c40ba3c02e6e9c8caa339843"
+     ],
+     "edgeIds": [
+      "wmrel_8ab2c3f5adbf84a76add327c",
+      "wmrel_7fe4240e895584c875dff8cf"
+     ],
+     "kind": "indirect",
+     "weakest": "hypothesized",
+     "hasGap": true
+    }
+   ],
+   "explanations": [
+    {
+     "effectId": "wmobj_c40ba3c02e6e9c8caa339843",
+     "edgeIds": [
+      "wmrel_3ca14ebe5cbe559897aae26c",
+      "wmrel_7fe4240e895584c875dff8cf"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "mechanism-unstated",
+     "edgeId": "wmrel_7fe4240e895584c875dff8cf",
+     "text": "No source states how “Supplier shipments delayed” led to “Brook plant output fell”."
+    }
+   ],
+   "bundleId": "analysis-chain:65ffa1bdbe32ba080fc8affaabd7bf53",
+   "bundleHash": "65ffa1bdbe32ba080fc8affaabd7bf531d795c3428af18c99f33c44d9589578b",
+   "frozenAt": "2026-11-22T18:06:29.717Z",
+   "limits": [
+    "A path shows recorded steps; it is not proof that its first event caused its last.",
+    "Confidence values are not calibrated probabilities and are not multiplied along a path.",
+    "Several reports of one source statement are not independent corroboration."
+   ]
+  },
+  "steps": [
+   {
+    "edgeId": "wmrel_3ca14ebe5cbe559897aae26c",
+    "needsReview": false,
+    "changes": [],
+    "unchangedRevisions": []
+   },
+   {
+    "edgeId": "wmrel_7fe4240e895584c875dff8cf",
+    "needsReview": false,
+    "changes": [],
+    "unchangedRevisions": [
+     {
+      "sourceId": "wm-incident",
+      "title": "Northgate incident report (synthetic)"
+     }
+    ]
+   },
+   {
+    "edgeId": "wmrel_8ab2c3f5adbf84a76add327c",
+    "needsReview": true,
+    "changes": [
+     {
+      "kind": "source-revised",
+      "sourceId": "wm-incident",
+      "title": "Northgate incident report (synthetic)",
+      "from": "f20eefb6dc0bcdb6",
+      "to": "a54671ea621704aa"
+     },
+     {
+      "kind": "date-changed",
+      "nodeId": "wmobj_e414dad3ed4174e65244de74",
+      "label": "Northgate terminal closed",
+      "from": "2026-09-02",
+      "to": "2026-09-06"
+     }
+    ],
+    "unchangedRevisions": []
+   }
+  ],
+  "summary": {
+   "steps": 3,
+   "needsReview": 1,
+   "unchanged": 2,
+   "pathsNeedingReview": 1,
+   "newSteps": 0
+  }
+ }
+}

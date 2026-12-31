@@ -1,0 +1,6 @@
+{
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "originCommit": "5ab37f2",
+  "before": "    const likeStatus = pushWorldMemoryLikeQuery(clauses, params, input.query, [\n      'o.normalized_label',\n      'lower(o.description)',\n      'lower(o.aliases_json)',\n      'lower(o.identifiers_json)',\n    ]);\n",
+  "after": "    const searchColumns = ['o.normalized_label','lower(o.description)','lower(o.aliases_json)','lower(o.identifiers_json)'];\n    let likeStatus:'none'|'match'|'empty'='none';\n    if(input.query?.startsWith('text:'))pushWordSearch(clauses,params,input.query.slice(5),searchColumns);\n    else if(input.query?.startsWith('topic:'))pushMemoryTopicQuery(reader,clauses,params,input.query,policy);\n    else if(input.wordSearch&&input.query)pushWordSearch(clauses,params,input.query,searchColumns);\n    else likeStatus=pushWorldMemoryLikeQuery(clauses,params,input.query,searchColumns);\n"
+}

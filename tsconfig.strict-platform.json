@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "types": ["node", "vite/client"],
+    "exactOptionalPropertyTypes": false
+  },
+  "include": [
+    "src/platform/featureManifest.ts",
+    "src/platform/platformCapabilities.ts",
+    "src/platform/runtimeFlags.ts",
+    "src/constants/windowAppIds.ts"
+  ]
+}

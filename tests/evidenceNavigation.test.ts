@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {evidenceNavigation,evidenceDestination,evidenceNavigationSchema} from '../src/shared/evidenceNavigation';
+import {investigationCoverage,investigationCoverageText} from '../src/shared/investigationReport';
+import {emptyIntelInvestigation} from '../src/shared/intelInvestigation';
+const context={kind:'analytics' as const,title:'Harbor ledger',sourceId:randomUUID(),sourceRevision:'a'.repeat(64),unitId:randomUUID(),quote:'Harbor North',timeRange:{basis:'publication' as const,start:'2026-10-01T12:00:00Z',end:'2026-10-01T12:00:00Z'}};
+const value=evidenceNavigation(context,{lat:25,lng:-70},'canonical-harbor');
+assert.deepEqual(evidenceDestination(value,'source')?.data,{sourceId:context.sourceId,unitId:context.unitId,quote:context.quote,expectedSourceRevision:context.sourceRevision,evidenceNavigation:value});
+assert.deepEqual(evidenceDestination(value,'graph'),{type:'neural-map',title:'Neural Map',data:{evidenceNavigation:value,initialEntityId:'canonical-harbor',initialEntityLabel:context.title,initialIncludeNeighbours:true}});
+assert.deepEqual(evidenceDestination(value,'map'),{type:'world-map',title:'World Map',data:{evidenceNavigation:value,focus:{lat:25,lng:-70,basis:'recorded',title:context.title}}});
+assert.deepEqual(evidenceDestination(value,'timeline')?.data.evidenceNavigation.context,context);
+assert.equal(evidenceDestination(evidenceNavigation(context),'map'),null);assert.equal(evidenceDestination(evidenceNavigation(context),'graph'),null);
+assert.equal(evidenceNavigationSchema.safeParse({...value,location:{lat:91,lng:0,basis:'recorded'}}).success,false);
+assert.equal(evidenceNavigationSchema.safeParse({...value,context:{...context,tools:['web']}}).success,false);
+const claim={id:randomUUID(),kind:'claim' as const,text:'Port capacity recovered',evidence:[]},question={id:randomUUID(),kind:'question' as const,text:'Who independently measured this?',questionState:'open' as const,evidence:[]};
+const snapshot={version:1 as const,conversationId:randomUUID(),title:'Harbor investigation',capturedAt:new Date().toISOString(),investigation:{...emptyIntelInvestigation(),annotations:[claim,question]},receipts:[]};
+const coverage=investigationCoverage(snapshot);assert.equal(coverage.claims,1);assert.equal(coverage.itemsNeedingReview,2);assert.deepEqual(coverage.issues.map(issue=>issue.kind),['missing-source','unresolved','open-question']);assert.match(investigationCoverageText(snapshot),/Operator assessments are not verification/);
+assert.equal(investigationCoverage({...snapshot,investigation:{...snapshot.investigation,annotations:[{...question,questionState:'resolved'}]}}).itemsNeedingReview,0);
+console.log('Evidence handoffs retain canonical identity, immutable file locators and time basis; coverage preserves unknowns before briefs.');
+
+const memory=evidenceNavigation({kind:'memory',title:'Harbor',objectId:'record-1',textRevision:'b'.repeat(64)});assert.equal(evidenceDestination(memory,'source')?.type,'database');assert.equal(evidenceDestination(memory,'graph')?.type,'neural-map');

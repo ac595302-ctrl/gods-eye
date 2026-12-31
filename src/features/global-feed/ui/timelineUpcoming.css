@@ -1,0 +1,22 @@
+.timeline-upcoming{min-width:0}
+.global-timeline-period{display:inline-flex;flex-wrap:wrap;gap:2px;margin:0 0 14px;padding:3px;border:1px solid var(--ge-sidebar-control-border);border-radius:11px;background:var(--ge-sidebar-control)}
+.global-timeline-period button{border:0;border-radius:8px;padding:6px 13px;color:var(--ge-ink-3);background:transparent;font-size:12px;cursor:pointer}
+.global-timeline-period button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink)}
+.timeline-upcoming-intro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.timeline-upcoming-intro p,.timeline-upcoming-note,.timeline-upcoming-card p{margin:0;color:var(--ge-ink-3);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.timeline-upcoming-intro p{flex:1 1 300px}
+.timeline-upcoming-note{margin:10px 0}
+.timeline-upcoming-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.timeline-upcoming-filters button{border:1px solid var(--ge-sidebar-control-border);background:var(--ge-sidebar-control);color:var(--ge-ink-2);border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer}
+.timeline-upcoming-filters button[aria-pressed=true]{background:var(--ge-sidebar-selection);color:var(--ge-ink);border-color:var(--ge-sidebar-hover-border)}
+.timeline-upcoming-list{display:grid;gap:10px}
+.timeline-upcoming-section{margin-top:18px}
+.timeline-upcoming-section>h3{margin-bottom:9px}
+.timeline-upcoming-card{min-width:0;padding:14px 16px}
+.timeline-upcoming-card .global-timeline-title{overflow-wrap:anywhere}
+.timeline-upcoming-title{text-align:left;max-width:100%}
+.timeline-upcoming-meta{display:flex;flex-wrap:wrap;gap:5px}
+.timeline-upcoming-meta span{border:1px solid var(--ge-sidebar-divider);background:var(--ge-inset);color:var(--ge-ink-2);border-radius:999px;padding:2px 8px;font-size:11px;overflow-wrap:anywhere}
+.timeline-upcoming-card .timeline-upcoming-date{color:var(--ge-ink-2);font-weight:600;margin:7px 0 3px}
+.timeline-upcoming-card .global-timeline-actions{margin:10px 0 0;padding:0}
+.timeline-upcoming-more{margin-top:14px}

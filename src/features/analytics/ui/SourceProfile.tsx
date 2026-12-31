@@ -1,0 +1,9 @@
+import {useEffect,useState} from 'react';
+import {intakeClient} from './intakeClient';
+import type {IntakeSource} from '../contracts/intake';
+import type {SourceProfile as Profile} from '../contracts/sourceProfile';
+export default function SourceProfile({source}:{source:IntakeSource}){
+ const [profile,setProfile]=useState<Profile|null>(null),[error,setError]=useState('');
+ useEffect(()=>{const owner=new AbortController();setProfile(null);setError('');void intakeClient.profile(source.id,owner.signal).then(value=>{if(!owner.signal.aborted)setProfile(value.profile);}).catch(reason=>{if(!owner.signal.aborted)setError(reason.message);});return()=>owner.abort();},[source.id,source.unitCount]);
+ return <details className="analytics-source-profile" aria-label="Source field profile"><summary>Field quality{profile?` · ${profile.fields.reduce((sum,field)=>sum+field.blank,0)} blank cells`:error?' · unavailable':' · reading…'}</summary><p>Local field diagnostics help you choose a mapping. Duplicate values are expected in some fields; they do not imply duplicate identities.</p>{profile?<><small>{profile.rows.toLocaleString()} of {profile.totalRows.toLocaleString()} records · {profile.fields.length} of {profile.totalFields} fields{profile.rows<profile.totalRows?' · first 10,000 records only':''}</small><div>{profile.fields.map(field=>{const present=Object.entries(field.types).filter(([,count])=>count>0);return <article key={field.index}><strong>{source.headers[field.index]||`Field ${field.index+1}`}</strong><span>{present.length===1?present[0][0]:present.length?'Mixed types':'Empty'} · {field.blank} blank</span><small>{field.exactDistinct?field.distinct+' distinct values':'At least '+field.distinct+' distinct values'} · {field.exactDistinct?'': 'at least '}{field.duplicates} repeated values</small></article>;})}</div></>:<p role={error?'alert':'status'}>{error||'Reading the columns…'}</p>}</details>;
+}

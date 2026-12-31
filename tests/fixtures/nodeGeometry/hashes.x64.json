@@ -1,0 +1,96 @@
+{
+ "golden:rubber-duck": {
+  "nodes": 1018,
+  "cloud": "dca0bc9372e838b0d8c7c3b9",
+  "views": [
+   "a1127e3d112af802f8c697dc",
+   "86ab5e49ea54a046b60e9ba0"
+  ]
+ },
+ "golden:f22": {
+  "nodes": 97400,
+  "cloud": "fcf98a6ca74f1108408c8a8b",
+  "views": [
+   "3162858bcce4bc3348e3b6c9",
+   "e5fbc100b4be25afc023fd43"
+  ]
+ },
+ "golden:soft-canopy-tree": {
+  "nodes": 13380,
+  "cloud": "ac1e16635b18a9b4aa596ef6",
+  "views": [
+   "d2189461a365e6f4083323e4",
+   "97ab0eeab5c29f31798d98b4"
+  ]
+ },
+ "eval:lamp-base": {
+  "nodes": 161000,
+  "cloud": "6bbc2d462c09b7beee867bea",
+  "views": [
+   "8c1b5b52d8e8d1069e86771b"
+  ]
+ },
+ "eval:chair": {
+  "nodes": 379200,
+  "cloud": "d9c038ed843da047e5e4ebf9",
+  "views": [
+   "570c970324525eb456cd3cf9"
+  ]
+ },
+ "eval:fox": {
+  "nodes": 437300,
+  "cloud": "9d06c0576d4f129aeefb6331",
+  "views": [
+   "752bf021f4b39fe276c84d5f"
+  ]
+ },
+ "eval:gas-mask-photo": {
+  "nodes": 261200,
+  "cloud": "5150a65d2d9ed194e95e73d5",
+  "views": [
+   "348811a05f85d6012d47b3e3"
+  ]
+ },
+ "eval:records-lighthouse": {
+  "nodes": 240,
+  "cloud": "4b70e8c8013da355e7bc0602",
+  "views": [
+   "2095f1fc6af5076cbd195bbf"
+  ]
+ },
+ "eval:ring": {
+  "nodes": 285300,
+  "cloud": "b1e3768d1ac436a5dce19fa1",
+  "views": [
+   "738f1bd9e7e4b47f4ca3c4fe"
+  ]
+ },
+ "eval:robot-nasa": {
+  "nodes": 822897,
+  "cloud": "6a2d7391750b2f935b495eb7",
+  "views": [
+   "76221b21116c6bc4e1e3eba2"
+  ]
+ },
+ "eval:smartphone": {
+  "nodes": 538770,
+  "cloud": "4c7fc3b5f4c4673252970ad1",
+  "views": [
+   "44b7c37919dda3c00d87af90"
+  ]
+ },
+ "eval:tablecloth": {
+  "nodes": 179000,
+  "cloud": "5b5f3696e9baa15400eeda59",
+  "views": [
+   "07c5f1fea2afec19b67302d7"
+  ]
+ },
+ "eval:temple-entrance": {
+  "nodes": 896930,
+  "cloud": "7ed1ce599088fcf9b94c12bc",
+  "views": [
+   "dcbe8788a6e6ac6489081f2f"
+  ]
+ }
+}

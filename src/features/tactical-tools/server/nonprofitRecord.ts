@@ -1,0 +1,36 @@
+import {safeExternalFetch} from '../../../platform/network/server/safeExternalFetch';
+import {dollars,nameScore,type ToolResult,type YearsExtra} from '../contracts/investigate';
+import {getJson,nothingAnswered,toolError,type ToolFetch} from './toolFetch';
+
+/** A US nonprofit by its tax returns: income, spending and what it owns by year (owner, 23 Dec 2026). The returns are
+ * public; ProPublica's Nonprofit Explorer serves them without a key. */
+const SITE='https://projects.propublica.org/nonprofits/';
+type Json=Record<string,any>;
+const list=(value:unknown):Json[]=>Array.isArray(value)?value.filter(item=>item&&typeof item==='object'):[];
+const number=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?value:undefined;
+const dashed=(ein:string)=>`${ein.slice(0,2)}-${ein.slice(2)}`;
+export const einFrom=(input:string)=>{const digits=input.trim().match(/^(?:ein[:\s]*)?(\d{2})-?(\d{7})$/i);return digits?digits[1]+digits[2]:null;};
+const GROUPS:Record<string,string>={A:'Arts and culture',B:'Education',C:'Environment',D:'Animals',E:'Health',F:'Mental health',G:'Diseases and medical research',H:'Medical research',I:'Crime and law',J:'Jobs',K:'Food and farming',L:'Housing',M:'Public safety and disaster relief',N:'Recreation and sports',O:'Youth',P:'Human services',Q:'International affairs',R:'Civil rights',S:'Community improvement',T:'Philanthropy and grantmaking',U:'Science',V:'Social science',W:'Public benefit',X:'Religion',Y:'Mutual benefit'};
+export async function nonprofitRecord(input:string,options:{signal:AbortSignal;fetchUrl?:ToolFetch;now?:Date}):Promise<ToolResult<YearsExtra>>{
+ const {signal}=options,fetchUrl=options.fetchUrl||safeExternalFetch,retrievedAt=(options.now||new Date()).toISOString(),name=input.replace(/\s+/g,' ').trim(),given=einFrom(name);
+ if(!given&&name.length<3)throw toolError('Enter the name of a nonprofit, or its tax number (EIN).');
+ const read=(path:string)=>getJson<Json>(fetchUrl,`${SITE}api/v2/${path}`,signal,{timeoutMs:20_000}).catch(error=>{signal.throwIfAborted();if(/No record/.test(String(error?.message)))return null;throw nothingAnswered([{reason:String(error?.message||'')}],'The Nonprofit Explorer did not answer. Try again.');});
+ const found=given?[]:list((await read(`search.json?${new URLSearchParams({q:name})}`))?.organizations).filter(row=>row.ein&&row.name).map(row=>({ein:String(row.ein).padStart(9,'0'),name:String(row.name),place:[row.city,row.state].filter(Boolean).join(', '),score:nameScore(name,String(row.name))}));
+ const best=given||(found[0]&&Math.max(...found.map(row=>row.score))>=.6?[...found].sort((a,b)=>Math.round((b.score-a.score)*20))[0].ein:null);
+ const others=(rows:typeof found)=>rows.length?[{id:'candidates',title:best?'Others with a name like this':'Nonprofits with a name like this',note:'Choose one to read it.',table:{columns:['Name','Tax number','Place'],rows:rows.slice(0,12).map(row=>({cells:[row.name,dashed(row.ein),row.place],url:`${SITE}organizations/${row.ein}`,look:{tool:'nonprofit' as const,subject:dashed(row.ein)}})),...(rows.length>12?{more:rows.length-12}:{})}}]:[];
+ const body=best?await read(`organizations/${Number(best)}.json`):null,org=(body?.organization||null) as Json|null,source={name:'ProPublica Nonprofit Explorer',url:best?`${SITE}organizations/${best}`:`${SITE}search?${new URLSearchParams({q:name})}`,retrievedAt};
+ if(!best||!org)return {tool:'nonprofit',subject:name,title:name,retrievedAt,summary:found.length?`No US nonprofit has exactly this name. ${found.length} have a name like it.`:`No US nonprofit with ${given?`the tax number ${dashed(given)}`:`the name ${name}`} is in the public tax records.`,sections:others(found),sources:[source],failed:[],entities:[],links:[],extra:{years:null}};
+ const returns=list(body!.filings_with_data).filter(row=>Number.isInteger(row.tax_prd_yr)).sort((a,b)=>b.tax_prd_yr-a.tax_prd_yr),last=returns[0],title=String(org.name),newest=list(body!.filings_without_data).filter(row=>row.pdf_url&&Number(row.tax_prd_yr)>Number(last?.tax_prd_yr||0))[0];
+ // One return for each year: a corrected one comes first in the list.
+ const years=[...new Map(returns.map(row=>[row.tax_prd_yr,row] as const).reverse()).values()].filter(row=>number(row.totrevenue)!==undefined&&number(row.totfuncexpns)!==undefined).sort((a,b)=>a.tax_prd_yr-b.tax_prd_yr).slice(-15);
+ const fact=(label:string,value:number|undefined,note?:string,warn?:boolean)=>value===undefined?[]:[{label,value:dollars(value),...(note?{note}:{}),...(warn?{warn}:{})}],income=number(last?.totrevenue),spent=number(last?.totfuncexpns),pay=number(last?.compnsatncurrofcr),owed=number(last?.totliabend),owned=number(last?.totassetsend);
+ const group=GROUPS[String(org.ntee_code||'').charAt(0)];
+ return {tool:'nonprofit',subject:given?dashed(given):name,title,retrievedAt,
+  summary:last&&income!==undefined&&spent!==undefined?`${title}: ${dollars(income)} came in and ${dollars(spent)} was spent in the tax year ${last.tax_prd_yr}.`:`${title}: a registered US nonprofit. Its returns have no amounts that a computer can read.`,
+  sections:[{id:'organization',title:'Organization',facts:[{label:'Tax number (EIN)',value:dashed(best),url:source.url},...(org.address||org.city?[{label:'Address',value:[org.address,org.city,org.state,org.zipcode].filter(Boolean).join(', ')}]:[]),...(group?[{label:'Field',value:group}]:[]),...(org.subsection_code?[{label:'Tax status',value:`501(c)(${org.subsection_code})`,...(org.subsection_code===3?{note:'charity: gifts can be deducted'}:{})}]:[]),...(/^\d{4}/.test(String(org.ruling_date||''))?[{label:'Recognized since',value:String(org.ruling_date).slice(0,4)}]:[])]},
+   ...(last?[{id:'money',title:`Tax year ${last.tax_prd_yr}`,facts:[...fact('Came in',income),...fact('Spent',spent,income!==undefined&&spent!==undefined&&spent>income?`${dollars(spent-income)} more than came in`:undefined,income!==undefined&&spent!==undefined&&spent>income*1.1),...fact('Owns',owned),...fact('Owes',owed,owed!==undefined&&owned!==undefined&&owed>owned?'more than it owns':undefined,owed!==undefined&&owned!==undefined&&owed>owned),...fact('Pay of its leaders',pay,spent&&pay!==undefined?`${(pay/spent*100).toLocaleString('en-US',{maximumSignificantDigits:2})}% of what it spent`:undefined)]}]:[]),
+   ...(returns.length||newest?[{id:'returns',title:'Tax returns',table:{columns:['Tax year','Came in','Spent','Return'],rows:[...(newest?[{cells:[String(newest.tax_prd_yr),'','','Newest, not read by a computer yet'],url:String(newest.pdf_url)}]:[]),...returns.slice(0,15).map(row=>({cells:[String(row.tax_prd_yr),number(row.totrevenue)===undefined?'':dollars(row.totrevenue),number(row.totfuncexpns)===undefined?'':dollars(row.totfuncexpns),row.pdf_url?'Open the return':'No copy'],...(row.pdf_url?{url:String(row.pdf_url)}:{})}))].map(row=>row.url&&!/^https:\/\//.test(row.url)?{cells:row.cells}:row)}}]:[]),
+   ...others(found.filter(row=>row.ein!==best))],
+  sources:[source],failed:[],entities:[{key:`nonprofit:ein:${best}`,kind:'organization',label:title,detail:`US nonprofit, tax number ${dashed(best)}`,url:source.url}],links:[],
+  extra:{years:years.length?{heading:'Money by tax year',kinds:['Came in','Spent'],rows:years.map(row=>({year:row.tax_prd_yr,values:[row.totrevenue,row.totfuncexpns]}))}:null}};
+}

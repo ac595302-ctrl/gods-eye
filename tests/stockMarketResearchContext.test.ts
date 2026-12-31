@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {marketResearchRequest} from '../src/features/stock-desk/ui/lib/marketResearchRequest';
+const source={value:123.4};
+const request=marketResearchRequest('Review','Check this evidence',source,['SPY','SPY','AAPL','invalid symbol']);
+source.value=0;
+assert.deepEqual(request.symbols,['SPY','AAPL']);
+assert.deepEqual(request.snapshot,{value:123.4},'prepared context must be an immutable snapshot of the supplied observations');
+assert.match(request.context,/untrusted evidence/);
+assert.throws(()=>marketResearchRequest('Review','Check',{text:'界'.repeat(9000)}),/24 KB/,'context budget counts UTF-8 bytes rather than string characters');
+console.log('Stock research snapshot is bounded, immutable and explicit about evidence trust');

@@ -1,0 +1,51 @@
+/* The Stock Desk Issuer card (instrument, issuer, identifiers, business relationships). Loaded with the card itself so
+ * it never renders unstyled while the lazy Related Memory chunk is still arriving (moved from memoryAdapter.css, 7 Dec 2026). */
+.stock-issuer-chain{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--ge-sidebar-border);border-radius:12px;background:var(--ge-sidebar-card);color:var(--ge-sidebar-text)}
+.stock-issuer-chain>header{display:flex;align-items:center;gap:7px}
+.stock-issuer-chain>header svg{color:var(--ge-ink-2)}
+.stock-issuer-chain h3{margin:0;font-size:12px;font-weight:600}
+.stock-issuer-name{margin:0;font-size:13px;font-weight:550}
+.stock-issuer-quiet{margin:0;color:var(--ge-sidebar-muted);font-size:11px;line-height:1.5}
+.stock-issuer-chain>button{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:28px;padding:4px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:11px;cursor:pointer;text-align:left}
+.stock-issuer-chain>button:hover{background:var(--ge-sidebar-control-hover)}
+.stock-issuer-chain>button svg{color:var(--ge-ink-2);flex:none}
+/* Follow and Handoff on one row, in the card's 11px control size (Follow's own default is the record-details size). */
+.stock-issuer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-inline-size:0}
+.stock-issuer-actions .record-follow.compact{margin:0}
+.stock-issuer-handoff{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-sidebar-control);color:var(--ge-sidebar-text);font-size:11px;font-weight:500;line-height:1.2;white-space:nowrap;cursor:pointer}
+.stock-issuer-handoff svg{width:13px;height:13px;flex:none;color:var(--ge-ink-2)}
+.stock-issuer-handoff:hover{background:var(--ge-sidebar-control-hover)}
+.stock-issuer-handoff:disabled{opacity:.55;cursor:default}
+.stock-issuer-actions .record-follow-toggle,.stock-issuer-actions .record-follow-action{font-size:11px;font-weight:500;padding:4px 10px;border-radius:9px}
+/* Public identifiers on the issuer card (23 Nov): a quiet definition list, values selectable, links underlined. */
+.stock-issuer-ids{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:0;font-size:11px;line-height:1.5}
+.stock-issuer-ids dt{color:var(--ge-sidebar-muted)}
+.stock-issuer-ids dd{margin:0;color:var(--ge-sidebar-text);overflow-wrap:anywhere;user-select:text}
+.stock-issuer-ids a{color:inherit;text-decoration:underline;text-decoration-color:var(--ge-sidebar-control-border);text-underline-offset:2px}
+.stock-issuer-chain>button:disabled{opacity:.55;cursor:default}
+/* F-331 business relationships inside the Issuer card: sidebar materials, thin borders, no glow. */
+.stock-issuer-business{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--ge-sidebar-border)}
+.stock-issuer-business h4{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:600}
+.stock-issuer-business h4 svg{color:var(--ge-ink-2)}
+.stock-issuer-group{display:grid;gap:6px}
+.stock-issuer-group h5{margin:0;color:var(--ge-sidebar-muted);font-size:11px;font-weight:600}
+.stock-issuer-group h5 span{margin-left:4px;font-weight:500}
+.stock-issuer-group ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.stock-issuer-group li{display:grid;gap:4px;min-inline-size:0}
+.stock-issuer-counterpart{display:inline-flex;align-items:center;gap:4px;justify-self:start;padding:0;border:0;background:none;color:var(--ge-sidebar-text);font-size:12px;font-weight:550;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.stock-issuer-counterpart svg{color:var(--ge-ink-2);flex:none}
+.stock-issuer-counterpart:hover{text-decoration:underline;text-decoration-color:var(--ge-sidebar-control-border);text-underline-offset:2px}
+.stock-issuer-statement{display:grid;gap:3px;padding-left:8px;border-left:1px solid var(--ge-sidebar-border)}
+.stock-issuer-statement>p:first-child{margin:0;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.stock-issuer-statement blockquote{margin:0;color:var(--ge-sidebar-muted);font-size:11px;line-height:1.5;font-style:italic;overflow-wrap:anywhere}
+.stock-issuer-source{display:grid;gap:1px}
+.stock-issuer-source .stock-issuer-counterpart{font-size:11px;font-weight:500}
+.stock-issuer-source>p{margin:0;font-size:11px;line-height:1.5}
+.stock-issuer-state{margin-left:4px;color:var(--ge-sidebar-muted);font-size:11px;white-space:nowrap}
+.stock-issuer-inline{display:inline;padding:0;border:0;background:none;color:var(--ge-sidebar-text);font:inherit;text-align:left;text-decoration:underline;text-decoration-color:var(--ge-sidebar-control-border);text-underline-offset:2px;cursor:pointer;overflow-wrap:anywhere}
+.stock-issuer-inline:disabled{opacity:.55;cursor:default}
+.stock-issuer-candidate{display:grid;gap:6px;padding:8px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:var(--ge-sidebar-control)}
+.stock-issuer-candidate p{margin:0;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.stock-issuer-candidate button{min-height:26px;padding:3px 10px;border:1px solid var(--ge-sidebar-control-border);border-radius:9px;background:var(--ge-sidebar-card);color:var(--ge-sidebar-text);font-size:11px;cursor:pointer}
+.stock-issuer-candidate button:hover{background:var(--ge-sidebar-control-hover)}
+.stock-issuer-candidate button:disabled{opacity:.55;cursor:default}

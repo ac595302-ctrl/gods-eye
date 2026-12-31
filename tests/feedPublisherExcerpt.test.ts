@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {feedPublisherExcerpt} from '../src/features/ask-ai/server/research/feedSources';
+const body='<p>'+('Original reporting with attributed evidence and no invented conclusions. '.repeat(14))+'</p>';
+const html=`<html><head><title>Observed source</title><meta property="og:image" content="https://cdn.publisher.example/hero.jpg"></head><body><article><h1>Observed source</h1><figure><img src="https://cdn.publisher.example/hero.jpg" alt="Publisher-provided context photograph"><figcaption>Original caption, not verified event imagery.</figcaption></figure>${body}</article></body></html>`;
+const parsed=(await feedPublisherExcerpt(html,'https://publisher.example/story','fallback'));assert.equal(parsed.coverage,'publisher_page_excerpt');assert.equal(parsed.image,'https://cdn.publisher.example/hero.jpg');assert.match(parsed.text,/Original reporting/);
+assert.match(parsed.imageDescription!,/Publisher-provided context photograph/);assert.match(parsed.imageDescription!,/Original caption/);
+const noDescription=(await feedPublisherExcerpt(html.replace('alt="Publisher-provided context photograph"','').replace('<figcaption>Original caption, not verified event imagery.</figcaption>',''),'https://publisher.example/story','fallback'));assert.equal(noDescription.imageDescription,undefined,'the article title/body never substitutes for a missing image description');
+assert.ok(parsed.text.length<=7500);assert.equal((await feedPublisherExcerpt('<p>Short</p>','https://publisher.example/story','fallback')).image,undefined);
+const privateImage=(await feedPublisherExcerpt(html.replaceAll('https://cdn.publisher.example/hero.jpg','https://127.0.0.1/private.jpg'),'https://publisher.example/story','fallback'));assert.equal(privateImage.image,undefined);
+assert.equal(privateImage.imageDescription,undefined);
+const unrelated=(await feedPublisherExcerpt('<html><head><title>Observed source</title></head><body><nav><img src="https://cdn.publisher.example/unrelated.jpg"></nav><article><h1>Observed source</h1>'+body+'</article></body></html>','https://publisher.example/story','fallback'));assert.equal(unrelated.image,undefined);
+console.log('Feed publisher reads reuse identity-matched reader extraction, retain actual public article media and reject private/unrelated images.');

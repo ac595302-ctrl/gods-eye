@@ -1,0 +1,31 @@
+/* Coverage by record type (Data health): each type's contract and how many records meet it. */
+.unified-library-coverage{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--ge-sidebar-divider)}
+.unified-library-coverage h3{margin:0;font-size:12px;font-weight:600;color:var(--ge-sidebar-text)}.unified-library-coverage>p{margin:0}
+.unified-library-coverage details{border:1px solid var(--ge-sidebar-control-border);border-radius:8px;padding:7px 10px}
+.unified-library-coverage details[open]{flex-basis:auto;max-height:none}
+.unified-library-coverage summary{display:flex;justify-content:space-between;gap:12px;cursor:pointer}.unified-library-coverage summary strong{color:var(--ge-sidebar-text);font-weight:600}
+.unified-library-coverage details>p{margin:6px 0}
+.unified-library-coverage table{width:100%;border-collapse:collapse;font-size:11px}
+.unified-library-coverage th,.unified-library-coverage td{text-align:left;padding:4px 6px;border-top:1px solid var(--ge-sidebar-divider);vertical-align:top;font-weight:400}
+.unified-library-coverage thead th{color:var(--ge-sidebar-muted);border-top:0}
+.unified-library-coverage tbody th{color:var(--ge-sidebar-text)}.unified-library-coverage tbody th small{display:block;color:var(--ge-sidebar-muted)}
+.unified-library-coverage tr[data-missing=true][data-need=required] td:nth-child(3){color:#d9c08a}
+.unified-library-coverage td button,.unified-library-health-pages button{padding:2px 8px;border:1px solid var(--ge-sidebar-control-border);border-radius:6px;background:transparent;color:var(--ge-sidebar-text);font-size:11px;cursor:pointer;white-space:nowrap}
+.unified-library-coverage td button:hover,.unified-library-health-pages button:hover{background:var(--ge-sidebar-control-hover)}
+.unified-library-health-pages{display:inline-flex;gap:6px}
+.unified-library-coverage-counted{display:flex;align-items:center;gap:8px;margin:0;color:var(--ge-sidebar-muted)}
+.unified-library-coverage-counted button{padding:2px 8px;border:1px solid var(--ge-sidebar-control-border);border-radius:6px;background:transparent;color:var(--ge-sidebar-text);font-size:11px;cursor:pointer}
+.unified-library-coverage-counted button:hover{background:var(--ge-sidebar-control-hover)}
+/* Need picker (23 Nov): the sidebar's control material, no focus ring, the type default named in the list. */
+.unified-library-need{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.unified-library-need select{padding:2px 6px;border:1px solid var(--ge-sidebar-control-border);border-radius:6px;background:var(--ge-sidebar-control,transparent);color:var(--ge-sidebar-text);font-size:11px;outline:none;box-shadow:none}
+.unified-library-need select:hover{background:var(--ge-sidebar-control-hover)}
+.unified-library-need small{color:var(--ge-sidebar-muted);font-size:11px}
+/* Storage switch: the same sidebar material as the Memory adapter switch (.memory-switch). */
+.unified-storage-setting{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.unified-storage-switch{flex:none;position:relative;width:34px;height:20px;border:1px solid var(--ge-sidebar-control-border);border-radius:999px;background:var(--ge-inset);cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.unified-storage-switch span{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#7f97a8;transition:transform .15s ease,background .15s ease}
+.unified-storage-switch[aria-checked=true]{background:var(--ge-sidebar-selection);border-color:#4f8fae}
+.unified-storage-switch[aria-checked=true] span{transform:translateX(14px);background:#dff3fb}
+.unified-storage-switch:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){.unified-storage-switch,.unified-storage-switch span{transition:none}}

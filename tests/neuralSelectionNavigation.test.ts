@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { createSelectionNavigator, sameSelectionPose, selectionTranslation } from '../src/features/neural-map/ui/neuralSelectionNavigation';
+
+const point = (id:string,x:number,y:number,z:number) => ({id,x,y,z});
+const a=point('a',0,0,0), b=point('b',15,0,0), c=point('c',200,35,2), d=point('d',-180,0,0), e=point('e',25,0,0);
+const pose={position:{x:40,y:25,z:100},target:{x:0,y:0,z:0}};
+const graph={nodes:[a,b,c,d,e],links:[{source:a.id,target:b.id},{source:b,target:c}]};
+const choose=createSelectionNavigator(graph);
+assert.equal(choose(undefined,d.id,pose),undefined,'a first selection has no previous component');
+assert.equal(choose(a.id,a.id,pose),undefined);
+assert.equal(choose(a.id,b.id,pose),undefined,'nearby nodes stay still');
+assert.equal(choose(a.id,c.id,pose),undefined,'a distant node connected via a path stays still');
+assert.equal(choose(a.id,e.id,pose),undefined,'a nearby disconnected node stays still');
+assert.equal(choose(a.id,'not-loaded',pose),undefined);
+const moved=choose(a.id,d.id,pose)!;
+assert.deepEqual(moved.target,{x:-180,y:0,z:0});
+assert.deepEqual(moved.position,{x:-140,y:25,z:100});
+assert.deepEqual(pose,{position:{x:40,y:25,z:100},target:{x:0,y:0,z:0}},'input pose is untouched');
+assert.equal(sameSelectionPose(moved,pose),false,'a camera change retires a pending translation');
+assert.equal(sameSelectionPose(pose,{...pose,position:{...pose.position,x:40.001}}),true);
+assert.equal(selectionTranslation(a,{x:NaN,y:0,z:0},pose),undefined);
+assert.equal(choose(d.id,a.id,{position:{x:40,y:25,z:100},target:{x:0,y:0,z:0}}),undefined,'destination already centered');
+const refreshed=createSelectionNavigator({...graph,links:[...graph.links,{source:c,target:d}]});
+assert.equal(refreshed(a.id,d.id,pose),undefined,'refreshed topology is re-indexed');
+assert.deepEqual(choose(a.id,d.id,pose),moved,'the visible graph index remains scoped to its graph generation');
+console.log('Selection navigation: only distant disconnected visible components translate; pose and graph generation stay intact.');

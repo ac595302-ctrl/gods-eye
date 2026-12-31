@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {wellInView} from '../src/features/neural-map/ui/buildViewFit';
+const camera=new THREE.PerspectiveCamera(38,1.6,.1,100000);camera.position.set(0,0,700);camera.lookAt(0,0,0);camera.updateMatrixWorld();camera.updateProjectionMatrix();
+const box=(min:number[],max:number[])=>new THREE.Box3(new THREE.Vector3(...min),new THREE.Vector3(...max));
+assert.equal(wellInView(box([-120,-100,-50],[120,100,50]),camera),true,'a framed construct is in view');
+assert.equal(wellInView(box([1510,-50,-50],[1530,50,50]),camera),false,'far to the side is out of view');
+assert.equal(wellInView(box([0,0,0],[.5,.5,.5]),camera),false,'a speck is too small to read');
+assert.equal(wellInView(box([-50,-50,900],[50,50,950]),camera),false,'behind the camera is out of view');
+assert.equal(wellInView(box([-120,-100,-50],[120,100,50]),camera,{low:.2,high:1}),false,'the lower part under the Build panel is not seen');
+assert.equal(wellInView(box([-120,70,-50],[120,180,50]),camera,{low:.2,high:1}),true,'fully above the Build panel is seen');
+assert.equal(wellInView(box([-120,-100,-50],[700,100,50]),camera),false,'half off the side is not fully in view');
+console.log('Build view checks pass.');

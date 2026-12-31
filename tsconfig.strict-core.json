@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "exactOptionalPropertyTypes": false
+  },
+  "include": [
+    "src/platform/intelligence/runtime/intelligenceGraph.ts",
+    "src/application/adapters/packets/intelligencePackets.ts",
+    "tests/intelligenceGraphDeferredPersistence.test.ts"
+  ]
+}

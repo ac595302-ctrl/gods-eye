@@ -1,0 +1,25 @@
+/* Editing together (22 Dec 2026): the button beside the save state, its panel, and the two dialogs. */
+.ge-together { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; min-width: 0; white-space: normal; }
+.ge-together > .ge-btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.ge-together-said { overflow-wrap: anywhere; text-align: left; }
+.ge-studio-editor .ge-sheet-save:has(> .ge-together) { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+.ge-together-panel { position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; display: grid; justify-items: start; gap: 12px; width: min(320px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow-y: auto; padding: 14px; border: 1px solid var(--ge-studio-control-border); border-radius: 12px; background: var(--ge-studio-popover); box-shadow: 0 12px 32px rgb(0 0 0 / .35); color: var(--ge-ink); font-size: 13px; text-align: left; }
+.ge-together-panel h3 { margin: 0 0 -6px; font-size: 12px; font-weight: 600; }
+.ge-together-panel p { margin: 0; line-height: 1.45; }
+.ge-together-away, .ge-together-problem { color: #e0b45c; }
+.ge-together-panel ul { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.ge-together-people li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ge-together-people li > span { display: grid; flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.ge-together-people strong { font-weight: 600; }
+.ge-together-people label { display: grid; gap: 4px; width: 100%; }
+.ge-together-panel small, .ge-together-people label > span, .ge-together-code > span, .ge-together-ask > span { color: var(--ge-sidebar-muted); font-size: 12px; line-height: 1.45; }
+.ge-together-changes li { display: flex; justify-content: space-between; gap: 12px; }
+.ge-together-changes li > span { min-width: 0; overflow-wrap: anywhere; }
+.ge-together-code { display: grid; gap: 8px; width: 100%; }
+.ge-together-code output { padding: 10px 12px; border-radius: 8px; background: var(--ge-studio-control); font: 600 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
+.ge-together-code > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.ge-together-dialog { width: min(440px, calc(100% - 24px)); }
+.ge-together-dialog .ge-sheet-filter-foot { padding: 10px 16px 12px; }
+.ge-together-ask { display: grid; gap: 4px; margin-top: 12px; }
+.ge-together-typed { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; }
+.ge-together-problem { margin: 12px 0 0; font-size: 13px; line-height: 1.45; }

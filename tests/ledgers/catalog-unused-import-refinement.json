@@ -1,0 +1,9 @@
+{
+  "originCommit": "c5acfe595c9a869628218d1ad1e2b94f4fc01572",
+  "module": "src/platform/memory/server/catalog/readCatalog.ts",
+  "beforeSha256": "3dcf5f80ea8fc63979edc945ef0fe51bfb1ff5956fcf5f5b90333df144093c23",
+  "sha256": "9dfb1c63a21addddf9d7a9d30aa3f4cd9b3b2b16d520cd31ba960aa33f3e82a1",
+  "before": "import {memoryProvenanceSql,relationProvenanceSql,objectIdsInSourceScopeSql,liveObjectSourceCountSql} from '../memoryProvenanceSql';",
+  "after": "import {relationProvenanceSql,objectIdsInSourceScopeSql,liveObjectSourceCountSql} from '../memoryProvenanceSql';",
+  "reason": "Remove only the import left unused after receipt-scope materialization. No SQL or policy change."
+}

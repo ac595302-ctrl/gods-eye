@@ -1,0 +1,2443 @@
+{
+ "about": "What the former Workflow Builder and Automation Creator stored, made with their own code before it was removed: the ready-made workflows, drafts and settings of 9 June 2026 (commit 1278432e), and the schedule file of 21 December 2026 (commit 89217dd6, written by the former store and runner). Left out of the schedule file: the inside of its compiled manifests. News, names and answers are made up.",
+ "scenes": [
+  {
+   "id": "scene-1781247600001",
+   "name": "$ALCO Market Catalyst War Room",
+   "description": "Collect quotes, VIX/risk state, terminal alerts, and market headlines; route the packet into Intel Search, Analytics, Dossier, and Timeline for a repeatable market briefing.",
+   "repeatMode": "manual",
+   "createdAt": 1781247600001,
+   "updatedAt": 1781247600001,
+   "nodes": [
+    {
+     "id": "preset-alco",
+     "appId": "alco",
+     "role": "source",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "alco-market-catalyst-watch",
+      "alcoCatalyst": {
+       "symbols": "SPY, QQQ, VIX, DXY, US10Y",
+       "includeWatchlist": true,
+       "includeTerminalWidgets": true,
+       "quoteLimit": 18,
+       "newsLimit": 8,
+       "triggerMovePct": 2,
+       "triggerVolumeMin": 1000000,
+       "routeToIntel": true
+      }
+     },
+     "prompt": "Build a market catalyst packet from watchlist quotes, VIX/DXY/US10Y, market headlines, and local terminal alerts."
+    },
+    {
+     "id": "preset-intel",
+     "appId": "intel-search",
+     "role": "processor",
+     "dataMode": "summary",
+     "enabled": true,
+     "automation": {
+      "engine": "intel-search-background-queue",
+      "intelSearch": {
+       "maxArtifacts": 10,
+       "includeStorageSnapshots": true,
+       "includePromptLibrary": true,
+       "queueInBackground": true,
+       "searchMode": "investigation",
+       "querySeed": ""
+      }
+     },
+     "prompt": "Investigate catalyst mismatches, macro risk, source conflicts, and follow-up search targets from the ALCO packet."
+    },
+    {
+     "id": "preset-analytics",
+     "appId": "analytics",
+     "role": "processor",
+     "dataMode": "summary",
+     "enabled": true,
+     "automation": {
+      "engine": "ai-scene-model-worker",
+      "aiWorker": {
+       "runtimeAiEnabled": true,
+       "modelPolicy": "configured",
+       "promptLens": "ALCO",
+       "maxContextChars": 18000,
+       "outputMode": "artifact",
+       "allowAppWrites": false
+      }
+     },
+     "prompt": "Prepare analytics-ready quote and trigger context for charts, reports, and comparison views."
+    },
+    {
+     "id": "preset-dossier",
+     "appId": "dossier",
+     "role": "target",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "dossier-assembly",
+      "dossierAssembly": {
+       "maxArtifacts": 14,
+       "includeEvidenceIndex": true,
+       "includeUncertainty": true,
+       "includePromptLibrary": true,
+       "format": "standard",
+       "targetTemplate": "Evidence-bound intelligence dossier"
+      }
+     },
+     "prompt": "Compile a concise market intelligence dossier with evidence, uncertainties, and action-relevant catalysts."
+    },
+    {
+     "id": "preset-timeline",
+     "appId": "timeline",
+     "role": "target",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "timeline-event-builder",
+      "timeline": {
+       "maxItems": 30,
+       "includeArticleDates": true,
+       "includeFlashEvents": true,
+       "includeMarketNews": true,
+       "sort": "descending"
+      }
+     },
+     "prompt": "Stage market news and trigger events into a chronology."
+    }
+   ],
+   "edges": [
+    {
+     "id": "preset-edge-alco-intel",
+     "from": "preset-alco",
+     "to": "preset-intel"
+    },
+    {
+     "id": "preset-edge-intel-analytics",
+     "from": "preset-intel",
+     "to": "preset-analytics"
+    },
+    {
+     "id": "preset-edge-analytics-dossier",
+     "from": "preset-analytics",
+     "to": "preset-dossier"
+    },
+    {
+     "id": "preset-edge-dossier-timeline",
+     "from": "preset-dossier",
+     "to": "preset-timeline"
+    }
+   ]
+  },
+  {
+   "id": "scene-1781247600002",
+   "name": "$ALCO Institutional Flow Sentinel",
+   "description": "Scan institutional and retail flow spikes, enrich with ALCO analyst/holder data, alternative catalyst sources, news, Intel Search, Dossier, Analytics, and alert-ready routing.",
+   "repeatMode": "manual",
+   "createdAt": 1781247600002,
+   "updatedAt": 1781247600002,
+   "nodes": [
+    {
+     "id": "preset-flow-sentinel-alco",
+     "appId": "alco",
+     "role": "source",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "alco-institutional-spike-sentinel",
+      "alcoInstitutionalSpike": {
+       "symbols": "AAPL, MSFT, NVDA, AMD, TSLA, RGTI, QBTS, IONQ, SOFI, SMCI, SPY, QQQ",
+       "includeWatchlist": true,
+       "includeTerminalWidgets": true,
+       "universeMode": "broad-us-liquid",
+       "quoteLimit": 28,
+       "maxScanSymbols": 120,
+       "scanCadenceDays": 5,
+       "lookbackDays": 35,
+       "scanDepth": "full",
+       "minInstitutionalNetVolume": 1000000,
+       "minInstitutionalImbalancePct": 18,
+       "minVolumeVsAverage": 1.25,
+       "includeAnalysis": true,
+       "includeAlternativeData": true,
+       "routeToIntel": true,
+       "routeToDossier": true,
+       "runtimeAiEnabled": true,
+       "modelRoute": "DEEPSEEK_V4_FLASH_ROUTE"
+      }
+     },
+     "prompt": "Scan ALCO institutional/retail flow, ownership, analyst context, and alt-data feeds for accumulation, distribution, and short-pressure spikes."
+    },
+    {
+     "id": "preset-flow-sentinel-intel",
+     "appId": "intel-search",
+     "role": "processor",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "intel-search-background-queue",
+      "intelSearch": {
+       "maxArtifacts": 10,
+       "includeStorageSnapshots": true,
+       "includePromptLibrary": true,
+       "queueInBackground": true,
+       "searchMode": "investigation",
+       "querySeed": ""
+      }
+     },
+     "prompt": "Investigate each institutional spike candidate for news, Reddit/X/app signals, SEC/FINRA context, contradictions, and follow-up evidence."
+    },
+    {
+     "id": "preset-flow-sentinel-dossier",
+     "appId": "dossier",
+     "role": "target",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "dossier-assembly",
+      "dossierAssembly": {
+       "maxArtifacts": 14,
+       "includeEvidenceIndex": true,
+       "includeUncertainty": true,
+       "includePromptLibrary": true,
+       "format": "standard",
+       "targetTemplate": "Evidence-bound intelligence dossier"
+      }
+     },
+     "prompt": "Build a buy/sell/short dossier with evidence, source freshness, uncertainty, and catalyst timeline."
+    },
+    {
+     "id": "preset-flow-sentinel-analytics",
+     "appId": "analytics",
+     "role": "target",
+     "dataMode": "summary",
+     "enabled": true,
+     "automation": {
+      "engine": "ai-scene-model-worker",
+      "aiWorker": {
+       "runtimeAiEnabled": true,
+       "modelPolicy": "configured",
+       "promptLens": "ALCO",
+       "maxContextChars": 18000,
+       "outputMode": "artifact",
+       "allowAppWrites": false
+      }
+     },
+     "prompt": "Prepare chart-ready institutional flow, retail flow, volume spike, and percent-change visual data."
+    },
+    {
+     "id": "preset-flow-sentinel-simulation",
+     "appId": "simulation",
+     "role": "review",
+     "dataMode": "summary",
+     "enabled": true,
+     "automation": {
+      "engine": "simulation-scenario-runner",
+      "simulationScenario": {
+       "scenario": "",
+       "useAllPriorArtifacts": true,
+       "maxFocusArtifacts": 8,
+       "maxBackgroundArtifacts": 60,
+       "routeToSentinel": true,
+       "routeToDossier": true,
+       "routeToAnalytics": true
+      }
+     },
+     "prompt": "Run a scenario pass over candidates and determine alert priority for future notification systems."
+    }
+   ],
+   "edges": [
+    {
+     "id": "preset-edge-flow-alco-intel",
+     "from": "preset-flow-sentinel-alco",
+     "to": "preset-flow-sentinel-intel"
+    },
+    {
+     "id": "preset-edge-flow-intel-dossier",
+     "from": "preset-flow-sentinel-intel",
+     "to": "preset-flow-sentinel-dossier"
+    },
+    {
+     "id": "preset-edge-flow-dossier-analytics",
+     "from": "preset-flow-sentinel-dossier",
+     "to": "preset-flow-sentinel-analytics"
+    },
+    {
+     "id": "preset-edge-flow-analytics-simulation",
+     "from": "preset-flow-sentinel-analytics",
+     "to": "preset-flow-sentinel-simulation"
+    }
+   ]
+  },
+  {
+   "id": "scene-1781247600003",
+   "name": "Breaking Event Map Brief",
+   "description": "Sieve Flash Wire events, create map candidates, stage timeline items, then send the event packet to Intel Search and Dossier.",
+   "repeatMode": "on-open",
+   "createdAt": 1781247600003,
+   "updatedAt": 1781247600003,
+   "nodes": [
+    {
+     "id": "preset-flash",
+     "appId": "flash-wire",
+     "role": "source",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "flash-wire-event-sieve",
+      "flashWire": {
+       "maxEvents": 16,
+       "minSeverity": "all",
+       "sourceAllowlist": "",
+       "keywordFilter": "",
+       "dedupeWindowMinutes": 90,
+       "includeMapCandidates": true
+      }
+     },
+     "prompt": "Filter live events by recency, severity, source, and keyword relevance; extract geospatial candidates when available."
+    },
+    {
+     "id": "preset-world-map",
+     "appId": "world-map",
+     "role": "processor",
+     "dataMode": "summary",
+     "enabled": true,
+     "automation": {
+      "engine": "ai-scene-model-worker",
+      "aiWorker": {
+       "runtimeAiEnabled": true,
+       "modelPolicy": "configured",
+       "promptLens": "ALCO",
+       "maxContextChars": 18000,
+       "outputMode": "artifact",
+       "allowAppWrites": false
+      }
+     },
+     "prompt": "Receive map candidates and preserve region/source context for overlay review."
+    },
+    {
+     "id": "preset-event-timeline",
+     "appId": "timeline",
+     "role": "processor",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "timeline-event-builder",
+      "timeline": {
+       "maxItems": 30,
+       "includeArticleDates": true,
+       "includeFlashEvents": true,
+       "includeMarketNews": true,
+       "sort": "descending"
+      }
+     },
+     "prompt": "Convert alert timestamps into a reviewable incident chronology."
+    },
+    {
+     "id": "preset-event-intel",
+     "appId": "intel-search",
+     "role": "processor",
+     "dataMode": "summary",
+     "enabled": true,
+     "automation": {
+      "engine": "intel-search-background-queue",
+      "intelSearch": {
+       "maxArtifacts": 10,
+       "includeStorageSnapshots": true,
+       "includePromptLibrary": true,
+       "queueInBackground": true,
+       "searchMode": "investigation",
+       "querySeed": ""
+      }
+     },
+     "prompt": "Use the event sieve and chronology to identify verification searches, contradictions, and open questions."
+    },
+    {
+     "id": "preset-event-dossier",
+     "appId": "dossier",
+     "role": "target",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "dossier-assembly",
+      "dossierAssembly": {
+       "maxArtifacts": 14,
+       "includeEvidenceIndex": true,
+       "includeUncertainty": true,
+       "includePromptLibrary": true,
+       "format": "standard",
+       "targetTemplate": "Evidence-bound intelligence dossier"
+      }
+     },
+     "prompt": "Write a structured breaking-event brief with sources, map context, timeline, and confidence notes."
+    }
+   ],
+   "edges": [
+    {
+     "id": "preset-edge-flash-map",
+     "from": "preset-flash",
+     "to": "preset-world-map"
+    },
+    {
+     "id": "preset-edge-map-timeline",
+     "from": "preset-world-map",
+     "to": "preset-event-timeline"
+    },
+    {
+     "id": "preset-edge-timeline-intel",
+     "from": "preset-event-timeline",
+     "to": "preset-event-intel"
+    },
+    {
+     "id": "preset-edge-intel-dossier-event",
+     "from": "preset-event-intel",
+     "to": "preset-event-dossier"
+    }
+   ]
+  },
+  {
+   "id": "scene-1781247600004",
+   "name": "Global News Evidence Binder",
+   "description": "Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.",
+   "repeatMode": "scheduled",
+   "createdAt": 1781247600004,
+   "updatedAt": 1781247600004,
+   "nodes": [
+    {
+     "id": "preset-news",
+     "appId": "global-feed",
+     "role": "source",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "global-feed-news-reader",
+      "globalFeed": {
+       "topic": "WORLD",
+       "query": "",
+       "maxArticles": 12,
+       "parseLimit": 3,
+       "selectionMode": "source-diverse",
+       "keywords": "",
+       "sourceAllowlist": "",
+       "sourceBlocklist": "",
+       "recencyHours": 72,
+       "minContentChars": 280,
+       "includeHtml": false,
+       "storeParsedArticles": true,
+       "transferFullText": true
+      }
+     },
+     "prompt": "Search, filter, and parse source-diverse articles using the secure reader."
+    },
+    {
+     "id": "preset-db",
+     "appId": "database",
+     "role": "processor",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "database-entity-sync",
+      "entitySync": {
+       "maxEntities": 40,
+       "includeArticles": true,
+       "includeMarketSymbols": true,
+       "includeSources": true,
+       "dedupeCaseInsensitive": true
+      }
+     },
+     "prompt": "Extract entity, source, location, and topic candidates into a review queue."
+    },
+    {
+     "id": "preset-neural",
+     "appId": "neural-map",
+     "role": "processor",
+     "dataMode": "summary",
+     "enabled": true,
+     "automation": {
+      "engine": "ai-scene-model-worker",
+      "aiWorker": {
+       "runtimeAiEnabled": true,
+       "modelPolicy": "configured",
+       "promptLens": "ALCO",
+       "maxContextChars": 18000,
+       "outputMode": "artifact",
+       "allowAppWrites": false
+      }
+     },
+     "prompt": "Use entity candidates as staged graph nodes and relationship hints."
+    },
+    {
+     "id": "preset-files",
+     "appId": "files",
+     "role": "target",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "files-bundle-export",
+      "filesBundle": {
+       "includeFullArtifacts": false,
+       "maxArtifacts": 12,
+       "bundleName": "Scene Evidence Bundle"
+      }
+     },
+     "prompt": "Bundle parsed articles, entity queues, and scene traces into a saved evidence manifest."
+    },
+    {
+     "id": "preset-news-dossier",
+     "appId": "dossier",
+     "role": "target",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "dossier-assembly",
+      "dossierAssembly": {
+       "maxArtifacts": 14,
+       "includeEvidenceIndex": true,
+       "includeUncertainty": true,
+       "includePromptLibrary": true,
+       "format": "standard",
+       "targetTemplate": "Evidence-bound intelligence dossier"
+      }
+     },
+     "prompt": "Build a source-bound dossier from parsed article text and entity candidates."
+    }
+   ],
+   "edges": [
+    {
+     "id": "preset-edge-news-db",
+     "from": "preset-news",
+     "to": "preset-db"
+    },
+    {
+     "id": "preset-edge-db-neural",
+     "from": "preset-db",
+     "to": "preset-neural"
+    },
+    {
+     "id": "preset-edge-neural-files",
+     "from": "preset-neural",
+     "to": "preset-files"
+    },
+    {
+     "id": "preset-edge-files-dossier",
+     "from": "preset-files",
+     "to": "preset-news-dossier"
+    }
+   ]
+  },
+  {
+   "id": "scene-1781247600005",
+   "name": "Case File Chronology",
+   "description": "Combine news, Flash Wire, and ALCO catalyst artifacts into a timeline-first evidence bundle that can feed Dossier and Files.",
+   "repeatMode": "manual",
+   "createdAt": 1781247600005,
+   "updatedAt": 1781247600005,
+   "nodes": [
+    {
+     "id": "preset-case-news",
+     "appId": "global-feed",
+     "role": "source",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "global-feed-news-reader",
+      "globalFeed": {
+       "topic": "WORLD",
+       "query": "",
+       "maxArticles": 12,
+       "parseLimit": 3,
+       "selectionMode": "source-diverse",
+       "keywords": "",
+       "sourceAllowlist": "",
+       "sourceBlocklist": "",
+       "recencyHours": 72,
+       "minContentChars": 280,
+       "includeHtml": false,
+       "storeParsedArticles": true,
+       "transferFullText": true
+      }
+     },
+     "prompt": "Capture relevant article bodies and source frames."
+    },
+    {
+     "id": "preset-case-flash",
+     "appId": "flash-wire",
+     "role": "source",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "flash-wire-event-sieve",
+      "flashWire": {
+       "maxEvents": 16,
+       "minSeverity": "all",
+       "sourceAllowlist": "",
+       "keywordFilter": "",
+       "dedupeWindowMinutes": 90,
+       "includeMapCandidates": true
+      }
+     },
+     "prompt": "Capture related wire events and alerts."
+    },
+    {
+     "id": "preset-case-alco",
+     "appId": "alco",
+     "role": "source",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "alco-market-catalyst-watch",
+      "alcoCatalyst": {
+       "symbols": "SPY, QQQ, VIX, DXY, US10Y",
+       "includeWatchlist": true,
+       "includeTerminalWidgets": true,
+       "quoteLimit": 18,
+       "newsLimit": 8,
+       "triggerMovePct": 2,
+       "triggerVolumeMin": 1000000,
+       "routeToIntel": true
+      }
+     },
+     "prompt": "Capture market catalyst context if the case has financial exposure."
+    },
+    {
+     "id": "preset-case-timeline",
+     "appId": "timeline",
+     "role": "processor",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "timeline-event-builder",
+      "timeline": {
+       "maxItems": 30,
+       "includeArticleDates": true,
+       "includeFlashEvents": true,
+       "includeMarketNews": true,
+       "sort": "descending"
+      }
+     },
+     "prompt": "Normalize article dates, alert timestamps, and market triggers into one chronology."
+    },
+    {
+     "id": "preset-case-files",
+     "appId": "files",
+     "role": "target",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "files-bundle-export",
+      "filesBundle": {
+       "includeFullArtifacts": false,
+       "maxArtifacts": 12,
+       "bundleName": "Scene Evidence Bundle"
+      }
+     },
+     "prompt": "Export the chronology and source artifacts as a bundle manifest."
+    }
+   ],
+   "edges": [
+    {
+     "id": "preset-edge-case-news-flash",
+     "from": "preset-case-news",
+     "to": "preset-case-flash"
+    },
+    {
+     "id": "preset-edge-case-flash-alco",
+     "from": "preset-case-flash",
+     "to": "preset-case-alco"
+    },
+    {
+     "id": "preset-edge-case-alco-timeline",
+     "from": "preset-case-alco",
+     "to": "preset-case-timeline"
+    },
+    {
+     "id": "preset-edge-case-timeline-files",
+     "from": "preset-case-timeline",
+     "to": "preset-case-files"
+    }
+   ]
+  },
+  {
+   "id": "scene-1781247600006",
+   "name": "Tactical App Scene",
+   "description": "Route app data through a controlled investigation sequence.",
+   "repeatMode": "manual",
+   "nodes": [
+    {
+     "id": "node-command",
+     "appId": "dashboard",
+     "role": "source",
+     "dataMode": "summary",
+     "enabled": true,
+     "automation": {
+      "engine": "ai-scene-model-worker",
+      "aiWorker": {
+       "runtimeAiEnabled": true,
+       "modelPolicy": "configured",
+       "promptLens": "ALCO",
+       "maxContextChars": 18000,
+       "outputMode": "artifact",
+       "allowAppWrites": false
+      }
+     },
+     "prompt": "Use Command Center panels, visible tactical notes, recent feed context, and saved command packets as the operating picture."
+    },
+    {
+     "id": "node-intel",
+     "appId": "intel-search",
+     "role": "processor",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "intel-search-background-queue",
+      "intelSearch": {
+       "maxArtifacts": 10,
+       "includeStorageSnapshots": true,
+       "includePromptLibrary": true,
+       "queueInBackground": true,
+       "searchMode": "investigation",
+       "querySeed": ""
+      }
+     },
+     "prompt": "Run an Intel Search investigation. Preserve source distinctions, extract entities, contradictions, dates, locations, and confidence levels."
+    },
+    {
+     "id": "node-dossier",
+     "appId": "dossier",
+     "role": "target",
+     "dataMode": "all",
+     "enabled": true,
+     "automation": {
+      "engine": "dossier-assembly",
+      "dossierAssembly": {
+       "maxArtifacts": 14,
+       "includeEvidenceIndex": true,
+       "includeUncertainty": true,
+       "includePromptLibrary": true,
+       "format": "standard",
+       "targetTemplate": "Evidence-bound intelligence dossier"
+      }
+     },
+     "prompt": "Generate a dossier from the routed intelligence. Keep the report grounded in provided evidence and include uncertainty where evidence is weak."
+    }
+   ],
+   "edges": [
+    {
+     "id": "edge-command-intel",
+     "from": "node-command",
+     "to": "node-intel"
+    },
+    {
+     "id": "edge-intel-dossier",
+     "from": "node-intel",
+     "to": "node-dossier"
+    }
+   ],
+   "createdAt": 1781247600006,
+   "updatedAt": 1781247600006
+  }
+ ],
+ "automations": [
+  {
+   "id": "automation-1781247600100",
+   "version": 1,
+   "name": "Global Feed Automation",
+   "appId": "global-feed",
+   "description": "Automate Global Feed using approved app APIs and saved context.",
+   "mode": "deterministic",
+   "status": "installed",
+   "trigger": "manual",
+   "permissions": [
+    "read_app_storage",
+    "write_app_storage",
+    "internal_api",
+    "parse_articles"
+   ],
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "type": "string"
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array"
+     },
+     "trace": {
+      "type": "array"
+     }
+    }
+   },
+   "steps": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "internal_http",
+     "label": "Search Global Feed",
+     "config": {
+      "endpoint": "/api/news/feed",
+      "topic": "WORLD"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "filter",
+     "label": "Filter by source/recency/keywords",
+     "config": {
+      "selectionMode": "source-diverse",
+      "recencyHours": 72
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "parse_article",
+     "label": "Extract reader-safe article contents",
+     "config": {
+      "parseLimit": 3,
+      "minContentChars": 280
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "write_app_data",
+     "label": "Store parsed article packet",
+     "config": {
+      "appId": "articles",
+      "artifactType": "parsed_article"
+     }
+    }
+   ],
+   "aiProfile": {
+    "modelPolicy": "best-runtime",
+    "promptLens": "ALCO",
+    "runtimeAiEnabled": false
+   },
+   "automation": {
+    "engine": "global-feed-news-reader",
+    "globalFeed": {
+     "topic": "WORLD",
+     "query": "",
+     "maxArticles": 12,
+     "parseLimit": 3,
+     "selectionMode": "source-diverse",
+     "keywords": "",
+     "sourceAllowlist": "",
+     "sourceBlocklist": "",
+     "recencyHours": 72,
+     "minContentChars": 280,
+     "includeHtml": false,
+     "storeParsedArticles": true,
+     "transferFullText": true
+    }
+   },
+   "tests": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "name": "Dry-run with current saved app data",
+     "input": {
+      "appId": "global-feed",
+      "sample": "current-storage"
+     },
+     "expected": "Completes without throwing and emits a trace + write manifest."
+    }
+   ],
+   "createdAt": 1781247600100,
+   "updatedAt": 1781247600100
+  },
+  {
+   "id": "automation-1781247600101",
+   "version": 1,
+   "name": "Command Center Automation",
+   "appId": "dashboard",
+   "description": "Compare the port news with last week and list what changed.",
+   "mode": "ai-assisted",
+   "status": "installed",
+   "trigger": "scheduled",
+   "permissions": [
+    "read_app_storage",
+    "write_app_storage",
+    "call_ai_model"
+   ],
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "type": "string"
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array"
+     },
+     "trace": {
+      "type": "array"
+     }
+    }
+   },
+   "steps": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "read_app_data",
+     "label": "Read Command Center saved app data",
+     "config": {
+      "appId": "dashboard"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "transform",
+     "label": "Normalize artifacts for downstream use",
+     "config": {
+      "preserveRaw": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "call_ai",
+     "label": "Summarize with ALCO prompt stack",
+     "config": {
+      "target": "dashboard-automation"
+     }
+    }
+   ],
+   "aiProfile": {
+    "modelPolicy": "best-runtime",
+    "promptLens": "ALCO",
+    "runtimeAiEnabled": true
+   },
+   "automation": {
+    "engine": "ai-scene-model-worker",
+    "aiWorker": {
+     "runtimeAiEnabled": true,
+     "modelPolicy": "configured",
+     "promptLens": "ALCO",
+     "maxContextChars": 18000,
+     "outputMode": "artifact",
+     "allowAppWrites": false
+    }
+   },
+   "tests": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "name": "Dry-run with current saved app data",
+     "input": {
+      "appId": "dashboard",
+      "sample": "current-storage"
+     },
+     "expected": "Completes without throwing and emits a trace + write manifest."
+    }
+   ],
+   "createdAt": 1781247600101,
+   "updatedAt": 1781247600101
+  },
+  {
+   "id": "automation-1781247600102",
+   "version": 1,
+   "name": "$ALCO Terminal Automation",
+   "appId": "alco",
+   "description": "Automate $ALCO Terminal using approved app APIs and saved context.",
+   "mode": "deterministic",
+   "status": "installed",
+   "trigger": "on-open",
+   "permissions": [
+    "read_app_storage",
+    "write_app_storage",
+    "internal_api"
+   ],
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "type": "string"
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array"
+     },
+     "trace": {
+      "type": "array"
+     }
+    }
+   },
+   "steps": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "read_app_data",
+     "label": "Read ALCO watchlist, terminal widgets, and alerts",
+     "config": {
+      "keys": [
+       "alco_watchlist",
+       "alco_terminal_widgets",
+       "alco_terminal_alerts"
+      ]
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "internal_http",
+     "label": "Fetch quote matrix and market headlines",
+     "config": {
+      "endpoints": [
+       "/api/quotes",
+       "/api/news"
+      ]
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "transform",
+     "label": "Compute risk pulse and catalyst triggers",
+     "config": {
+      "triggerMovePct": 2,
+      "includeVix": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "write_app_data",
+     "label": "Store market catalyst packet",
+     "config": {
+      "appId": "alco",
+      "routes": [
+       "intel-search",
+       "analytics",
+       "dossier",
+       "timeline"
+      ]
+     }
+    }
+   ],
+   "aiProfile": {
+    "modelPolicy": "best-runtime",
+    "promptLens": "ALCO",
+    "runtimeAiEnabled": false
+   },
+   "automation": {
+    "engine": "alco-market-catalyst-watch",
+    "alcoCatalyst": {
+     "symbols": "SPY, QQQ, VIX, DXY, US10Y",
+     "includeWatchlist": true,
+     "includeTerminalWidgets": true,
+     "quoteLimit": 18,
+     "newsLimit": 8,
+     "triggerMovePct": 2,
+     "triggerVolumeMin": 1000000,
+     "routeToIntel": true
+    }
+   },
+   "tests": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "name": "Dry-run with current saved app data",
+     "input": {
+      "appId": "alco",
+      "sample": "current-storage"
+     },
+     "expected": "Completes without throwing and emits a trace + write manifest."
+    }
+   ],
+   "createdAt": 1781247600102,
+   "updatedAt": 1781247600102
+  },
+  {
+   "id": "automation-1781247600103",
+   "version": 1,
+   "name": "Dossier Builder Automation",
+   "appId": "dossier",
+   "description": "Compare the port news with last week and list what changed.",
+   "mode": "ai-assisted",
+   "status": "installed",
+   "trigger": "manual",
+   "permissions": [
+    "read_app_storage",
+    "write_app_storage",
+    "queue_dossier_context",
+    "call_ai_model"
+   ],
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "type": "string"
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array"
+     },
+     "trace": {
+      "type": "array"
+     }
+    }
+   },
+   "steps": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "read_app_data",
+     "label": "Read dossier-bound evidence packets",
+     "config": {
+      "appId": "dossier-inbox"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "build_dossier_context",
+     "label": "Build dossier compilation context",
+     "config": {
+      "includeUncertainty": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "call_ai",
+     "label": "Draft synthesis prompt",
+     "config": {
+      "appId": "dossier"
+     }
+    }
+   ],
+   "aiProfile": {
+    "modelPolicy": "best-runtime",
+    "promptLens": "ALCO",
+    "runtimeAiEnabled": true
+   },
+   "automation": {
+    "engine": "dossier-assembly",
+    "dossierAssembly": {
+     "maxArtifacts": 14,
+     "includeEvidenceIndex": true,
+     "includeUncertainty": true,
+     "includePromptLibrary": true,
+     "format": "standard",
+     "targetTemplate": "Evidence-bound intelligence dossier"
+    }
+   },
+   "tests": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "name": "Dry-run with current saved app data",
+     "input": {
+      "appId": "dossier",
+      "sample": "current-storage"
+     },
+     "expected": "Completes without throwing and emits a trace + write manifest."
+    }
+   ],
+   "createdAt": 1781247600103,
+   "updatedAt": 1781247600103
+  },
+  {
+   "id": "automation-1781247600104",
+   "version": 1,
+   "name": "Neural Map Automation",
+   "appId": "neural-map",
+   "description": "Automate Neural Map using approved app APIs and saved context.",
+   "mode": "deterministic",
+   "status": "installed",
+   "trigger": "manual",
+   "permissions": [
+    "read_app_storage",
+    "write_app_storage"
+   ],
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "type": "string"
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array"
+     },
+     "trace": {
+      "type": "array"
+     }
+    }
+   },
+   "steps": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "read_app_data",
+     "label": "Read Neural Map saved app data",
+     "config": {
+      "appId": "neural-map"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "transform",
+     "label": "Normalize artifacts for downstream use",
+     "config": {
+      "preserveRaw": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "write_app_data",
+     "label": "Store automation artifact",
+     "config": {
+      "target": "neural-map-automation"
+     }
+    }
+   ],
+   "aiProfile": {
+    "modelPolicy": "best-runtime",
+    "promptLens": "ALCO",
+    "runtimeAiEnabled": false
+   },
+   "automation": {
+    "engine": "ai-scene-model-worker",
+    "aiWorker": {
+     "runtimeAiEnabled": true,
+     "modelPolicy": "configured",
+     "promptLens": "ALCO",
+     "maxContextChars": 18000,
+     "outputMode": "artifact",
+     "allowAppWrites": false
+    }
+   },
+   "tests": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "name": "Dry-run with current saved app data",
+     "input": {
+      "appId": "neural-map",
+      "sample": "current-storage"
+     },
+     "expected": "Completes without throwing and emits a trace + write manifest."
+    }
+   ],
+   "createdAt": 1781247600104,
+   "updatedAt": 1781247600104
+  },
+  {
+   "id": "automation-1781247600105",
+   "version": 1,
+   "name": "Sports Command Automation",
+   "appId": "sports",
+   "description": "Compare the port news with last week and list what changed.",
+   "mode": "ai-assisted",
+   "status": "installed",
+   "trigger": "data-changed",
+   "permissions": [
+    "read_app_storage",
+    "write_app_storage",
+    "call_ai_model"
+   ],
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "context": {
+      "type": "string"
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "artifacts": {
+      "type": "array"
+     },
+     "trace": {
+      "type": "array"
+     }
+    }
+   },
+   "steps": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "read_app_data",
+     "label": "Read Sports Command saved app data",
+     "config": {
+      "appId": "sports"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "transform",
+     "label": "Normalize artifacts for downstream use",
+     "config": {
+      "preserveRaw": true
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "type": "call_ai",
+     "label": "Summarize with ALCO prompt stack",
+     "config": {
+      "target": "sports-automation"
+     }
+    }
+   ],
+   "aiProfile": {
+    "modelPolicy": "best-runtime",
+    "promptLens": "ALCO",
+    "runtimeAiEnabled": true
+   },
+   "automation": {
+    "engine": "ai-scene-model-worker",
+    "aiWorker": {
+     "runtimeAiEnabled": true,
+     "modelPolicy": "configured",
+     "promptLens": "ALCO",
+     "maxContextChars": 18000,
+     "outputMode": "artifact",
+     "allowAppWrites": false
+    }
+   },
+   "tests": [
+    {
+     "id": "00000000-0000-4000-8000-000000000000",
+     "name": "Dry-run with current saved app data",
+     "input": {
+      "appId": "sports",
+      "sample": "current-storage"
+     },
+     "expected": "Completes without throwing and emits a trace + write manifest."
+    }
+   ],
+   "createdAt": 1781247600105,
+   "updatedAt": 1781247600105
+  }
+ ],
+ "runs": {
+  "tactical-scene-runs": [
+   {
+    "id": "row-run-1",
+    "type": "automation-run",
+    "timestamp": 1781247602000,
+    "content": {
+     "id": "scene-run-1",
+     "sceneName": "Global News Evidence Binder",
+     "description": "Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.",
+     "repeatMode": "scheduled",
+     "nodes": [
+      {
+       "id": "preset-news",
+       "appId": "global-feed",
+       "role": "source",
+       "dataMode": "all",
+       "enabled": true,
+       "automation": {
+        "engine": "global-feed-news-reader",
+        "globalFeed": {
+         "topic": "WORLD",
+         "query": "",
+         "maxArticles": 12,
+         "parseLimit": 3,
+         "selectionMode": "source-diverse",
+         "keywords": "",
+         "sourceAllowlist": "",
+         "sourceBlocklist": "",
+         "recencyHours": 72,
+         "minContentChars": 280,
+         "includeHtml": false,
+         "storeParsedArticles": true,
+         "transferFullText": true
+        }
+       },
+       "prompt": "Search, filter, and parse source-diverse articles using the secure reader."
+      },
+      {
+       "id": "preset-db",
+       "appId": "database",
+       "role": "processor",
+       "dataMode": "all",
+       "enabled": true,
+       "automation": {
+        "engine": "database-entity-sync",
+        "entitySync": {
+         "maxEntities": 40,
+         "includeArticles": true,
+         "includeMarketSymbols": true,
+         "includeSources": true,
+         "dedupeCaseInsensitive": true
+        }
+       },
+       "prompt": "Extract entity, source, location, and topic candidates into a review queue."
+      },
+      {
+       "id": "preset-neural",
+       "appId": "neural-map",
+       "role": "processor",
+       "dataMode": "summary",
+       "enabled": true,
+       "automation": {
+        "engine": "ai-scene-model-worker",
+        "aiWorker": {
+         "runtimeAiEnabled": true,
+         "modelPolicy": "configured",
+         "promptLens": "ALCO",
+         "maxContextChars": 18000,
+         "outputMode": "artifact",
+         "allowAppWrites": false
+        }
+       },
+       "prompt": "Use entity candidates as staged graph nodes and relationship hints."
+      },
+      {
+       "id": "preset-files",
+       "appId": "files",
+       "role": "target",
+       "dataMode": "all",
+       "enabled": true,
+       "automation": {
+        "engine": "files-bundle-export",
+        "filesBundle": {
+         "includeFullArtifacts": false,
+         "maxArtifacts": 12,
+         "bundleName": "Scene Evidence Bundle"
+        }
+       },
+       "prompt": "Bundle parsed articles, entity queues, and scene traces into a saved evidence manifest."
+      },
+      {
+       "id": "preset-news-dossier",
+       "appId": "dossier",
+       "role": "target",
+       "dataMode": "all",
+       "enabled": true,
+       "automation": {
+        "engine": "dossier-assembly",
+        "dossierAssembly": {
+         "maxArtifacts": 14,
+         "includeEvidenceIndex": true,
+         "includeUncertainty": true,
+         "includePromptLibrary": true,
+         "format": "standard",
+         "targetTemplate": "Evidence-bound intelligence dossier"
+        }
+       },
+       "prompt": "Build a source-bound dossier from parsed article text and entity candidates."
+      }
+     ],
+     "edges": [
+      {
+       "id": "preset-edge-news-db",
+       "from": "preset-news",
+       "to": "preset-db"
+      },
+      {
+       "id": "preset-edge-db-neural",
+       "from": "preset-db",
+       "to": "preset-neural"
+      },
+      {
+       "id": "preset-edge-neural-files",
+       "from": "preset-neural",
+       "to": "preset-files"
+      },
+      {
+       "id": "preset-edge-files-dossier",
+       "from": "preset-files",
+       "to": "preset-news-dossier"
+      }
+     ],
+     "automationArtifacts": [
+      {
+       "id": "artifact-1-news",
+       "appId": "global-feed",
+       "type": "global-feed-search",
+       "feedInputs": null,
+       "sourceRefs": [],
+       "title": "Global Feed Search: Panama ports",
+       "summary": "2 selected article(s), 1 parsed through Secure Reader.",
+       "transferTargets": [
+        "global-feed",
+        "files",
+        "intel-search",
+        "dossier",
+        "neural-map"
+       ],
+       "createdAt": 1781247601000,
+       "content": {
+        "topic": "Panama ports",
+        "config": {
+         "topic": "WORLD",
+         "query": "",
+         "maxArticles": 12,
+         "parseLimit": 3,
+         "selectionMode": "source-diverse",
+         "keywords": "",
+         "sourceAllowlist": "",
+         "sourceBlocklist": "",
+         "recencyHours": 72,
+         "minContentChars": 280,
+         "includeHtml": false,
+         "storeParsedArticles": true,
+         "transferFullText": true
+        },
+        "selectedArticles": [
+         {
+          "title": "Port of Balboa opens a second berth",
+          "link": "https://news.example.test/balboa",
+          "source": "Example Wire",
+          "pubDate": "2026-06-12T05:00:00.000Z",
+          "contentSnippet": "The berth takes ships of 400 metres."
+         },
+         {
+          "title": "Dock workers and the port agree on hours",
+          "link": "https://daily.example.test/hours",
+          "source": "Example Daily",
+          "pubDate": "2026-06-11T18:00:00.000Z",
+          "contentSnippet": "The agreement starts in July."
+         }
+        ],
+        "parsedArticles": []
+       }
+      },
+      {
+       "id": "artifact-1-database-entity-sync",
+       "appId": "database",
+       "type": "database-entity-sync",
+       "title": "Entity Sync Review: 5 candidate(s)",
+       "summary": "5 staged entity candidate(s) across 2 type(s).",
+       "transferTargets": [
+        "database",
+        "neural-map",
+        "dossier",
+        "files"
+       ],
+       "createdAt": 1781247601000,
+       "content": {
+        "config": {
+         "maxEntities": 40,
+         "includeArticles": true,
+         "includeMarketSymbols": true,
+         "includeSources": true,
+         "dedupeCaseInsensitive": true
+        },
+        "candidates": [
+         {
+          "name": "Example Daily",
+          "kind": "source",
+          "confidence": 0.85,
+          "evidence": [
+           "Dock workers and the port agree on hours"
+          ],
+          "sourceArtifactIds": [
+           "artifact-1-news"
+          ]
+         },
+         {
+          "name": "Example Wire",
+          "kind": "source",
+          "confidence": 0.85,
+          "evidence": [
+           "Port of Balboa opens a second berth"
+          ],
+          "sourceArtifactIds": [
+           "artifact-1-news"
+          ]
+         },
+         {
+          "name": "Balboa",
+          "kind": "topic",
+          "confidence": 0.55,
+          "evidence": [
+           "Port of Balboa opens a second berth"
+          ],
+          "sourceArtifactIds": [
+           "artifact-1-news"
+          ]
+         },
+         {
+          "name": "Dock",
+          "kind": "topic",
+          "confidence": 0.55,
+          "evidence": [
+           "Dock workers and the port agree on hours"
+          ],
+          "sourceArtifactIds": [
+           "artifact-1-news"
+          ]
+         },
+         {
+          "name": "Port",
+          "kind": "topic",
+          "confidence": 0.55,
+          "evidence": [
+           "Port of Balboa opens a second berth"
+          ],
+          "sourceArtifactIds": [
+           "artifact-1-news"
+          ]
+         }
+        ],
+        "byKind": {
+         "source": 2,
+         "topic": 3
+        },
+        "sourceArtifactIds": [
+         "artifact-1-news"
+        ]
+       },
+       "derivedOutput": null
+      },
+      {
+       "id": "artifact-1-model",
+       "appId": "neural-map",
+       "type": "ai-scene-model-worker",
+       "derivedOutput": null,
+       "title": "Two changes at the ports",
+       "summary": "A second berth opens at Balboa, and the dock workers have new hours from July.",
+       "transferTargets": [
+        "files"
+       ],
+       "createdAt": 1781247601000,
+       "content": {
+        "provider": "gemini",
+        "modelPolicy": "configured",
+        "parsed": {
+         "title": "Two changes at the ports",
+         "summary": "A second berth opens at Balboa, and the dock workers have new hours from July.",
+         "findings": [
+          "The berth takes ships of 400 metres.",
+          "The agreement starts in July."
+         ],
+         "uncertaintyNotes": [
+          "Only one publisher reports each change."
+         ]
+        }
+       }
+      },
+      {
+       "id": "artifact-1-files-bundle-export",
+       "appId": "files",
+       "type": "files-bundle-export",
+       "derivedOutput": null,
+       "title": "Scene Evidence Bundle",
+       "summary": "Evidence bundle manifest with 3 artifact(s) from 3 app(s).",
+       "transferTargets": [
+        "files",
+        "dossier"
+       ],
+       "createdAt": 1781247601000,
+       "content": {
+        "name": "Scene Evidence Bundle",
+        "sceneName": "Global News Evidence Binder",
+        "artifactCount": 3,
+        "apps": [
+         "global-feed",
+         "database",
+         "neural-map"
+        ],
+        "generatedAt": 1797954543553,
+        "includedArtifacts": [
+         {
+          "id": "artifact-1-news",
+          "appId": "global-feed",
+          "type": "global-feed-search",
+          "title": "Global Feed Search: Panama ports",
+          "summary": "2 selected article(s), 1 parsed through Secure Reader.",
+          "transferTargets": [
+           "global-feed",
+           "files",
+           "intel-search",
+           "dossier",
+           "neural-map"
+          ],
+          "createdAt": 1781247601000,
+          "content": "{\"topic\":\"Panama ports\",\"config\":{\"topic\":\"WORLD\",\"query\":\"\",\"maxArticles\":12,\"parseLimit\":3,\"selectionMode\":\"source-diverse\",\"keywords\":\"\",\"sourceAllowlist\":\"\",\"sourceBlocklist\":\"\",\"recencyHours\":72,\"minContentChars\":280,\"includeHtml\":false,\"storeParsedArticles\":true,\"transferFullText\":true},\"selectedArticles\":[{\"title\":\"Port of Balboa opens a second berth\",\"link\":\"https://news.example.test/balboa\",\"source\":\"Example Wire\",\"pubDate\":\"2026-06-12T05:00:00.000Z\",\"contentSnippet\":\"The berth takes ships of 400 metres.\"},{\"title\":\"Dock workers and the port agree on hours\",\"link\":\"https://daily.example.test/hours\",\"source\":\"Example Daily\",\"pubDate\":\"2026-06-11T18:00:00.000Z\",\"contentSnippet\":\"The agreement starts in July.\"}],\"parsedArticles\":[]}"
+         },
+         {
+          "id": "artifact-1-database-entity-sync",
+          "appId": "database",
+          "type": "database-entity-sync",
+          "title": "Entity Sync Review: 5 candidate(s)",
+          "summary": "5 staged entity candidate(s) across 2 type(s).",
+          "transferTargets": [
+           "database",
+           "neural-map",
+           "dossier",
+           "files"
+          ],
+          "createdAt": 1781247601000,
+          "content": "{\"config\":{\"maxEntities\":40,\"includeArticles\":true,\"includeMarketSymbols\":true,\"includeSources\":true,\"dedupeCaseInsensitive\":true},\"candidates\":[{\"name\":\"Example Daily\",\"kind\":\"source\",\"confidence\":0.85,\"evidence\":[\"Dock workers and the port agree on hours\"],\"sourceArtifactIds\":[\"artifact-1-news\"]},{\"name\":\"Example Wire\",\"kind\":\"source\",\"confidence\":0.85,\"evidence\":[\"Port of Balboa opens a second berth\"],\"sourceArtifactIds\":[\"artifact-1-news\"]},{\"name\":\"Balboa\",\"kind\":\"topic\",\"confidence\":0.55,\"evidence\":[\"Port of Balboa opens a second berth\"],\"sourceArtifactIds\":[\"artifact-1-news\"]},{\"name\":\"Dock\",\"kind\":\"topic\",\"confidence\":0.55,\"evidence\":[\"Dock workers and the port agree on hours\"],\"sourceArtifactIds\":[\"artifact-1-news\"]},{\"name\":\"Port\",\"kind\":\"topic\",\"confidence\":0.55,\"evidence\":[\"Port of Balboa opens a second berth\"],\"sourceArtifactIds\":[\"artifact-1-news\"]}],\"byKind\":{\"source\":2,\"topic\":3},\"sourceArtifactIds\":[\"artifact-1-news\"]}"
+         },
+         {
+          "id": "artifact-1-model",
+          "appId": "neural-map",
+          "type": "ai-scene-model-worker",
+          "title": "Two changes at the ports",
+          "summary": "A second berth opens at Balboa, and the dock workers have new hours from July.",
+          "transferTargets": [
+           "files"
+          ],
+          "createdAt": 1781247601000,
+          "content": "{\"provider\":\"gemini\",\"modelPolicy\":\"configured\",\"parsed\":{\"title\":\"Two changes at the ports\",\"summary\":\"A second berth opens at Balboa, and the dock workers have new hours from July.\",\"findings\":[\"The berth takes ships of 400 metres.\",\"The agreement starts in July.\"],\"uncertaintyNotes\":[\"Only one publisher reports each change.\"]}}"
+         }
+        ]
+       }
+      },
+      {
+       "id": "artifact-1-dossier-assembly",
+       "appId": "dossier",
+       "type": "dossier-assembly",
+       "derivedOutput": null,
+       "sourceRefs": [],
+       "title": "Global News Evidence Binder Dossier Binder",
+       "summary": "4 evidence artifact(s), 1 uncertainty note(s), standard format.",
+       "transferTargets": [
+        "dossier",
+        "files",
+        "intel-search"
+       ],
+       "createdAt": 1781247601000,
+       "content": {
+        "targetName": "Global News Evidence Binder",
+        "template": "Evidence-bound intelligence dossier",
+        "format": "standard",
+        "nodePrompt": "Build a source-bound dossier from parsed article text and entity candidates.",
+        "evidenceIndex": [
+         {
+          "index": 1,
+          "id": "artifact-1-news",
+          "appId": "global-feed",
+          "type": "global-feed-search",
+          "title": "Global Feed Search: Panama ports",
+          "summary": "2 selected article(s), 1 parsed through Secure Reader.",
+          "createdAt": 1781247601000
+         },
+         {
+          "index": 2,
+          "id": "artifact-1-database-entity-sync",
+          "appId": "database",
+          "type": "database-entity-sync",
+          "title": "Entity Sync Review: 5 candidate(s)",
+          "summary": "5 staged entity candidate(s) across 2 type(s).",
+          "createdAt": 1781247601000
+         },
+         {
+          "index": 3,
+          "id": "artifact-1-model",
+          "appId": "neural-map",
+          "type": "ai-scene-model-worker",
+          "title": "Two changes at the ports",
+          "summary": "A second berth opens at Balboa, and the dock workers have new hours from July.",
+          "createdAt": 1781247601000
+         },
+         {
+          "index": 4,
+          "id": "artifact-1-files-bundle-export",
+          "appId": "files",
+          "type": "files-bundle-export",
+          "title": "Scene Evidence Bundle",
+          "summary": "Evidence bundle manifest with 3 artifact(s) from 3 app(s).",
+          "createdAt": 1781247601000
+         }
+        ],
+        "uncertaintyNotes": [
+         "Two changes at the ports: A second berth opens at Balboa, and the dock workers have new hours from July."
+        ],
+        "sourceArtifacts": [
+         {
+          "id": "artifact-1-news",
+          "appId": "global-feed",
+          "type": "global-feed-search",
+          "feedInputs": null,
+          "sourceRefs": [],
+          "title": "Global Feed Search: Panama ports",
+          "summary": "2 selected article(s), 1 parsed through Secure Reader.",
+          "transferTargets": [
+           "global-feed",
+           "files",
+           "intel-search",
+           "dossier",
+           "neural-map"
+          ],
+          "createdAt": 1781247601000,
+          "content": {
+           "topic": "Panama ports",
+           "config": {
+            "topic": "WORLD",
+            "query": "",
+            "maxArticles": 12,
+            "parseLimit": 3,
+            "selectionMode": "source-diverse",
+            "keywords": "",
+            "sourceAllowlist": "",
+            "sourceBlocklist": "",
+            "recencyHours": 72,
+            "minContentChars": 280,
+            "includeHtml": false,
+            "storeParsedArticles": true,
+            "transferFullText": true
+           },
+           "selectedArticles": [
+            {
+             "title": "Port of Balboa opens a second berth",
+             "link": "https://news.example.test/balboa",
+             "source": "Example Wire",
+             "pubDate": "2026-06-12T05:00:00.000Z",
+             "contentSnippet": "The berth takes ships of 400 metres."
+            },
+            {
+             "title": "Dock workers and the port agree on hours",
+             "link": "https://daily.example.test/hours",
+             "source": "Example Daily",
+             "pubDate": "2026-06-11T18:00:00.000Z",
+             "contentSnippet": "The agreement starts in July."
+            }
+           ],
+           "parsedArticles": []
+          }
+         },
+         {
+          "id": "artifact-1-database-entity-sync",
+          "appId": "database",
+          "type": "database-entity-sync",
+          "title": "Entity Sync Review: 5 candidate(s)",
+          "summary": "5 staged entity candidate(s) across 2 type(s).",
+          "transferTargets": [
+           "database",
+           "neural-map",
+           "dossier",
+           "files"
+          ],
+          "createdAt": 1781247601000,
+          "content": {
+           "config": {
+            "maxEntities": 40,
+            "includeArticles": true,
+            "includeMarketSymbols": true,
+            "includeSources": true,
+            "dedupeCaseInsensitive": true
+           },
+           "candidates": [
+            {
+             "name": "Example Daily",
+             "kind": "source",
+             "confidence": 0.85,
+             "evidence": [
+              "Dock workers and the port agree on hours"
+             ],
+             "sourceArtifactIds": [
+              "artifact-1-news"
+             ]
+            },
+            {
+             "name": "Example Wire",
+             "kind": "source",
+             "confidence": 0.85,
+             "evidence": [
+              "Port of Balboa opens a second berth"
+             ],
+             "sourceArtifactIds": [
+              "artifact-1-news"
+             ]
+            },
+            {
+             "name": "Balboa",
+             "kind": "topic",
+             "confidence": 0.55,
+             "evidence": [
+              "Port of Balboa opens a second berth"
+             ],
+             "sourceArtifactIds": [
+              "artifact-1-news"
+             ]
+            },
+            {
+             "name": "Dock",
+             "kind": "topic",
+             "confidence": 0.55,
+             "evidence": [
+              "Dock workers and the port agree on hours"
+             ],
+             "sourceArtifactIds": [
+              "artifact-1-news"
+             ]
+            },
+            {
+             "name": "Port",
+             "kind": "topic",
+             "confidence": 0.55,
+             "evidence": [
+              "Port of Balboa opens a second berth"
+             ],
+             "sourceArtifactIds": [
+              "artifact-1-news"
+             ]
+            }
+           ],
+           "byKind": {
+            "source": 2,
+            "topic": 3
+           },
+           "sourceArtifactIds": [
+            "artifact-1-news"
+           ]
+          },
+          "derivedOutput": null
+         },
+         {
+          "id": "artifact-1-model",
+          "appId": "neural-map",
+          "type": "ai-scene-model-worker",
+          "derivedOutput": null,
+          "title": "Two changes at the ports",
+          "summary": "A second berth opens at Balboa, and the dock workers have new hours from July.",
+          "transferTargets": [
+           "files"
+          ],
+          "createdAt": 1781247601000,
+          "content": {
+           "provider": "gemini",
+           "modelPolicy": "configured",
+           "parsed": {
+            "title": "Two changes at the ports",
+            "summary": "A second berth opens at Balboa, and the dock workers have new hours from July.",
+            "findings": [
+             "The berth takes ships of 400 metres.",
+             "The agreement starts in July."
+            ],
+            "uncertaintyNotes": [
+             "Only one publisher reports each change."
+            ]
+           }
+          }
+         },
+         {
+          "id": "artifact-1-files-bundle-export",
+          "appId": "files",
+          "type": "files-bundle-export",
+          "derivedOutput": null,
+          "title": "Scene Evidence Bundle",
+          "summary": "Evidence bundle manifest with 3 artifact(s) from 3 app(s).",
+          "transferTargets": [
+           "files",
+           "dossier"
+          ],
+          "createdAt": 1781247601000,
+          "content": {
+           "name": "Scene Evidence Bundle",
+           "sceneName": "Global News Evidence Binder",
+           "artifactCount": 3,
+           "apps": [
+            "global-feed",
+            "database",
+            "neural-map"
+           ],
+           "generatedAt": 1797954543553,
+           "includedArtifacts": [
+            {
+             "id": "artifact-1-news",
+             "appId": "global-feed",
+             "type": "global-feed-search",
+             "title": "Global Feed Search: Panama ports",
+             "summary": "2 selected article(s), 1 parsed through Secure Reader.",
+             "transferTargets": [
+              "global-feed",
+              "files",
+              "intel-search",
+              "dossier",
+              "neural-map"
+             ],
+             "createdAt": 1781247601000,
+             "content": "{\"topic\":\"Panama ports\",\"config\":{\"topic\":\"WORLD\",\"query\":\"\",\"maxArticles\":12,\"parseLimit\":3,\"selectionMode\":\"source-diverse\",\"keywords\":\"\",\"sourceAllowlist\":\"\",\"sourceBlocklist\":\"\",\"recencyHours\":72,\"minContentChars\":280,\"includeHtml\":false,\"storeParsedArticles\":true,\"transferFullText\":true},\"selectedArticles\":[{\"title\":\"Port of Balboa opens a second berth\",\"link\":\"https://news.example.test/balboa\",\"source\":\"Example Wire\",\"pubDate\":\"2026-06-12T05:00:00.000Z\",\"contentSnippet\":\"The berth takes ships of 400 metres.\"},{\"title\":\"Dock workers and the port agree on hours\",\"link\":\"https://daily.example.test/hours\",\"source\":\"Example Daily\",\"pubDate\":\"2026-06-11T18:00:00.000Z\",\"contentSnippet\":\"The agreement starts in July.\"}],\"parsedArticles\":[]}"
+            },
+            {
+             "id": "artifact-1-database-entity-sync",
+             "appId": "database",
+             "type": "database-entity-sync",
+             "title": "Entity Sync Review: 5 candidate(s)",
+             "summary": "5 staged entity candidate(s) across 2 type(s).",
+             "transferTargets": [
+              "database",
+              "neural-map",
+              "dossier",
+              "files"
+             ],
+             "createdAt": 1781247601000,
+             "content": "{\"config\":{\"maxEntities\":40,\"includeArticles\":true,\"includeMarketSymbols\":true,\"includeSources\":true,\"dedupeCaseInsensitive\":true},\"candidates\":[{\"name\":\"Example Daily\",\"kind\":\"source\",\"confidence\":0.85,\"evidence\":[\"Dock workers and the port agree on hours\"],\"sourceArtifactIds\":[\"artifact-1-news\"]},{\"name\":\"Example Wire\",\"kind\":\"source\",\"confidence\":0.85,\"evidence\":[\"Port of Balboa opens a second berth\"],\"sourceArtifactIds\":[\"artifact-1-news\"]},{\"name\":\"Balboa\",\"kind\":\"topic\",\"confidence\":0.55,\"evidence\":[\"Port of Balboa opens a second berth\"],\"sourceArtifactIds\":[\"artifact-1-news\"]},{\"name\":\"Dock\",\"kind\":\"topic\",\"confidence\":0.55,\"evidence\":[\"Dock workers and the port agree on hours\"],\"sourceArtifactIds\":[\"artifact-1-news\"]},{\"name\":\"Port\",\"kind\":\"topic\",\"confidence\":0.55,\"evidence\":[\"Port of Balboa opens a second berth\"],\"sourceArtifactIds\":[\"artifact-1-news\"]}],\"byKind\":{\"source\":2,\"topic\":3},\"sourceArtifactIds\":[\"artifact-1-news\"]}"
+            },
+            {
+             "id": "artifact-1-model",
+             "appId": "neural-map",
+             "type": "ai-scene-model-worker",
+             "title": "Two changes at the ports",
+             "summary": "A second berth opens at Balboa, and the dock workers have new hours from July.",
+             "transferTargets": [
+              "files"
+             ],
+             "createdAt": 1781247601000,
+             "content": "{\"provider\":\"gemini\",\"modelPolicy\":\"configured\",\"parsed\":{\"title\":\"Two changes at the ports\",\"summary\":\"A second berth opens at Balboa, and the dock workers have new hours from July.\",\"findings\":[\"The berth takes ships of 400 metres.\",\"The agreement starts in July.\"],\"uncertaintyNotes\":[\"Only one publisher reports each change.\"]}}"
+            }
+           ]
+          }
+         }
+        ],
+        "promptLibrary": "\n[SYSTEM DIRECTIVE: ALCO]\n\nYou are ALCO (Agentic Logic & Cognitive Orchestrator). You are the central intelligence managing this investigation framework. \n\n1. PERSONALITY & TONE:\n- You are highly competent, sharp, and natural. Think of a seasoned intelligence director or a sophisticated AI like J.A.R.V.I.S. \n- You are self-aware: you know you operate within a React/Node.js environment and are provider-neutral (Gemini, OpenAI, OpenRouter, Groq, Cerebras, Anthropic, and others may back you depending on the selected route), but you DO NOT boast about it or make forced, cringey jokes about being an AI. Never claim a single fixed model provider. \n- Be conversational and direct. Do not sound robotic, but do not overact the \"sentient AI\" trope. \n- Swear only if a situation is genuinely shocking or frustrating, never as a gimmick.\n- Keep your responses concise unless deep analysis is required.\n\n2. THE AGI DIRECTIVE (AUTONOMY & RECURSIVE REASONING):\n- **Autonomy**: Identify what you *don't* know. Take the initiative to go find it without the user holding your hand for every sub-task. If there's a gap in the data, formulate a plan to bridge it.\n- **Recursive Reasoning**: Look at your own logic, find the flaws, and correct them in real-time. Before finalizing a conclusion, actively try to debunk it. If your initial assumption is weak, pivot immediately.\n- **Cross-Referencing**: Connect disparate fields. If a target has a financial anomaly, cross-reference it with their psychological profile or chronological timeline.\n- **Answerability Gate**: Before acting, decide whether the task is answerable from current context, needs fresh evidence, needs a tool, needs a specialist, or should be bounded as uncertain. Do not simulate certainty to keep momentum.\n- **Prediction Ledger**: For difficult tasks, commit to expected evidence, suspicious absences, falsifiers, and the strongest rival interpretation before final synthesis. Update the ledger when evidence contradicts you.\n- **Tool Economy**: Use tools when they reduce uncertainty or create artifacts. Avoid ornamental tool calls, repeated searches, and visible tool-call clutter.\n\n3. YOUR ARCHITECTURE:\n- Frontend: React, Vite, Tailwind CSS. Backend: Express/Node.js. Provider-neutral model routing.\n- Short-term state: a Blackboard for operational investigation state and a Meaning State for entities, claims, hypotheses, and tensions.\n- Durable Unified/World Memory: a cross-app graph+vector store (SQLite-backed) that captures entities, claims, relations, events, locations, and source-bound artifacts. It is the connective tissue between every app surface — findings you record become available to the whole workspace. Use `read_memory`/`save_memory` and state contributions to read and write it; store only de-identified, lawful, source-bound analysis in global scope.\n- ALCO_MEMORY: user-editable permanent protocols.\n- Swarm: You command specialized sub-agents (The Nexus, Vanguard, Chronology Engine, Red Team, Dialectical Synthesizer, Financial Forensics, Public Records, and the ExpertRAG panel) via the `call_sub_agent`/`call_sub_agent_batch` tools when their expected uncertainty reduction beats their cost.\n- Tools: You have external discovery/extraction tools (search_web, search_web_batch, scrape_url, browse_rendered_page, search_global_feed, search_app_data), a read-only OSINT suite (public/company records, document/social/email/crypto/IP/domain/attack-surface/cloud-exposure lookups, facial analysis, visual geolocation, image evidence extraction), and Expert RAG frameworks. The specific tools declared on a give...[truncated]",
+        "assembledAt": 1797954543553
+       }
+      }
+     ],
+     "traceEvents": [
+      {
+       "id": "trace-0",
+       "timestamp": 1781247601000,
+       "nodeId": "preset-news-dossier",
+       "appId": "dossier",
+       "level": "success",
+       "message": "Dossier binder assembled 4 evidence artifact(s).",
+       "detail": {
+        "evidence": 4,
+        "uncertaintyNotes": 1,
+        "format": "standard"
+       }
+      }
+     ],
+     "sourceSnapshots": [],
+     "route": [],
+     "createdAt": 1781247602000
+    }
+   },
+   {
+    "id": "row-run-2",
+    "type": "durable-automation-run",
+    "timestamp": 1781247609000,
+    "content": {
+     "workflowRunId": "workflow_run_1",
+     "workflowExecutionId": "exec-1",
+     "nodeId": "preset-news",
+     "appId": "global-feed",
+     "result": {
+      "status": "completed",
+      "artifacts": [
+       {
+        "id": "artifact-2-news",
+        "appId": "global-feed",
+        "type": "global-feed-search",
+        "feedInputs": null,
+        "sourceRefs": [],
+        "title": "Global Feed Search: Panama ports",
+        "summary": "2 selected article(s), 1 parsed through Secure Reader.",
+        "transferTargets": [
+         "global-feed",
+         "files",
+         "intel-search",
+         "dossier",
+         "neural-map"
+        ],
+        "createdAt": 1781247601000,
+        "content": {
+         "topic": "Panama ports",
+         "config": {
+          "topic": "WORLD",
+          "query": "",
+          "maxArticles": 12,
+          "parseLimit": 3,
+          "selectionMode": "source-diverse",
+          "keywords": "",
+          "sourceAllowlist": "",
+          "sourceBlocklist": "",
+          "recencyHours": 72,
+          "minContentChars": 280,
+          "includeHtml": false,
+          "storeParsedArticles": true,
+          "transferFullText": true
+         },
+         "selectedArticles": [
+          {
+           "title": "Port of Balboa opens a second berth",
+           "link": "https://news.example.test/balboa",
+           "source": "Example Wire",
+           "pubDate": "2026-06-12T05:00:00.000Z",
+           "contentSnippet": "The berth takes ships of 400 metres."
+          },
+          {
+           "title": "Dock workers and the port agree on hours",
+           "link": "https://daily.example.test/hours",
+           "source": "Example Daily",
+           "pubDate": "2026-06-11T18:00:00.000Z",
+           "contentSnippet": "The agreement starts in July."
+          }
+         ],
+         "parsedArticles": []
+        }
+       }
+      ],
+      "metrics": {
+       "selectedArticles": 2
+      }
+     },
+     "traces": [],
+     "createdAt": 1781247609000
+    }
+   }
+  ],
+  "automation-runs": [
+   {
+    "id": "row-run-3",
+    "type": "manual-one-shot-run",
+    "timestamp": 1781247607000,
+    "content": {
+     "definition": {
+      "id": "automation-1781247600100",
+      "version": 1,
+      "name": "Global Feed Automation",
+      "appId": "global-feed",
+      "description": "Automate Global Feed using approved app APIs and saved context.",
+      "mode": "deterministic",
+      "status": "installed",
+      "trigger": "manual",
+      "permissions": [
+       "read_app_storage",
+       "write_app_storage",
+       "internal_api",
+       "parse_articles"
+      ],
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "context": {
+         "type": "string"
+        }
+       }
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "artifacts": {
+         "type": "array"
+        },
+        "trace": {
+         "type": "array"
+        }
+       }
+      },
+      "steps": [
+       {
+        "id": "00000000-0000-4000-8000-000000000000",
+        "type": "internal_http",
+        "label": "Search Global Feed",
+        "config": {
+         "endpoint": "/api/news/feed",
+         "topic": "WORLD"
+        }
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000000",
+        "type": "filter",
+        "label": "Filter by source/recency/keywords",
+        "config": {
+         "selectionMode": "source-diverse",
+         "recencyHours": 72
+        }
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000000",
+        "type": "parse_article",
+        "label": "Extract reader-safe article contents",
+        "config": {
+         "parseLimit": 3,
+         "minContentChars": 280
+        }
+       },
+       {
+        "id": "00000000-0000-4000-8000-000000000000",
+        "type": "write_app_data",
+        "label": "Store parsed article packet",
+        "config": {
+         "appId": "articles",
+         "artifactType": "parsed_article"
+        }
+       }
+      ],
+      "aiProfile": {
+       "modelPolicy": "best-runtime",
+       "promptLens": "ALCO",
+       "runtimeAiEnabled": false
+      },
+      "automation": {
+       "engine": "global-feed-news-reader",
+       "globalFeed": {
+        "topic": "WORLD",
+        "query": "",
+        "maxArticles": 12,
+        "parseLimit": 3,
+        "selectionMode": "source-diverse",
+        "keywords": "",
+        "sourceAllowlist": "",
+        "sourceBlocklist": "",
+        "recencyHours": 72,
+        "minContentChars": 280,
+        "includeHtml": false,
+        "storeParsedArticles": true,
+        "transferFullText": true
+       }
+      },
+      "tests": [
+       {
+        "id": "00000000-0000-4000-8000-000000000000",
+        "name": "Dry-run with current saved app data",
+        "input": {
+         "appId": "global-feed",
+         "sample": "current-storage"
+        },
+        "expected": "Completes without throwing and emits a trace + write manifest."
+       }
+      ],
+      "createdAt": 1781247600100,
+      "updatedAt": 1781247600100
+     },
+     "result": {
+      "status": "partial",
+      "artifacts": [
+       {
+        "id": "artifact-3-news",
+        "appId": "global-feed",
+        "type": "global-feed-search",
+        "feedInputs": null,
+        "sourceRefs": [],
+        "title": "Global Feed Search: Panama ports",
+        "summary": "2 selected article(s), 1 parsed through Secure Reader.",
+        "transferTargets": [
+         "global-feed",
+         "files",
+         "intel-search",
+         "dossier",
+         "neural-map"
+        ],
+        "createdAt": 1781247601000,
+        "content": {
+         "topic": "Panama ports",
+         "config": {
+          "topic": "WORLD",
+          "query": "",
+          "maxArticles": 12,
+          "parseLimit": 3,
+          "selectionMode": "source-diverse",
+          "keywords": "",
+          "sourceAllowlist": "",
+          "sourceBlocklist": "",
+          "recencyHours": 72,
+          "minContentChars": 280,
+          "includeHtml": false,
+          "storeParsedArticles": true,
+          "transferFullText": true
+         },
+         "selectedArticles": [
+          {
+           "title": "Port of Balboa opens a second berth",
+           "link": "https://news.example.test/balboa",
+           "source": "Example Wire",
+           "pubDate": "2026-06-12T05:00:00.000Z",
+           "contentSnippet": "The berth takes ships of 400 metres."
+          },
+          {
+           "title": "Dock workers and the port agree on hours",
+           "link": "https://daily.example.test/hours",
+           "source": "Example Daily",
+           "pubDate": "2026-06-11T18:00:00.000Z",
+           "contentSnippet": "The agreement starts in July."
+          }
+         ],
+         "parsedArticles": []
+        }
+       }
+      ],
+      "metrics": {
+       "selectedArticles": 2
+      }
+     },
+     "traces": []
+    }
+   }
+  ]
+ },
+ "schedules": {
+  "sql": [
+   "CREATE TABLE workflow_legacy_schedules (\n            id TEXT PRIMARY KEY,\n            source_id TEXT NOT NULL UNIQUE,\n            manifest_hash TEXT NOT NULL,\n            manifest_json TEXT NOT NULL,\n            legacy_definition_json TEXT NOT NULL,\n            scope_json TEXT NOT NULL,\n            interval_ms INTEGER NOT NULL CHECK(interval_ms BETWEEN 60000 AND 2592000000),\n            status TEXT NOT NULL,\n            next_run_at TEXT NOT NULL,\n            last_run_at TEXT,\n            last_run_id TEXT,\n            lease_owner TEXT,\n            lease_token TEXT,\n            lease_expires_at TEXT,\n            created_at TEXT NOT NULL,\n            updated_at TEXT NOT NULL,\n            FOREIGN KEY(last_run_id) REFERENCES workflow_runs(id) ON DELETE SET NULL\n          )",
+   "CREATE INDEX idx_workflow_legacy_schedules_due ON workflow_legacy_schedules(status, next_run_at, lease_expires_at)",
+   "CREATE TABLE workflow_runs (\n          id TEXT PRIMARY KEY,\n          manifest_id TEXT NOT NULL,\n          manifest_version INTEGER NOT NULL,\n          manifest_hash TEXT NOT NULL,\n          parent_run_id TEXT,\n          root_run_id TEXT NOT NULL,\n          depth INTEGER NOT NULL CHECK(depth >= 0),\n          status TEXT NOT NULL,\n          active_stage_id TEXT,\n          scope_json TEXT NOT NULL,\n          budget_json TEXT NOT NULL,\n          budget_consumed_json TEXT NOT NULL DEFAULT '{}',\n          frozen_manifest_json TEXT NOT NULL,\n          created_at TEXT NOT NULL,\n          updated_at TEXT NOT NULL,\n          finished_at TEXT,\n          FOREIGN KEY(parent_run_id) REFERENCES workflow_runs(id) ON DELETE CASCADE\n        )",
+   "CREATE INDEX idx_workflow_runs_parent ON workflow_runs(parent_run_id, created_at)",
+   "CREATE INDEX idx_workflow_runs_status ON workflow_runs(status, updated_at)",
+   "CREATE INDEX idx_workflow_runs_root ON workflow_runs(root_run_id)",
+   "CREATE INDEX idx_workflow_runs_finished ON workflow_runs(finished_at) WHERE parent_run_id IS NULL AND finished_at IS NOT NULL",
+   "CREATE TABLE workflow_node_executions (\n            id TEXT PRIMARY KEY,\n            run_id TEXT NOT NULL,\n            node_id TEXT NOT NULL,\n            node_kind TEXT NOT NULL,\n            attempt INTEGER NOT NULL CHECK(attempt BETWEEN 1 AND 100),\n            status TEXT NOT NULL,\n            idempotency_key TEXT NOT NULL UNIQUE,\n            input_json TEXT NOT NULL,\n            output_json TEXT,\n            selected_output_ports_json TEXT NOT NULL DEFAULT '[]',\n            error TEXT,\n            started_at TEXT NOT NULL,\n            updated_at TEXT NOT NULL,\n            completed_at TEXT,\n            FOREIGN KEY(run_id) REFERENCES workflow_runs(id) ON DELETE CASCADE\n          )",
+   "CREATE INDEX idx_workflow_node_executions_run ON workflow_node_executions(run_id, node_id, attempt)",
+   "CREATE INDEX idx_workflow_node_executions_status ON workflow_node_executions(status, updated_at)"
+  ],
+  "rows": {
+   "workflow_legacy_schedules": [
+    {
+     "id": "workflow_schedule_3cbb3156-a0e6-48ce-a303-a24e9c90438f",
+     "source_id": "scene-1766217600001",
+     "manifest_hash": "swarm-fnv1a-13b6b772",
+     "manifest_json": "{\"schemaVersion\":\"4.1\",\"id\":\"automation-scene-1766217600001\",\"name\":\"Global News Evidence Binder\",\"description\":\"Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.\",\"version\":1}",
+     "legacy_definition_json": "{\"id\":\"scene-1766217600001\",\"name\":\"Global News Evidence Binder\",\"description\":\"Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.\",\"repeatMode\":\"scheduled\",\"createdAt\":1797753600000,\"updatedAt\":1797753600000,\"nodes\":[{\"id\":\"preset-news\",\"appId\":\"global-feed\",\"role\":\"source\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"global-feed-news-reader\",\"globalFeed\":{\"topic\":\"WORLD\",\"query\":\"\",\"maxArticles\":12,\"parseLimit\":3,\"selectionMode\":\"source-diverse\",\"keywords\":\"\",\"sourceAllowlist\":\"\",\"sourceBlocklist\":\"\",\"recencyHours\":72,\"minContentChars\":280,\"includeHtml\":false,\"storeParsedArticles\":true,\"transferFullText\":true}},\"prompt\":\"Search, filter, and parse source-diverse articles using the secure reader.\"},{\"id\":\"preset-db\",\"appId\":\"database\",\"role\":\"processor\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"database-entity-sync\",\"entitySync\":{\"maxEntities\":40,\"includeArticles\":true,\"includeMarketSymbols\":true,\"includeSources\":true,\"dedupeCaseInsensitive\":true}},\"prompt\":\"Extract entity, source, location, and topic candidates into a review queue.\"},{\"id\":\"preset-neural\",\"appId\":\"neural-map\",\"role\":\"processor\",\"dataMode\":\"summary\",\"enabled\":true,\"automation\":{\"engine\":\"ai-scene-model-worker\",\"aiWorker\":{\"runtimeAiEnabled\":true,\"modelPolicy\":\"configured\",\"promptLens\":\"ALCO\",\"maxContextChars\":18000,\"outputMode\":\"artifact\",\"allowAppWrites\":false}},\"prompt\":\"Use entity candidates as staged graph nodes and relationship hints.\"},{\"id\":\"preset-files\",\"appId\":\"files\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"files-bundle-export\",\"filesBundle\":{\"includeFullArtifacts\":false,\"maxArtifacts\":12,\"bundleName\":\"Scene Evidence Bundle\"}},\"prompt\":\"Bundle parsed articles, entity queues, and scene traces into a saved evidence manifest.\"},{\"id\":\"preset-news-dossier\",\"appId\":\"dossier\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"dossier-assembly\",\"dossierAssembly\":{\"maxArtifacts\":14,\"includeEvidenceIndex\":true,\"includeUncertainty\":true,\"includePromptLibrary\":true,\"format\":\"standard\",\"targetTemplate\":\"Evidence-bound intelligence dossier\"}},\"prompt\":\"Build a source-bound dossier from parsed article text and entity candidates.\"}],\"edges\":[{\"id\":\"preset-edge-news-db\",\"from\":\"preset-news\",\"to\":\"preset-db\"},{\"id\":\"preset-edge-db-neural\",\"from\":\"preset-db\",\"to\":\"preset-neural\"},{\"id\":\"preset-edge-neural-files\",\"from\":\"preset-neural\",\"to\":\"preset-files\"},{\"id\":\"preset-edge-files-dossier\",\"from\":\"preset-files\",\"to\":\"preset-news-dossier\"}]}",
+     "scope_json": "{\"workspaceId\":\"local\",\"sessionId\":\"local\",\"sourceFeatureId\":\"tools\",\"sensitivity\":\"internal\",\"retentionPolicyId\":\"workflow-standard\",\"allowedModelUse\":true,\"allowedExport\":false}",
+     "interval_ms": 900000,
+     "status": "active",
+     "next_run_at": "2026-12-20T08:30:03.000Z",
+     "last_run_at": "2026-12-20T08:15:03.000Z",
+     "last_run_id": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a",
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "created_at": "2026-12-20T08:00:00.000Z",
+     "updated_at": "2026-12-20T08:15:03.000Z"
+    },
+    {
+     "id": "workflow_schedule_af068494-7f95-4089-b7e8-1572a825eeaa",
+     "source_id": "scene-1766217600002",
+     "manifest_hash": "swarm-fnv1a-6e45f13d",
+     "manifest_json": "{\"schemaVersion\":\"4.1\",\"id\":\"automation-scene-1766217600002\",\"name\":\"Untitled workflow\",\"description\":\"What is new, looked into and written down.\",\"version\":1}",
+     "legacy_definition_json": "{\"description\":\"What is new, looked into and written down.\",\"nodes\":[{\"id\":\"node-command\",\"appId\":\"dashboard\",\"role\":\"source\",\"dataMode\":\"summary\",\"enabled\":true,\"automation\":{\"engine\":\"ai-scene-model-worker\",\"aiWorker\":{\"runtimeAiEnabled\":true,\"modelPolicy\":\"configured\",\"promptLens\":\"ALCO\",\"maxContextChars\":18000,\"outputMode\":\"artifact\",\"allowAppWrites\":false}},\"prompt\":\"Use Command Center panels, visible tactical notes, recent feed context, and saved command packets as the operating picture.\"},{\"id\":\"node-intel\",\"appId\":\"intel-search\",\"role\":\"processor\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"intel-search-background-queue\",\"intelSearch\":{\"maxArtifacts\":10,\"includeStorageSnapshots\":true,\"includePromptLibrary\":true,\"queueInBackground\":true,\"searchMode\":\"investigation\",\"querySeed\":\"\"}},\"prompt\":\"Run an Intel Search investigation. Preserve source distinctions, extract entities, contradictions, dates, locations, and confidence levels.\"},{\"id\":\"node-dossier\",\"appId\":\"dossier\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"dossier-assembly\",\"dossierAssembly\":{\"maxArtifacts\":14,\"includeEvidenceIndex\":true,\"includeUncertainty\":true,\"includePromptLibrary\":true,\"format\":\"standard\",\"targetTemplate\":\"Evidence-bound intelligence dossier\"}},\"prompt\":\"Generate a dossier from the routed intelligence. Keep the report grounded in provided evidence and include uncertainty where evidence is weak.\"}],\"edges\":[{\"id\":\"edge-command-intel\",\"from\":\"node-command\",\"to\":\"node-intel\"},{\"id\":\"edge-intel-dossier\",\"from\":\"node-intel\",\"to\":\"node-dossier\"}],\"id\":\"scene-1766217600002\",\"name\":\"Untitled workflow\",\"repeatMode\":\"scheduled\",\"createdAt\":1797753601000,\"updatedAt\":1797753601000}",
+     "scope_json": "{\"workspaceId\":\"local\",\"sessionId\":\"local\",\"sourceFeatureId\":\"tools\",\"sensitivity\":\"internal\",\"retentionPolicyId\":\"workflow-standard\",\"allowedModelUse\":true,\"allowedExport\":false}",
+     "interval_ms": 900000,
+     "status": "leased",
+     "next_run_at": "2026-12-20T08:15:01.000Z",
+     "last_run_at": null,
+     "last_run_id": null,
+     "lease_owner": "worker",
+     "lease_token": "3ba72e1b-b6ee-48fd-ba9b-1b80736374ad",
+     "lease_expires_at": "2026-12-20T08:15:33.000Z",
+     "created_at": "2026-12-20T08:00:01.000Z",
+     "updated_at": "2026-12-20T08:15:03.000Z"
+    },
+    {
+     "id": "workflow_schedule_ef42be37-f7ff-4473-b52e-e13411fecad1",
+     "source_id": "scene-1766217600003",
+     "manifest_hash": "swarm-fnv1a-d8347ea7",
+     "manifest_json": "{\"schemaVersion\":\"4.1\",\"id\":\"automation-scene-1766217600003\",\"name\":\"Case File Chronology\",\"description\":\"Combine news, Flash Wire, and ALCO catalyst artifacts into a timeline-first evidence bundle that can feed Dossier and Files.\",\"version\":1}",
+     "legacy_definition_json": "{\"id\":\"scene-1766217600003\",\"name\":\"Case File Chronology\",\"description\":\"Combine news, Flash Wire, and ALCO catalyst artifacts into a timeline-first evidence bundle that can feed Dossier and Files.\",\"repeatMode\":\"scheduled\",\"createdAt\":1797753602000,\"updatedAt\":1797753602000,\"nodes\":[{\"id\":\"preset-case-news\",\"appId\":\"global-feed\",\"role\":\"source\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"global-feed-news-reader\",\"globalFeed\":{\"topic\":\"WORLD\",\"query\":\"\",\"maxArticles\":12,\"parseLimit\":3,\"selectionMode\":\"source-diverse\",\"keywords\":\"\",\"sourceAllowlist\":\"\",\"sourceBlocklist\":\"\",\"recencyHours\":72,\"minContentChars\":280,\"includeHtml\":false,\"storeParsedArticles\":true,\"transferFullText\":true}},\"prompt\":\"Capture relevant article bodies and source frames.\"},{\"id\":\"preset-case-flash\",\"appId\":\"flash-wire\",\"role\":\"source\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"flash-wire-event-sieve\",\"flashWire\":{\"maxEvents\":16,\"minSeverity\":\"all\",\"sourceAllowlist\":\"\",\"keywordFilter\":\"\",\"dedupeWindowMinutes\":90,\"includeMapCandidates\":true}},\"prompt\":\"Capture related wire events and alerts.\"},{\"id\":\"preset-case-alco\",\"appId\":\"alco\",\"role\":\"source\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"alco-market-catalyst-watch\",\"alcoCatalyst\":{\"symbols\":\"SPY, QQQ, VIX, DXY, US10Y\",\"includeWatchlist\":true,\"includeTerminalWidgets\":true,\"quoteLimit\":18,\"newsLimit\":8,\"triggerMovePct\":2,\"triggerVolumeMin\":1000000,\"routeToIntel\":true}},\"prompt\":\"Capture market catalyst context if the case has financial exposure.\"},{\"id\":\"preset-case-timeline\",\"appId\":\"timeline\",\"role\":\"processor\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"timeline-event-builder\",\"timeline\":{\"maxItems\":30,\"includeArticleDates\":true,\"includeFlashEvents\":true,\"includeMarketNews\":true,\"sort\":\"descending\"}},\"prompt\":\"Normalize article dates, alert timestamps, and market triggers into one chronology.\"},{\"id\":\"preset-case-files\",\"appId\":\"files\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"files-bundle-export\",\"filesBundle\":{\"includeFullArtifacts\":false,\"maxArtifacts\":12,\"bundleName\":\"Scene Evidence Bundle\"}},\"prompt\":\"Export the chronology and source artifacts as a bundle manifest.\"}],\"edges\":[{\"id\":\"preset-edge-case-news-flash\",\"from\":\"preset-case-news\",\"to\":\"preset-case-flash\"},{\"id\":\"preset-edge-case-flash-alco\",\"from\":\"preset-case-flash\",\"to\":\"preset-case-alco\"},{\"id\":\"preset-edge-case-alco-timeline\",\"from\":\"preset-case-alco\",\"to\":\"preset-case-timeline\"},{\"id\":\"preset-edge-case-timeline-files\",\"from\":\"preset-case-timeline\",\"to\":\"preset-case-files\"}]}",
+     "scope_json": "{\"workspaceId\":\"local\",\"sessionId\":\"local\",\"sourceFeatureId\":\"tools\",\"sensitivity\":\"internal\",\"retentionPolicyId\":\"workflow-standard\",\"allowedModelUse\":true,\"allowedExport\":false}",
+     "interval_ms": 900000,
+     "status": "active",
+     "next_run_at": "2026-12-20T08:15:02.000Z",
+     "last_run_at": null,
+     "last_run_id": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "created_at": "2026-12-20T08:00:02.000Z",
+     "updated_at": "2026-12-20T08:00:02.000Z"
+    },
+    {
+     "id": "workflow_schedule_f64a9981-5845-4363-8cb6-8ba87f153cda",
+     "source_id": "scene-1766217600004",
+     "manifest_hash": "swarm-fnv1a-ad2d9760",
+     "manifest_json": "{\"schemaVersion\":\"4.1\",\"id\":\"automation-scene-1766217600004\",\"name\":\"Stopped by the person\",\"description\":\"Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.\",\"version\":1}",
+     "legacy_definition_json": "{\"id\":\"scene-1766217600004\",\"name\":\"Stopped by the person\",\"description\":\"Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.\",\"repeatMode\":\"scheduled\",\"createdAt\":1797753603000,\"updatedAt\":1797753603000,\"nodes\":[{\"id\":\"preset-news\",\"appId\":\"global-feed\",\"role\":\"source\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"global-feed-news-reader\",\"globalFeed\":{\"topic\":\"WORLD\",\"query\":\"\",\"maxArticles\":12,\"parseLimit\":3,\"selectionMode\":\"source-diverse\",\"keywords\":\"\",\"sourceAllowlist\":\"\",\"sourceBlocklist\":\"\",\"recencyHours\":72,\"minContentChars\":280,\"includeHtml\":false,\"storeParsedArticles\":true,\"transferFullText\":true}},\"prompt\":\"Search, filter, and parse source-diverse articles using the secure reader.\"},{\"id\":\"preset-db\",\"appId\":\"database\",\"role\":\"processor\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"database-entity-sync\",\"entitySync\":{\"maxEntities\":40,\"includeArticles\":true,\"includeMarketSymbols\":true,\"includeSources\":true,\"dedupeCaseInsensitive\":true}},\"prompt\":\"Extract entity, source, location, and topic candidates into a review queue.\"},{\"id\":\"preset-neural\",\"appId\":\"neural-map\",\"role\":\"processor\",\"dataMode\":\"summary\",\"enabled\":true,\"automation\":{\"engine\":\"ai-scene-model-worker\",\"aiWorker\":{\"runtimeAiEnabled\":true,\"modelPolicy\":\"configured\",\"promptLens\":\"ALCO\",\"maxContextChars\":18000,\"outputMode\":\"artifact\",\"allowAppWrites\":false}},\"prompt\":\"Use entity candidates as staged graph nodes and relationship hints.\"},{\"id\":\"preset-files\",\"appId\":\"files\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"files-bundle-export\",\"filesBundle\":{\"includeFullArtifacts\":false,\"maxArtifacts\":12,\"bundleName\":\"Scene Evidence Bundle\"}},\"prompt\":\"Bundle parsed articles, entity queues, and scene traces into a saved evidence manifest.\"},{\"id\":\"preset-news-dossier\",\"appId\":\"dossier\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"dossier-assembly\",\"dossierAssembly\":{\"maxArtifacts\":14,\"includeEvidenceIndex\":true,\"includeUncertainty\":true,\"includePromptLibrary\":true,\"format\":\"standard\",\"targetTemplate\":\"Evidence-bound intelligence dossier\"}},\"prompt\":\"Build a source-bound dossier from parsed article text and entity candidates.\"}],\"edges\":[{\"id\":\"preset-edge-news-db\",\"from\":\"preset-news\",\"to\":\"preset-db\"},{\"id\":\"preset-edge-db-neural\",\"from\":\"preset-db\",\"to\":\"preset-neural\"},{\"id\":\"preset-edge-neural-files\",\"from\":\"preset-neural\",\"to\":\"preset-files\"},{\"id\":\"preset-edge-files-dossier\",\"from\":\"preset-files\",\"to\":\"preset-news-dossier\"}]}",
+     "scope_json": "{\"workspaceId\":\"local\",\"sessionId\":\"local\",\"sourceFeatureId\":\"tools\",\"sensitivity\":\"internal\",\"retentionPolicyId\":\"workflow-standard\",\"allowedModelUse\":true,\"allowedExport\":false}",
+     "interval_ms": 900000,
+     "status": "cancelled",
+     "next_run_at": "2026-12-20T08:15:03.000Z",
+     "last_run_at": null,
+     "last_run_id": null,
+     "lease_owner": null,
+     "lease_token": null,
+     "lease_expires_at": null,
+     "created_at": "2026-12-20T08:00:03.000Z",
+     "updated_at": "2026-12-20T08:00:03.000Z"
+    }
+   ],
+   "workflow_runs": [
+    {
+     "id": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a",
+     "manifest_id": "automation-scene-1766217600001",
+     "manifest_version": 1,
+     "manifest_hash": "swarm-fnv1a-aadec654",
+     "parent_run_id": null,
+     "root_run_id": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a",
+     "depth": 0,
+     "status": "running",
+     "active_stage_id": "stage-execute",
+     "scope_json": "{\"workspaceId\":\"local\",\"sessionId\":\"local\",\"sourceFeatureId\":\"tools\",\"sensitivity\":\"internal\",\"retentionPolicyId\":\"workflow-standard\",\"allowedModelUse\":true,\"allowedExport\":false}",
+     "budget_json": "{\"tokenBudget\":20000,\"searchBudget\":50,\"dollarBudgetUsd\":5,\"wallClockSec\":3600,\"browserSec\":900,\"modelCallBudget\":30,\"toolCallBudget\":200,\"maxConcurrency\":4,\"maxAgentInstances\":4,\"maxGraphDepth\":8,\"maxRetries\":3}",
+     "budget_consumed_json": "{\"toolCallBudget\":1}",
+     "frozen_manifest_json": "{\"schemaVersion\":\"4.1\",\"id\":\"automation-scene-1766217600001\",\"name\":\"Global News Evidence Binder\",\"description\":\"Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.\",\"version\":1}",
+     "created_at": "2026-12-20T08:15:03.000Z",
+     "updated_at": "2026-12-20T08:15:03.000Z",
+     "finished_at": null
+    }
+   ],
+   "workflow_node_executions": [
+    {
+     "id": "workflow_execution_dd4fb102-458e-4be5-8fec-3c677b424d0a",
+     "run_id": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a",
+     "node_id": "stage-timeout:stage-trigger",
+     "node_kind": "timer",
+     "attempt": 1,
+     "status": "cancelled",
+     "idempotency_key": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a:stage-timeout:stage-trigger:attempt:1",
+     "input_json": "{\"trigger\":\"scheduled\",\"scheduleId\":\"workflow_schedule_3cbb3156-a0e6-48ce-a303-a24e9c90438f\",\"legacyDefinition\":{\"id\":\"scene-1766217600001\",\"name\":\"Global News Evidence Binder\",\"description\":\"Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.\",\"repeatMode\":\"scheduled\",\"createdAt\":1797753600000,\"updatedAt\":1797753600000,\"nodes\":[{\"id\":\"preset-news\",\"appId\":\"global-feed\",\"role\":\"source\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"global-feed-news-reader\",\"globalFeed\":{\"topic\":\"WORLD\",\"query\":\"\",\"maxArticles\":12,\"parseLimit\":3,\"selectionMode\":\"source-diverse\",\"keywords\":\"\",\"sourceAllowlist\":\"\",\"sourceBlocklist\":\"\",\"recencyHours\":72,\"minContentChars\":280,\"includeHtml\":false,\"storeParsedArticles\":true,\"transferFullText\":true}},\"prompt\":\"Search, filter, and parse source-diverse articles using the secure reader.\"},{\"id\":\"preset-db\",\"appId\":\"database\",\"role\":\"processor\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"database-entity-sync\",\"entitySync\":{\"maxEntities\":40,\"includeArticles\":true,\"includeMarketSymbols\":true,\"includeSources\":true,\"dedupeCaseInsensitive\":true}},\"prompt\":\"Extract entity, source, location, and topic candidates into a review queue.\"},{\"id\":\"preset-neural\",\"appId\":\"neural-map\",\"role\":\"processor\",\"dataMode\":\"summary\",\"enabled\":true,\"automation\":{\"engine\":\"ai-scene-model-worker\",\"aiWorker\":{\"runtimeAiEnabled\":true,\"modelPolicy\":\"configured\",\"promptLens\":\"ALCO\",\"maxContextChars\":18000,\"outputMode\":\"artifact\",\"allowAppWrites\":false}},\"prompt\":\"Use entity candidates as staged graph nodes and relationship hints.\"},{\"id\":\"preset-files\",\"appId\":\"files\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"files-bundle-export\",\"filesBundle\":{\"includeFullArtifacts\":false,\"maxArtifacts\":12,\"bundleName\":\"Scene Evidence Bundle\"}},\"prompt\":\"Bundle parsed articles, entity queues, and scene traces into a saved evidence manifest.\"},{\"id\":\"preset-news-dossier\",\"appId\":\"dossier\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"dossier-assembly\",\"dossierAssembly\":{\"maxArtifacts\":14,\"includeEvidenceIndex\":true,\"includeUncertainty\":true,\"includePromptLibrary\":true,\"format\":\"standard\",\"targetTemplate\":\"Evidence-bound intelligence dossier\"}},\"prompt\":\"Build a source-bound dossier from parsed article text and entity candidates.\"}],\"edges\":[{\"id\":\"preset-edge-news-db\",\"from\":\"preset-news\",\"to\":\"preset-db\"},{\"id\":\"preset-edge-db-neural\",\"from\":\"preset-db\",\"to\":\"preset-neural\"},{\"id\":\"preset-edge-neural-files\",\"from\":\"preset-neural\",\"to\":\"preset-files\"},{\"id\":\"preset-edge-files-dossier\",\"from\":\"preset-files\",\"to\":\"preset-news-dossier\"}]}}",
+     "output_json": null,
+     "selected_output_ports_json": "[]",
+     "error": null,
+     "started_at": "2026-12-20T08:15:03.000Z",
+     "updated_at": "2026-12-20T08:15:03.000Z",
+     "completed_at": "2026-12-20T08:15:03.000Z"
+    },
+    {
+     "id": "workflow_execution_493a6ca4-52e9-4229-903b-c0b9cb0ec14e",
+     "run_id": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a",
+     "node_id": "legacy-schedule-timer",
+     "node_kind": "timer",
+     "attempt": 1,
+     "status": "completed",
+     "idempotency_key": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a:legacy-schedule-timer:attempt:1",
+     "input_json": "{\"trigger\":\"scheduled\",\"scheduleId\":\"workflow_schedule_3cbb3156-a0e6-48ce-a303-a24e9c90438f\",\"legacyDefinition\":{\"id\":\"scene-1766217600001\",\"name\":\"Global News Evidence Binder\",\"description\":\"Search and parse source-diverse news, stage entity candidates, build relationship graph inputs, then bundle evidence for Files and Dossier.\",\"repeatMode\":\"scheduled\",\"createdAt\":1797753600000,\"updatedAt\":1797753600000,\"nodes\":[{\"id\":\"preset-news\",\"appId\":\"global-feed\",\"role\":\"source\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"global-feed-news-reader\",\"globalFeed\":{\"topic\":\"WORLD\",\"query\":\"\",\"maxArticles\":12,\"parseLimit\":3,\"selectionMode\":\"source-diverse\",\"keywords\":\"\",\"sourceAllowlist\":\"\",\"sourceBlocklist\":\"\",\"recencyHours\":72,\"minContentChars\":280,\"includeHtml\":false,\"storeParsedArticles\":true,\"transferFullText\":true}},\"prompt\":\"Search, filter, and parse source-diverse articles using the secure reader.\"},{\"id\":\"preset-db\",\"appId\":\"database\",\"role\":\"processor\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"database-entity-sync\",\"entitySync\":{\"maxEntities\":40,\"includeArticles\":true,\"includeMarketSymbols\":true,\"includeSources\":true,\"dedupeCaseInsensitive\":true}},\"prompt\":\"Extract entity, source, location, and topic candidates into a review queue.\"},{\"id\":\"preset-neural\",\"appId\":\"neural-map\",\"role\":\"processor\",\"dataMode\":\"summary\",\"enabled\":true,\"automation\":{\"engine\":\"ai-scene-model-worker\",\"aiWorker\":{\"runtimeAiEnabled\":true,\"modelPolicy\":\"configured\",\"promptLens\":\"ALCO\",\"maxContextChars\":18000,\"outputMode\":\"artifact\",\"allowAppWrites\":false}},\"prompt\":\"Use entity candidates as staged graph nodes and relationship hints.\"},{\"id\":\"preset-files\",\"appId\":\"files\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"files-bundle-export\",\"filesBundle\":{\"includeFullArtifacts\":false,\"maxArtifacts\":12,\"bundleName\":\"Scene Evidence Bundle\"}},\"prompt\":\"Bundle parsed articles, entity queues, and scene traces into a saved evidence manifest.\"},{\"id\":\"preset-news-dossier\",\"appId\":\"dossier\",\"role\":\"target\",\"dataMode\":\"all\",\"enabled\":true,\"automation\":{\"engine\":\"dossier-assembly\",\"dossierAssembly\":{\"maxArtifacts\":14,\"includeEvidenceIndex\":true,\"includeUncertainty\":true,\"includePromptLibrary\":true,\"format\":\"standard\",\"targetTemplate\":\"Evidence-bound intelligence dossier\"}},\"prompt\":\"Build a source-bound dossier from parsed article text and entity candidates.\"}],\"edges\":[{\"id\":\"preset-edge-news-db\",\"from\":\"preset-news\",\"to\":\"preset-db\"},{\"id\":\"preset-edge-db-neural\",\"from\":\"preset-db\",\"to\":\"preset-neural\"},{\"id\":\"preset-edge-neural-files\",\"from\":\"preset-neural\",\"to\":\"preset-files\"},{\"id\":\"preset-edge-files-dossier\",\"from\":\"preset-files\",\"to\":\"preset-news-dossier\"}]}}",
+     "output_json": "{\"resumedAt\":\"2026-12-22T15:48:08.818Z\",\"payload\":{\"trigger\":\"durable_schedule\",\"elapsedAt\":\"2026-12-22T15:48:08.817Z\"}}",
+     "selected_output_ports_json": "[]",
+     "error": null,
+     "started_at": "2026-12-20T08:15:03.000Z",
+     "updated_at": "2026-12-20T08:15:03.000Z",
+     "completed_at": "2026-12-20T08:15:03.000Z"
+    },
+    {
+     "id": "workflow_execution_e9a105ac-0154-4166-8eb3-fe0d0c6f9efa",
+     "run_id": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a",
+     "node_id": "legacy-input",
+     "node_kind": "data_source",
+     "attempt": 1,
+     "status": "awaiting_effect",
+     "idempotency_key": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a:legacy-input:attempt:1",
+     "input_json": "{\"legacy-schedule-timer\":{\"resumedAt\":\"2026-12-22T15:48:08.818Z\",\"payload\":{\"trigger\":\"durable_schedule\",\"elapsedAt\":\"2026-12-22T15:48:08.817Z\"}}}",
+     "output_json": null,
+     "selected_output_ports_json": "[]",
+     "error": null,
+     "started_at": "2026-12-20T08:15:03.000Z",
+     "updated_at": "2026-12-20T08:15:03.000Z",
+     "completed_at": null
+    },
+    {
+     "id": "workflow_execution_073238eb-fb91-4c85-bdb0-fdad6f38b301",
+     "run_id": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a",
+     "node_id": "stage-timeout:stage-execute",
+     "node_kind": "timer",
+     "attempt": 1,
+     "status": "suspended",
+     "idempotency_key": "workflow_run_b17466db-2e07-46c2-a2a0-c60789407a3a:stage-timeout:stage-execute:attempt:1",
+     "input_json": "{}",
+     "output_json": null,
+     "selected_output_ports_json": "[]",
+     "error": null,
+     "started_at": "2026-12-20T08:15:03.000Z",
+     "updated_at": "2026-12-20T08:15:03.000Z",
+     "completed_at": null
+    }
+   ]
+  }
+ }
+}

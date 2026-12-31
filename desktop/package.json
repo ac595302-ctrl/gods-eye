@@ -1,0 +1,33 @@
+{
+  "name": "gods-eye-desktop-preview",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.0.0",
+  "description": "Live news, markets and research in one connected workspace",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ac595302-ctrl/gods-eye"
+  },
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "rebuild": "electron-rebuild -f -w better-sqlite3",
+    "pack": "node cleanup.mjs --out && electron-builder --config builder.cjs --dir --publish never",
+    "installer:mac": "node cleanup.mjs --out && electron-builder --config builder.cjs --mac dmg --publish never",
+    "installer:windows": "electron-builder --config builder.cjs --win nsis --publish never",
+    "installer:linux": "electron-builder --config builder.cjs --linux AppImage deb --publish never"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.1",
+    "better-sqlite3": "13.0.3",
+    "jsdom": "29.0.1",
+    "pdf-parse": "2.4.5",
+    "playwright-core": "1.60.0",
+    "sqlite-vec": "0.1.9"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "4.2.0",
+    "electron": "44.12.2",
+    "electron-builder": "26.15.3"
+  }
+}

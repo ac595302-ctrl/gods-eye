@@ -1,0 +1,75 @@
+/* The toolbar owns its initial CSS; opening the catalog or Analysis must not change its layout. */
+
+/* Graph controls and receipt share a wrapping row, including inside tiled views
+   and when both inspectors narrow the stage. Never place them independently. */
+
+/* Header controls leave the entire graph surface available for inspection. */
+.neural-map-body{gap:8px;padding:6px;min-width:0}
+.neural-header-error{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0;padding:6px 14px;color:#efb9b9;font-size:11px}
+.neural-active-story-bar{flex-shrink:0;padding:5px 8px 0}
+.neural-active-story-bar .neural-cluster-heading{position:static;max-width:none;padding:8px 12px;align-items:center;border-radius:12px;box-shadow:none}
+.neural-active-story-bar .neural-cluster-heading>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;min-width:0}
+.neural-active-story-bar .neural-cluster-heading h3{font-size:13px;margin:0;display:block;overflow-wrap:break-word;max-width:70ch}
+.neural-active-story-bar .neural-cluster-heading small{font-size:11px}.neural-active-story-bar .neural-cluster-heading p{font-size:11px}.neural-active-story-bar .neural-cluster-heading button{margin-left:auto}.neural-saved-analysis{padding:18px;overflow:auto;color:var(--ge-ink-2);font-size:13px}.neural-saved-analysis>p{font-size:12px;color:var(--ge-ink-3);line-height:1.6}.neural-saved-analysis select{max-width:100%;padding:7px;border:1px solid var(--ge-sidebar-control-border);background:#071724;border-radius:8px}.neural-saved-analysis small{display:block;margin:15px 0;color:var(--ge-ink-3)}
+
+/* Reserve a coherent toolbar row; load receipts never float between controls. */
+
+/* The routed workspace can be narrower than the browser because of its
+   sidebar. Use its actual width for the primary controls as well as popouts. */
+.neural-map-shell{container:neural-workspace / inline-size}
+
+/* Paging is a real action alongside the filters, with the same compact
+   material. It must not reserve a mostly empty row or look like bare text. */
+
+/* A wide desktop can host a narrower floating map. Let the workspace picker
+   shrink inside its actual column instead of pushing its buttons into Search. */
+
+/* The workspace, search and file actions have a single layout owner. Use
+   the actual pane width, whether the map is routed or floating. */
+.neural-enrichment-status{width:fit-content;align-self:flex-start;display:flex;align-items:center;gap:10px;padding:5px 10px;background:var(--ge-sidebar-card);border:1px solid var(--ge-sidebar-control-border);border-radius:10px;color:var(--ge-sidebar-muted);font-size:11.5px}.neural-enrichment-status button{padding:3px 9px;background:var(--ge-sidebar-control);border:1px solid var(--ge-sidebar-control-border);border-radius:8px;color:inherit;font-size:11px}
+.neural-map-layer-notice{font-size:11.5px;color:var(--ge-ink-3);max-width:420px;line-height:1.35}
+
+
+/* Long handoff feedback owns a row; it never competes with toolbar actions. */
+.neural-map-shell .neural-map-layer-notice{flex:none;max-width:none;margin:0;padding:7px 16px;border-bottom:1px solid var(--ge-sidebar-divider);background:var(--ge-sidebar-card);white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.neural-map-shell .neural-map-layer-notice{display:flex;align-items:flex-start;gap:10px}
+.neural-map-layer-notice>span{flex:1;min-width:0}
+.neural-map-layer-notice-close{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--ge-sidebar-muted);cursor:pointer}
+.neural-map-layer-notice-close:hover{background:rgba(120,160,200,.12);color:var(--ge-ink)}
+.neural-map-layer-notice-close:disabled{opacity:.4;cursor:default}
+
+/* Map toolbar groups (20 Nov 2026): a group is one control surface; its buttons never wrap apart. */
+/* Record counts own a cell of the first row: beside search on a wide pane, under the file
+   actions on a narrower one. Their changing status text never pushes another control. */
+/* Header menus (owner, 26 Nov 2026): a sidebar button opens a sidebar surface of rows; each row says what it does. */
+.neural-header-menu{position:relative;flex:none}
+.neural-header-menu-list{position:absolute;top:calc(100% + 6px);z-index:60;display:grid;gap:2px;width:300px;max-width:calc(100vw - 24px);padding:6px;border-radius:16px}
+.neural-header-menu-list[data-align=end]{right:0}.neural-header-menu-list[data-align=start]{left:0}
+.neural-header-menu-list>button{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:8px 10px;border-radius:12px;background:transparent;color:var(--ge-sidebar-copy);font:inherit;text-align:left;cursor:pointer}
+.neural-header-menu-list>button>svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--ge-sidebar-focus)}
+.neural-header-menu-list>button>span{display:grid;gap:2px;min-width:0}
+.neural-header-menu-list>button b{font-size:12.5px;font-weight:550;color:var(--ge-sidebar-text)}
+.neural-header-menu-list>button small{font-size:11px;line-height:1.35;color:var(--ge-sidebar-muted);white-space:normal}
+.neural-header-menu-list>button:disabled{opacity:.42;cursor:default}
+.neural-header-menu-list>button>.neural-header-menu-check{margin-left:auto;opacity:0}.neural-header-menu-list>button>.neural-header-menu-check[data-on]{opacity:1}
+.neural-header-menu-list>button:focus{outline:none}.neural-header-menu-list>button:focus-visible{background:var(--ge-sidebar-control-hover);border-color:var(--ge-sidebar-hover-border)}
+/* Stacking, in the feature's own styles so every host gets it (neural-audit.html loads no glass.css). The header's menus
+   (search suggestions, Show, Up to, Map tools) open over the map, so the header sits above the stage's overlays:
+   Build's arrangement row (24), the record inspector (30) and the Build bar (35). Inside the header, ge-side-surface
+   lifts both rows above its reflection; the first row's menus open over the second row, so the first row sits higher. */
+
+/* Load all / Select from Unified Memory under the empty map's Load button (owner, 26 Nov 2026). Sidebar
+   material through ge-btn; no glow. */
+/* Kept apart from the main Load button so the two other ways in read as a separate choice (owner, 4 Dec 2026). */
+.neural-load-alternatives { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+[data-compact] .neural-load-alternatives, [data-compact] .neural-load-all-confirm, [data-compact] .neural-load-all-note { margin-top: 6px; }
+[data-compact] .neural-load-alternatives { margin-top: 20px; }
+[data-compact] > * { flex-shrink: 0; }
+.neural-load-all-note { margin-top: 10px; font-size: 12px; color: var(--ge-sidebar-muted); }
+.neural-load-all-confirm { margin-top: 10px; display: flex; max-width: 28rem; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12px; color: var(--ge-sidebar-muted); }
+.neural-load-all-confirm > div { display: flex; gap: 8px; }
+.neural-load-all-status { display: inline-flex; align-items: center; border: 1px solid rgba(255, 255, 255, .1); border-radius: 999px; padding: 2px 8px; color: var(--ge-ink-2); }
+
+/* The camera buttons are one compact row in the corner, so an open record card sits flush with the right edge above them
+   (owner, 30 Nov 2026: "the card is not aligned on the right"). The row keeps its place when a card opens. */
+/* After a record or suggestion opens another map: where it went and the way back. Quiet text, one action. */

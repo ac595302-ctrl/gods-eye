@@ -1,0 +1,25 @@
+{
+ "module": "src/platform/memory/server/relations/readRelations.ts",
+ "originCommit": "26330cd6",
+ "sha256": "ce7b1254544718c12b75f467e3602614e99571943f854d33ed420f51b0184fec",
+ "beforeSha256": "e4a40a1e574678961c1ec1cb527b4ba69bf9e26ecc0a54a8e534ac0fee50115d",
+ "reason": "Reviewed edits merged on main after the last recorded version, recorded 7 November so the frozen chain reverses exactly. Blocks apply in order.",
+ "commits": [
+  "e766d789 Fix Library collection ownership and indexed canonical record reads",
+  "05dfbf92 Retain batched Reader analysis in canonical Memory and verify recovery"
+ ],
+ "replacements": [
+  {
+   "after": "    const offset = Math.max(0, Number(input.offset || 0));\n    const from = `FROM intel_world_memory_relations r ${input.objectIds?.length?'INDEXED BY sqlite_autoindex_intel_world_memory_relations_1':''}\n      JOIN intel_world_memory_objects source ON source.id = r.source_object_id",
+   "before": "    const offset = Math.max(0, Number(input.offset || 0));\n    const from = `FROM intel_world_memory_relations r\n      JOIN intel_world_memory_objects source ON source.id = r.source_object_id"
+  },
+  {
+   "after": "    const params: unknown[] = [];\n    if(input.objectIds?.length){\n      const ids=[...new Set(input.objectIds)].slice(0,100),marks=ids.map(()=>'?').join(',');\n      // Seek incident IDs before evaluating endpoint liveness/policy. The\n      // deleted-at index otherwise walks every unrelated relationship even\n      // when inspecting a record with only one or two connections.\n      clauses.push(`r.id IN (SELECT id FROM intel_world_memory_relations INDEXED BY idx_world_memory_relations_source WHERE source_object_id IN (${marks}) UNION SELECT id FROM intel_world_memory_relations INDEXED BY idx_world_memory_relations_target WHERE target_object_id IN (${marks}))`);\n      params.push(...ids,...ids);\n    }\n    appendWorldMemoryRelationReadPolicy(clauses, params, 'r', policy);",
+   "before": "    const params: unknown[] = [];\n    appendWorldMemoryRelationReadPolicy(clauses, params, 'r', policy);"
+  },
+  {
+   "after": "\nexport type WorldMemoryRelationReadInput={objectIds?:string[];provenance?:import(\"../../../../shared/memoryProvenance\").MemoryProvenanceFilter;query?:string;limit?:number;offset?:number;includeTotal?:boolean;policyProfile?:WorldMemoryReadPolicyProfile};\nexport interface WorldMemoryRelationReader{",
+   "before": "\nexport type WorldMemoryRelationReadInput={provenance?:import(\"../../../../shared/memoryProvenance\").MemoryProvenanceFilter;query?:string;limit?:number;offset?:number;includeTotal?:boolean;policyProfile?:WorldMemoryReadPolicyProfile};\nexport interface WorldMemoryRelationReader{"
+  }
+ ]
+}

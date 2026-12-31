@@ -1,0 +1,64 @@
+name: Unified Intelligence release acceptance
+
+# Run on demand. Pull requests use ci.yml.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unified-intelligence-release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Release-critical suites
+        id: critical
+        shell: bash
+        run: |
+          set +e
+          npm run release:acceptance > /tmp/release-acceptance.log 2>&1
+          status=$?
+          set -e
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          tail -n 240 /tmp/release-acceptance.log
+          exit 0
+      - name: Upload release acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unified-intelligence-release-acceptance
+          path: /tmp/release-acceptance.log
+          if-no-files-found: error
+          retention-days: 7
+      - name: Enforce release-critical result
+        if: steps.critical.outputs.status != '0'
+        run: exit 1
+      - name: Type and architecture gates
+        run: |
+          npm run lint
+          npm run typecheck:strict-core
+          npm run typecheck:strict-platform
+          npm run memory:write-audit
+          npm run feature:validate
+          npm run feature:audit
+      - name: Complete regression suite
+        run: npm test
+      - name: Production build and performance budget
+        run: |
+          npm run build
+          npm run perf:budget
+          npm run perf:closure
+          git diff --check

@@ -1,0 +1,178 @@
+/* Paint only: no geometry, interaction, media filters or data-status overrides.
+ * The sidebar remains the source of truth for the material and neutral colors.
+ * Explicit World Map hooks keep other shared ResearchPanel surfaces unchanged. */
+.world-map-glass.world-map-glass,
+.ask-map-anchor .ask-map-dock,
+.world-map-chrome .world-map-detail-popup,
+.world-map-chrome .world-map-detail-popup.map-news-popup,
+.world-map-chrome .liquid-glass {
+  background: var(--ge-sidebar-surface);
+  border-color: var(--ge-sidebar-border);
+  color: var(--ge-sidebar-copy);
+  isolation: isolate;
+  box-shadow: inset 0 1px 0 var(--ge-sidebar-highlight),
+    inset 0 -1px 0 rgba(93, 167, 251, 0.055),
+    0 14px 38px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(93, 167, 251, 0.07);
+  /* The surface is opaque: a blur of the moving map behind it would run for every map frame and never show. */
+  backdrop-filter: none;
+}
+
+/* Share the sidebar's complete material, not only its base fill. The rim and
+ * side reflections are static, pointer-transparent paint; no card blur,
+ * continuous animation or change to existing absolute/scrolling geometry. */
+.map-layer-panel,
+.map-geo-panel { position: relative; }
+
+:is(.world-map-glass,.ask-map-anchor .ask-map-dock,.world-map-chrome .world-map-detail-popup,.world-map-chrome .liquid-glass)::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid var(--ge-sidebar-rim);
+  background: var(--ge-sidebar-edge-reflection);
+  opacity: var(--ge-sidebar-edge-opacity);
+}
+:is(.world-map-glass,.ask-map-anchor .ask-map-dock,.world-map-chrome .world-map-detail-popup,.world-map-chrome .liquid-glass)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--ge-sidebar-reflection);
+  opacity: var(--ge-sidebar-reflection-opacity);
+  mix-blend-mode: normal;
+}
+
+
+.world-map-glass .map-panel-heading,
+.world-map-glass .map-layer-footer,
+.world-map-glass .map-layer-group + .map-layer-group,
+.world-map-glass.world-conditions-panel header,
+.world-map-glass.world-camera-tray > header,
+.world-map-glass .world-traffic-status,
+.world-map-glass .world-memory-detail,
+.world-map-glass .world-memory-records article,
+.world-map-glass.world-gmail-panel article,
+.world-map-chrome .world-map-detail-popup .map-detail-drag-header,
+.world-map-chrome .world-map-detail-popup .map-detail-actions,
+.world-map-chrome .map-news-evidence {
+  border-color: var(--ge-sidebar-divider);
+}
+
+.world-map-glass .map-panel-title h3,
+.world-map-glass .map-layer-entry[data-active=true] .map-layer-copy strong,
+.world-map-glass .world-weather-values strong,
+.world-map-glass.world-memory-panel h3,
+.world-map-chrome .map-news-detail h2 { color: var(--ge-sidebar-text); }
+
+.world-map-glass .map-panel-title > svg, .world-map-glass .map-panel-count, .world-map-glass .map-layer-group-heading, .world-map-glass .map-layer-copy > span, .world-map-glass .map-layer-count, .world-map-glass.world-conditions-panel header span, .world-map-glass .world-conditions-body small, .world-map-glass .world-weather-values span, .world-map-glass.world-gmail-panel :is(p,small), .world-map-glass.world-memory-panel :is(p,small), .world-map-chrome :is(.map-news-byline,.map-news-position,.map-news-summary,.map-news-evidence) {
+  color: var(--ge-sidebar-muted);
+}
+.world-map-glass .map-panel-title p,
+.world-map-glass .map-layer-group-heading small,
+.world-map-glass .map-layer-footer p,
+.world-map-glass .map-panel-empty,
+.world-map-glass .map-layer-search input::placeholder { color: var(--ge-sidebar-subtle); }
+.world-map-glass .map-layer-health:not([data-warning=true]) { color: var(--ge-sidebar-muted); }
+
+.world-map-glass .world-memory-metrics strong, .world-map-chrome .map-news-hero, .world-map-chrome .map-news-hero-meta span {
+  background: var(--ge-sidebar-card);
+  border-color: var(--ge-sidebar-divider);
+}
+.world-map-glass .world-memory-metrics strong {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.065),
+    inset 0 0 0 1px rgba(168,208,253,0.035), 0 8px 20px rgba(0,0,0,0.24);
+}
+.world-map-chrome .world-map-detail-popup .map-detail-drag-header, .world-map-chrome .world-map-detail-popup .map-detail-actions { background: var(--ge-sidebar-input); color: var(--ge-sidebar-copy); }
+.world-map-chrome .map-detail-drag-header :is(button,svg) { color: var(--ge-sidebar-muted); }
+.world-map-chrome .map-detail-drag-header button:hover { background: var(--ge-sidebar-control-hover); color: var(--ge-sidebar-text); }
+.world-map-chrome .map-detail-media-frame { background: var(--ge-sidebar-media); border-color: var(--ge-sidebar-control-border); }
+.world-map-chrome :is(.map-detail-media-badge,.map-detail-coordinate-box,.map-detail-topic) { background: var(--ge-sidebar-card); border-color: var(--ge-sidebar-control-border); color: var(--ge-sidebar-copy); }
+.world-map-chrome .map-news-evidence summary { color: var(--ge-sidebar-copy); }
+.world-map-chrome .map-news-precision { border-color: var(--ge-sidebar-control-border); }
+
+.world-map-glass .world-time-tabs button, .world-map-glass.world-memory-panel button, .world-map-chrome .world-map-detail-popup .map-detail-action-grid > button {
+  background: var(--ge-sidebar-control);
+  border-color: var(--ge-sidebar-control-border);
+  color: var(--ge-sidebar-copy);
+  box-shadow: var(--ge-sidebar-control-depth);
+}
+.world-map-glass.world-memory-panel button:hover, .world-map-chrome .world-map-detail-popup .map-detail-action-grid > button:hover {
+  background: var(--ge-sidebar-control-hover);
+  border-color: var(--ge-sidebar-hover-border);
+  color: var(--ge-sidebar-text);
+}
+.world-map-glass .world-time-tabs button[aria-pressed=true], .world-map-chrome .world-map-detail-popup .map-detail-action-grid > button:first-child {
+  background: var(--ge-sidebar-selection);
+  border-color: var(--ge-sidebar-hover-border);
+  color: var(--ge-sidebar-text);
+}
+/* A record's title in the evidence list is text that opens it, not a control with its own depth. */
+.world-map-glass.world-memory-panel .world-memory-records article > button:first-child { border: 0; background: none; box-shadow: none; color: var(--ge-sidebar-text); }
+.world-map-glass.world-memory-panel .world-memory-records article > button:first-child:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.world-map-glass .map-layer-search,
+.world-map-glass .world-conditions-body input[type=date],
+.world-map-glass.world-memory-panel input {
+  background: var(--ge-sidebar-input);
+  border-color: var(--ge-sidebar-control-border);
+  color: var(--ge-sidebar-copy);
+}
+.world-map-glass .map-layer-search input { color: var(--ge-sidebar-copy); }
+.world-map-glass .map-layer-footer button { color: var(--ge-sidebar-copy); }
+.world-map-glass .world-time-slider input { accent-color: var(--ge-sidebar-focus); }
+
+/* These rules deliberately do not recolor alerts, completion/error markers,
+ * provider identities, maps, forecast/traffic legends or actual images. */
+.ask-map-anchor .ask-map-dock .research-panel {
+  --research-border: var(--ge-sidebar-divider);
+  --research-muted: var(--ge-sidebar-muted);
+  color: var(--ge-sidebar-text);
+}
+.ask-map-anchor .ask-map-dock .research-panel-header { background: var(--ge-sidebar-input); border-color: var(--ge-sidebar-divider); }
+.ask-map-anchor .ask-map-dock :is(.research-panel-title h2,.research-empty-state h3) { color: var(--ge-sidebar-text); }
+.ask-map-anchor .ask-map-dock :is(.research-composer-chip,.research-run-button,.research-button-secondary) {
+  background: var(--ge-sidebar-control);
+  border-color: var(--ge-sidebar-control-border);
+  color: var(--ge-sidebar-copy);
+  box-shadow: var(--ge-sidebar-control-depth);
+}
+.ask-map-anchor .ask-map-dock :is(.research-composer-chip,.research-run-button,.research-button-secondary):hover {
+  background: var(--ge-sidebar-control-hover);
+  border-color: var(--ge-sidebar-hover-border);
+  color: var(--ge-sidebar-text);
+}
+.ask-map-anchor .ask-map-dock .research-conversations {
+  background: var(--ge-popover);
+  color: var(--ge-sidebar-copy);
+}
+.ask-map-anchor .ask-map-dock :is(.research-attachment-chip,.research-traces li) {
+  background: var(--ge-sidebar-card);
+  border-color: var(--ge-sidebar-divider);
+  color: var(--ge-sidebar-copy);
+}
+.ask-map-anchor .ask-map-dock :is(.research-composer-box,.research-field input,.research-field select),
+.ask-map-anchor .research-conversations :is(input,textarea) {
+  background: var(--ge-sidebar-input);
+  border-color: var(--ge-sidebar-control-border);
+}
+
+.ask-map-anchor .ask-map-dock .research-composer-box {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.065),
+    inset 0 0 0 1px rgba(168,208,253,0.035), 0 8px 20px rgba(0,0,0,0.24);
+}
+.ask-map-anchor .ask-map-dock .research-composer-box textarea { color: var(--ge-sidebar-text); }
+.ask-map-anchor .ask-map-dock .research-composer-box textarea::placeholder { color: var(--ge-sidebar-subtle); }
+.ask-map-anchor .research-settings-tabs button[aria-pressed=true] { background: var(--ge-sidebar-control-hover); color: var(--ge-sidebar-text); }
+/* Detail-popup Handoff button; here because every detail kind shows it and the news detail loads on demand. */
+.map-detail-handoff{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0;border-radius:4px;border:1px solid var(--ge-sidebar-control-border);background:#0677f91a;color:var(--ge-accent);font:10px ui-monospace,monospace}.map-detail-handoff:hover{background:#0677f933}
+
+/* Nothing over the map blurs it (owner, 29 Nov 2026: "all maps are super performance intensive"). A blurred backdrop is
+ * computed again for every frame the map moves, once per panel, card and button. The surfaces are nearly opaque navy
+ * already; the two that were not are a little more so. */
+:is(.world-map-chrome, .ask-map-anchor, .askv, .askv-overlay) *,
+:is(.world-map-chrome, .ask-map-anchor, .askv, .askv-overlay) *::before,
+:is(.world-map-chrome, .ask-map-anchor, .askv, .askv-overlay) *::after { backdrop-filter: none !important; }
+.world-map-chrome .liquid-glass { background: linear-gradient(145deg, rgba(5, 18, 34, .93), rgba(1, 6, 16, .96)); }

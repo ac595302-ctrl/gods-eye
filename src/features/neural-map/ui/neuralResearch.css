@@ -1,0 +1,111 @@
+.neural-research-pane {
+  position: relative;
+  /* The map beside it keeps 360 px on a narrow window (F-320). */
+  width: clamp(320px, calc(100% - 360px), min(480px, 48vw));
+  min-width: 320px;
+  height: 100%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--ge-sidebar-control-border);
+  background: var(--ge-sidebar-card);
+}
+.neural-research-pane[data-expanded="true"] {
+  width: min(780px, 70vw);
+}
+.neural-research-modes {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--ge-hair);
+  align-items:center;
+  flex-wrap:wrap;
+}
+.neural-research-modes .neural-saved-reports { margin-left:auto; font-size:11px; color:var(--ge-sidebar-muted); }
+.neural-research-modes button {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--ge-ink-2);
+}
+.neural-research-modes button[aria-pressed="true"] {
+  color: var(--ge-ink);
+  background: var(--ge-sidebar-selection);
+}
+.neural-research-workbench > .research-panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.neural-focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px 0;
+  padding: 6px 10px;
+  max-width: calc(100% - 24px);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 10px;
+  background: var(--ge-sidebar-control);
+  color: var(--ge-ink-2);
+  font-size: 12px;
+}
+.neural-focus-chip button {
+  padding: 0 4px;
+  font-size: 17px;
+}
+.neural-memory-citation {
+  position: absolute;
+  inset: 56px 14px auto;
+  max-height: calc(100% - 80px);
+  overflow: auto;
+  padding: 18px;
+  border:1px solid var(--ge-sidebar-control-border);
+  border-radius:16px;
+  background:var(--ge-popover);
+  color: var(--ge-ink-2);
+  box-shadow:var(--ge-menu-depth);
+  z-index: 60;
+}
+.neural-memory-citation strong {
+  display: block;
+  margin-top: 14px;
+}
+.neural-memory-citation code {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.neural-citation-map-action{display:grid;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--ge-sidebar-control-border)}
+.neural-citation-map-action button{display:inline-flex;justify-content:center;align-items:center;gap:8px;justify-self:start;max-width:100%;padding:10px 14px;border:1px solid var(--ge-sidebar-control-border);border-radius:10px;background:#172f4a;color:var(--ge-ink);font-size:13px;cursor:pointer}
+.neural-citation-map-action button:focus-visible{outline:2px solid #ade4f3;outline-offset:3px}
+.neural-citation-map-action small{color:var(--ge-ink-3);font-size:11px;line-height:1.6}
+@media (max-width: 720px) {
+  .neural-research-pane {
+    position: absolute;
+    right: 0;
+    width: 100%;
+    min-width: 0;
+    z-index: 50;
+  }
+  .neural-research-pane[data-expanded="true"] {
+    width: 100%;
+  }
+}
+.neural-research-pane[data-expanded="true"] { position:absolute; inset:0; width:100%; max-width:none; min-width:0; z-index:55; background:var(--ge-window); }
+.neural-research-pane[data-expanded="true"] .neural-research-modes{padding:3px 12px;min-height:28px}.neural-research-pane[data-expanded="true"] .neural-research-modes button{padding:3px 8px;font-size:11px}
+.neural-research-workbench { flex:1; min-height:0; min-width:0; display:flex; flex-direction:column; }
+
+.neural-research-compact { padding:3px 12px; min-height:30px; align-items:center; font-size:11px; }
+.neural-research-compact>button { padding:4px 8px; }
+.neural-research-compact details { position:relative; }
+.neural-research-compact summary { cursor:pointer; color:var(--ge-sidebar-copy); padding:4px 8px; }
+.neural-research-compact details>div { position:absolute; top:100%; left:0; z-index:15; display:grid; min-width:160px; padding:6px; background:var(--ge-popover); border:1px solid var(--ge-sidebar-control-border); border-radius:16px; box-shadow:var(--ge-menu-depth); }
+.neural-research-compact details button { text-align:left; padding:8px 10px; border-radius:10px; }
+.neural-research-compact details button:hover { background:var(--ge-sidebar-control-hover); }
+
+.neural-market-observations{overflow:auto;margin:12px 0}.neural-market-observations table{font-size:11px;width:100%;border-collapse:collapse}.neural-market-observations th,.neural-market-observations td{text-align:left;padding:7px;border-bottom:1px solid var(--ge-sidebar-divider)}.neural-market-observations td small{display:block;font-size:11px}.neural-market-history svg{width:100%;height:80px;color:var(--ge-sidebar-focus)}.neural-market-history figcaption{font-size:11px;color:var(--ge-sidebar-muted)}.neural-market-context pre{max-height:220px;overflow:auto;font-size:11px}.neural-market-context h4{font-weight:650;margin:10px 0;font-size:12px}
+

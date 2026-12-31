@@ -1,0 +1,127 @@
+name: Release
+# Builds the desktop app for macOS, Windows and Linux from a version tag (v1.2.3) and attaches the installers to a DRAFT
+# GitHub release. Nothing is public until a maintainer reviews the draft and presses Publish. These builds are not
+# signed with an Apple Developer ID or a Windows certificate: the release notes say how to open them. Code and fixtures
+# only: no keys, no model calls and nobody's data. The signed path (desktop/builder.public.cjs) needs certificates.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build, such as v0.9.0"
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            installer: desktop:installer:mac
+          - os: windows-latest
+            installer: desktop:installer:windows
+          - os: ubuntu-24.04
+            installer: desktop:installer:linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      NODE_OPTIONS: --max-old-space-size=6144
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Version from the tag
+        shell: bash
+        run: |
+          version="${RELEASE_TAG#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "Tag $RELEASE_TAG is not vX.Y.Z"; exit 1; }
+          npm --prefix desktop pkg set version="$version"
+      - run: npm ci
+      - run: npm run desktop:install
+      - run: npm run desktop:build
+      - run: npx playwright install --with-deps chromium
+      - run: node desktop/prepareAssets.mjs
+        env:
+          GODS_EYE_ASSET_BROWSER_CHANNEL: chromium
+      - run: npm --prefix desktop run rebuild
+      - run: npm run ${{ matrix.installer }}
+      - name: Installed payload smoke (Windows and macOS)
+        if: runner.os != 'Linux'
+        env:
+          GODS_EYE_INSTALLED_SMOKE_ONLY: "1"
+        run: node scripts/qualifyInstalledPayload.mjs installed-receipt
+      - name: Installed payload smoke (Linux virtual display)
+        if: runner.os == 'Linux'
+        env:
+          GODS_EYE_INSTALLED_SMOKE_ONLY: "1"
+        run: xvfb-run --auto-servernum node scripts/qualifyInstalledPayload.mjs installed-receipt
+      - name: Install, exercise and remove the Debian package on the disposable VM
+        if: runner.os == 'Linux' && !cancelled() && hashFiles('desktop/out/*.deb') != ''
+        env:
+          GODS_EYE_INSTALLED_SMOKE_ONLY: "1"
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1440x940x24" node scripts/qualifyDebian.mjs platform-report/debian --install
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer-${{ matrix.os }}
+          path: |
+            desktop/out/*.dmg
+            desktop/out/*.exe
+            desktop/out/*.AppImage
+            desktop/out/*.deb
+          if-no-files-found: error
+          retention-days: 7
+  draft:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Checksums
+        shell: bash
+        run: |
+          cd installers
+          shopt -s nullglob
+          for extension in dmg exe AppImage deb; do
+            files=(*."$extension")
+            [[ ${#files[@]} == 1 && -s "${files[0]}" ]] || { echo "Expected one non-empty .$extension installer"; exit 1; }
+          done
+          sha256sum *.dmg *.exe *.AppImage *.deb > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Draft release
+        shell: bash
+        run: |
+          artifacts=(installers/*.dmg installers/*.exe installers/*.AppImage installers/*.deb installers/SHA256SUMS.txt)
+          notes="$(mktemp)"
+          cat docs/public/RELEASE_NOTES_TEMPLATE.md > "$notes"
+          if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft); then
+            [[ "$draft" == true ]] || { echo "Refusing to replace published installers"; exit 1; }
+            gh release upload "$RELEASE_TAG" "${artifacts[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${artifacts[@]}" --verify-tag --draft --title "God's Eye ${RELEASE_TAG}" --notes-file "$notes" \
+              $([[ "$RELEASE_TAG" == *-* ]] && echo --prerelease)
+          fi

@@ -1,0 +1,3883 @@
+{
+  "version": 1,
+  "files": [
+    {
+          "from": "src/pages/apps/unified-memory/UnifiedMemoryShell.tsx",
+          "to": "src/features/unified-memory/ui/UnifiedMemoryShell.tsx",
+          "sha256": "3498d86225820c0d42fcc3dfe9986d25abc43c95ebfe80b68fa9d6705bc572e5",
+          "edits": [
+                {
+                      "start": 144,
+                      "end": 199,
+                      "before": "'../../../components/apps/unified-memory/EntityCatalog'",
+                      "after": "'./entities/EntityCatalog'"
+                },
+                {
+                      "start": 342,
+                      "end": 357,
+                      "before": "'../neural-map'",
+                      "after": "'../../neural-map/ui'"
+                }
+          ]
+    },
+    {
+      "from": "src/components/apps/neural-map/AnalysisPanel.tsx",
+      "to": "src/features/neural-map/ui/legacy-reports/AnalysisPanel.tsx",
+      "sha256": "30e27e70b0259670b5108fa4b4224b6dad31dc16ad2fa2f52c206f5a2d717b53",
+      "edits": [
+        {
+          "start": 1522,
+          "end": 1553,
+          "before": "'../../../store/useEntityStore'",
+          "after": "'../../../../store/useEntityStore'"
+        },
+        {
+          "start": 1451,
+          "end": 1479,
+          "before": "'../../../types/worldMemory'",
+          "after": "'../../../../types/worldMemory'"
+        },
+        {
+          "start": 1370,
+          "end": 1400,
+          "before": "'../../../services/modelUtils'",
+          "after": "'../../../../services/modelUtils'"
+        },
+        {
+          "start": 1302,
+          "end": 1335,
+          "before": "'../../../services/aiModelRoutes'",
+          "after": "'../../../../services/aiModelRoutes'"
+        },
+        {
+          "start": 1198,
+          "end": 1236,
+          "before": "'../../../services/intelRuntimeClient'",
+          "after": "'../../../../services/intelRuntimeClient'"
+        },
+        {
+          "start": 1134,
+          "end": 1161,
+          "before": "'../../../utils/stableHash'",
+          "after": "'../../../../utils/stableHash'"
+        },
+        {
+          "start": 1063,
+          "end": 1105,
+          "before": "'../../../services/neuralAnalysisEvidence'",
+          "after": "'../../../../services/neuralAnalysisEvidence'"
+        },
+        {
+          "start": 976,
+          "end": 1016,
+          "before": "'../../../services/neuralAnalysisReport'",
+          "after": "'../../../../services/neuralAnalysisReport'"
+        },
+        {
+          "start": 795,
+          "end": 831,
+          "before": "'../../../services/aiStreamGenerate'",
+          "after": "'../../../../services/aiStreamGenerate'"
+        },
+        {
+          "start": 726,
+          "end": 755,
+          "before": "'../../ai/ModelThinkingPanel'",
+          "after": "'../../../../components/ai/ModelThinkingPanel'"
+        },
+        {
+          "start": 652,
+          "end": 693,
+          "before": "'../../../components/common/SafeMarkdown'",
+          "after": "'../../../../components/common/SafeMarkdown'"
+        },
+        {
+          "start": 587,
+          "end": 621,
+          "before": "'../../../services/aiAvailability'",
+          "after": "'../../../../services/aiAvailability'"
+        },
+        {
+          "start": 519,
+          "end": 549,
+          "before": "'../../../services/aiProvider'",
+          "after": "'../../../../services/aiProvider'"
+        },
+        {
+          "start": 448,
+          "end": 476,
+          "before": "'../../../store/useAppStore'",
+          "after": "'../../../../store/useAppStore'"
+        },
+        {
+          "start": 389,
+          "end": 418,
+          "before": "'../../../store/useTimeStore'",
+          "after": "'../../../../store/useTimeStore'"
+        },
+        {
+          "start": 327,
+          "end": 358,
+          "before": "'../../../store/useEntityStore'",
+          "after": "'../../../../store/useEntityStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/components/apps/tools/AgentSettingsPane.tsx",
+      "to": "src/features/tactical-tools/ui/creators/AgentSettingsPane.tsx",
+      "sha256": "1c3a531f7ab84b9917b348dda70370a0adb4213d76b1b82e99028452b12689dd",
+      "edits": [
+        {
+          "start": 59,
+          "end": 91,
+          "before": "'../../../store/useHarnessStore'",
+          "after": "'../../../../store/useHarnessStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/components/apps/tools/AutomationCreator.tsx",
+      "to": "src/features/tactical-tools/ui/creators/AutomationCreator.tsx",
+      "sha256": "648fd1c8aaec54c3e6fbb48ac9917c394b3b5348f32464380eab232275c35210",
+      "edits": [
+        {
+          "start": 658,
+          "end": 691,
+          "before": "'../../../services/geminiService'",
+          "after": "'../../../../services/geminiService'"
+        },
+        {
+          "start": 588,
+          "end": 624,
+          "before": "'../../../services/automationEngine'",
+          "after": "'../../../../services/automationEngine'"
+        },
+        {
+          "start": 403,
+          "end": 431,
+          "before": "'../../../constants/prompts'",
+          "after": "'../../../../constants/prompts'"
+        },
+        {
+          "start": 343,
+          "end": 370,
+          "before": "'../../ui/AppFeatureHeader'",
+          "after": "'../../../../components/ui/AppFeatureHeader'"
+        },
+        {
+          "start": 284,
+          "end": 312,
+          "before": "'../../../store/useAppStore'",
+          "after": "'../../../../store/useAppStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/components/apps/tools/TacticalSceneCreator.tsx",
+      "to": "src/features/tactical-tools/ui/creators/TacticalSceneCreator.tsx",
+      "sha256": "33a2f39f56c14226d0ecc34db9647878d9e488d0613e54c451810f4b11e02f70",
+      "edits": [
+        {
+          "start": 1666,
+          "end": 1701,
+          "before": "'../../../services/workspaceClient'",
+          "after": "'../../../../services/workspaceClient'"
+        },
+        {
+          "start": 1469,
+          "end": 1508,
+          "before": "'../../../services/intelPendingContext'",
+          "after": "'../../../../services/intelPendingContext'"
+        },
+        {
+          "start": 1386,
+          "end": 1426,
+          "before": "'../../../services/dossierSessionBridge'",
+          "after": "'../../../../services/dossierSessionBridge'"
+        },
+        {
+          "start": 1309,
+          "end": 1341,
+          "before": "'../../../types/workflowRuntime'",
+          "after": "'../../../../types/workflowRuntime'"
+        },
+        {
+          "start": 1207,
+          "end": 1243,
+          "before": "'../../../utils/visibilityScheduler'",
+          "after": "'../../../../utils/visibilityScheduler'"
+        },
+        {
+          "start": 1119,
+          "end": 1160,
+          "before": "'../../../services/workflowRuntimeClient'",
+          "after": "'../../../../services/workflowRuntimeClient'"
+        },
+        {
+          "start": 1028,
+          "end": 1079,
+          "before": "'../../../services/automationWorkflowCompatibility'",
+          "after": "'../../../../services/automationWorkflowCompatibility'"
+        },
+        {
+          "start": 935,
+          "end": 971,
+          "before": "'../../../services/automationEngine'",
+          "after": "'../../../../services/automationEngine'"
+        },
+        {
+          "start": 401,
+          "end": 428,
+          "before": "'../../ui/AppFeatureHeader'",
+          "after": "'../../../../components/ui/AppFeatureHeader'"
+        },
+        {
+          "start": 342,
+          "end": 370,
+          "before": "'../../../store/useAppStore'",
+          "after": "'../../../../store/useAppStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/components/apps/unified-memory/EntityCatalog.tsx",
+      "to": "src/features/unified-memory/ui/entities/EntityCatalog.tsx",
+      "sha256": "db271c73dffcdb9d593e4b352bd2b7cf761e535f7969d0ffed93509f8e2d1fa0",
+      "edits": [
+        {
+          "start": 868,
+          "end": 910,
+          "before": "'../../../services/entityCatalogFreshness'",
+          "after": "'../../../../services/entityCatalogFreshness'"
+        },
+        {
+          "start": 781,
+          "end": 818,
+          "before": "'../../../utils/worldMemoryLikeQuery'",
+          "after": "'../../../../utils/worldMemoryLikeQuery'"
+        },
+        {
+          "start": 696,
+          "end": 734,
+          "before": "'../../../services/intelRuntimeClient'",
+          "after": "'../../../../services/intelRuntimeClient'"
+        },
+        {
+          "start": 627,
+          "end": 659,
+          "before": "'../../../utils/fuzzyTextSearch'",
+          "after": "'../../../../utils/fuzzyTextSearch'"
+        },
+        {
+          "start": 566,
+          "end": 594,
+          "before": "'../../../hooks/useDebounce'",
+          "after": "'../../../../hooks/useDebounce'"
+        },
+        {
+          "start": 506,
+          "end": 536,
+          "before": "'../../../hooks/useFileSystem'",
+          "after": "'../../../../hooks/useFileSystem'"
+        },
+        {
+          "start": 448,
+          "end": 476,
+          "before": "'../../../store/useAppStore'",
+          "after": "'../../../../store/useAppStore'"
+        },
+        {
+          "start": 387,
+          "end": 418,
+          "before": "'../../../store/useEntityStore'",
+          "after": "'../../../../store/useEntityStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/components/apps/unified-memory/EntityFirstResults.tsx",
+      "to": "src/features/unified-memory/ui/entities/EntityFirstResults.tsx",
+      "sha256": "b3a7f07a3a44f859064e4cfb3947911194803614f95e711076ab3742a998387a",
+      "edits": [
+        {
+          "start": 141,
+          "end": 172,
+          "before": "'../../../store/useEntityStore'",
+          "after": "'../../../../store/useEntityStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/components/apps/unified-memory/entityFirstResults.css",
+      "to": "src/features/unified-memory/ui/entities/entityFirstResults.css",
+      "sha256": "860b993334a9707068326936756780027c644e38c61bc13e399054107a42bb2b",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/add-entity/addEntityInput.ts",
+      "to": "src/features/unified-memory/ui/add-entity/addEntityInput.ts",
+      "sha256": "06533eefd71fe8bb39cd37d048dc7e9412c100ff8a994cd9f0901237111cd960",
+      "edits": [
+        {
+          "start": 32,
+          "end": 64,
+          "before": "'../../../utils/boundedFileRead'",
+          "after": "'../../../../utils/boundedFileRead'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/add-entity/index.tsx",
+      "to": "src/features/unified-memory/ui/add-entity/index.tsx",
+      "sha256": "0fb282df725164485244811f5e1f8dfca0b12c5fd5f5aa6a20bf5fda3f7eb4b0",
+      "edits": [
+        {
+          "start": 485,
+          "end": 514,
+          "before": "'../../../utils/uploadPolicy'",
+          "after": "'../../../../utils/uploadPolicy'"
+        },
+        {
+          "start": 408,
+          "end": 449,
+          "before": "'../../../components/ui/AppFeatureHeader'",
+          "after": "'../../../../components/ui/AppFeatureHeader'"
+        },
+        {
+          "start": 347,
+          "end": 377,
+          "before": "'../../../services/aiProvider'",
+          "after": "'../../../../services/aiProvider'"
+        },
+        {
+          "start": 165,
+          "end": 194,
+          "before": "'../../../store/useTimeStore'",
+          "after": "'../../../../store/useTimeStore'"
+        },
+        {
+          "start": 103,
+          "end": 134,
+          "before": "'../../../store/useEntityStore'",
+          "after": "'../../../../store/useEntityStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/alco/compat.tsx",
+      "to": "src/features/stock-desk/ui/compat.tsx",
+      "sha256": "4aab8015a8ab1531759ff9de30d60642d35e0a987aa3c02898cbc786a2fc8669",
+      "edits": [
+        {
+          "start": 50,
+          "end": 66,
+          "before": "'../global-feed'",
+          "after": "'../../global-feed/ui'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/alco/components/AISummary.tsx",
+      "to": "src/features/stock-desk/ui/components/AISummary.tsx",
+      "sha256": "5486f1257a207982d8f28aeb0d36b53edb1ed43c6e246106a49568f3cc8935a8",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/AlternativeDataHighlights.tsx",
+      "to": "src/features/stock-desk/ui/components/AlternativeDataHighlights.tsx",
+      "sha256": "d943e48d4f6b2719c2e8403d1d42da33db66048f583c40aaee21dc9103dbea67",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/AlternativeDataWidget.tsx",
+      "to": "src/features/stock-desk/ui/components/AlternativeDataWidget.tsx",
+      "sha256": "eea4c4136c69e8aaf2bf236768c620f96586bd9acdf099653d2b8f64ac0d06d2",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/AssetIntelSidebar.tsx",
+      "to": "src/features/stock-desk/ui/components/AssetIntelSidebar.tsx",
+      "sha256": "1b62464f178d9ea4ccfcf2ccb70674fb7ed7bcc90bcf46bdcbee1bbe999e0491",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/AssetView.tsx",
+      "to": "src/features/stock-desk/ui/components/AssetView.tsx",
+      "sha256": "dd7624cd12198a9c7b96e99863ff1b6212ff706f60f0dcf27801eff65905d9cc",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/Calendars.tsx",
+      "to": "src/features/stock-desk/ui/components/Calendars.tsx",
+      "sha256": "fc57bbb0112c815b6d554ab81b06c0a8d686f822f6178ee7cef2d6355664490b",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/Dashboard.tsx",
+      "to": "src/features/stock-desk/ui/components/Dashboard.tsx",
+      "sha256": "cc9aa13b84603bb3ad9ef45786dc5691987f5fec14b96954385274c7fb6ee60c",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/IntelBridgeStatus.tsx",
+      "to": "src/features/stock-desk/ui/components/IntelBridgeStatus.tsx",
+      "sha256": "bafa8a2632526073d8a2f34318334dd56992b05879f73ffa86a4d1218c58d87e",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/LiquidMarketWidgets.tsx",
+      "to": "src/features/stock-desk/ui/components/LiquidMarketWidgets.tsx",
+      "sha256": "bd670fb4c8511fc0735c39fa3d836090ad5131b903c46d8f34e1a85f8bf13cdc",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/MarketAnalysisPanel.tsx",
+      "to": "src/features/stock-desk/ui/components/MarketAnalysisPanel.tsx",
+      "sha256": "b9f0a7193c614a84151e944d67b72f150fd1464cbef1bde64e8f7656959e40ac",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/MarketChart.tsx",
+      "to": "src/features/stock-desk/ui/components/MarketChart.tsx",
+      "sha256": "361a9e0dd6cb35288e088d8cad35a75814a13f3f629137792ab0a0401200c37d",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/MarketOverviewCards.tsx",
+      "to": "src/features/stock-desk/ui/components/MarketOverviewCards.tsx",
+      "sha256": "8e57334fe04c28c02ce874af062a31405431689badfdba991a566d3a4045094d",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/NewsFeed.tsx",
+      "to": "src/features/stock-desk/ui/components/NewsFeed.tsx",
+      "sha256": "aabe249411d5587af0a9dd26395c685a3d5c64535fc2ca9003b04d145903a901",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/OrderFlowMicrostructurePanel.tsx",
+      "to": "src/features/stock-desk/ui/components/OrderFlowMicrostructurePanel.tsx",
+      "sha256": "a59aacaa90019f6a0bfa0f9b9c5b899984ef87b01284cc925ed0a5ce24d30f0b",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/ScreenerView.tsx",
+      "to": "src/features/stock-desk/ui/components/ScreenerView.tsx",
+      "sha256": "cb8a71baed691ce8c741b4779a028b57b2e998b7b8ce347d86841902f5d88a06",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/Search.tsx",
+      "to": "src/features/stock-desk/ui/components/Search.tsx",
+      "sha256": "88f3c6075deeb460f20fe60a5b9367531430bdcfe03550c756aa8338c45c5cf8",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/SettingsModal.tsx",
+      "to": "src/features/stock-desk/ui/components/SettingsModal.tsx",
+      "sha256": "312a0737ffbadfa5f95c68863eac9057f65a545e9b8673852e2fc9d44185185b",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/StrategiesView.tsx",
+      "to": "src/features/stock-desk/ui/components/StrategiesView.tsx",
+      "sha256": "84638565c035172901ea99e0ba01f7a6f71235aec67da54a2e47b56ee50e1d70",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/StrategyModal.tsx",
+      "to": "src/features/stock-desk/ui/components/StrategyModal.tsx",
+      "sha256": "08f5a938f07c7de83fea578df0b433548d54455a625bc9a748273a2ca3022fae",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/TerminalView.tsx",
+      "to": "src/features/stock-desk/ui/components/TerminalView.tsx",
+      "sha256": "69199e75044286a3ea49aad55ac0f1a3a7fd55024063b47845ed92e93fa791ab",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/WatchlistView.tsx",
+      "to": "src/features/stock-desk/ui/components/WatchlistView.tsx",
+      "sha256": "81079fbac8cf113409106101ac611e32b426f615030a50a8d2ca0dbe68a525a7",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/ui/badge.tsx",
+      "to": "src/features/stock-desk/ui/components/ui/badge.tsx",
+      "sha256": "4993d54efa6ff679e7f76f96634cc5a4aaae5bddb4c3323030ef44dc8dbd5d93",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/ui/card.tsx",
+      "to": "src/features/stock-desk/ui/components/ui/card.tsx",
+      "sha256": "25b7c3703e1d9e8c118006bb235f271393767141be781770bd115b819385c50e",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/components/ui/input.tsx",
+      "to": "src/features/stock-desk/ui/components/ui/input.tsx",
+      "sha256": "295effd20ca18e8b70531304a4d719893056d04e1e47c03753d049389c43888c",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/hooks/useDebounce.ts",
+      "to": "src/features/stock-desk/ui/hooks/useDebounce.ts",
+      "sha256": "56258cd9b4f7f25cc50b19321214fe1a29bd318e36232de0aabc08a7e334a418",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/index.tsx",
+      "to": "src/features/stock-desk/ui/index.tsx",
+      "sha256": "273c1aaa59fee93ee88c2895d7d855bc4e9e1f5f063461620934fb6987cc716f",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/ai-router.ts",
+      "to": "src/features/stock-desk/ui/lib/ai-router.ts",
+      "sha256": "e5879db03d308a759a90a69a445ed1a5b5fafa9a1bf9ca4fbc1afc65bea36b39",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/api.ts",
+      "to": "src/features/stock-desk/ui/lib/api.ts",
+      "sha256": "b9ff9fd8f9181befefd2f7cc0a493424be367e597e7ba9282f5b86bc33c0f60b",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/canonicalMarket.ts",
+      "to": "src/features/stock-desk/ui/lib/canonicalMarket.ts",
+      "sha256": "6451a70c24fe1fceb9a11fc83867318c1156c848166e52a4b05f2b447be26bdf",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/financeDesk.ts",
+      "to": "src/features/stock-desk/ui/lib/financeDesk.ts",
+      "sha256": "0a3c7a174d63f6938154a77ce327791220727ad5d7a641677e7b3e7672b3f8ef",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/intelBridgeUi.ts",
+      "to": "src/features/stock-desk/ui/lib/intelBridgeUi.ts",
+      "sha256": "1a6b749b11cf20e656a9d514f04c0c340c0efa726edcbb109010207972af6da2",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/marketAnalysis.ts",
+      "to": "src/features/stock-desk/ui/lib/marketAnalysis.ts",
+      "sha256": "57ba928e28fa6931f487b3cb1327ffd2a05c9e62b9d064ab66cda83916ee3b98",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/marketDataSources.ts",
+      "to": "src/features/stock-desk/ui/lib/marketDataSources.ts",
+      "sha256": "b75154cc5f64c8437e45b9d5948cd18408d650dab497ed3effb516a43dd00d81",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/marketFlow.ts",
+      "to": "src/features/stock-desk/ui/lib/marketFlow.ts",
+      "sha256": "8aba5f868dc0b87adb9f59d84029bace5bd11cb2c0f5c202afd6074b0fd77b68",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/marketIntelligence.ts",
+      "to": "src/features/stock-desk/ui/lib/marketIntelligence.ts",
+      "sha256": "f7aec5bbebc83ac1ea23a7feae338bfb836fff22b6633bcc5f1f4debcfbfdb2f",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/newsReader.ts",
+      "to": "src/features/stock-desk/ui/lib/newsReader.ts",
+      "sha256": "05f6cc42ce05c2d677c1abcec363bbe34fc40847ac44336bc7dcf34d97eb894c",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/orderFlowMicrostructure.ts",
+      "to": "src/features/stock-desk/ui/lib/orderFlowMicrostructure.ts",
+      "sha256": "3115d061d9edb53a4901a0c4f9da08a23cb34d34b92d6ce97ebf13c8fa2aa5b2",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/quoteRequestOwnership.ts",
+      "to": "src/features/stock-desk/ui/lib/quoteRequestOwnership.ts",
+      "sha256": "5272fb6c38cfff979562d4eca94d4cb4b20962bd8a26d8643cebd2708ef9d6be",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/quoteStatus.ts",
+      "to": "src/features/stock-desk/ui/lib/quoteStatus.ts",
+      "sha256": "04f323f91a1aaa30e512701651e8b104efdb75c28a65ab4090ad8f9de47cd2b4",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/savedStrategiesStorage.ts",
+      "to": "src/features/stock-desk/ui/lib/savedStrategiesStorage.ts",
+      "sha256": "1ebedc9efbd967ba2b4a618a444a729e4ddb6f9e981a2d37ec99726cb0fb2247",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/strategy-utils.ts",
+      "to": "src/features/stock-desk/ui/lib/strategy-utils.ts",
+      "sha256": "e2ba1a4d187a127ffb62f5bf4790ca262c3f91c810278e5128752a59818a14d0",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/lib/utils.ts",
+      "to": "src/features/stock-desk/ui/lib/utils.ts",
+      "sha256": "51bbf14cd1f84f49aab2e0dbee420137015d56b6677bb439e83a908cd292cce1",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/services/api/alternativeData.ts",
+      "to": "src/features/stock-desk/ui/services/api/alternativeData.ts",
+      "sha256": "79a2aeb51b275cf228c6f145bd36e44819964f246ce3f9ec01fb778d7c15df05",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/alco/stockDesk.css",
+      "to": "src/features/stock-desk/ui/stockDesk.css",
+      "sha256": "d87ab12abc7ea181efcfcf91042e68b56052a4cd38890a2fae167d347e1478a8",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/analytics/agents/index.ts",
+      "to": "src/features/analytics/ui/agents/index.ts",
+      "sha256": "13bb516980c7c33d7cfdacdc577cabcae460a6d3990347330485dad1b83f6ea5",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/analytics/analyticsFileIngestion.ts",
+      "to": "src/features/analytics/ui/analyticsFileIngestion.ts",
+      "sha256": "4b4ef422c79fb070feb06ce810810e13dd4ac458ab174a06a96511d65904cbbd",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/analytics/components/ConfigurationPanel.tsx",
+      "to": "src/features/analytics/ui/components/ConfigurationPanel.tsx",
+      "sha256": "baa15790840faed9e983f77b351e390672000d99667885ead049cf7d6bfc8291",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/analytics/components/IngestionPanel.tsx",
+      "to": "src/features/analytics/ui/components/IngestionPanel.tsx",
+      "sha256": "37a2f8fa28beb96e87917775eddda70adaa84ac4ced1000d514cbb3b9fa30b56",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/analytics/components/ReportViewer.tsx",
+      "to": "src/features/analytics/ui/components/ReportViewer.tsx",
+      "sha256": "177c3b3f55389500533e6b221c162eb3238eb9816d6bbdc3bea3abbb947a1bf3",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/analytics/index.tsx",
+      "to": "src/features/analytics/ui/index.tsx",
+      "sha256": "c8ca4d0cc3381e202683b8fcef64c60f4d537157b2a5bc1475cb0091519951b0",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/analytics/types.ts",
+      "to": "src/features/analytics/ui/types.ts",
+      "sha256": "d0ae741a02777e0334638ac3eec3c36993e79dc484fee6e0d66242f96d1b0315",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/biometric/biometricImage.ts",
+      "to": "src/features/biometric-scan/ui/biometricImage.ts",
+      "sha256": "6421612aab5704975c247b91c49bff7bdc3205db8e817df252c907ac8027bcaa",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/biometric/biometricPolicy.ts",
+      "to": "src/features/biometric-scan/ui/biometricPolicy.ts",
+      "sha256": "d2f85db69ed1f2ef500dbdf336b9b7adf1898c42bcf7a4400d300f18d4c3ac5a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/biometric/index.tsx",
+      "to": "src/features/biometric-scan/ui/index.tsx",
+      "sha256": "2407fcb545d22ce5b8a1ba398362fc3b8d143844f32d21259f2425590a2588be",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/biometric/prompts.ts",
+      "to": "src/features/biometric-scan/ui/prompts.ts",
+      "sha256": "b033b582fd3acbc8d9731e75b170ce3b6545b344f8a11837152fee45a432132a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/biometric/services/gemini.ts",
+      "to": "src/features/biometric-scan/ui/services/gemini.ts",
+      "sha256": "04461d15dcc8ef3953e3cce2e9d19f10296db08fd40fc48837b76e4e67220e83",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/biometric/types.ts",
+      "to": "src/features/biometric-scan/ui/types.ts",
+      "sha256": "1bbcb80fc1086127c0bbdc9f385811e81bd67dc2a27a472c033f587f5f0a19fb",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/database/index.tsx",
+      "to": "src/features/unified-memory/ui/catalog/index.tsx",
+      "sha256": "69f79e9b2e785cb176dfc26087673d5a4738354ac333fbec925b4b630da643b8",
+      "edits": [
+        {
+          "start": 58,
+          "end": 96,
+          "before": "'../unified-memory/UnifiedMemoryShell'",
+          "after": "'../UnifiedMemoryShell'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/dossier/index.tsx",
+      "to": "src/features/report-studio/compat/index.tsx",
+      "sha256": "279afdb3c3d1b0d7063c5826f4c423475028349b4429212649799059391d4b18",
+      "edits": [
+        {
+          "start": 110,
+          "end": 159,
+          "before": "'../../../features/report-studio/ui/ReportStudio'",
+          "after": "'../ui/ReportStudio'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/dossier/uploadSafety.ts",
+      "to": "src/features/report-studio/compat/uploadSafety.ts",
+      "sha256": "18eb5e47e991d287f74309fff39691ea53322361d6a8d4e64e2e3321fd95068b",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/echo/echoUpload.ts",
+      "to": "src/features/echo-memos/ui/echoUpload.ts",
+      "sha256": "dc7a80f9bf90c7d5be104f7d3aae4deae74b97ab7312c532f7198a6bb72d014d",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/echo/index.tsx",
+      "to": "src/features/echo-memos/ui/index.tsx",
+      "sha256": "777354dda5069e8193b34791ea23c2adc0f1cb50648c946b318d050ad248358f",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/echo/services/gemini.ts",
+      "to": "src/features/echo-memos/ui/services/gemini.ts",
+      "sha256": "d7db328c8483d9a5263123d447403a6520e15d53a52adea13c26c5874fa6aca5",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/AgentAccessPanel.tsx",
+      "to": "src/features/external-apps/ui/AgentAccessPanel.tsx",
+      "sha256": "6c2b589a9a705fd6275a71c286ec189c451b0de3a8430111635031f71ed6451e",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/AgentActivity.tsx",
+      "to": "src/features/ask-ai/ui/research/AgentActivity.tsx",
+      "sha256": "69ee7d6d0dbbc75ad1a3bb1e5c6b258b9a30d9ba09fb10eb0a6aac5fda936162",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/ArtifactPreview.tsx",
+      "to": "src/features/ask-ai/ui/research/ArtifactPreview.tsx",
+      "sha256": "53e5d0baa766f43dec49a7e2911f260edad636ede871cfd15bc76f19fc0c1e38",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/AutomationPanel.tsx",
+      "to": "src/features/ask-ai/ui/research/AutomationPanel.tsx",
+      "sha256": "aa9300506d995321f2935c7f7c95bd40c6eb1275438bde17eab2e3abee41275e",
+      "edits": [
+        {
+          "start": 838,
+          "end": 865,
+          "before": "'../../../shared/dictation'",
+          "after": "'../../../../shared/dictation'"
+        },
+        {
+          "start": 763,
+          "end": 804,
+          "before": "'../../../components/ai/DictationControl'",
+          "after": "'../../../../components/ai/DictationControl'"
+        },
+        {
+          "start": 472,
+          "end": 514,
+          "before": "'../../../server/research/automationStore'",
+          "after": "'../../server/research/automationStore'"
+        },
+        {
+          "start": 322,
+          "end": 361,
+          "before": "'../../../shared/researchConversations'",
+          "after": "'../../../../shared/researchConversations'"
+        },
+        {
+          "start": 239,
+          "end": 273,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/ConnectionsPanel.tsx",
+      "to": "src/features/external-apps/ui/ConnectionsPanel.tsx",
+      "sha256": "f0856a9be8bfef603c0f2a14c69b8a36cbd8fc25daef662c5e7a36f178dd79a6",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/ConversationPanel.tsx",
+      "to": "src/features/ask-ai/ui/research/ConversationPanel.tsx",
+      "sha256": "b84e0ae0fdf2e15a9fd282c71101f784c3ca53de9646ab387d0043e0443ac8af",
+      "edits": [
+        {
+          "start": 264,
+          "end": 298,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 183,
+          "end": 222,
+          "before": "'../../../shared/researchConversations'",
+          "after": "'../../../../shared/researchConversations'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/DeferredResearchAutomation.tsx",
+      "to": "src/features/ask-ai/ui/research/DeferredResearchAutomation.tsx",
+      "sha256": "fb69737a489e035cb160412ed81acf71cb9573db27ec1333e35f8b126f4968dd",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/DeferredResearchFeature.tsx",
+      "to": "src/features/ask-ai/ui/research/DeferredResearchFeature.tsx",
+      "sha256": "df37ae619ff82e7f6a2c12e8df40993ccd4678421e3aaaf4b51bf33854dc0b8e",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/DeferredResearchPanel.tsx",
+      "to": "src/features/ask-ai/ui/research/DeferredResearchPanel.tsx",
+      "sha256": "b52c49136285e4aad048f0faa2c1715aeda221ce7769f3d135291f1640046a20",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/GmailMapGrant.tsx",
+      "to": "src/features/external-apps/ui/GmailMapGrant.tsx",
+      "sha256": "1025d890df372e923a05730392396328f34ef799e0b35b2dbe496ae15a59e54d",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/GmailWorkspace.tsx",
+      "to": "src/features/external-apps/ui/GmailWorkspace.tsx",
+      "sha256": "12d184fb58b17fb585f5c74a2ac355ac588c8f2027852b9b21c563a958001da7",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/InstructionEditor.tsx",
+      "to": "src/features/ask-ai/ui/research/InstructionEditor.tsx",
+      "sha256": "7950615a9472622cb9ad0922e4b38464bd866e3822d64edfbf9837d702db5b92",
+      "edits": [
+        {
+          "start": 228,
+          "end": 255,
+          "before": "'../../../shared/dictation'",
+          "after": "'../../../../shared/dictation'"
+        },
+        {
+          "start": 153,
+          "end": 194,
+          "before": "'../../../components/ai/DictationControl'",
+          "after": "'../../../../components/ai/DictationControl'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/InteractiveResearchVisual.tsx",
+      "to": "src/features/ask-ai/ui/research/InteractiveResearchVisual.tsx",
+      "sha256": "78da201b8846204675ee70c2bfe8f4c3b7054f6ba28ad190fe6fa840e7fb4e7f",
+      "edits": [
+        {
+          "start": 158,
+          "end": 192,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 86,
+          "end": 118,
+          "before": "'../../../shared/researchVisual'",
+          "after": "'../../../../shared/researchVisual'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/ModelReasoningPicker.tsx",
+      "to": "src/features/ask-ai/ui/research/ModelReasoningPicker.tsx",
+      "sha256": "8eb6327f009bedd7c644b772c1cecf3b7186380d67fb7ba26a7cbe86a85cf2ae",
+      "edits": [
+        {
+          "start": 220,
+          "end": 254,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/NativeQuestion.tsx",
+      "to": "src/features/ask-ai/ui/research/NativeQuestion.tsx",
+      "sha256": "50df55aa0565ccba70cfb3433eb18be3e11ae96b22161c990cf49046b468183b",
+      "edits": [
+        {
+          "start": 104,
+          "end": 138,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/PluginPanel.tsx",
+      "to": "src/features/ask-ai/ui/research/PluginPanel.tsx",
+      "sha256": "e90b8308d8e8db4385853387297ea225e0a1a62e800a290dad291719f9b7a3f7",
+      "edits": [
+        {
+          "start": 186,
+          "end": 220,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/RedditWorkspace.tsx",
+      "to": "src/features/external-apps/ui/RedditWorkspace.tsx",
+      "sha256": "2e1103ed10a88ced20884bcfe45a93dd94618ed0631d35afc099ccefd43c861a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/ResearchActivity.tsx",
+      "to": "src/features/ask-ai/ui/research/ResearchActivity.tsx",
+      "sha256": "aee9183d2aadd2a6b5db6037ed5c73f33b7cdaf271811cb577d1c13caede2ee3",
+      "edits": [
+        {
+          "start": 156,
+          "end": 190,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/ResearchAddMenu.tsx",
+      "to": "src/features/ask-ai/ui/research/ResearchAddMenu.tsx",
+      "sha256": "89324cfa0f7cf79f2fd710401487b14b70ef238a46730f6f0696b8b3c47c639a",
+      "edits": [
+        {
+          "start": 294,
+          "end": 328,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/ResearchAnswer.tsx",
+      "to": "src/features/ask-ai/ui/research/ResearchAnswer.tsx",
+      "sha256": "75957d3dddace3c97b97cce85e4f824a103f2564d271ddf81843c8fe0d69ad07",
+      "edits": [
+        {
+          "start": 453,
+          "end": 501,
+          "before": "'../../../features/ask-ai/runtime/answerVisuals'",
+          "after": "'../../runtime/answerVisuals'"
+        },
+        {
+          "start": 312,
+          "end": 347,
+          "before": "'../../../shared/generatedImageUrl'",
+          "after": "'../../../../shared/generatedImageUrl'"
+        },
+        {
+          "start": 184,
+          "end": 219,
+          "before": "'../../../shared/researchOutputUrl'",
+          "after": "'../../../../shared/researchOutputUrl'"
+        },
+        {
+          "start": 65,
+          "end": 99,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/ResearchInlineImage.tsx",
+      "to": "src/features/ask-ai/ui/research/ResearchInlineImage.tsx",
+      "sha256": "1f411564f15098d87b4aef1b0f5fa1f0c20a01b23543bf507a78e6ea3d1657ab",
+      "edits": [
+        {
+          "start": 94,
+          "end": 129,
+          "before": "'../../../shared/generatedImageUrl'",
+          "after": "'../../../../shared/generatedImageUrl'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/ResearchMessageList.tsx",
+      "to": "src/features/ask-ai/ui/research/ResearchMessageList.tsx",
+      "sha256": "5f63df7caa27a736719f2e4e83b96a277ed042d6ec4c999de09df8234c56b69d",
+      "edits": [
+        {
+          "start": 266,
+          "end": 309,
+          "before": "'../../../components/ai/ModelThinkingPanel'",
+          "after": "'../../../../components/ai/ModelThinkingPanel'"
+        },
+        {
+          "start": 199,
+          "end": 233,
+          "before": "'../../../shared/researchMessages'",
+          "after": "'../../../../shared/researchMessages'"
+        },
+        {
+          "start": 126,
+          "end": 160,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/ResearchPanel.tsx",
+      "to": "src/features/ask-ai/ui/research/ResearchPanel.tsx",
+      "sha256": "33703dcaa3f088a78d466d2775de3ff71f142782f43dc458c89cc15a91262656",
+      "edits": [
+        {
+          "start": 4610,
+          "end": 4642,
+          "before": "'../../../shared/neuralResearch'",
+          "after": "'../../../../shared/neuralResearch'"
+        },
+        {
+          "start": 4511,
+          "end": 4542,
+          "before": "'../../../shared/intelWorkflow'",
+          "after": "'../../../../shared/intelWorkflow'"
+        },
+        {
+          "start": 4404,
+          "end": 4435,
+          "before": "'../../../shared/intelWorkflow'",
+          "after": "'../../../../shared/intelWorkflow'"
+        },
+        {
+          "start": 2191,
+          "end": 2225,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 1879,
+          "end": 1918,
+          "before": "'../../../shared/researchConversations'",
+          "after": "'../../../../shared/researchConversations'"
+        },
+        {
+          "start": 1801,
+          "end": 1830,
+          "before": "'../../../shared/mapResearch'",
+          "after": "'../../../../shared/mapResearch'"
+        },
+        {
+          "start": 1726,
+          "end": 1760,
+          "before": "'../../../shared/researchControls'",
+          "after": "'../../../../shared/researchControls'"
+        },
+        {
+          "start": 1591,
+          "end": 1626,
+          "before": "'../../../shared/researchDiscovery'",
+          "after": "'../../../../shared/researchDiscovery'"
+        },
+        {
+          "start": 1174,
+          "end": 1204,
+          "before": "'../../../shared/researchGoal'",
+          "after": "'../../../../shared/researchGoal'"
+        },
+        {
+          "start": 1030,
+          "end": 1064,
+          "before": "'../../../shared/researchMessages'",
+          "after": "'../../../../shared/researchMessages'"
+        },
+        {
+          "start": 820,
+          "end": 868,
+          "before": "'../../../features/ask-ai/runtime/answerVisuals'",
+          "after": "'../../runtime/answerVisuals'"
+        },
+        {
+          "start": 702,
+          "end": 736,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 588,
+          "end": 615,
+          "before": "'../../../shared/dictation'",
+          "after": "'../../../../shared/dictation'"
+        },
+        {
+          "start": 513,
+          "end": 554,
+          "before": "'../../../components/ai/DictationControl'",
+          "after": "'../../../../components/ai/DictationControl'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/ResearchResizeHandle.tsx",
+      "to": "src/features/ask-ai/ui/research/ResearchResizeHandle.tsx",
+      "sha256": "20f6cbc789de87bb9e096ea3167f22d448fd789f7bf6e70b52af7ca98e104b9f",
+      "edits": [
+        {
+          "start": 123,
+          "end": 165,
+          "before": "'../../../platform/pointerGeometrySession'",
+          "after": "'../../../../platform/pointerGeometrySession'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/WorkspaceHeaderControls.tsx",
+      "to": "src/features/external-apps/ui/WorkspaceHeaderControls.tsx",
+      "sha256": "0f11400f5219ab639e622e0b52bb3b56921e643cc0d2ef4d1944d2cf3bdee6c1",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/WorkspacePrimitives.tsx",
+      "to": "src/features/external-apps/ui/WorkspacePrimitives.tsx",
+      "sha256": "09fd6eed39dde39b12828bcc577db17e3a5d93a34a0693bcfb835ceb9dd6a0b9",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/XWorkspace.tsx",
+      "to": "src/features/external-apps/ui/XWorkspace.tsx",
+      "sha256": "2cae3c5bd69fb0ce00fe6f59737c1b510443eddf379489909dbbc5922a81419a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/agentActivity.css",
+      "to": "src/features/ask-ai/ui/research/agentActivity.css",
+      "sha256": "288bd9a6d602ba5b65a3bac6ea54d67c323513b4bac485635c7fde5917e8853f",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/artifacts.css",
+      "to": "src/features/ask-ai/ui/research/artifacts.css",
+      "sha256": "7dd00aadb689e20ffb191d579fa196606d6d97ad79c82c31a6b06c27acd14bd9",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/automation.css",
+      "to": "src/features/ask-ai/ui/research/automation.css",
+      "sha256": "0a5ac046d3b759e7ac6ad65015a53d2bee9d19e502215d62acd1d184e1304d85",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/automationClient.ts",
+      "to": "src/features/ask-ai/ui/research/automationClient.ts",
+      "sha256": "6561c586b78bc0146996d94e58f5a44acc95f55f923921176565a289a935681c",
+      "edits": [
+        {
+          "start": 70,
+          "end": 112,
+          "before": "'../../../server/research/automationStore'",
+          "after": "'../../server/research/automationStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/client.ts",
+      "to": "src/features/external-apps/ui/client.ts",
+      "sha256": "1ca7c56ec31ba844d13170c81f12537d9c338ecd17e8d52ea6bc3a3966e760e6",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/connectionClient.ts",
+      "to": "src/features/external-apps/ui/connectionClient.ts",
+      "sha256": "e55db7c2251af412b9cf91978a7c4dafc7ecc5588b20631af1b752e174065e22",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/connections.css",
+      "to": "src/features/external-apps/ui/connections.css",
+      "sha256": "605bdd8cf4160feb23cbb3e939e58fab07ae4a1bd8cacf9be807211059b6cb85",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/conversationClient.ts",
+      "to": "src/features/ask-ai/ui/research/conversationClient.ts",
+      "sha256": "95552eeb72d5834359d9512efe921e57638938511bb93e04b2363a757a4d8fd0",
+      "edits": [
+        {
+          "start": 335,
+          "end": 365,
+          "before": "'../../../shared/researchGoal'",
+          "after": "'../../../../shared/researchGoal'"
+        },
+        {
+          "start": 221,
+          "end": 257,
+          "before": "'../../../shared/intelInvestigation'",
+          "after": "'../../../../shared/intelInvestigation'"
+        },
+        {
+          "start": 145,
+          "end": 179,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 64,
+          "end": 103,
+          "before": "'../../../shared/researchConversations'",
+          "after": "'../../../../shared/researchConversations'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/externalApps.css",
+      "to": "src/features/external-apps/ui/externalApps.css",
+      "sha256": "3d446ac9d342eadf8b9b5c932cddfb28fd32bc2ddf8f8f52e3c69b3eb025789c",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/index.tsx",
+      "to": "src/features/external-apps/ui/index.tsx",
+      "sha256": "07003c4675d171939c845e3248c43a52b0c86d332b72c8de63dbefd6708e3a90",
+      "edits": [
+        {
+          "start": 1018,
+          "end": 1036,
+          "before": "'./researchClient'",
+          "after": "'../../ask-ai/ui/research/researchClient'"
+        },
+        {
+          "start": 628,
+          "end": 652,
+          "before": "'./ResearchResizeHandle'",
+          "after": "'../../ask-ai/ui/research/ResearchResizeHandle'"
+        },
+        {
+          "start": 576,
+          "end": 593,
+          "before": "'./ResearchPanel'",
+          "after": "'../../ask-ai/ui/research/ResearchPanel'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/instructionEditor.css",
+      "to": "src/features/ask-ai/ui/research/instructionEditor.css",
+      "sha256": "6bac52c0d8efccf4e25e7e228f59e28da7f0ddbb08ff6fd92be4fe5027180673",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/preferencesClient.ts",
+      "to": "src/features/ask-ai/ui/research/preferencesClient.ts",
+      "sha256": "260973719f12fcb16832abda677a2483978d14d24c5821cb136dd4bb3e23dff7",
+      "edits": [
+        {
+          "start": 68,
+          "end": 102,
+          "before": "'../../../shared/researchControls'",
+          "after": "'../../../../shared/researchControls'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/reddit.css",
+      "to": "src/features/external-apps/ui/reddit.css",
+      "sha256": "d46c1d6b1406fec45f249cae7a5b98686aa8e95d074f29ed3c5fa5ce00904788",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/redditClient.ts",
+      "to": "src/features/external-apps/ui/redditClient.ts",
+      "sha256": "a63f532b96bd1d87fdd8587f1a326fc48b46abcd2d0a90a259ea8c6c6db250a6",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/research.css",
+      "to": "src/features/ask-ai/ui/research/research.css",
+      "sha256": "f3f584ce6dc1ea7666841ab368082426178d712bed454e12b3585f823b1e4981",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/researchClient.ts",
+      "to": "src/features/ask-ai/ui/research/researchClient.ts",
+      "sha256": "9399030cdc59c95583856d26c182ec8323b161ff27dcd93147ea0ad19b2cb257",
+      "edits": [
+        {
+          "start": 3372,
+          "end": 3404,
+          "before": "'../../../shared/neuralResearch'",
+          "after": "'../../../../shared/neuralResearch'"
+        },
+        {
+          "start": 3303,
+          "end": 3334,
+          "before": "'../../../shared/intelWorkflow'",
+          "after": "'../../../../shared/intelWorkflow'"
+        },
+        {
+          "start": 601,
+          "end": 636,
+          "before": "'../../../shared/researchDiscovery'",
+          "after": "'../../../../shared/researchDiscovery'"
+        },
+        {
+          "start": 520,
+          "end": 554,
+          "before": "'../../../shared/researchMessages'",
+          "after": "'../../../../shared/researchMessages'"
+        },
+        {
+          "start": 401,
+          "end": 436,
+          "before": "'../../../shared/researchQuestions'",
+          "after": "'../../../../shared/researchQuestions'"
+        },
+        {
+          "start": 325,
+          "end": 359,
+          "before": "'../../../shared/researchControls'",
+          "after": "'../../../../shared/researchControls'"
+        },
+        {
+          "start": 250,
+          "end": 284,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/researchDiscoveryCache.ts",
+      "to": "src/features/ask-ai/ui/research/researchDiscoveryCache.ts",
+      "sha256": "47af653aff25cbf949830a67c01e0a844e40a8cd40ccbdf3c42ce2328a574d6c",
+      "edits": [
+        {
+          "start": 144,
+          "end": 179,
+          "before": "'../../../shared/researchDiscovery'",
+          "after": "'../../../../shared/researchDiscovery'"
+        },
+        {
+          "start": 63,
+          "end": 97,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/researchReadRecovery.ts",
+      "to": "src/features/ask-ai/ui/research/researchReadRecovery.ts",
+      "sha256": "daab9d187009c734f451b7197df8fd04c753c98dcaf17f27fa4316f3314ab6cb",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/researchStreamIdle.ts",
+      "to": "src/features/ask-ai/ui/research/researchStreamIdle.ts",
+      "sha256": "c4ac0c4721139be53e745552cfb4c918950de4616c91afb1ea8d341e531c3150",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/researchTextBuffer.ts",
+      "to": "src/features/ask-ai/ui/research/researchTextBuffer.ts",
+      "sha256": "fee4918f6d290ba50a4364da8c158f458128ff7559b412ec345a7d4065980dbc",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/researchVisual.css",
+      "to": "src/features/ask-ai/ui/research/researchVisual.css",
+      "sha256": "d06f3339a3af7584e3d9cd383cd229c8991fe3b67e7e15308dd5edec43624855",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/external-apps/useResearchDiscoveryRecovery.ts",
+      "to": "src/features/ask-ai/ui/research/useResearchDiscoveryRecovery.ts",
+      "sha256": "57e030a67b53ca4dd45f3a157648331edbca77cb525c0eecebcacd6b44e4a520",
+      "edits": [
+        {
+          "start": 73,
+          "end": 107,
+          "before": "'../../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/external-apps/useWorkspacePane.ts",
+      "to": "src/features/external-apps/ui/useWorkspacePane.ts",
+      "sha256": "4f157cb1c54f05e202f51f6d8843d5427edcb190091d602b37c13581c6a00b8f",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/files/index.tsx",
+      "to": "src/features/unified-files/ui/index.tsx",
+      "sha256": "957db08152852408f667f0a1f01bdbfc7d8ee7109e8ecf01e884a19bc9ca5573",
+      "edits": [
+        {
+          "start": 1104,
+          "end": 1159,
+          "before": "'../../../components/apps/unified-memory/EntityCatalog'",
+          "after": "'../../unified-memory/ui/entities/EntityCatalog'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/flash-wire/index.tsx",
+      "to": "src/features/external-apps/compat/index.tsx",
+      "sha256": "28967ef66e4aa18f2270aa7fd48578abf709968044f6d013550e58b6ca4d8127",
+      "edits": [
+        {
+          "start": 61,
+          "end": 79,
+          "before": "'../external-apps'",
+          "after": "'../ui'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/global-feed/AskFeedPane.css",
+      "to": "src/features/global-feed/ui/AskFeedPane.css",
+      "sha256": "cac4c5b2c2670db18c8523b239ec5548e5cd351ac936255fd909d17ea6be8b6e",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/global-feed/AskFeedPane.tsx",
+      "to": "src/features/global-feed/ui/AskFeedPane.tsx",
+      "sha256": "5b8136c2b269787c3b914c52ea14f5f91224416184f63441f57cab5d92c4ce89",
+      "edits": [
+        {
+          "start": 426,
+          "end": 474,
+          "before": "'../../../features/global-feed/ui/FeedWorkbench'",
+          "after": "'./FeedWorkbench'"
+        },
+        {
+          "start": 327,
+          "end": 363,
+          "before": "'../external-apps/agentActivity.css'",
+          "after": "'../../ask-ai/ui/research/agentActivity.css'"
+        },
+        {
+          "start": 287,
+          "end": 318,
+          "before": "'../external-apps/research.css'",
+          "after": "'../../ask-ai/ui/research/research.css'"
+        },
+        {
+          "start": 245,
+          "end": 278,
+          "before": "'../external-apps/researchClient'",
+          "after": "'../../ask-ai/ui/research/researchClient'"
+        },
+        {
+          "start": 180,
+          "end": 212,
+          "before": "'../external-apps/ResearchPanel'",
+          "after": "'../../ask-ai/ui/research/ResearchPanel'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/global-feed/CanonicalNewsReviewPanel.tsx",
+      "to": "src/features/global-feed/ui/CanonicalNewsReviewPanel.tsx",
+      "sha256": "1315012e5fb145f05006cb4fd78f2a46239a1f9c43c3a2cdf74072f0e98e4a08",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/global-feed/GlobalFeedLiveWire.tsx",
+      "to": "src/features/global-feed/ui/GlobalFeedLiveWire.tsx",
+      "sha256": "e773a9f0a72e653cdb8fb0a1f43abf764497e2cd9844d610c2a2cd9982c1901b",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/global-feed/GlobalFeedNewsletters.tsx",
+      "to": "src/features/global-feed/ui/GlobalFeedNewsletters.tsx",
+      "sha256": "4403b3640e2eb973fff95fb786d85717029441b6c7b3f6b917fb5b23eba46bae",
+      "edits": [
+        {
+          "start": 271,
+          "end": 296,
+          "before": "'../external-apps/client'",
+          "after": "'../../external-apps/ui/client'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/global-feed/GlobalFeedPolish.css",
+      "to": "src/features/global-feed/ui/GlobalFeedPolish.css",
+      "sha256": "229c8427df6d331aad6b38ad5b28bc06b9be399dcb40fa4c8399260f99bbbbd4",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/global-feed/GlobalFeedSocial.tsx",
+      "to": "src/features/global-feed/ui/GlobalFeedSocial.tsx",
+      "sha256": "3edcb98ff77953516f842c0ef4a9a1f54bf8864de898ca42a663416fc1c9f35c",
+      "edits": [
+        {
+          "start": 222,
+          "end": 247,
+          "before": "'../external-apps/client'",
+          "after": "'../../external-apps/ui/client'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/global-feed/GlobalFeedTimeline.tsx",
+      "to": "src/features/global-feed/ui/GlobalFeedTimeline.tsx",
+      "sha256": "ee1827ad49308a1de71fc2a2eb4be330703a062cda94da5ca633bc962ef69283",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/global-feed/ProgressiveNewsBrief.tsx",
+      "to": "src/features/global-feed/ui/ProgressiveNewsBrief.tsx",
+      "sha256": "26cb77a29bab0a0c33e19a8961e35b0e2e29415e27886af50614fc6d82974a4a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/global-feed/index.tsx",
+      "to": "src/features/global-feed/ui/index.tsx",
+      "sha256": "86c798ed09f46e9ed8fca9d0763f9ec6a0cfc873e32ea6d6d25ffe184c204cae",
+      "edits": [
+        {
+          "start": 3841,
+          "end": 3850,
+          "before": "'../alco'",
+          "after": "'../../stock-desk/ui'"
+        },
+        {
+          "start": 3784,
+          "end": 3795,
+          "before": "'../sports'",
+          "after": "'./sports'"
+        },
+        {
+          "start": 410,
+          "end": 464,
+          "before": "'../../../features/global-feed/hooks/useAskFeedResize'",
+          "after": "'../hooks/useAskFeedResize'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/global-feed/socialPostIdentity.ts",
+      "to": "src/features/global-feed/ui/socialPostIdentity.ts",
+      "sha256": "79d0209b378fa92be11474f36f7b263093880d77bb7d9cb34e96819d466c59ad",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/intel-search/IntelActivityBar.tsx",
+      "to": "src/features/intel-search/ui/IntelActivityBar.tsx",
+      "sha256": "32e6a1aa94de998b258b9c783f8b5d4819b5673b251c36f90e56cfb2358e8fdd",
+      "edits": [
+        {
+          "start": 158,
+          "end": 190,
+          "before": "'../external-apps/ResearchPanel'",
+          "after": "'../../ask-ai/ui/research/ResearchPanel'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/intel-search/IntelContextSearch.tsx",
+      "to": "src/features/intel-search/ui/IntelContextSearch.tsx",
+      "sha256": "de5e7d5a2cf4a7c88ca8a45d833ad150ba1d0671cbda2ec92ab6fe23fe836204",
+      "edits": [
+        {
+          "start": 192,
+          "end": 224,
+          "before": "'../external-apps/ResearchPanel'",
+          "after": "'../../ask-ai/ui/research/ResearchPanel'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/intel-search/IntelInvestigationPanel.tsx",
+      "to": "src/features/intel-search/ui/IntelInvestigationPanel.tsx",
+      "sha256": "43551315dc5e5d0af6fd24e2a82ac3c01a6bc765b7beb96973878134f40c3f2b",
+      "edits": [
+        {
+          "start": 785,
+          "end": 833,
+          "before": "'../../../features/ask-ai/runtime/answerVisuals'",
+          "after": "'../../ask-ai/runtime/answerVisuals'"
+        },
+        {
+          "start": 703,
+          "end": 748,
+          "before": "'../../../features/ask-ai/ui/VisualWorkspace'",
+          "after": "'../../ask-ai/ui/VisualWorkspace'"
+        },
+        {
+          "start": 321,
+          "end": 353,
+          "before": "'../external-apps/ResearchPanel'",
+          "after": "'../../ask-ai/ui/research/ResearchPanel'"
+        },
+        {
+          "start": 237,
+          "end": 272,
+          "before": "'../external-apps/ResearchActivity'",
+          "after": "'../../ask-ai/ui/research/ResearchActivity'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/intel-search/IntelMemoryCitation.tsx",
+      "to": "src/features/intel-search/ui/IntelMemoryCitation.tsx",
+      "sha256": "a470b424294aefebd450970b2e89fca194c9a6ca8e02ade85cab7502eb3dcbbf",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/intel-search/IntelWorkflowEditor.tsx",
+      "to": "src/features/intel-search/ui/IntelWorkflowEditor.tsx",
+      "sha256": "325d7692a66bd6ca223fe976f6ae22d31e6ab0fd02d847ef3804e6184f8798b9",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/intel-search/IntelWorkspaceMenu.tsx",
+      "to": "src/features/intel-search/ui/IntelWorkspaceMenu.tsx",
+      "sha256": "5f307fa1ecf9345ba137719c1edba69fbe1c179bca28adc584275faaac8b03b1",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/intel-search/index.tsx",
+      "to": "src/features/intel-search/ui/index.tsx",
+      "sha256": "4471f2fb3f8791261a7028e75e3f3641830f40bef6bb769e7d21ed792052de98",
+      "edits": [
+        {
+          "start": 1344,
+          "end": 1375,
+          "before": "'../external-apps/research.css'",
+          "after": "'../../ask-ai/ui/research/research.css'"
+        },
+        {
+          "start": 1290,
+          "end": 1335,
+          "before": "'../external-apps/DeferredResearchAutomation'",
+          "after": "'../../ask-ai/ui/research/DeferredResearchAutomation'"
+        },
+        {
+          "start": 447,
+          "end": 484,
+          "before": "'../external-apps/conversationClient'",
+          "after": "'../../ask-ai/ui/research/conversationClient'"
+        },
+        {
+          "start": 378,
+          "end": 410,
+          "before": "'../external-apps/ResearchPanel'",
+          "after": "'../../ask-ai/ui/research/ResearchPanel'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/intel-search/intelHandoff.ts",
+      "to": "src/features/intel-search/ui/intelHandoff.ts",
+      "sha256": "1e45d14efe6acd298625096652839c997c5bf5eafd17c3bf756b0ebe77798602",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/intel-search/intelRoleLabels.ts",
+      "to": "src/features/intel-search/ui/intelRoleLabels.ts",
+      "sha256": "f9ca8033aaf284d6d7a23685a89dea722ddaf45d6b3673e71bb0ff754f94bfeb",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/intel-search/intelSearch.css",
+      "to": "src/features/intel-search/ui/intelSearch.css",
+      "sha256": "751505c81ab1f9f77c80d7e2d17b5ac91e49e06eab990a6f8686d8b5f2db0c99",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/NeuralAnalysisPane.tsx",
+      "to": "src/features/neural-map/ui/NeuralAnalysisPane.tsx",
+      "sha256": "377b4dcddf76e0c618f78cf5583aae1064a1834acabd7cb6ab9407109b4b21f8",
+      "edits": [
+        {
+          "start": 806,
+          "end": 857,
+          "before": "\"../../../components/apps/neural-map/AnalysisPanel\"",
+          "after": "\"./legacy-reports/AnalysisPanel\""
+        },
+        {
+          "start": 700,
+          "end": 736,
+          "before": "\"../external-apps/agentActivity.css\"",
+          "after": "\"../../ask-ai/ui/research/agentActivity.css\""
+        },
+        {
+          "start": 660,
+          "end": 691,
+          "before": "\"../external-apps/research.css\"",
+          "after": "\"../../ask-ai/ui/research/research.css\""
+        },
+        {
+          "start": 451,
+          "end": 502,
+          "before": "\"../../../components/apps/neural-map/AnalysisPanel\"",
+          "after": "\"./legacy-reports/AnalysisPanel\""
+        },
+        {
+          "start": 363,
+          "end": 412,
+          "before": "'../../../features/neural-map/ui/NeuralWorkbench'",
+          "after": "'./NeuralWorkbench'"
+        },
+        {
+          "start": 288,
+          "end": 333,
+          "before": "'../../../features/ask-ai/ui/VisualWorkspace'",
+          "after": "'../../ask-ai/ui/VisualWorkspace'"
+        },
+        {
+          "start": 226,
+          "end": 258,
+          "before": "'../external-apps/ResearchPanel'",
+          "after": "'../../ask-ai/ui/research/ResearchPanel'"
+        },
+        {
+          "start": 145,
+          "end": 177,
+          "before": "\"../external-apps/ResearchPanel\"",
+          "after": "\"../../ask-ai/ui/research/ResearchPanel\""
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/neural-map/NeuralForceCanvas.tsx",
+      "to": "src/features/neural-map/ui/NeuralForceCanvas.tsx",
+      "sha256": "b0a76f2ea06948c1189a95a44f0eb35e94ec8f36eea0f34addc6e89c2b150c9f",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/NeuralGraphCanvas.tsx",
+      "to": "src/features/neural-map/ui/NeuralGraphCanvas.tsx",
+      "sha256": "8b20e6e177594ff776e3bce3fefc43b3df29e9eac27c2b101b8e11cf9ff1fe32",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/NeuralOverviewCanvas.tsx",
+      "to": "src/features/neural-map/ui/NeuralOverviewCanvas.tsx",
+      "sha256": "605da288cb054d86063e6d81b2f96d53567c29c2c10172b4e2ba1af2dcd44018",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/data-flows/AppDataFlows.tsx",
+      "to": "src/features/neural-map/ui/data-flows/AppDataFlows.tsx",
+      "sha256": "80e2862e015e61f9d1db45b51af4579c7fe33c1c4a54b63b6b1edcff3bb47f10",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/data-flows/DataFlowGraph.tsx",
+      "to": "src/features/neural-map/ui/data-flows/DataFlowGraph.tsx",
+      "sha256": "d2c4f4e829b2528bbe8566a94575996a30144bafe1ebec9a018898c2b4823eca",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/data-flows/DataFlowInspector.tsx",
+      "to": "src/features/neural-map/ui/data-flows/DataFlowInspector.tsx",
+      "sha256": "e7462d34f785482cc85b633e9c53cf17c2b75daf2259d2f564d27e2b31dc0736",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/data-flows/NeuralMapModeToggle.tsx",
+      "to": "src/features/neural-map/ui/data-flows/NeuralMapModeToggle.tsx",
+      "sha256": "b2c83f749d8f9b9701d2fcb4119feb5fe70e94188290f4a2306c71fcf2b630c8",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/data-flows/api.ts",
+      "to": "src/features/neural-map/ui/data-flows/api.ts",
+      "sha256": "95a54e54d52c225f4e5018f734a7103262f17873e068c2549ba341064d003686",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/data-flows/index.tsx",
+      "to": "src/features/neural-map/ui/data-flows/index.tsx",
+      "sha256": "0b57c6f52cfb0030dc812c9595a5cee8404c62ec61d02e3a0490be4237bd55e4",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/data-flows/model.test.ts",
+      "to": "src/features/neural-map/ui/data-flows/model.test.ts",
+      "sha256": "615ec22d1c7601dc8f4e8fec10593248fa5d2c2e25b53f5636fde22e66f991f6",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/data-flows/model.ts",
+      "to": "src/features/neural-map/ui/data-flows/model.ts",
+      "sha256": "593c419a955434d14beadad364526bfcf347e2605727b9d1658d2bb80478bac5",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/index.tsx",
+      "to": "src/features/neural-map/ui/index.tsx",
+      "sha256": "f99675a7c4ddffd9ed6e4eeb1764b8b0ca50a08123583b30f6efd10f44492be9",
+      "edits": [
+        {
+          "start": 2935,
+          "end": 2990,
+          "before": "'../../../components/apps/unified-memory/EntityCatalog'",
+          "after": "'../../unified-memory/ui/entities/EntityCatalog'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralAppDataImport.ts",
+      "to": "src/features/neural-map/ui/neuralAppDataImport.ts",
+      "sha256": "f3bf27ba1520c76b38d774f3a19db6085f37665da47c5c7d831b3b3f078754eb",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralCanvasTypes.ts",
+      "to": "src/features/neural-map/ui/neuralCanvasTypes.ts",
+      "sha256": "012d4f36babbc1f6e0c43252b4d9f9c9d3ce11c811260fea238597c14bcccadd",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralCommunityDetection.ts",
+      "to": "src/features/neural-map/ui/neuralCommunityDetection.ts",
+      "sha256": "d52e4e1c1512b726ac8ea29b96f89ab38f2eb5de4737f43049119ee521763a59",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralFileImport.ts",
+      "to": "src/features/neural-map/ui/neuralFileImport.ts",
+      "sha256": "f9e392ac2dfee5d1d10440f12fd58dbc168099fc75f521f49d4818dca7ec4fb9",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralGraphCore.ts",
+      "to": "src/features/neural-map/ui/neuralGraphCore.ts",
+      "sha256": "96e5d8e0f7cfde902c30bce69e287d5c56ec3c6d5c28435af19a81e4e33bd652",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralGraphEngine.ts",
+      "to": "src/features/neural-map/ui/neuralGraphEngine.ts",
+      "sha256": "cce4adac91218e646ae91ef746a4848ddc7221e6b7f934bc2923d25ecc9dc195",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralGraphModes.ts",
+      "to": "src/features/neural-map/ui/neuralGraphModes.ts",
+      "sha256": "d0a0a6dda27b440e24b8d2191d680f37126c74439a15dd37d02d914872e6ee21",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralGraphSemantics.ts",
+      "to": "src/features/neural-map/ui/neuralGraphSemantics.ts",
+      "sha256": "c7986e15939864035aa1f2e4de4817be71a5b0b2ad0aa58b116cf32b08228719",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralGraphTypes.ts",
+      "to": "src/features/neural-map/ui/neuralGraphTypes.ts",
+      "sha256": "c34bff0cdf1ce014eed2110cfd324d0480be1fa94d16d84160f47f49009433b5",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralGraphWorkspaceCache.ts",
+      "to": "src/features/neural-map/ui/neuralGraphWorkspaceCache.ts",
+      "sha256": "ccd4c0eaeb716fdaf05e085fed7f1b617c835daac659cfc81338e11ee8567741",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralOverview.worker.ts",
+      "to": "src/features/neural-map/ui/neuralOverview.worker.ts",
+      "sha256": "a83e485de96580ba6b73e7f91011ddf091d1e46c4fbd23c901b8134298571803",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralOverviewLayout.ts",
+      "to": "src/features/neural-map/ui/neuralOverviewLayout.ts",
+      "sha256": "7dacda4e7eb069bcadd8c3f67ef31dc45f2c869ea2f1150ac09ad1b059bd2a6b",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralOwnedResources.ts",
+      "to": "src/features/neural-map/ui/neuralOwnedResources.ts",
+      "sha256": "ff679a682e5f527d36cbafed60d2d556d277e5d01838e8b68ccef515adeaadf7",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralRendererLifecycle.ts",
+      "to": "src/features/neural-map/ui/neuralRendererLifecycle.ts",
+      "sha256": "1cc0e2a62132d3f1909b773491dacf84a8227fb12438d92ec343be847e76a59a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralResearch.css",
+      "to": "src/features/neural-map/ui/neuralResearch.css",
+      "sha256": "11be280194ad152b5937c7e290b172cb78b82628212255a92ce1512a1fbaed42",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralScopeCopy.ts",
+      "to": "src/features/neural-map/ui/neuralScopeCopy.ts",
+      "sha256": "fb39aa018d40e78b45992277c23704e2f0ae043fa19f7e95723f7648e70d9028",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralSearch.ts",
+      "to": "src/features/neural-map/ui/neuralSearch.ts",
+      "sha256": "ba724603b9c98b6636c4a324bfdb7c975271153de7643a4ae9ae705d046d5786",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralSearch.worker.ts",
+      "to": "src/features/neural-map/ui/neuralSearch.worker.ts",
+      "sha256": "c8846e5c9cd0eb2dffeb6d687ec93a49153cf6f8a7af759d9323686fcbd7f4d0",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralStorageSelectors.ts",
+      "to": "src/features/neural-map/ui/neuralStorageSelectors.ts",
+      "sha256": "655a70ae3a95c0a8942b078f8d95e44d28e1ae87290f951f1bf360ff5cec33af",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/neuralViewportSize.ts",
+      "to": "src/features/neural-map/ui/neuralViewportSize.ts",
+      "sha256": "c75687c557a3e2a665b2b17246c1fc0ad0e27feb90c1dcc3edcbc7e0574732f6",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/retireDetachedCanvas.ts",
+      "to": "src/features/neural-map/ui/retireDetachedCanvas.ts",
+      "sha256": "d14fd2c3e46eb5e51451d19529d85fdfc8240b69bd3222e15ca4ccce95f62d91",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/neural-map/useNeuralSearch.ts",
+      "to": "src/features/neural-map/ui/useNeuralSearch.ts",
+      "sha256": "17be72f5d58c1c8a22deba0187d9105e7ed00256548e803a7ae8413031fbab7d",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/notepad/imageAttachment.ts",
+      "to": "src/features/notepad/ui/imageAttachment.ts",
+      "sha256": "22e885c7db50723dfbd6abf59fb4392113c35991e57138506f250c99b465dcf9",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/notepad/index.tsx",
+      "to": "src/features/notepad/ui/index.tsx",
+      "sha256": "2e36504011b34f55ac9d78451b165911f17ce7a2db822bc7ac98e4f5e8b0f908",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/notepad/launchContext.ts",
+      "to": "src/features/notepad/ui/launchContext.ts",
+      "sha256": "4a5af0ee6be30d7ebebb42b54077085899fe6e1926b134491bab5e3bb962c549",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/recycle-bin/index.tsx",
+      "to": "src/features/recycle-bin/ui/index.tsx",
+      "sha256": "2519445b13f7d56ea592d323fe4aaf2a2a77ef567433999a9be36907fcc71fa0",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/sports/compat.tsx",
+      "to": "src/features/global-feed/ui/sports/compat.tsx",
+      "sha256": "eef1d5c265fe77ec984f8b6efb205ae48e2a39a3a55017bb9187559cdee861df",
+      "edits": [
+        {
+          "start": 50,
+          "end": 66,
+          "before": "'../global-feed'",
+          "after": "'..'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/sports/index.tsx",
+      "to": "src/features/global-feed/ui/sports/index.tsx",
+      "sha256": "046d0055b59719d67e79a6a48c68b830a80b2baa0a98fcc009db6f2435bf4d95",
+      "edits": [
+        {
+          "start": 1454,
+          "end": 1492,
+          "before": "'../alco/components/IntelBridgeStatus'",
+          "after": "'../../../stock-desk/ui/components/IntelBridgeStatus'"
+        },
+        {
+          "start": 1355,
+          "end": 1392,
+          "before": "'../../../services/intelSearchBridge'",
+          "after": "'../../../../services/intelSearchBridge'"
+        },
+        {
+          "start": 1236,
+          "end": 1266,
+          "before": "'../../../services/forYouFeed'",
+          "after": "'../../../../services/forYouFeed'"
+        },
+        {
+          "start": 1161,
+          "end": 1190,
+          "before": "'../../../store/useNewsStore'",
+          "after": "'../../../../store/useNewsStore'"
+        },
+        {
+          "start": 1099,
+          "end": 1130,
+          "before": "'../../../store/useForYouStore'",
+          "after": "'../../../../store/useForYouStore'"
+        },
+        {
+          "start": 1038,
+          "end": 1066,
+          "before": "'../../../store/useAppStore'",
+          "after": "'../../../../store/useAppStore'"
+        },
+        {
+          "start": 975,
+          "end": 1008,
+          "before": "'../../../services/aiModelRoutes'",
+          "after": "'../../../../services/aiModelRoutes'"
+        },
+        {
+          "start": 899,
+          "end": 933,
+          "before": "'../../../services/aiAvailability'",
+          "after": "'../../../../services/aiAvailability'"
+        },
+        {
+          "start": 818,
+          "end": 848,
+          "before": "'../../../services/aiProvider'",
+          "after": "'../../../../services/aiProvider'"
+        },
+        {
+          "start": 761,
+          "end": 790,
+          "before": "'../../../services/sportsApi'",
+          "after": "'../../../../services/sportsApi'"
+        },
+        {
+          "start": 123,
+          "end": 153,
+          "before": "'../../../utils/imageFallback'",
+          "after": "'../../../../utils/imageFallback'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/sports/sportsDialogs.css",
+      "to": "src/features/global-feed/ui/sports/sportsDialogs.css",
+      "sha256": "eafff67a526febe815ab1ab1e4967d071c5e9d1198f408ab9c1ed13f007dcffd",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/terminal/index.tsx",
+      "to": "src/features/terminal/ui/index.tsx",
+      "sha256": "2d55971faa44ae6515d71e036182dc505f1270342c3edc62dbff5850b530e49a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/timeline/index.tsx",
+      "to": "src/features/global-feed/ui/timeline/index.tsx",
+      "sha256": "39020023a02dee6a78d53cb4e6b2f55eb595dbbfb1062c35343495f25d97201d",
+      "edits": [
+        {
+          "start": 50,
+          "end": 66,
+          "before": "'../global-feed'",
+          "after": "'..'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/tools/index.tsx",
+      "to": "src/features/tactical-tools/ui/index.tsx",
+      "sha256": "756c2e4c84a349922f7f0b74b648010d994c9809fbd5538fde03425adbce9de2",
+      "edits": [
+        {
+          "start": 913,
+          "end": 942,
+          "before": "'../../../pages/apps/notepad'",
+          "after": "'../../notepad/ui'"
+        },
+        {
+          "start": 822,
+          "end": 872,
+          "before": "'../../../components/apps/tools/AutomationCreator'",
+          "after": "'./creators/AutomationCreator'"
+        },
+        {
+          "start": 721,
+          "end": 774,
+          "before": "'../../../components/apps/tools/TacticalSceneCreator'",
+          "after": "'./creators/TacticalSceneCreator'"
+        },
+        {
+          "start": 618,
+          "end": 670,
+          "before": "'../../../features/tactical-tools/ui/PlanningCanvas'",
+          "after": "'./PlanningCanvas'"
+        },
+        {
+          "start": 523,
+          "end": 573,
+          "before": "'../../../components/apps/tools/AgentSettingsPane'",
+          "after": "'./creators/AgentSettingsPane'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/world-map/AskMapPane.tsx",
+      "to": "src/features/world-map/ui/AskMapPane.tsx",
+      "sha256": "19ea60cab7a4f1faf469e3335124c2c4d2b532fdb8f25646c746e0e471602b54",
+      "edits": [
+        {
+          "start": 985,
+          "end": 1017,
+          "before": "'../external-apps/ResearchPanel'",
+          "after": "'../../ask-ai/ui/research/ResearchPanel'"
+        },
+        {
+          "start": 891,
+          "end": 936,
+          "before": "'../../../features/ask-ai/ui/VisualWorkspace'",
+          "after": "'../../ask-ai/ui/VisualWorkspace'"
+        },
+        {
+          "start": 816,
+          "end": 861,
+          "before": "'../../../features/world-map/ui/MapWorkbench'",
+          "after": "'./MapWorkbench'"
+        },
+        {
+          "start": 627,
+          "end": 663,
+          "before": "'../external-apps/agentActivity.css'",
+          "after": "'../../ask-ai/ui/research/agentActivity.css'"
+        },
+        {
+          "start": 587,
+          "end": 618,
+          "before": "'../external-apps/research.css'",
+          "after": "'../../ask-ai/ui/research/research.css'"
+        },
+        {
+          "start": 380,
+          "end": 413,
+          "before": "'../external-apps/researchClient'",
+          "after": "'../../ask-ai/ui/research/researchClient'"
+        },
+        {
+          "start": 307,
+          "end": 347,
+          "before": "'../external-apps/DeferredResearchPanel'",
+          "after": "'../../ask-ai/ui/research/DeferredResearchPanel'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/world-map/askMap.css",
+      "to": "src/features/world-map/ui/askMap.css",
+      "sha256": "610320569a40b674ed563017395065304e0e0f792531da9e86d41a378b5c8680",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/askMapLayout.ts",
+      "to": "src/features/world-map/ui/askMapLayout.ts",
+      "sha256": "ccff7d73ae99318a8bda432fa98648dfb5ceb21249e6885fcb0d291e36652c91",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/cameraSnapshot.ts",
+      "to": "src/features/world-map/ui/cameraSnapshot.ts",
+      "sha256": "798f145b71478e6f3bd479bcd735f7d366081094ccc82c1292ba4766579b5a77",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/CameraTray.tsx",
+      "to": "src/features/world-map/ui/components/CameraTray.tsx",
+      "sha256": "a39bd39318742fbc47e798522d5d6f64d6946d20832fc5050a46d9ed5bf7ba4d",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/DataLayersPanel.tsx",
+      "to": "src/features/world-map/ui/components/DataLayersPanel.tsx",
+      "sha256": "2d593be2a736977533e9ed3ac13ed41d16c06ae6c83a1aca98581d5034f8c2e9",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/GlobeView.tsx",
+      "to": "src/features/world-map/ui/components/GlobeView.tsx",
+      "sha256": "51b5007b1b6656d2b3ce257ef60ed600e36d21c74033f72f4290428bc515ec3e",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/GmailMapLayer.tsx",
+      "to": "src/features/world-map/ui/components/GmailMapLayer.tsx",
+      "sha256": "c7f6a7f45157854182bb3951fbf911700495701d0fa4056b9373ac9a34815fbc",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/LiveGeoFeed.tsx",
+      "to": "src/features/world-map/ui/components/LiveGeoFeed.tsx",
+      "sha256": "13d8dfbe28244f321bfe96d89b52f9fe7d05f88aa144a2de6dad3852012c309c",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/MemoryCoveragePanel.tsx",
+      "to": "src/features/world-map/ui/components/MemoryCoveragePanel.tsx",
+      "sha256": "cc1ef08a713c02dad7c5c4706a1f4fde24ca342f22892d15bb7bb98e631857b9",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/OverlayPanels.tsx",
+      "to": "src/features/world-map/ui/components/OverlayPanels.tsx",
+      "sha256": "e903a646f13f4d962b847f82655ba516152a42a25f44c43bdeaf62f9fb1af718",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/WorldConditionsPanel.tsx",
+      "to": "src/features/world-map/ui/components/WorldConditionsPanel.tsx",
+      "sha256": "f816618b64402d70c2e86cae2a51aacfb32036097c6f1e56caff0f9ef347d35d",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/WorldMapNewsDetail.tsx",
+      "to": "src/features/world-map/ui/components/WorldMapNewsDetail.tsx",
+      "sha256": "485e334ab680fb07721606ab59fec33069f554738a22cfcbd912e86501a6e19e",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/WorldScenesPanel.tsx",
+      "to": "src/features/world-map/ui/components/WorldScenesPanel.tsx",
+      "sha256": "0b930867ddd5f5400e032c93c82c289c439f5360fc0d32fe31da553238801078",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/WorldSearchRecord.tsx",
+      "to": "src/features/world-map/ui/components/WorldSearchRecord.tsx",
+      "sha256": "09eb220ae101c88b01e54e750208c81230a2e360aa5e8508819517c89056a522",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/WorldSearchResults.tsx",
+      "to": "src/features/world-map/ui/components/WorldSearchResults.tsx",
+      "sha256": "18b8be3f72226bff6ef405734e8d8d5b40649e7545bc2effbdc5ace61e348dac",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/WorldViewDock.tsx",
+      "to": "src/features/world-map/ui/components/WorldViewDock.tsx",
+      "sha256": "0faad2ff787cef588a1f3c978fe59cd26a33fffc72a99f31db445087e8f6bc73",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/worldMapNewsDetail.css",
+      "to": "src/features/world-map/ui/components/worldMapNewsDetail.css",
+      "sha256": "0073e35c71e02e136049da6e85666caa0f5f6a6dd3a79ecfa197e82e74d56041",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/worldMapPanels.css",
+      "to": "src/features/world-map/ui/components/worldMapPanels.css",
+      "sha256": "5c60be1b945dc8bb043ae960680f30c4d51df0a8b361c10aefa0c2a5289e055f",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/worldSearchResults.css",
+      "to": "src/features/world-map/ui/components/worldSearchResults.css",
+      "sha256": "416b4405222d9553f46447986af1538823dc8fc699f5cbcc19b7387a4c04e62a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/components/worldView.css",
+      "to": "src/features/world-map/ui/components/worldView.css",
+      "sha256": "4661e696ff0dce1685acfe66c76f146d38b7bc47fbbfd885198c6227c304e3ba",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/detailFocus.ts",
+      "to": "src/features/world-map/ui/detailFocus.ts",
+      "sha256": "8834f074108eb98a44c725b93b13683e4b70d2c3e31f8c9a2af8fea37c8b541a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/index.tsx",
+      "to": "src/features/world-map/ui/index.tsx",
+      "sha256": "8cd2e50b3c7cb782e3addee7a3a640100033710c7bcb2e23d56ee2a3b33480aa",
+      "edits": [
+        {
+          "start": 148,
+          "end": 197,
+          "before": "'../../../features/world-map/runtime/widgetFocus'",
+          "after": "'../runtime/widgetFocus'"
+        }
+      ]
+    },
+    {
+      "from": "src/pages/apps/world-map/layerAdapters.ts",
+      "to": "src/features/world-map/ui/layerAdapters.ts",
+      "sha256": "112a39581973658113b26979b299208dfae6952481b6af960cf97f2e39007bbc",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/layerRegistry.ts",
+      "to": "src/features/world-map/ui/layerRegistry.ts",
+      "sha256": "d6145aabe7b41fb2f07f64fb3dfe09c827000ce4dd192b96d7be70264183ca61",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/liveLayerLoader.ts",
+      "to": "src/features/world-map/ui/liveLayerLoader.ts",
+      "sha256": "f46389d286b75fdea7fbdc895647ea6691aa48d1454274f62dfd8b3492314fc7",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/mapCameraDefaults.ts",
+      "to": "src/features/world-map/ui/mapCameraDefaults.ts",
+      "sha256": "de4863fd0c0276bae1596bd3bade25464b40d0fb3c9044028fe38d2152a0e453",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/memoryCoordinates.ts",
+      "to": "src/features/world-map/ui/memoryCoordinates.ts",
+      "sha256": "8ae8a9f42f3ec464834d6329d38e87740edbd75ca9e57e8e33530e44dd0688b6",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/newsPresentation.ts",
+      "to": "src/features/world-map/ui/newsPresentation.ts",
+      "sha256": "0d67d2554c8205aa0c4cecdddb809bf854c6852474d1026f76bc1a309636e48a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/normalizeMapArticle.ts",
+      "to": "src/features/world-map/ui/normalizeMapArticle.ts",
+      "sha256": "15711bb1c6d1336b153badaffd71a934fbaf5777ae8761e5b37abd641ee7a860",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/searchConnections.ts",
+      "to": "src/features/world-map/ui/searchConnections.ts",
+      "sha256": "ed98de21c4e135c6a7e761fa92b304a56a78d0f9280d8c33aa453f5445012887",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/searchRelevance.ts",
+      "to": "src/features/world-map/ui/searchRelevance.ts",
+      "sha256": "18c79b33a09995448ffa60995757a71ad2b99b2e22e1fadc749aa836ae43b971",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/searchRequest.ts",
+      "to": "src/features/world-map/ui/searchRequest.ts",
+      "sha256": "cd3b7f485aa3cb2190fd55c56c1801f2110f16944977105eafadad2d4367572a",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/useMapLayerRequest.ts",
+      "to": "src/features/world-map/ui/useMapLayerRequest.ts",
+      "sha256": "9ec5c248c42e7838edf8c5b9e1b8ef94abf9f14bbea651723ca457e0ba1e0f2e",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/useMapRendererLifecycle.ts",
+      "to": "src/features/world-map/ui/useMapRendererLifecycle.ts",
+      "sha256": "708a3494db6d6102761bc1208f39757a55e2ab6d04d7f49c10d78b153abad2bd",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/worldMapMaterial.css",
+      "to": "src/features/world-map/ui/worldMapMaterial.css",
+      "sha256": "5bfc2750cb63fe4b649dbc4946af663f931b6b28a271186de8d09497a5db9806",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/worldMemoryPlacement.ts",
+      "to": "src/features/world-map/ui/worldMemoryPlacement.ts",
+      "sha256": "b8f2ce8f6cea238edbdd341e1842907af6a1d87879b37a0a8ee97f231e910089",
+      "edits": []
+    },
+    {
+      "from": "src/pages/apps/world-map/worldScenes.ts",
+      "to": "src/features/world-map/ui/worldScenes.ts",
+      "sha256": "cd15145fd0e060085bedada19b19d9c038a3ce4c89212b7e4394cd758c2c26b3",
+      "edits": []
+    },
+    {
+      "from": "src/server/alcoMarketMigrations.ts",
+      "to": "src/features/stock-desk/server/market/migrations.ts",
+      "sha256": "8fb1380d369ed484e5b4a2289d702fb7833449c05e69739e83ed126850ed3bdb",
+      "edits": []
+    },
+    {
+      "from": "src/server/alcoMarketRoutes.ts",
+      "to": "src/features/stock-desk/server/market/routes.ts",
+      "sha256": "e4e306d8e90493a5613e9760911479f647111ae7c989abb1db342f995b446705",
+      "edits": [
+        {
+          "start": 322,
+          "end": 342,
+          "before": "'./alcoQuoteService'",
+          "after": "'../quotes/service'"
+        },
+        {
+          "start": 257,
+          "end": 276,
+          "before": "'./alcoMarketStore'",
+          "after": "'./store'"
+        },
+        {
+          "start": 182,
+          "end": 203,
+          "before": "'../types/alcoMarket'",
+          "after": "'../../../../types/alcoMarket'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoMarketStore.ts",
+      "to": "src/features/stock-desk/server/market/store.ts",
+      "sha256": "0862d15a152b9840ee5335217b0a8a7f0a498bcff0b1cc061c6be1c1f612c3fa",
+      "edits": [
+        {
+          "start": 822,
+          "end": 839,
+          "before": "'./dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 759,
+          "end": 783,
+          "before": "'./alcoMarketMigrations'",
+          "after": "'./migrations'"
+        },
+        {
+          "start": 693,
+          "end": 717,
+          "before": "'../types/neuralContext'",
+          "after": "'../../../../types/neuralContext'"
+        },
+        {
+          "start": 604,
+          "end": 625,
+          "before": "'../types/alcoMarket'",
+          "after": "'../../../../types/alcoMarket'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/alcoQuoteService.ts",
+      "to": "src/features/stock-desk/server/quotes/service.ts",
+      "sha256": "4e25e4f236796bc3be35082a15740c2f4ed09493f621a537fb5dc14a1cfff09d",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/agentRequestAuth.ts",
+      "to": "src/features/external-apps/server/connectors/agentRequestAuth.ts",
+      "sha256": "90b3153f6ce1d55179d1f970b2a5d220ed2fea867d43476075a97fa67f8081a9",
+      "edits": [
+        {
+          "start": 128,
+          "end": 152,
+          "before": "'../requestAccessPolicy'",
+          "after": "'../../../../server/requestAccessPolicy'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/attestedGmailEvidence.ts",
+      "to": "src/features/external-apps/server/connectors/attestedGmailEvidence.ts",
+      "sha256": "165a68b4aab1eeff0d2a1828fb73af40bd0bd40a162a375e0107055acf259944",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/attestedXEvidence.ts",
+      "to": "src/features/external-apps/server/connectors/attestedXEvidence.ts",
+      "sha256": "26a51a8d93cda0df585b9c2f6a7ea2654e0af85ee3fa3622e2424edab55e0bc7",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/connectorEvidenceService.ts",
+      "to": "src/features/external-apps/server/connectors/connectorEvidenceService.ts",
+      "sha256": "4b9dea8ac28adf1997103991c7d4a2305c720d0e5520c39039a7d7688933435b",
+      "edits": [
+        {
+          "start": 394,
+          "end": 419,
+          "before": "'../../types/worldMemory'",
+          "after": "'../../../../types/worldMemory'"
+        },
+        {
+          "start": 247,
+          "end": 286,
+          "before": "'../../services/worldMemoryWritePolicy'",
+          "after": "'../../../../services/worldMemoryWritePolicy'"
+        },
+        {
+          "start": 120,
+          "end": 163,
+          "before": "'../../services/worldMemoryIngressIdentity'",
+          "after": "'../../../../services/worldMemoryIngressIdentity'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/connectorStore.ts",
+      "to": "src/features/external-apps/server/connectors/connectorStore.ts",
+      "sha256": "4a4b783b06b1cc1d27ce270e1a436dd852a11e7f9eda016c539ab9a9f7f9e4b7",
+      "edits": [
+        {
+          "start": 513,
+          "end": 537,
+          "before": "'../../shared/worldView'",
+          "after": "'../../../../shared/worldView'"
+        },
+        {
+          "start": 237,
+          "end": 255,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 184,
+          "end": 203,
+          "before": "'../workspaceStore'",
+          "after": "'../../../../server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/drivers/fake/fakeDriver.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/fake/fakeDriver.ts",
+      "sha256": "b8c55de989edc6085c8df27bbf9246aa704974e541238c4c179c5edf0d007a73",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/gmail/gmailAction.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailAction.ts",
+      "sha256": "977d9d34922d0d3b9019a3780735e2f270fe873cf97d8d3b70016857765a43ff",
+      "edits": [
+        {
+          "start": 102,
+          "end": 127,
+          "before": "'../../../gmailTemplates'",
+          "after": "'../../../../../../server/gmailTemplates'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/drivers/gmail/gmailConnection.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailConnection.ts",
+      "sha256": "94199291c844fb16a0901db62fc4ea37b094a57ec9e6e55f643a41729e38726f",
+      "edits": [
+        {
+          "start": 38,
+          "end": 64,
+          "before": "'../../../oauthTokenStore'",
+          "after": "'../../../../../../server/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/drivers/gmail/gmailDriver.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailDriver.ts",
+      "sha256": "4b6d32a3fe8b7b6be6a13af7e874601adbe9ac3ac49e1e83f13eb9f877d4b527",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/gmail/gmailHost.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailHost.ts",
+      "sha256": "9bd87978b50ec87e02d99c7b9f317e84fae3890e72db3a8f556fc22f19d823d3",
+      "edits": [
+        {
+          "start": 38,
+          "end": 64,
+          "before": "'../../../oauthTokenStore'",
+          "after": "'../../../../../../server/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/drivers/gmail/gmailMime.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailMime.ts",
+      "sha256": "3a03badcddeec784f5202625676fe349972e596478ab140cba9f85720fd3af5d",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/gmail/gmailProvider.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailProvider.ts",
+      "sha256": "ea0bf74ff616ca20b89ac76c1d4c8ce16509b49fcd1c51c3b3467d1dc9b9298f",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/gmail/gmailReadDriver.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailReadDriver.ts",
+      "sha256": "e5f150da83f9fdfaf9aff97508ef4ce30b01ab41df1500ba69516d20cb0aef48",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/gmail/gmailReplyTarget.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/gmail/gmailReplyTarget.ts",
+      "sha256": "2240f39090e9e2b159e9a8ab762763e44485481de84ea5238f55669587201a94",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/reddit/redditConnection.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/reddit/redditConnection.ts",
+      "sha256": "5c964784888cfc7f6928723313aace41adbf2127261d69669936cb5988bbbeea",
+      "edits": [
+        {
+          "start": 38,
+          "end": 64,
+          "before": "'../../../oauthTokenStore'",
+          "after": "'../../../../../../server/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/drivers/reddit/redditConnectorDriver.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/reddit/redditConnectorDriver.ts",
+      "sha256": "ecaa3e8fc333a531d8f5c406383d6c1e7b52bc511e10a74ef6e4a402a819a1e1",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/x/xConnection.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/x/xConnection.ts",
+      "sha256": "e15a13a4ca00b6d04ffcd76b6a78ec7ded62d1086c43723bea9095a96f9670ee",
+      "edits": [
+        {
+          "start": 38,
+          "end": 64,
+          "before": "'../../../oauthTokenStore'",
+          "after": "'../../../../../../server/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/drivers/x/xConnectorDriver.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/x/xConnectorDriver.ts",
+      "sha256": "bac39ca81895459324f65ff80512f4b95fcb2cd4163393a2269edf668df6432b",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/x/xHost.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/x/xHost.ts",
+      "sha256": "cd2004e23f8e7bc5200d73d92670060d43080c91873bde4124544db2d6e51b38",
+      "edits": [
+        {
+          "start": 38,
+          "end": 64,
+          "before": "'../../../oauthTokenStore'",
+          "after": "'../../../../../../server/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/drivers/x/xTransport.test.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/x/xTransport.test.ts",
+      "sha256": "4f146688fc516cf468a7b738142cefcb2f9771af9dfe40ba8491a5498616d7fd",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/drivers/x/xTransport.ts",
+      "to": "src/features/external-apps/server/connectors/drivers/x/xTransport.ts",
+      "sha256": "72389b5b22629fa0fb76625b08a070a4e62bd8735dc7a6c5ea79050627a173b3",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/gateway.ts",
+      "to": "src/features/external-apps/server/connectors/gateway.ts",
+      "sha256": "18d337cff90e231bf352d2ad3549fdf74bba3383466f5e7af15e2b22a9c750ac",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/gmailLegacyBridge.ts",
+      "to": "src/features/external-apps/server/connectors/gmailLegacyBridge.ts",
+      "sha256": "fa63e825e25a892d01f15ad54190d291a5b2ab42777e4bcd04720c6293f47bf6",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/gmailMapRoutes.ts",
+      "to": "src/features/external-apps/server/connectors/gmailMapRoutes.ts",
+      "sha256": "3922282a0fc9a3ad20b6410ccab7224f979f51bba863e68ab8e804c737536adb",
+      "edits": [
+        {
+          "start": 400,
+          "end": 424,
+          "before": "'../../shared/worldView'",
+          "after": "'../../../../shared/worldView'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/gmailNewsletterPolicy.ts",
+      "to": "src/features/external-apps/server/connectors/gmailNewsletterPolicy.ts",
+      "sha256": "cc0f020ce6c4d28279d0b3a00a780cf81544adae1730c1cb304c1b30dd447354",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/permissions.ts",
+      "to": "src/features/external-apps/server/connectors/permissions.ts",
+      "sha256": "0b44644a614bc822a29d37e25c37c6254ec04d691dc46de1d9f930f1790ebcdd",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/rateLimit.ts",
+      "to": "src/features/external-apps/server/connectors/rateLimit.ts",
+      "sha256": "b7fa4c4bf9efe54a7af92b45c0c676638055cdb81747ea48d01dff1b76fc6cb0",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/redditHost.ts",
+      "to": "src/features/external-apps/server/connectors/redditHost.ts",
+      "sha256": "eeca1bc037169ab45a69ce70386d610f9ff007718b0693673f88f272535c16cd",
+      "edits": [
+        {
+          "start": 774,
+          "end": 792,
+          "before": "'../oauthSecurity'",
+          "after": "'../../../../server/oauthSecurity'"
+        },
+        {
+          "start": 720,
+          "end": 740,
+          "before": "'../oauthTokenStore'",
+          "after": "'../../../../server/oauthTokenStore'"
+        },
+        {
+          "start": 639,
+          "end": 663,
+          "before": "'../oauthRefreshFlights'",
+          "after": "'../../../../server/oauthRefreshFlights'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/redditProvider.ts",
+      "to": "src/features/external-apps/server/connectors/redditProvider.ts",
+      "sha256": "191ede7df5319353a1d056c4011a52c035aad870f5f3eebfaeedbc4a051880de",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/routes.ts",
+      "to": "src/features/external-apps/server/connectors/routes.ts",
+      "sha256": "6d8d38648a6fd704e0a1008db85f94ff6ee84baf5cde999035f64764f007bd74",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/schema.ts",
+      "to": "src/features/external-apps/server/connectors/schema.ts",
+      "sha256": "a6748ca075a713ecd3121d906a3c3adeb8ffa5333f270802a474370545adb037",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/sealedEvidencePreview.ts",
+      "to": "src/features/external-apps/server/connectors/sealedEvidencePreview.ts",
+      "sha256": "3b22735a5a19abc023e7e3540534172764ebebdc0d6b1581821dff7a25e1133a",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/types.ts",
+      "to": "src/features/external-apps/server/connectors/types.ts",
+      "sha256": "30251b18107af89c62ca93b997266db026d956bf2f325176d2ccfe6214a2ba4c",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/xLegacyReadRoutes.ts",
+      "to": "src/features/external-apps/server/connectors/xLegacyReadRoutes.ts",
+      "sha256": "f3d343e01426cab2e31b0c0fda4d3e254ea7e67c03be88c6b7d92268df956e26",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/xReadCooldown.ts",
+      "to": "src/features/external-apps/server/connectors/xReadCooldown.ts",
+      "sha256": "13336791e47d058c1f216f54dd5dee5296cc1562139a4b73188195e6e9ade1dc",
+      "edits": []
+    },
+    {
+      "from": "src/server/connectors/xReadCutoverRoutes.test.ts",
+      "to": "src/features/external-apps/server/connectors/xReadCutoverRoutes.test.ts",
+      "sha256": "ce71c232cf3992597f2b43856e80f2fa16dcb35ef68f8d1742bed56645a87f93",
+      "edits": [
+        {
+          "start": 308,
+          "end": 328,
+          "before": "'../oauthTokenStore'",
+          "after": "'../../../../server/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/xReadHost.test.ts",
+      "to": "src/features/external-apps/server/connectors/xReadHost.test.ts",
+      "sha256": "2993fa5edf6b3d7f8260499b2609f7b0a09ffcaaf5632d895e549263f71f6f90",
+      "edits": [
+        {
+          "start": 234,
+          "end": 254,
+          "before": "'../oauthTokenStore'",
+          "after": "'../../../../server/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/xReadHost.ts",
+      "to": "src/features/external-apps/server/connectors/xReadHost.ts",
+      "sha256": "b2f280903dfc8a3489bcf5b386dba4feb85ff334d2858f744c5cbee45432cd2d",
+      "edits": [
+        {
+          "start": 38,
+          "end": 58,
+          "before": "'../oauthTokenStore'",
+          "after": "'../../../../server/oauthTokenStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/connectors/xReadRuntime.ts",
+      "to": "src/features/external-apps/server/connectors/xReadRuntime.ts",
+      "sha256": "d64fadd0e428c7f733ab3102826e1c83fa67d8e6ecf9a98417c74174c2cf6c1a",
+      "edits": []
+    },
+    {
+      "from": "src/server/nprTextUrl.ts",
+      "to": "src/features/article-reader/server/nprTextUrl.ts",
+      "sha256": "0595af76df4e12f18fa8bf7c54756e7c15fa3dd7367e0ba216c2570bb4d2f412",
+      "edits": []
+    },
+    {
+      "from": "src/server/openSecretsService.ts",
+      "to": "src/features/stock-desk/server/alternative-data/openSecretsService.ts",
+      "sha256": "938a479cf9c881e74e82f6cb60f057087e1c3f7e52907cd323dae66311ea641b",
+      "edits": []
+    },
+    {
+      "from": "src/server/publisherArticleIdentity.ts",
+      "to": "src/features/article-reader/server/publisherIdentity.ts",
+      "sha256": "695f2b85e8d8f4363a81fadfb20fac508f74aa04cab6f9b229d1c2cf78ff3184",
+      "edits": []
+    },
+    {
+      "from": "src/server/publisherImages.ts",
+      "to": "src/features/article-reader/server/publisherImages.ts",
+      "sha256": "9df3dc597675afff2cce415cb0f08403ececd06bd1d90a63a015c4418bbf2895",
+      "edits": []
+    },
+    {
+      "from": "src/server/publisherSearchIdentity.ts",
+      "to": "src/features/article-reader/server/searchIdentity.ts",
+      "sha256": "fe1e0f73df87d357200263b624ee02388d5439e16e44bb48a783dec0d2a08635",
+      "edits": [
+        {
+          "start": 81,
+          "end": 109,
+          "before": "'./publisherArticleIdentity'",
+          "after": "'./publisherIdentity'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/readerFetchCache.ts",
+      "to": "src/features/article-reader/server/fetchCache.ts",
+      "sha256": "353d98060353e13aec767aba93e952303c844064dfb8d5681a8a195873c92f92",
+      "edits": [
+        {
+          "start": 30,
+          "end": 79,
+          "before": "'../features/article-reader/server/readerFlights'",
+          "after": "'./readerFlights'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/readerMediaGate.ts",
+      "to": "src/features/article-reader/server/mediaGate.ts",
+      "sha256": "8fb35a5d54289dac4ceca2c527a6efb55b10795173189a581b074e66496a4b90",
+      "edits": []
+    },
+    {
+      "from": "src/server/readerParse.worker.ts",
+      "to": "src/features/article-reader/server/parse/readerParse.worker.ts",
+      "sha256": "b042da7dd78175c0dd43af858fa327fbbe7bc81595aef9613db7e0d6e271f51a",
+      "edits": [
+        {
+          "start": 89,
+          "end": 110,
+          "before": "'./readerReadability'",
+          "after": "'./readability'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/readerParseService.ts",
+      "to": "src/features/article-reader/server/parse/service.ts",
+      "sha256": "f9464592e3703535a94658fa93a05bf89c32e7c218ab6cf97603fdf3be976ba6",
+      "edits": [
+        {
+          "start": 141,
+          "end": 195,
+          "before": "'../features/article-reader/server/ReaderParseService'",
+          "after": "'../ReaderParseService'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/readerReadability.ts",
+      "to": "src/features/article-reader/server/parse/readability.ts",
+      "sha256": "c2aa6f1b7b8f89e1059dcdbe48bfd8252b99569bce03aac4476fd81ee9c26f77",
+      "edits": [
+        {
+          "start": 333,
+          "end": 384,
+          "before": "'../features/article-reader/contracts/readerByline'",
+          "after": "'../../contracts/readerByline'"
+        },
+        {
+          "start": 265,
+          "end": 293,
+          "before": "'./publisherArticleIdentity'",
+          "after": "'../publisherIdentity'"
+        },
+        {
+          "start": 189,
+          "end": 218,
+          "before": "'../shared/researchOutputUrl'",
+          "after": "'../../../../shared/researchOutputUrl'"
+        },
+        {
+          "start": 134,
+          "end": 153,
+          "before": "'./publisherImages'",
+          "after": "'../publisherImages'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/archiveReader.ts",
+      "to": "src/features/ask-ai/server/research/archiveReader.ts",
+      "sha256": "fd3c1050c2a1f5114ccb90809818dcb6e4c0757e9c68bf73eeab62ee98166d49",
+      "edits": []
+    },
+    {
+      "from": "src/server/research/artifactRuntime.ts",
+      "to": "src/features/ask-ai/server/research/artifactRuntime.ts",
+      "sha256": "cbf11c3af7270ecfd1f22094445f0a59a4c9f7496b6b3370735e09d621daf239",
+      "edits": []
+    },
+    {
+      "from": "src/server/research/attachments.ts",
+      "to": "src/features/ask-ai/server/research/attachments.ts",
+      "sha256": "2b6d1fecc6a45f1d84a5bcd152d3f3abe2ac395430900da608c342e938ffcc27",
+      "edits": [
+        {
+          "start": 101,
+          "end": 132,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/automationRoutes.ts",
+      "to": "src/features/ask-ai/server/research/automationRoutes.ts",
+      "sha256": "389b3c3243357a66fb988b768cd6047f916d474c13dcc2ffbaa8f6d2d5102e1a",
+      "edits": []
+    },
+    {
+      "from": "src/server/research/automationRuntime.ts",
+      "to": "src/features/ask-ai/server/research/automationRuntime.ts",
+      "sha256": "db8a2ade597743ad7534e6049e74b062c908f5b6522ab57720958688473eec89",
+      "edits": [
+        {
+          "start": 152,
+          "end": 183,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/automationStore.ts",
+      "to": "src/features/ask-ai/server/research/automationStore.ts",
+      "sha256": "6a800a2825544c5177d71add8e449ce0ed3df180b0ec108b2fc7f0c5dbf0415d",
+      "edits": [
+        {
+          "start": 328,
+          "end": 347,
+          "before": "'../workspaceStore'",
+          "after": "'../../../../server/workspaceStore'"
+        },
+        {
+          "start": 253,
+          "end": 271,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 188,
+          "end": 219,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/codexEngine.ts",
+      "to": "src/features/ask-ai/server/research/codexEngine.ts",
+      "sha256": "78db9af95053866e9c986b0abe9cfaec225817a385318cd21d3998bf3e5e85d3",
+      "edits": [
+        {
+          "start": 1229,
+          "end": 1256,
+          "before": "'../../shared/researchGoal'",
+          "after": "'../../../../shared/researchGoal'"
+        },
+        {
+          "start": 798,
+          "end": 830,
+          "before": "'../../shared/researchDiscovery'",
+          "after": "'../../../../shared/researchDiscovery'"
+        },
+        {
+          "start": 720,
+          "end": 751,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/codexInstructions.ts",
+      "to": "src/features/ask-ai/server/research/codexInstructions.ts",
+      "sha256": "19e6b2ea7901c9c2534898790eef6dc0498d594159212c85422b71a5d55b780c",
+      "edits": []
+    },
+    {
+      "from": "src/server/research/conversationAdapter.ts",
+      "to": "src/features/ask-ai/server/research/conversationAdapter.ts",
+      "sha256": "3bae5376a89eefaca3d436f6967201f2452e4cac753abf7efd2d1f79a91e7bd8",
+      "edits": [
+        {
+          "start": 247,
+          "end": 283,
+          "before": "'../../shared/researchConversations'",
+          "after": "'../../../../shared/researchConversations'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/conversationRoutes.ts",
+      "to": "src/features/ask-ai/server/research/conversationRoutes.ts",
+      "sha256": "ba0a27e7114687cbbf1f2e12444229746e68de4e77be7de1e281569cf0e523d0",
+      "edits": [
+        {
+          "start": 870,
+          "end": 894,
+          "before": "'../httpRequestLifetime'",
+          "after": "'../../../../server/httpRequestLifetime'"
+        },
+        {
+          "start": 801,
+          "end": 828,
+          "before": "'../../shared/researchGoal'",
+          "after": "'../../../../shared/researchGoal'"
+        },
+        {
+          "start": 590,
+          "end": 623,
+          "before": "'../../shared/intelInvestigation'",
+          "after": "'../../../../shared/intelInvestigation'"
+        },
+        {
+          "start": 494,
+          "end": 522,
+          "before": "'../../shared/intelWorkflow'",
+          "after": "'../../../../shared/intelWorkflow'"
+        },
+        {
+          "start": 424,
+          "end": 455,
+          "before": "'../../shared/researchMessages'",
+          "after": "'../../../../shared/researchMessages'"
+        },
+        {
+          "start": 332,
+          "end": 363,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 198,
+          "end": 234,
+          "before": "'../../shared/researchConversations'",
+          "after": "'../../../../shared/researchConversations'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/conversationStore.ts",
+      "to": "src/features/ask-ai/server/research/conversationStore.ts",
+      "sha256": "b8c76173ad8c3a321516469861e509160566f683ac873f82870d4c91808e2fc1",
+      "edits": [
+        {
+          "start": 629,
+          "end": 648,
+          "before": "'../workspaceStore'",
+          "after": "'../../../../server/workspaceStore'"
+        },
+        {
+          "start": 554,
+          "end": 572,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 489,
+          "end": 520,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 360,
+          "end": 393,
+          "before": "'../../shared/intelInvestigation'",
+          "after": "'../../../../shared/intelInvestigation'"
+        },
+        {
+          "start": 264,
+          "end": 292,
+          "before": "'../../shared/intelWorkflow'",
+          "after": "'../../../../shared/intelWorkflow'"
+        },
+        {
+          "start": 175,
+          "end": 206,
+          "before": "'../../shared/researchMessages'",
+          "after": "'../../../../shared/researchMessages'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/engineAccess.ts",
+      "to": "src/features/ask-ai/server/research/engineAccess.ts",
+      "sha256": "362a28e20fafce81679e608f2abcd3de1bb8e0a667020f469cec28f92b8733ba",
+      "edits": [
+        {
+          "start": 193,
+          "end": 211,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 128,
+          "end": 159,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/extensionCatalog.ts",
+      "to": "src/features/ask-ai/server/research/extensionCatalog.ts",
+      "sha256": "1c4676ea01a1bf6134932dc5fbe2ad8fe443691b41dc413268cec21beef99771",
+      "edits": [
+        {
+          "start": 129,
+          "end": 160,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/feedSources.ts",
+      "to": "src/features/ask-ai/server/research/feedSources.ts",
+      "sha256": "5e8bebc16211fc03bdf2ae133076cac0c0ca338976d2eed4baad90afceb3d98f",
+      "edits": [
+        {
+          "start": 329,
+          "end": 347,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 273,
+          "end": 295,
+          "before": "'../safeExternalFetch'",
+          "after": "'../../../../server/safeExternalFetch'"
+        },
+        {
+          "start": 215,
+          "end": 237,
+          "before": "'../intelRuntimeStore'",
+          "after": "'../../../../server/intelRuntimeStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/generatedImages.ts",
+      "to": "src/features/ask-ai/server/research/generatedImages.ts",
+      "sha256": "ee090d7b6635c318b7d5ff8073bf0765162896f778bceaadaa997ba3609b888c",
+      "edits": [
+        {
+          "start": 454,
+          "end": 485,
+          "before": "'../externalTransportScheduler'",
+          "after": "'../../../../server/externalTransportScheduler'"
+        },
+        {
+          "start": 318,
+          "end": 336,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 265,
+          "end": 284,
+          "before": "'../workspaceStore'",
+          "after": "'../../../../server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/inlineImages.ts",
+      "to": "src/features/ask-ai/server/research/inlineImages.ts",
+      "sha256": "9aa2a6d5e40e6a715109373a94212a8d629da1c54657e4eba1ce77aef1880b2d",
+      "edits": [
+        {
+          "start": 280,
+          "end": 311,
+          "before": "'../externalTransportScheduler'",
+          "after": "'../../../../server/externalTransportScheduler'"
+        },
+        {
+          "start": 203,
+          "end": 235,
+          "before": "'../../shared/researchOutputUrl'",
+          "after": "'../../../../shared/researchOutputUrl'"
+        },
+        {
+          "start": 137,
+          "end": 167,
+          "before": "'../externalTransportDeadline'",
+          "after": "'../../../../server/externalTransportDeadline'"
+        },
+        {
+          "start": 65,
+          "end": 87,
+          "before": "'../safeExternalFetch'",
+          "after": "'../../../../server/safeExternalFetch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/intelMemoryContract.ts",
+      "to": "src/features/ask-ai/server/research/intelMemoryContract.ts",
+      "sha256": "4abc7bdcb9de42a96416a39efc98950bc49a3a0726918993d40e844f5cac086b",
+      "edits": []
+    },
+    {
+      "from": "src/server/research/intelPromptCompiler.ts",
+      "to": "src/features/ask-ai/server/research/intelPromptCompiler.ts",
+      "sha256": "b8aa0c162a29abdfcbb93a5075f172c46f079b4c8688dbe978b077ec837318d2",
+      "edits": [
+        {
+          "start": 769,
+          "end": 818,
+          "before": "'../../prompts/alco-v5/intelConversationContract'",
+          "after": "'../../../../prompts/alco-v5/intelConversationContract'"
+        },
+        {
+          "start": 618,
+          "end": 664,
+          "before": "'../../prompts/alco-v5/intelOperatingContract'",
+          "after": "'../../../../prompts/alco-v5/intelOperatingContract'"
+        },
+        {
+          "start": 480,
+          "end": 523,
+          "before": "'../../prompts/alco-v5/intelRuntimeProfile'",
+          "after": "'../../../../prompts/alco-v5/intelRuntimeProfile'"
+        },
+        {
+          "start": 292,
+          "end": 316,
+          "before": "'../../utils/stableHash'",
+          "after": "'../../../../utils/stableHash'"
+        },
+        {
+          "start": 244,
+          "end": 263,
+          "before": "'../../types/swarm'",
+          "after": "'../../../../types/swarm'"
+        },
+        {
+          "start": 175,
+          "end": 203,
+          "before": "'../../shared/intelWorkflow'",
+          "after": "'../../../../shared/intelWorkflow'"
+        },
+        {
+          "start": 44,
+          "end": 98,
+          "before": "'../../prompts/alco-v5/assembly/assembleStaticProfile'",
+          "after": "'../../../../prompts/alco-v5/assembly/assembleStaticProfile'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/mapContexts.ts",
+      "to": "src/features/ask-ai/server/research/mapContexts.ts",
+      "sha256": "dbb1fc18b3317bc4c3085fc1c0a9f58686bdc5852a818c0e8d11d2a8b8ea2c96",
+      "edits": [
+        {
+          "start": 94,
+          "end": 120,
+          "before": "'../../shared/mapResearch'",
+          "after": "'../../../../shared/mapResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/mediaReader.ts",
+      "to": "src/features/ask-ai/server/research/mediaReader.ts",
+      "sha256": "5e060f02874cffd399445f60b078680171216ac57e49e2cfe53417c8d637d099",
+      "edits": [
+        {
+          "start": 261,
+          "end": 279,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/nativeAgents.ts",
+      "to": "src/features/ask-ai/server/research/nativeAgents.ts",
+      "sha256": "4427ebfa403b86eaebc5199e4a52d2e9be5ccae09438ef05d36ae27c860e1987",
+      "edits": [
+        {
+          "start": 43,
+          "end": 74,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/nativeSessionDirectory.ts",
+      "to": "src/features/ask-ai/server/research/nativeSessionDirectory.ts",
+      "sha256": "5d24409e3dfa805b4d6b007a9654c8a2f155361cab6867f65af986e0a8f675a9",
+      "edits": [
+        {
+          "start": 97,
+          "end": 115,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/nativeWebPolicy.ts",
+      "to": "src/features/ask-ai/server/research/nativeWebPolicy.ts",
+      "sha256": "929f101ff7d903f4c4963ef84641ec115eecb9c5e5a8524fe76d813549b889f1",
+      "edits": [
+        {
+          "start": 38,
+          "end": 69,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/neuralSources.ts",
+      "to": "src/features/ask-ai/server/research/neuralSources.ts",
+      "sha256": "5353352a71711d6af971c243965d7850974229f5c62c6fc55ed2385ef0e1ff80",
+      "edits": [
+        {
+          "start": 271,
+          "end": 295,
+          "before": "'../../utils/stableHash'",
+          "after": "'../../../../utils/stableHash'"
+        },
+        {
+          "start": 215,
+          "end": 242,
+          "before": "'../../shared/memoryPaging'",
+          "after": "'../../../../shared/memoryPaging'"
+        },
+        {
+          "start": 129,
+          "end": 158,
+          "before": "\"../../shared/neuralResearch\"",
+          "after": "\"../../../../shared/neuralResearch\""
+        },
+        {
+          "start": 64,
+          "end": 86,
+          "before": "\"../intelRuntimeStore\"",
+          "after": "\"../../../../server/intelRuntimeStore\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/officeReader.ts",
+      "to": "src/features/ask-ai/server/research/officeReader.ts",
+      "sha256": "e6fdcca3e6e4eda84c0900b5be5b1b491c5f0660e22d9230373abd4d32193c84",
+      "edits": []
+    },
+    {
+      "from": "src/server/research/opencodeEngine.ts",
+      "to": "src/features/ask-ai/server/research/opencodeEngine.ts",
+      "sha256": "6cd0e363c8091c2d749c89852f45760b784b31da4613780792c4aad71823049e",
+      "edits": [
+        {
+          "start": 1011,
+          "end": 1042,
+          "before": "\"../../shared/externalResearch\"",
+          "after": "\"../../../../shared/externalResearch\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/pluginGateway.ts",
+      "to": "src/features/ask-ai/server/research/pluginGateway.ts",
+      "sha256": "ea2147dece52103d9e5e768baffc07b26cf82aec400791aa852afc350080512c",
+      "edits": [
+        {
+          "start": 503,
+          "end": 534,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 397,
+          "end": 415,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/preferencesStore.ts",
+      "to": "src/features/ask-ai/server/research/preferencesStore.ts",
+      "sha256": "3aa39f69a12e9f01a3926fcb5ee0299496e7f35d819d5a144f3509627b4d25db",
+      "edits": [
+        {
+          "start": 311,
+          "end": 342,
+          "before": "'../../shared/researchControls'",
+          "after": "'../../../../shared/researchControls'"
+        },
+        {
+          "start": 223,
+          "end": 241,
+          "before": "'../dataDirectory'",
+          "after": "'../../../../server/dataDirectory'"
+        },
+        {
+          "start": 170,
+          "end": 189,
+          "before": "'../workspaceStore'",
+          "after": "'../../../../server/workspaceStore'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/questions.ts",
+      "to": "src/features/ask-ai/server/research/questions.ts",
+      "sha256": "7b79a23d71299295beabdf4c751855dd15b52aaa4a3a7a56e03dbb01dc730b8c",
+      "edits": [
+        {
+          "start": 267,
+          "end": 299,
+          "before": "'../../shared/researchQuestions'",
+          "after": "'../../../../shared/researchQuestions'"
+        },
+        {
+          "start": 193,
+          "end": 225,
+          "before": "'../../shared/researchQuestions'",
+          "after": "'../../../../shared/researchQuestions'"
+        },
+        {
+          "start": 97,
+          "end": 128,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/researchLimits.ts",
+      "to": "src/features/ask-ai/server/research/researchLimits.ts",
+      "sha256": "a2f210d432bdfd1efd3328a2bc989a7999280cdb345d743be2aa14678261d036",
+      "edits": []
+    },
+    {
+      "from": "src/server/research/researchService.ts",
+      "to": "src/features/ask-ai/server/research/researchService.ts",
+      "sha256": "a255b798c8fe4dc0bc1e275cc2abdb837f9d1604205fc967711bef16bdd65b80",
+      "edits": [
+        {
+          "start": 52921,
+          "end": 52952,
+          "before": "'../../shared/researchMessages'",
+          "after": "'../../../../shared/researchMessages'"
+        },
+        {
+          "start": 1919,
+          "end": 1948,
+          "before": "'../../shared/researchVisual'",
+          "after": "'../../../../shared/researchVisual'"
+        },
+        {
+          "start": 1721,
+          "end": 1753,
+          "before": "'../../shared/researchDiscovery'",
+          "after": "'../../../../shared/researchDiscovery'"
+        },
+        {
+          "start": 1500,
+          "end": 1533,
+          "before": "'../../shared/intelInvestigation'",
+          "after": "'../../../../shared/intelInvestigation'"
+        },
+        {
+          "start": 1397,
+          "end": 1426,
+          "before": "'../../shared/neuralResearch'",
+          "after": "'../../../../shared/neuralResearch'"
+        },
+        {
+          "start": 960,
+          "end": 991,
+          "before": "'../../shared/researchControls'",
+          "after": "'../../../../shared/researchControls'"
+        },
+        {
+          "start": 760,
+          "end": 783,
+          "before": "'../connectors/gateway'",
+          "after": "'../../../external-apps/server/connectors/gateway'"
+        },
+        {
+          "start": 693,
+          "end": 724,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        },
+        {
+          "start": 454,
+          "end": 485,
+          "before": "'../../shared/researchMessages'",
+          "after": "'../../../../shared/researchMessages'"
+        },
+        {
+          "start": 347,
+          "end": 393,
+          "before": "'../../features/intel-search/server/deepThink'",
+          "after": "'../../../intel-search/server/deepThink'"
+        },
+        {
+          "start": 182,
+          "end": 210,
+          "before": "'../../shared/intelWorkflow'",
+          "after": "'../../../../shared/intelWorkflow'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/routes.ts",
+      "to": "src/features/ask-ai/server/research/routes.ts",
+      "sha256": "72166c24a1cb0805da53af3c37616e30c4be9d610fc6f6d3aac87d5a94ad1d6f",
+      "edits": [
+        {
+          "start": 944,
+          "end": 968,
+          "before": "'../../shared/dictation'",
+          "after": "'../../../../shared/dictation'"
+        },
+        {
+          "start": 637,
+          "end": 668,
+          "before": "'../../shared/researchControls'",
+          "after": "'../../../../shared/researchControls'"
+        },
+        {
+          "start": 162,
+          "end": 190,
+          "before": "'../../shared/intelWorkflow'",
+          "after": "'../../../../shared/intelWorkflow'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/research/streamWriter.ts",
+      "to": "src/features/ask-ai/server/research/streamWriter.ts",
+      "sha256": "fbd484a2d216d8d3e937c3bd433e88d0d9312204c8fa7adcb23c1236f9cc66ec",
+      "edits": [
+        {
+          "start": 80,
+          "end": 111,
+          "before": "'../../shared/externalResearch'",
+          "after": "'../../../../shared/externalResearch'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/sportsService.ts",
+      "to": "src/features/global-feed/server/sports/service.ts",
+      "sha256": "c4c9c70377fae76e9ea0ef66e1f1a32b2aa06a5274c8e08504c529bd2a2803d0",
+      "edits": [
+        {
+          "start": 130,
+          "end": 152,
+          "before": "\"./unifiedNewsService\"",
+          "after": "\"../ingestion/unifiedNewsService\""
+        },
+        {
+          "start": 69,
+          "end": 92,
+          "before": "\"./boundedJsonTtlCache\"",
+          "after": "\"../../../../server/boundedJsonTtlCache\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/trafficCameraSourceCache.ts",
+      "to": "src/features/world-map/server/cameras/sourceCache.ts",
+      "sha256": "282df7ee3fe7e65d88f0ccef25d8adc2f637626fb0c81f9fdc3521424340de4b",
+      "edits": [
+        {
+          "start": 100,
+          "end": 122,
+          "before": "'./sharedNewsRequests'",
+          "after": "'../../../../server/sharedNewsRequests'"
+        },
+        {
+          "start": 38,
+          "end": 63,
+          "before": "'./boundedRetentionCache'",
+          "after": "'../../../../server/boundedRetentionCache'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/txdotDistricts.ts",
+      "to": "src/features/world-map/server/cameras/txdotDistricts.ts",
+      "sha256": "c81e9148e97d180a861c26e12c899e4229af24748fa79a51620c7b9d3113c672",
+      "edits": [
+        {
+          "start": 35,
+          "end": 57,
+          "before": "'./sharedNewsRequests'",
+          "after": "'../../../../server/sharedNewsRequests'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/unifiedNewsService.ts",
+      "to": "src/features/global-feed/server/ingestion/unifiedNewsService.ts",
+      "sha256": "c6ed613c8260405162caf413d2ef5be1d1cfdf214c1d79fe234e6dde5713fbaf",
+      "edits": [
+        {
+          "start": 1672,
+          "end": 1703,
+          "before": "\"../services/newsSourceCatalog\"",
+          "after": "\"../../../../services/newsSourceCatalog\""
+        },
+        {
+          "start": 1294,
+          "end": 1324,
+          "before": "\"../utils/newsImageProvenance\"",
+          "after": "\"../../../../utils/newsImageProvenance\""
+        },
+        {
+          "start": 1226,
+          "end": 1253,
+          "before": "\"../services/newsPublisher\"",
+          "after": "\"../../../../services/newsPublisher\""
+        },
+        {
+          "start": 1112,
+          "end": 1157,
+          "before": "\"../services/canonicalArticleTopicRssAdapter\"",
+          "after": "\"../../../../services/canonicalArticleTopicRssAdapter\""
+        },
+        {
+          "start": 987,
+          "end": 1023,
+          "before": "\"../services/canonicalArticleTopics\"",
+          "after": "\"../../../../services/canonicalArticleTopics\""
+        },
+        {
+          "start": 763,
+          "end": 784,
+          "before": "\"./feedExternalFetch\"",
+          "after": "\"../../../../server/feedExternalFetch\""
+        },
+        {
+          "start": 601,
+          "end": 623,
+          "before": "\"./sharedNewsRequests\"",
+          "after": "\"../../../../server/sharedNewsRequests\""
+        },
+        {
+          "start": 544,
+          "end": 564,
+          "before": "\"./newsResponseBody\"",
+          "after": "\"../../../../server/newsResponseBody\""
+        },
+        {
+          "start": 434,
+          "end": 466,
+          "before": "\"../services/webRetrievalPolicy\"",
+          "after": "\"../../../../services/webRetrievalPolicy\""
+        },
+        {
+          "start": 362,
+          "end": 397,
+          "before": "\"./regionalNorthAmericaNewsSources\"",
+          "after": "\"../../../../server/regionalNorthAmericaNewsSources\""
+        },
+        {
+          "start": 279,
+          "end": 308,
+          "before": "\"./globalExpandedNewsSources\"",
+          "after": "\"../../../../server/globalExpandedNewsSources\""
+        },
+        {
+          "start": 173,
+          "end": 196,
+          "before": "\"./idleSessionRegistry\"",
+          "after": "\"../../../../server/idleSessionRegistry\""
+        },
+        {
+          "start": 112,
+          "end": 135,
+          "before": "\"./boundedJsonTtlCache\"",
+          "after": "\"../../../../server/boundedJsonTtlCache\""
+        }
+      ]
+    },
+    {
+      "from": "src/server/worldViewMemory.ts",
+      "to": "src/features/world-map/server/memory.ts",
+      "sha256": "a663ea01c35c23a960f0477c71ecf0e8cc68258e15108f6097d42fe0105814c4",
+      "edits": [
+        {
+          "start": 551,
+          "end": 587,
+          "before": "'../services/canonicalArticleTopics'",
+          "after": "'../../../services/canonicalArticleTopics'"
+        },
+        {
+          "start": 471,
+          "end": 506,
+          "before": "'../services/worldMemoryReadPolicy'",
+          "after": "'../../../services/worldMemoryReadPolicy'"
+        },
+        {
+          "start": 396,
+          "end": 424,
+          "before": "'./worldMemoryReadPolicySql'",
+          "after": "'../../../server/worldMemoryReadPolicySql'"
+        },
+        {
+          "start": 234,
+          "end": 265,
+          "before": "'../shared/worldMetadataAnchor'",
+          "after": "'../../../shared/worldMetadataAnchor'"
+        },
+        {
+          "start": 145,
+          "end": 176,
+          "before": "'../shared/worldMetadataAnchor'",
+          "after": "'../../../shared/worldMetadataAnchor'"
+        },
+        {
+          "start": 85,
+          "end": 106,
+          "before": "'../shared/worldView'",
+          "after": "'../../../shared/worldView'"
+        }
+      ]
+    },
+    {
+      "from": "src/server/worldViewProviders.ts",
+      "to": "src/features/world-map/server/providers.ts",
+      "sha256": "7ae343137eabe618387312be9faa6393eb26101613c1d1d3de8e8e23807855b7",
+      "edits": [
+        {
+          "start": 516,
+          "end": 538,
+          "before": "'./sharedNewsRequests'",
+          "after": "'../../../server/sharedNewsRequests'"
+        },
+        {
+          "start": 406,
+          "end": 431,
+          "before": "'./boundedRetentionCache'",
+          "after": "'../../../server/boundedRetentionCache'"
+        },
+        {
+          "start": 345,
+          "end": 366,
+          "before": "'../shared/worldView'",
+          "after": "'../../../shared/worldView'"
+        },
+        {
+          "start": 220,
+          "end": 243,
+          "before": "'./httpRequestLifetime'",
+          "after": "'../../../server/httpRequestLifetime'"
+        },
+        {
+          "start": 153,
+          "end": 176,
+          "before": "'./boundedResponseBody'",
+          "after": "'../../../server/boundedResponseBody'"
+        },
+        {
+          "start": 90,
+          "end": 111,
+          "before": "'./safeExternalFetch'",
+          "after": "'../../../server/safeExternalFetch'"
+        }
+      ]
+    }
+  ]
+}

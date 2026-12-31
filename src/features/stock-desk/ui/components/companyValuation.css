@@ -1,0 +1,53 @@
+/* The asset page's columns vary, so this reads its own width rather than the window's. */
+.stock-valuation-host{container-type:inline-size;min-width:0}
+.stock-valuation{display:grid;gap:18px;padding:20px 22px;color:var(--ge-ink-2);font-size:12.5px;line-height:1.5;scroll-margin-top:12px}
+.stock-valuation :is(h3,h4,p,dl,dd){margin:0}
+.stock-valuation small{display:block;color:var(--ge-ink-3);font-size:11px;line-height:1.4}
+.stock-valuation-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px}
+.stock-valuation-head h3{font-size:13px;font-weight:600;color:var(--ge-ink-2)}
+.stock-valuation-number{margin-top:2px;font-size:58px;line-height:1.05;font-weight:700;letter-spacing:-.02em;color:var(--ge-ink);font-variant-numeric:tabular-nums}
+.stock-valuation-line{max-width:620px;margin-top:6px;font-size:14px;line-height:1.5;color:var(--ge-ink-2)}
+.stock-valuation-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px 20px;min-width:min(100%,480px);flex:1 1 420px;max-width:620px}
+.stock-valuation-stats dt{color:var(--ge-ink-3);font-size:11px}
+.stock-valuation-stats dd{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ge-ink)}
+.stock-valuation-stats [data-tone=high] dd{color:#7cb9d6}
+.stock-valuation-stats [data-tone=low] dd{color:#e8a184}
+.stock-valuation-picture{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,240px);gap:18px;height:320px}
+.stock-valuation-picture>div{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.stock-valuation-picture>div>:last-child{flex:1;min-height:0}
+.stock-valuation-picture h4,.stock-valuation-block h4{font-size:12.5px;font-weight:600;color:var(--ge-ink)}
+.stock-valuation-ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stock-valuation-ask input,.stock-valuation-ask input:focus,.stock-valuation-ask input:focus-visible{flex:1 1 280px;min-width:0;height:34px;padding:0 11px;border:1px solid var(--ge-control-border,var(--ge-hair));border-radius:9px;outline:none;background:#ffffff08;box-shadow:none;color:var(--ge-ink);font-size:13px}
+.stock-valuation-echo{flex-basis:100%;color:var(--ge-ink-2);font-size:12px}
+.stock-valuation-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px 26px}
+.stock-valuation-setting{display:grid;gap:3px;min-width:0}
+.stock-valuation-setting>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.stock-valuation-setting strong{font-size:14px;font-weight:650;color:var(--ge-ink);font-variant-numeric:tabular-nums}
+.stock-valuation-setting input[type=range]{width:100%;height:16px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.stock-valuation-setting input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:#bed4ee40}
+.stock-valuation-setting input[type=range]::-webkit-slider-thumb{width:12px;height:12px;margin-top:-5px;border-radius:50%;background:#cfe4f2;appearance:none;-webkit-appearance:none}
+.stock-valuation-setting button{padding:0;border:0;background:none;color:var(--ge-ink-2);font-size:11px;cursor:pointer}
+.stock-valuation-working{display:grid;grid-template-columns:minmax(0,720px) minmax(240px,1fr);gap:26px 40px}
+.stock-valuation-block{display:grid;gap:8px;align-content:start;min-width:0}
+.stock-valuation-multiples{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px}.stock-valuation-multiples dt{color:var(--ge-ink-3);font-size:11px}.stock-valuation-multiples dd{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ge-ink)}.stock-valuation-multiples dd[data-status=unavailable],.stock-valuation-multiples dd[data-status=not-meaningful]{color:var(--ge-ink-3);font-weight:500}.stock-valuation-multiples small{display:block;color:var(--ge-ink-3);font-size:11px;line-height:1.45}
+.stock-valuation-capital{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);gap:14px;align-items:center}
+.stock-valuation-capital code{display:block;font-size:11.5px;line-height:1.6;color:var(--ge-ink-2);font-family:inherit;font-variant-numeric:tabular-nums}
+.stock-valuation-capital i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px}
+.stock-valuation-warn{color:#d8c48f}
+.stock-valuation-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--ge-control-border,var(--ge-hair))}
+.stock-valuation-foot>small{flex:1 1 280px}
+.stock-valuation-state{display:flex;align-items:center;gap:10px;min-height:96px;color:var(--ge-ink-2)}
+@container (max-width:760px){.stock-valuation-picture{grid-template-columns:1fr;height:auto}.stock-valuation-picture>div:first-child{height:280px}.stock-valuation-picture>div:last-child{height:240px}.stock-valuation-working{grid-template-columns:1fr}}
+.stock-valuation-nodes summary{cursor:pointer;color:var(--ge-ink-2);font-size:12.5px;font-weight:600}
+.stock-valuation-nodes[open] summary{margin-bottom:8px}
+.stock-valuation-believe{max-width:620px;margin-top:6px;color:var(--ge-ink-2);font-size:13px;line-height:1.5}
+.stock-valuation-believe strong{font-weight:650;color:var(--ge-ink);font-variant-numeric:tabular-nums}
+.stock-valuation-compare>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ge-ink-2)}
+.stock-valuation-compare-pick{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:12px;color:var(--ge-ink-3)}
+.stock-valuation-compare-pick label{display:inline-flex;align-items:center;gap:6px}
+.stock-valuation-compare-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.stock-valuation-compare-table th,.stock-valuation-compare-table td{padding:6px 8px;border-bottom:1px solid var(--ge-sidebar-divider);text-align:right;white-space:nowrap}
+.stock-valuation-compare-table th[scope=row],.stock-valuation-compare-table thead th:first-child{text-align:left;color:var(--ge-ink-3);font-weight:500}
+.stock-valuation-compare-table thead th{color:var(--ge-ink-2);font-weight:600}
+.stock-valuation-compare-table td[data-differs]{color:var(--ge-ink);background:rgba(59,119,187,.14);font-weight:600}
+.stock-valuation-compare{overflow-x:auto}

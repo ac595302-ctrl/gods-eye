@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {createCanonicalMemoryPort} from '../src/platform/memory/server/embedding/canonicalMemoryPort';
+import {EmbeddingIndexStore} from '../src/platform/memory/server/embedding/embeddingIndexStore';
+import {EmbeddingIndexer} from '../src/platform/memory/server/embedding/embeddingIndexer';
+import {createFixtureEmbeddingProvider} from '../src/platform/memory/server/embedding/embeddingProvider';
+import type {ReaderSummary,ReaderSummaryInput} from '../src/features/article-reader/server/readerSummary';
+const root=await mkdtemp(path.join(os.tmpdir(),'godseye-reader-index-'));
+Object.assign(process.env,{GODS_EYE_DATA_DIR:root,GODS_EYE_WORLD_MEMORY_DIR:path.join(root,'world')});
+const [{IntelRuntimeStore},{normalizeKnowledgeExtractionPacket}]=await Promise.all([import('../src/platform/memory/server/intelRuntimeStore'),import('../src/features/article-reader/runtime/readerKnowledgePacket')]);
+const memory=new IntelRuntimeStore(path.join(root,'memory.sqlite')),db=(memory as any).db;
+const input:ReaderSummaryInput={model:'gpt-6-luna',effort:'low',title:'Harbor pier update',url:'https://example.test/reader-index',publisher:'Fixture News',content:'The publisher records a detailed pier inspection. '+('Inspected beams remain documented. '.repeat(150))+' PUBLISHER-INPUT-TAIL'};
+const publication=memory.ingestCanonicalNewsObservation({provider:'rss',producerId:'reader-index-fixture',url:input.url,title:input.title,summary:'A short feed preview.',publisher:input.publisher,topic:'WORLD'});
+memory.reviewCanonicalNewsProjection(publication.projection.id,{decision:'approve',reason:'Synthetic search qualification.'});memory.promoteCanonicalNewsProjection(publication.projection.id,{reason:'Synthetic search qualification.'});
+const source=memory.readerAnalysisSources({projectionId:publication.projection.id})[0];assert.ok(source);
+const port=createCanonicalMemoryPort({db,readRecord:query=>memory.readMemoryRecord(query) as any,readOriginal:()=>{throw Error('No original in this fixture');}});
+const head=()=>port.eligibleSources(100).find(item=>item.sourceId===source.sourceId)!;
+try{
+ const before=head().revision;
+ const result={analysisDepth:'full',strategicImpact:Array.from({length:80},(_,index)=>'Assessment '+index+': '+('retained detail '.repeat(40))).concat(['QUASAR-INSURANCE-ASSESSMENT-TAIL']),entityRadar:[],chronology:[],threatMatrix:{riskLevel:'UNKNOWN',primaryVector:'Unassessed',secondaryRisks:[],mitigation:'Review source'},knowledge:normalizeKnowledgeExtractionPacket({synopsis:'Source-grounded retained assessment.',entities:[],events:[],connections:[],evidence:[]},{kind:'article',title:input.title,url:input.url,content:input.content}),execution:{route:'fixture-no-model',effort:'low',createdAt:new Date().toISOString(),inputCharacters:input.content.length,outputCharacters:0,elapsedMs:0}} as ReaderSummary;
+ const first=memory.retainReaderAnalysis(source,input,result);
+ assert.notEqual(head().revision,before,'analysis retention changes the source search revision without changing the publisher source');
+ assert.equal(head().objectIds[0],source.articleObjectId,'search still returns the existing publication');
+ const spans:ReturnType<typeof port.sourceText>['chunks']=[];let offset=0;
+ for(let page=0;page<100;page++){
+  const next=port.sourceText(source.sourceId,source.articleObjectId,{from:offset,max:1});assert.ok(next.chunks.length<=1);spans.push(...next.chunks);
+  if(!next.hasMore)break;assert.ok(next.next>offset,'bounded pagination advances through source and enrichment');offset=next.next;
+  if(page===99)throw Error('Unbounded enrichment pagination');
+ }
+ assert.match(spans.map(span=>span.text).join('\n'),/PUBLISHER-INPUT-TAIL/,'the exact retained Reader input is searchable beyond the RSS snippet');
+ assert.match(spans.map(span=>span.text).join('\n'),/QUASAR-INSURANCE-ASSESSMENT-TAIL/,'the complete assessment array is searchable, including its final item');
+ assert.equal(new Set(spans.map(span=>span.chunkId)).size,spans.length,'virtual source locators are stable and distinct');
+ assert.ok(spans.some(span=>span.locator?.analysisVersionId===first.analysisVersionId&&span.locator?.section==='reader-analysis'));
+ const provider=createFixtureEmbeddingProvider(256),indexStore=new EmbeddingIndexStore(db,provider.contract),indexer=new EmbeddingIndexer(indexStore,provider,port);indexer.setEnabled(true);
+ const indexed=await indexer.run(100);assert.equal(indexed.failed,0);assert.ok(indexed.indexed>=spans.length);
+ const hits=await indexer.search({modality:'text',role:'query',text:'QUASAR INSURANCE ASSESSMENT TAIL'},{limit:10});
+ assert.ok(hits.some(hit=>hit.objectId===source.articleObjectId&&hit.matches.some(match=>match.locator.section==='reader-analysis')),'analysis-only query returns its original publication with an analysis locator');
+ const originalRow=db.prepare('SELECT content_ciphertext FROM intel_reader_article_analysis WHERE version_id=?').get(first.analysisVersionId).content_ciphertext;
+ const objectCount=memory.listWorldMemoryObjects({limit:100,policyProfile:'operator-catalog'}).objects.length;
+ const priorRevision=head().revision,next=structuredClone(result);next.strategicImpact=[...next.strategicImpact,'Changed assessment: harbor quarantine insurance.'];
+ const second=memory.retainReaderAnalysis(source,input,next);
+ assert.notEqual(second.analysisVersionId,first.analysisVersionId,'assessment-only changes are new retained versions, not an overwrite of the same knowledge ID');
+ assert.equal(db.prepare('SELECT content_ciphertext FROM intel_reader_article_analysis WHERE version_id=?').get(first.analysisVersionId).content_ciphertext,originalRow,'old version bytes remain intact');
+ db.prepare('UPDATE intel_reader_article_analysis SET created_at=? WHERE source_id=?').run('2026-10-28T00:00:00.000Z',source.sourceId);
+ assert.equal(memory.readReaderAnalysis({revisionId:source.revisionId})?.result.memoryRetention?.analysisVersionId,second.analysisVersionId,'the committed head resolves same-timestamp versions deterministically');
+ assert.notEqual(head().revision,priorRevision);
+ assert.equal((await indexer.search({modality:'text',role:'query',text:'insurance assessment'},{limit:10})).length,0,'old vectors are withheld immediately while the new enrichment awaits indexing');
+ assert.equal((await indexer.run(100)).failed,0);assert.equal((await indexer.run(100)).sources,0,'unchanged enrichment performs no duplicate indexing');
+ assert.equal(memory.listWorldMemoryObjects({limit:100,policyProfile:'operator-catalog'}).objects.length,objectCount,'analysis adds versions, never duplicate publication nodes');
+ memory.reviewCanonicalNewsProjection(publication.projection.id,{decision:'revoke',reason:'Synthetic withdrawal.'});
+ assert.equal((await indexer.search({modality:'text',role:'query',text:'insurance assessment'},{limit:10})).length,0,'withdrawal hides publisher and enrichment vectors together');
+ console.log('Reader search: complete retained input/assessment, bounded stable locators, version refresh, same-timestamp head, no duplicate nodes and immediate withdrawal passed (fixture embeddings, not relevance evaluation).');
+}finally{memory.close();await rm(root,{recursive:true,force:true});}

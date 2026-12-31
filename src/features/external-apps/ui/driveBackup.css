@@ -1,0 +1,66 @@
+/* External Apps → Google Drive backup. Sidebar materials: navy surfaces, thin borders, restrained cyan. */
+.drive-backup { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 24px; }
+.drive-backup-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 200px; color: var(--ge-sidebar-muted); font-size: 13px; flex-direction: column; }
+.drive-spin { animation: drive-spin 1s linear infinite; }
+@keyframes drive-spin { to { transform: rotate(360deg); } }
+.drive-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 20px; border: 1px solid var(--ge-go-border); border-radius: 12px; background: var(--ge-go); box-shadow: var(--ge-go-depth); color: var(--ge-go-ink); font-size: 13.5px; font-weight: 600; }
+.drive-primary:hover:not(:disabled) { filter: brightness(1.12); }
+.drive-primary:disabled { opacity: .45; cursor: not-allowed; }
+.drive-error { margin: 10px 0 0; padding: 9px 12px; border: 1px solid rgba(241, 174, 104, .32); border-radius: 10px; background: rgba(120, 70, 20, .14); color: #f6d3ad; font-size: 12px; line-height: 1.5; }
+.drive-link { border: 0; background: none; color: var(--ge-accent); text-decoration: underline; font-size: inherit; padding: 0; }
+.drive-setup { display: flex; flex-direction: column; align-items: flex-start; width: min(600px, 100%); margin: 32px auto; gap: 14px; padding: 34px 36px; border: 1px solid var(--ge-card-border); border-radius: 26px; background: var(--ge-sidebar-card); box-shadow: var(--ge-card-depth); }
+.drive-setup > .external-provider-glyph { width: 36px; height: 36px; }
+.drive-setup h2 { font-size: 24px; font-weight: 600; letter-spacing: clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.02em); color: var(--ge-ink); }
+.drive-setup p { font-size: 14px; line-height: 1.65; color: var(--ge-ink-2); }
+.drive-key { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; padding: 10px 12px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 10px; background: var(--ge-sidebar-control); }
+.drive-key code { flex: 1; min-width: 0; font: 600 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ge-ink); overflow-wrap: anywhere; user-select: all; }
+.drive-key-compact code { font-size: 12px; }
+.drive-check { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; color: var(--ge-sidebar-copy); }
+.drive-check input { width: 16px; height: 16px; }
+.drive-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 16px; align-items: start; }
+.drive-main, .drive-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.drive-hero { position: relative; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 20px; border: 1px solid var(--ge-sidebar-border); border-radius: 14px; background: var(--ge-sidebar-surface); overflow: hidden; }
+.drive-hero-copy { flex: 1; min-width: 220px; }
+.drive-hero h2 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; color: var(--ge-ink); }
+.drive-hero[data-state="failed"] h2 { color: #f6d3ad; }
+.drive-hero p { margin-top: 5px; font-size: 12.5px; line-height: 1.6; color: var(--ge-ink-3); }
+.drive-hero .drive-next { color: var(--ge-sidebar-copy); }
+.drive-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(130, 170, 210, .14); overflow: hidden; }
+.drive-progress span { display: block; height: 100%; background: var(--ge-accent); transition: width .4s ease; }
+.drive-progress[data-indeterminate="true"] span { width: 30%; animation: drive-indeterminate 1.6s ease-in-out infinite; }
+@keyframes drive-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) { .drive-progress[data-indeterminate="true"] span { animation: none; width: 100%; opacity: .5; } .drive-spin { animation: none; } }
+.drive-card { padding: 14px 16px; border: 1px solid var(--ge-sidebar-border); border-radius: 13px; background: var(--ge-sidebar-card); }
+.drive-card > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.drive-card h3 { font-size: 13px; font-weight: 650; color: var(--ge-ink); }
+.drive-card > header > span { font-size: 11px; color: var(--ge-sidebar-muted); }
+.drive-empty, .drive-note { font-size: 12px; line-height: 1.6; color: var(--ge-ink-3); }
+.drive-backup-list, .drive-activity { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.drive-backup-list > li + li, .drive-activity > li + li { border-top: 1px solid var(--ge-hair); }
+.drive-backup-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.drive-backup-row > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.drive-backup-row strong { font-size: 13px; font-weight: 600; color: var(--ge-ink); }
+.drive-backup-row span { font-size: 11.5px; color: var(--ge-ink-3); }
+.drive-check-result { margin: -4px 0 10px; font-size: 11.5px; line-height: 1.5; color: #9fd8bd; }
+.drive-check-result[data-outcome="failed"] { color: #f6d3ad; }
+.drive-activity > li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 9px 0; font-size: 12px; }
+.drive-activity-when { color: var(--ge-sidebar-muted); white-space: nowrap; }
+.drive-activity-outcome { color: var(--ge-ink); font-weight: 600; }
+.drive-activity > li[data-outcome="failed"] .drive-activity-outcome { color: #f6d3ad; }
+.drive-activity-message { grid-column: 2; color: var(--ge-ink-3); line-height: 1.5; }
+.drive-setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 12.5px; color: var(--ge-sidebar-copy); }
+.drive-setting + .drive-setting { border-top: 1px solid var(--ge-hair); }
+.drive-setting select { min-width: 150px; height: 32px; padding: 0 10px; border: 1px solid var(--ge-sidebar-control-border); border-radius: 9px; background: var(--ge-sidebar-control); color: var(--ge-ink); font-size: 12px; }
+.drive-setting select:focus { outline: none; }
+.drive-setting select:disabled { opacity: .45; }
+.drive-switch { position: relative; width: 38px; height: 22px; flex: none; border: 1px solid var(--ge-sidebar-control-border); border-radius: 999px; background: var(--ge-inset); transition: background .2s; }
+.drive-switch span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #c9d6e3; transition: transform .2s; }
+.drive-switch[aria-checked="true"] { background: var(--ge-sidebar-selection); border-color: var(--ge-sel-border); }
+.drive-switch[aria-checked="true"] span { transform: translateX(16px); background: #f0f5fb; }
+.drive-card .drive-note { margin-top: 8px; }
+.drive-account { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--ge-ink); overflow-wrap: anywhere; }
+.drive-account .external-provider-glyph { width: 20px; height: 20px; flex: none; }
+.drive-account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.drive-coverage summary { cursor: pointer; font-size: 13px; font-weight: 650; color: var(--ge-ink); }
+.drive-coverage p { margin-top: 10px; font-size: 12px; line-height: 1.65; color: var(--ge-ink-3); }
+@media (max-width: 900px) { .drive-layout { grid-template-columns: minmax(0, 1fr); } .drive-backup { padding: 12px; } }

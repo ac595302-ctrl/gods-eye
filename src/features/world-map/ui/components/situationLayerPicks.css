@@ -1,0 +1,21 @@
+.map-layer-picks {
+  display: grid; gap: 8px; border-bottom: 1px solid var(--ge-sidebar-divider);
+  padding: 10px 4px 13px; margin-bottom: 6px; color: var(--ge-sidebar-text);
+}
+.map-layer-picks h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--ge-sidebar-muted); }
+.map-layer-picks > div {
+  display: grid; align-items: center; grid-template-columns: 30px minmax(0,1fr) auto auto; gap: 6px;
+}
+.map-layer-picks .map-data-glyph { width: 27px; height: 27px; }
+.map-layer-picks :is(strong,small) { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+.map-layer-picks strong { font-size: 12px; font-weight: 600; }
+.map-layer-picks small { margin-top: 2px; font-size: 11px; color: var(--ge-sidebar-muted); }
+.map-layer-picks button {
+  display: grid; place-items: center; min-height: 30px; min-width: 30px; padding: 4px 7px;
+  border-radius: 10px; border: 1px solid var(--ge-sidebar-control-border); color: inherit;
+  background: var(--ge-sidebar-control); font-size: 11px; font-weight: 550;
+}
+.map-layer-picks button[aria-pressed=true] { color: #b3defe; border-color: #619fc788; background: #2164a046; }
+.map-layer-picks button:enabled:hover { background: var(--ge-sidebar-control-hover); }
+.map-layer-picks button:focus-visible { outline: 2px solid var(--ge-sidebar-focus); }
+.map-layer-picks button:disabled { opacity: .48; }

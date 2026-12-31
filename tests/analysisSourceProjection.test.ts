@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {analysisSourceProjection} from '../src/features/neural-map/runtime/analysisSourceProjection';
+import type {Entity,Connection} from '../src/store/useEntityStore';
+let nodeReads=0,edgeReads=0;
+const entities=Array.from({length:100},(_,i)=>({id:'n'+i,name:'Entity '+i} as Entity));
+const edge={id:'e',source:'n0',target:'n1'} as Connection;
+const nodes=Array.from({length:100000},(_,i)=>({get entity(){nodeReads++;return entities[i%100];}}));
+const links=Array.from({length:99999},(_,i)=>({get connection(){edgeReads++;return {...edge,id:'e'+i};}}));
+const bounded=analysisSourceProjection(nodes,links);assert.equal(nodeReads,40);assert.equal(edgeReads,80);assert.equal(bounded.entities.length,40);assert.equal(bounded.connections.length,80);
+assert.deepEqual(bounded.entities,entities.slice(0,40));assert.equal(nodes.length,100000);
+const small=nodes.slice(0,100),smallLinks=links.slice(0,100);const full=analysisSourceProjection(small,smallLinks,true);assert.equal(full.entities.length,100);assert.equal(full.connections.length,100,'explicit legacy report mode preserves the full original inputs');
+const outside=analysisSourceProjection(nodes,[{connection:{...edge,target:'outside'}}]);assert.equal(outside.connections.length,0);
+console.log('Analysis preview allocates only 40 entities/80 eligible edges; full legacy-report inputs require explicit mode.');

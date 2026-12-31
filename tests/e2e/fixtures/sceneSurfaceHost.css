@@ -1,0 +1,30 @@
+/* A page for the scene tests only: one scene above a short chat. The app itself shows scenes inside an answer
+   (research-embedded-scene); this layout left the app's styles on 19 Dec 2026. */
+.ask-scene-surface{display:flex!important;flex-direction:column!important;position:relative;flex:1;min-height:0;min-width:0;width:100%;padding:0!important;background:#06111e;overflow:hidden;border-radius:17px;container-type:inline-size}
+.ask-scene-surface>.research-panel:not([hidden]){position:relative!important;display:flex!important;flex:0 1 auto!important;width:100%!important;min-height:0!important;max-height:42%;border:0;border-top:1px solid #9bb7ce2d;border-radius:0!important;background:#071523!important;box-shadow:none;overflow:hidden;transform:none!important;inset:auto!important}
+.ask-scene-surface>.research-panel>.research-panel-header{display:none!important}
+.ask-scene-surface .research-body,.ask-scene-surface .research-chat-canvas{min-height:0;flex:1}
+.ask-scene-surface .research-chat-canvas>.research-panel-scroll{display:block!important;overflow:auto;max-height:230px;padding:14px max(18px,calc((100% - 980px)/2)) 6px}
+.ask-scene-surface[data-chat-open=false] .research-turn:not(:last-of-type){display:none}
+.ask-scene-surface[data-chat-open=false] .research-user-message{display:none}
+.ask-scene-surface .research-empty-state{display:none}
+.ask-scene-surface .research-mode-tabs{display:none}
+.ask-scene-surface .research-composer{border:0!important;padding:8px max(18px,calc((100% - 980px)/2)) 12px;background:transparent!important;flex-shrink:0}
+.ask-scene-surface .research-composer-box{border-radius:16px;background:#0b1d2d}
+.ask-scene-surface .research-composer-box textarea{min-height:38px!important;max-height:76px}
+.ask-scene-surface .research-composer-footer{flex-wrap:nowrap}
+.ask-scene-surface .research-composer-footer .research-send{margin-left:auto}
+.ask-scene-surface[data-chat-open=true]>.research-panel:not([hidden]){max-height:58%}
+.ask-scene-surface[data-chat-open=true] .research-chat-canvas>.research-panel-scroll{max-height:360px}
+.ask-scene-surface .ask-surface-toggle{display:none}
+.ask-scene-surface[data-chat-open=false] :is(.research-citations,.research-activity-details,.research-explored-sources,.research-outcome-completed){display:none}
+.ask-scene-surface[data-chat-open=false] .research-assistant-message{margin-bottom:0}
+.ask-scene-surface .research-composer-box .research-quick-picker{z-index:12}
+.ask-scene-surface[data-chat-open=false]>.research-panel:not([hidden]){height:auto!important;flex:0 0 auto!important}
+.ask-scene-surface[data-chat-open=false] .research-body,.ask-scene-surface[data-chat-open=false] .research-chat-canvas{flex:0 0 auto;width:100%;height:auto}
+.ask-scene-surface[data-chat-open=false] .research-chat-canvas>.research-panel-scroll{flex:0 1 auto;max-height:150px;height:auto}
+.ask-scene-surface>.research-panel>.research-panel-header{display:flex!important;min-height:32px;padding:3px max(18px,calc((100% - 980px)/2));justify-content:flex-end;background:transparent;border:0}
+.ask-scene-surface .research-panel-header :is(.research-panel-title,.research-back-button,.research-workspace-actions),.ask-scene-surface .research-panel-header>[aria-label="Dock research sidebar"]{display:none}
+.ask-scene-surface .research-panel-header .research-icon-button{width:27px;height:27px;min-width:27px;min-height:27px}
+.ask-scene-surface .research-panel-header .research-settings-toggle span{display:none}
+@container(max-width:650px){.ask-scene-surface .research-composer{padding:7px 10px 10px}.ask-scene-surface .research-chat-canvas>.research-panel-scroll{padding:10px;max-height:190px}.ask-scene-surface .research-composer-footer{flex-wrap:wrap}}

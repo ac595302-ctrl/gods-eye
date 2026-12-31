@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readIntakeLink} from '../src/features/analytics/server/intakeLink';
+const signal=new AbortController().signal;
+let request:any;
+const reader=async(url:any,init:any,options:any)=>{request={url,init,options};return {response:new Response('Organization\nHarbor Example',{headers:{'content-type':'text/csv'}}),finalUrl:url};};
+const value=await readIntakeLink({url:'https://example.com/research.csv?download=1'},signal,reader as any);
+assert.equal(value.originHost,'example.com');assert.equal(value.input.name,'research.csv');assert.equal(value.input.originUrl,'https://example.com/research.csv?download=1');assert.ok('text' in value.input);assert.match(value.input.text,/Harbor Example/);assert.equal(request.init.headers.Authorization,undefined);assert.equal(request.options.retries,0);
+await assert.rejects(readIntakeLink({url:'http://example.com/research.csv'},signal,reader as any),/HTTPS/);
+await assert.rejects(readIntakeLink({url:'https://account:secret@example.com/research.csv'},signal,reader as any),/credentials/);
+await assert.rejects(readIntakeLink({url:'https://127.0.0.1/research.csv'},signal),/private|local|reserved/);
+await assert.rejects(readIntakeLink({url:'https://example.com/share'},signal,(async()=>({response:new Response('<html>sign in</html>',{headers:{'content-type':'text/html'}}),finalUrl:'https://example.com/share'})) as any),/share\/sign-in webpage/);
+await assert.rejects(readIntakeLink({url:'https://example.com/large.txt'},signal,(async()=>({response:new Response('large',{headers:{'content-length':String(7*1024*1024)}}),finalUrl:'https://example.com/large.txt'})) as any),/exceeds/);
+const stopped=new AbortController();stopped.abort(Error('Stopped import'));await assert.rejects(readIntakeLink({url:'https://example.com/file.txt'},stopped.signal,reader as any),/Stopped/);
+console.log('Public file links preserve origin, reject share pages, credentials/private networks and oversized/cancelled bodies without forwarding account credentials.');

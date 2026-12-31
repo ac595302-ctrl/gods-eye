@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "1b2a907319cb33dd712cc4022b7ac5d85daa1e2a",
+  "method": "Exact non-trivia TypeScript token sequence from the pre-refactor feature slices; routes, guards, headers, budgets, caches and algorithms are protected.",
+  "features": [
+    {
+      "id": "stock-desk",
+      "path": "src/features/stock-desk/server/legacyRuntime.ts",
+      "digest": "f851f013f6dfe814d5d6aad0adb5f293bef95c90babe12baaf42234319ad48ea",
+      "lines": 2695
+    },
+    {
+      "id": "sports",
+      "path": "src/features/global-feed/server/sportsRoutes.ts",
+      "digest": "708ecba2ff75fb65cc9f61ad40d6c60ef14ce41a80fd8a2c23cb27cc960caad0",
+      "lines": 135
+    },
+    {
+      "id": "global-feed",
+      "path": "src/features/global-feed/server/newsRoutes.ts",
+      "digest": "c30602737ce329f0c1c68c5ce82b9ea18d6db4566bddd637d58af39552d7d25d",
+      "lines": 132
+    },
+    {
+      "id": "world-map-proxy",
+      "path": "src/features/world-map/server/proxyRoutes.ts",
+      "digest": "e20579391a21650821084af9aa2e4dcef67a4148d06cd0f0f6f1fcc7519dcef8",
+      "lines": 220
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {requireGitHistory} from './gitHistory';
+requireGitHistory('readerAnalysisCacheBounds', ["eb9dfa5810e5284320be9d07b384c50e6eb15a33"]);
+const source='src/features/article-reader/runtime/readerAnalysisCache.ts';
+const proof=JSON.parse(fs.readFileSync('tests/ledgers/retired-flow-git-proofs.json','utf8')).find((row:{source:string})=>row.source===source);
+assert.ok(proof,'retired cache implementation remains recoverable');
+assert.equal(fs.existsSync(source),false,'the unconsumed marker cache is no longer executable');
+assert.equal(createHash('sha256').update(execFileSync('git',['show',proof.gitCommit+':'+source])).digest('hex'),proof.sha256);
+assert.doesNotMatch(fs.readFileSync('src/store/useNewsStore.ts','utf8'),/readerAnalysisCache|rememberReaderAnalysisMarker/,'the unused marker writer is disconnected');
+assert.doesNotMatch(fs.readFileSync('src/features/global-feed/ui/ProgressiveNewsBrief.tsx','utf8'),/getReaderAnalysisMarker|articleCache|localStorage/,'the Feed cannot resurrect an unverified browser summary');
+console.log('Unused Reader marker store retired with exact Git byte proof; historical browser data remains untouched.');

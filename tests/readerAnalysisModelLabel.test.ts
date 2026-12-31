@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {readerModelLabel,readerModelStatus} from '../src/features/article-reader/runtime/analysisModelLabel';
+assert.equal(readerModelLabel('gemini:gemini-fixture'),'Gemini · gemini-fixture');assert.equal(readerModelLabel('groq:llama-fixture'),'Groq · llama-fixture');assert.equal(readerModelLabel('openrouter:provider/model:free'),'OpenRouter · provider/model:free');
+assert.equal(readerModelLabel(undefined),'Provider not recorded');assert.equal(readerModelLabel('unconfigured:selection-required'),'No model selected');
+assert.equal(readerModelStatus({running:true,attemptedRoute:'gemini:requested',configuredRoute:'groq:next'}),'Requested: Gemini · requested','Settings changed mid-run cannot relabel the frozen request');
+assert.equal(readerModelStatus({running:false,resultRoute:'openrouter:fallback',attemptedRoute:'gemini:original',configuredRoute:'groq:next'}),'Result from: OpenRouter · fallback','Actual saved fallback provenance wins over current configuration');
+assert.equal(readerModelStatus({running:false,attemptedRoute:'gemini:failed',configuredRoute:'groq:next'}),'Last requested: Gemini · failed','A failed request is not labelled as an executed result');
+const source=fs.readFileSync('src/features/article-reader/ui/ArticleReader.tsx','utf8');assert.match(source,/analysis\.knowledge\?\.provenance\?\.modelRoute/);assert.match(source,/Settings → API providers/);
+console.log('Reader model status distinguishes configuration, frozen request, actual result/fallback and unknown provenance without changing providers.');

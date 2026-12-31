@@ -1,0 +1,4 @@
+/** Background news collector status (Global Feed; see features/global-feed/server/ingestion/newsCollector.ts). */
+/** How much the collector keeps in a day (features/global-feed/server/ingestion/newsAllowance.ts). */
+export type NewsVolume = 'light' | 'balanced' | 'everything';
+export interface NewsCollectorStatus { enabled: boolean; deliver: boolean; running: boolean; sources: number; due: number; failing: number; /** Sources that failed three times in a row or more, with the last answer. */ notAnswering?: Array<{ name: string; reason: string }>; lastRunAt?: string; savedToday: number; savedTotal: number; watching?: number; lastError?: string; pace?: 'full' | 'slow' | 'battery' | 'paused' | 'hot'; freeBytes?: number; allowance?: { volume: NewsVolume; keptToday: number; keepLimit: number | null; joinedToday: number; joinLimit: number | null } }

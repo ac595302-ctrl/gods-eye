@@ -1,0 +1,46 @@
+.canonical-record-details{display:grid;gap:15px;min-width:0;font-size:12px;line-height:1.65;color:var(--ge-sidebar-copy)}
+.canonical-record-details p{white-space:pre-wrap;overflow-wrap:anywhere;-webkit-line-clamp:unset!important;display:block!important;max-height:none!important}
+.canonical-record-details>small,.canonical-record-details small,.canonical-record-details dt{color:var(--ge-sidebar-muted);font-size:11px}
+.canonical-record-details dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}.canonical-record-details dd{overflow-wrap:anywhere}
+.canonical-record-details section{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--ge-sidebar-divider)}.canonical-record-details h4{font-size:12px;font-weight:600;color:var(--ge-sidebar-text)}.canonical-record-details article{padding:10px 0}.canonical-record-details article+article{border-top:1px solid var(--ge-sidebar-divider)}
+.canonical-record-details blockquote{padding:9px 12px;border-radius:10px;background:var(--ge-inset);margin:10px 0;color:var(--ge-sidebar-muted)}
+.canonical-record-details button{font-size:12px!important;line-height:1.5;padding:9px 11px!important;text-align:left;border:1px solid var(--ge-sidebar-control-border)!important;border-radius:12px!important;background:var(--ge-sidebar-control)!important;width:auto!important;color:var(--ge-sidebar-copy);cursor:pointer}
+.canonical-record-details button:hover,.canonical-record-details button[aria-pressed=true]{background:var(--ge-sidebar-control-hover)!important}.canonical-record-details button:focus-visible{outline:0;box-shadow:inset 0 0 0 1px var(--ge-sidebar-focus)}
+.canonical-record-details>button{justify-self:start;min-height:32px;padding:0 14px!important;border-radius:10px!important;font-weight:550;text-align:center}
+.canonical-record-details button strong,.canonical-record-details button small{display:block}.canonical-record-details button:disabled{opacity:.4}
+.canonical-record-details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;padding:12px;font-size:11px;background:var(--ge-sidebar-input);border-radius:12px}.canonical-record-pages{display:flex;gap:8px;flex-wrap:wrap}
+.canonical-record-details summary{cursor:pointer;color:var(--ge-sidebar-muted);font-size:11px}.canonical-record-details details>p,.canonical-record-details details>pre,.canonical-record-details details>dl{margin-top:10px}.canonical-record-details details>small{display:block;margin-top:10px}
+.canonical-record-details figure{margin:0}.canonical-record-photo{width:100%;aspect-ratio:16/9;max-height:300px;overflow:hidden;border-radius:14px;background:var(--ge-inset)}.canonical-record-details .canonical-record-photo>img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}.canonical-record-details .canonical-record-photo>img[data-whole]{object-fit:contain;object-position:50% 50%}.canonical-record-details figcaption{font-size:11px;color:var(--ge-sidebar-muted);margin-top:7px;overflow-wrap:anywhere}.canonical-record-details img{display:block;max-width:100%;max-height:300px;width:auto;height:auto;border-radius:14px}.canonical-record-details audio{width:100%}.canonical-record-details a{color:var(--ge-sidebar-copy);text-decoration:underline;text-underline-offset:3px}
+.canonical-similar-list{display:grid;gap:8px;margin-top:10px}.canonical-similar-list>small{display:block}.canonical-similar-type{font-weight:600}
+
+.canonical-construct-actions{display:flex;gap:8px;flex-wrap:wrap}.canonical-construct-actions button{display:inline-flex;align-items:center;gap:7px}.canonical-construct ul{list-style:none;margin:0;padding:0}.canonical-construct li{padding:8px 0;border-bottom:1px solid var(--ge-sidebar-divider)}
+.canonical-record-details video{display:block;width:100%;max-height:360px;border-radius:14px;background:var(--ge-sidebar-media)}
+
+.canonical-related-reason{display:block;color:var(--ge-sidebar-muted);font-size:11px}
+.canonical-related-reason[data-deterministic=false]{font-style:italic}
+.canonical-record-details .geo-snapshot-summary{color:var(--ge-sidebar-text)}.canonical-record-details .geo-snapshot>small,.canonical-record-details .geo-snapshot-rows small{color:var(--ge-sidebar-muted);font-size:11px}
+.canonical-record-details .geo-snapshot-rows{list-style:none;margin:0;padding:0;display:grid}.canonical-record-details .geo-snapshot-rows li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--ge-sidebar-divider);min-width:0}.canonical-record-details .geo-snapshot-rows li:first-child{border-top:0}.canonical-record-details .geo-snapshot-rows strong{font-weight:600;color:var(--ge-sidebar-text);overflow-wrap:anywhere}.canonical-record-details .geo-snapshot-rows a{font-size:11px;justify-self:start}
+.canonical-record-details .geo-snapshot-rows .geo-snapshot-open{border:0!important;background:none!important;padding:0!important;font-weight:600;color:var(--ge-sidebar-text);text-decoration:underline;text-underline-offset:3px;justify-self:start}
+.canonical-record-details .geo-snapshot-source>summary{cursor:pointer;color:var(--ge-sidebar-muted);padding-top:12px;border-top:1px solid var(--ge-sidebar-divider)}
+/* Hierarchy rows: the relation in a fixed column so every row's records start at the same edge; wraps at narrow widths. */
+.canonical-record-hierarchy article{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:10px;align-items:start}.canonical-record-hierarchy article>small{padding-top:9px;color:var(--ge-sidebar-muted)}.canonical-record-hierarchy article>div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+/* Derived connections through people (news program pass 2): the organisation, then the recorded relations it rests on. */
+.canonical-derived-connections>div{flex-direction:column;align-items:stretch}.canonical-derived-connection{display:grid;gap:4px;min-width:0}.canonical-derived-connection>span{color:var(--ge-sidebar-muted);font-size:11.5px;line-height:1.4;overflow-wrap:break-word}.canonical-derived-person{all:unset;cursor:pointer;color:var(--ge-sidebar-text);border-bottom:1px solid var(--ge-sidebar-control-border)}.canonical-derived-person:hover{color:var(--ge-accent)}.canonical-derived-person:focus-visible{outline:none;border-bottom-color:#7cc4ff}.canonical-derived-note{color:var(--ge-sidebar-muted);font-size:11px;line-height:1.4}
+
+/* An Intel Search answer with its visuals, kept with the record (17 Dec 2026): the sidebar's surface and thin edge. */
+.canonical-record-answer{margin:12px 0;padding:12px 14px;border:1px solid var(--ge-hair);border-radius:12px;background:var(--ge-inset)}
+.canonical-record-answer>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.canonical-record-answer>header .ge-btn{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px}
+.canonical-record-answer>header h4{margin:0;font-size:13px;font-weight:600;color:var(--ge-ink)}
+.canonical-record-answer>header small{color:var(--ge-ink-3);font-size:11px}
+.canonical-record-answer-status{color:var(--ge-ink-3);font-size:12px}
+/* A saved Strategy Lab run (StrategyExperimentDetails): the Lab's equity chart, flush with the record's other sections. */
+.canonical-record-details .stock-equity-chart{margin:0}
+/* A section's button keeps its own size; the grid would stretch it across the card. */
+.canonical-record-details section>button.ge-btn{justify-self:start}
+.canonical-record-details .record-reporting{gap:7px;min-width:0}
+.record-reporting>button{width:100%;min-width:0;overflow-wrap:anywhere}
+.record-reporting>button strong{margin-top:3px;color:var(--ge-sidebar-text);font-weight:600}
+.record-reporting>button[aria-pressed=true]{box-shadow:none;border-color:var(--ge-sel-border);background:var(--ge-sel-bg)}
+.record-reporting-selection{padding:3px 5px 7px;overflow-wrap:anywhere}
+.record-reporting-selection mark{color:inherit;background:color-mix(in srgb,var(--ge-sidebar-focus) 24%,transparent);border-radius:3px}

@@ -1,0 +1,12 @@
+.map-ground-reports{border-bottom:1px solid var(--ge-hair);font-size:12px;line-height:1.42}
+.map-ground-reports summary{list-style:none;display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:600;padding:10px 8px}
+.map-ground-reports summary::-webkit-details-marker{display:none}
+.map-ground-reports summary small{margin-left:auto}
+.map-ground-reports[open] summary svg:last-child{transform:rotate(180deg)}
+.map-ground-reports p,.map-ground-reports small{font-weight:450;font-size:11px;opacity:.78}
+.map-ground-reports p{padding:0 8px 6px}
+.map-ground-reports>div{display:flex;align-items:center;margin:0 4px;padding:4px 0;border-top:1px solid var(--ge-hair)}
+.map-ground-reports button{display:grid;gap:3px;text-align:left;padding:6px;border-radius:7px;overflow-wrap:anywhere}
+.map-ground-reports button:first-child{flex:1;min-width:0}
+.map-ground-reports button:hover,.map-ground-reports summary:hover{background:rgba(104,173,235,.11)}
+.map-ground-reports strong,.map-ground-reports summary svg:first-child{color:var(--ge-accent,#80c9fd)}

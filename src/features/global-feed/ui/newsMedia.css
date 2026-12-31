@@ -1,0 +1,23 @@
+
+/* Publisher text remains useful when public media is unavailable. */
+.global-article-card[data-visual=static] .global-article-visual{height:0;min-height:0;aspect-ratio:auto;overflow:visible}
+/* A story without a photo is a text card on purpose (22 Dec 2026): a large headline and the publisher's own first
+   sentences, as many whole ones as the space holds. The words start at the top and the headline has the size that fills
+   the space (textCardTitle.ts). Its surface has the photo's corners and always the height of a photo (16:9) with a two-line title
+   and three lines under it (TEXT_UNDER_A_PHOTO in index.tsx), so a row does not grow when a publisher's photo is found
+   later, and the bylines of a row stay on one line. */
+.global-article-card[data-visual=static] .global-article-body{padding-top:0}
+.global-article-card[data-visual=static] .global-article-copy{align-content:start;gap:12px;min-height:calc(100cqi*9/16 + 123.5px);margin:0 -2px;padding:18px 20px 19px;border-radius:14px;background:rgba(150,190,250,.05)}
+.global-article-card[data-visual=static] .global-article-copy h3{font-size:clamp(18px,var(--title-size,7cqi),40px);line-height:1.15;letter-spacing:clamp(var(--ge-display-tracking), var(--ge-display-tracking-responsive), -.026em);font-weight:660}
+/* The first line leaves the corner to the save mark. */
+.global-article-card[data-visual=static] .global-article-copy h3>button::before{float:right;width:28px;height:24px;content:""}
+.global-article-card[data-visual=static] .global-article-caption{--caption-max-lines:14;font-size:14px;color:var(--ge-ink-2)}
+/* The save mark stands on the photo while the story is in use; a saved story keeps it. */
+html body .global-card-save{position:absolute;top:10px;right:10px;z-index:3;display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(3,10,22,.62);box-shadow:none;color:#fff;opacity:0;cursor:pointer;transition:opacity .12s ease,background-color .12s ease}
+html body .global-card-save:hover{background:rgba(3,10,22,.86)}
+html body .global-article-card:is(:hover,:focus-within) .global-card-save,html body .global-card-save:is([data-saved=true],[aria-busy=true],:focus-visible){opacity:1}
+.global-article-card[data-visual=static] .global-card-save{top:10px;right:10px;background:none;color:var(--ge-ink-2)}
+@media (hover:none){html body .global-card-save{opacity:1}}
+/* Photos line up with the text over them: the grid gives back the space a story keeps for its light. */
+/* The columns follow the width of the list itself, also beside Ask Feed and in a window of its own. */
+.global-feed-card-window{grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));margin-inline:-10px;gap:10px 4px}

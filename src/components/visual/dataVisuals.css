@@ -1,0 +1,32 @@
+.ge-fan{position:relative;width:100%;height:100%;min-height:280px}
+.ge-fan canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ge-distribution{display:flex;flex-direction:column;justify-content:center;gap:2px;height:100%;min-height:280px;font-size:11px;font-variant-numeric:tabular-nums}
+.ge-distribution-row{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:8px;min-height:9px;flex:1 1 0}
+.ge-distribution-value{color:var(--ge-ink-3);text-align:right;white-space:nowrap}
+.ge-distribution-track{display:block;height:100%;min-height:7px}
+.ge-distribution-track i{display:block;height:100%;border-radius:0 3px 3px 0}
+.ge-distribution-row[data-marked] .ge-distribution-track{box-shadow:inset 0 1px 0 #ecf4fa,inset 0 -1px 0 #ecf4fa}
+.ge-distribution-row em{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:1px 6px;border-radius:6px;background:var(--ge-popover);color:var(--ge-ink);font-size:11px;font-style:normal;font-weight:600;white-space:nowrap}
+.ge-bridge{width:100%;height:auto;display:block}
+.ge-bridge-value{fill:#dce8f2;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.ge-bridge-label{fill:#a0b5c6;font-size:11px}
+.ge-ring{width:100%;max-width:170px;height:auto;display:block}
+.ge-ring-label{fill:#a0b5c6;font-size:11px}
+.ge-ring-value{fill:#ecf4fa;font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}
+.ge-distribution-past{margin:2px 0;color:var(--ge-ink);font-size:11px;font-weight:600;text-align:right}
+.ge-units{display:grid;gap:12px;min-width:0}
+.ge-units-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20px,1fr));gap:4px}
+.ge-units-grid i{display:block;aspect-ratio:1;border-radius:4px}
+.ge-units-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:12px;color:var(--ge-ink-2)}
+.ge-units-legend li{display:flex;align-items:center;gap:6px}
+.ge-units-legend li[data-empty]{opacity:.5}
+.ge-units-legend i{width:9px;height:9px;border-radius:2px}
+.ge-units-legend strong{font-weight:600;color:var(--ge-ink);font-variant-numeric:tabular-nums}
+.ge-range{padding:26px 0 0;font-size:12px;font-variant-numeric:tabular-nums}
+.ge-range-line{position:relative;height:3px;border-radius:3px;background:#bed4ee24}
+.ge-range-fill{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--ge-check)}
+.ge-range-mark{position:absolute;top:50%;width:2px;height:13px;margin-left:-1px;transform:translateY(-50%);background:#a9bbc9}
+.ge-range-mark[data-strong]{width:3px;height:17px;background:#ecf4fa}
+.ge-range-mark em{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);color:var(--ge-ink-2);font-style:normal;white-space:nowrap}
+.ge-range-mark:first-of-type em{transform:translateX(-50%)}
+.ge-range-ends{display:flex;justify-content:space-between;margin-top:9px;color:var(--ge-ink-3)}
