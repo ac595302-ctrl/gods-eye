@@ -7,7 +7,7 @@ Start with the day’s headlines, see where events unfolded and explore the peop
 
 [Global Feed](#view-1) · [World Map](#view-2) · [Ask Map](#view-3) · [Live Feed](#view-4) · [Live Wire](#view-5) · [Coverage Lens](#view-6) · [Radio](#view-7) · [Watch](#view-8) · [Map layers](#view-9) · [Notice Map](#view-10) · [Neural Map](#view-11) · [Intel Search](#view-12)
 
-*Recorded examples with archived news, selected imagery and demo data. [Reporting, imagery and map credits](NEWS_CREDITS.md) · [Other examples](GALLERY.md#sources-and-photo-credits)*
+*I wrote the headlines and summaries for these examples using archived reporting. [Reporting, imagery and map credits](NEWS_CREDITS.md) · [Other examples](GALLERY.md#sources-and-photo-credits)*
 
 <a id="view-1"></a>
 
@@ -66,6 +66,8 @@ Next　[Coverage Lens](#view-6)　 ·　 [Back to top](#the-world-in-context)
 **Check the wording.** A headline says 5% of GDP. What counts toward that figure? Read the coverage side by side and check the [summit declaration](https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2025/06/25/the-hague-summit-declaration).
 
 [![Coverage of the spending agreement from several sources](gallery/summit-coverage.jpg)](gallery/summit-coverage.jpg)
+
+*The AP label identifies the article I linked. I wrote the text here and paired it with an [official White House photo](NEWS_CREDITS.md). The wording comparison uses these demo cards.*
 
 Next　[Radio](#view-7)　 ·　 [Back to top](#the-world-in-context)
 

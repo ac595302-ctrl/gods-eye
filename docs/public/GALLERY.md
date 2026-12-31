@@ -14,7 +14,7 @@ I recreated these views with selected reports, original summaries and separately
 
 Open [Live Feed](TOUR.md#view-4), expand a report in [Live Wire](TOUR.md#view-5), then [compare coverage](TOUR.md#view-6). Take the reporting to [World Map](TOUR.md#view-2) and [Ask Map](TOUR.md#view-3). Finish by exploring [Neural Map](TOUR.md#view-11) and [Intel Search](TOUR.md#view-12).
 
-[Reporting, image credits and demo details](NEWS_CREDITS.md)
+*I wrote the text on these story cards for the demo. The summit photos are by Daniel Torok for the White House. [Reporting and photo credits](NEWS_CREDITS.md)*
 
 ## Global Feed
 

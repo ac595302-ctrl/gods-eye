@@ -13,6 +13,8 @@ These are app screenshots made with archived reporting and selected photos. I wr
 
 These are app captures from an isolated demo. Headlines and summaries are paraphrases. The images were paired with the stories for this demo. The time of day, order, relative ages, groupings and charts are illustrative. Do not use this gallery as a record of when publishers broke the story. The graph illustrates connections, not agreement. Station and news marks identify their respective owners. No endorsement is implied.
 
+In Coverage Lens, the automatic source label names AP News. I linked the reporting and wrote the short text on the cards for this demo. The comparison describes those cards. For the underlying facts, see [the NATO declaration](https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2025/06/25/the-hague-summit-declaration) and [Ukraine’s account of the meeting](https://www.president.gov.ua/en/news/u-gaazi-volodimir-zelenskij-proviv-zustrich-iz-donaldom-tram-98653).
+
 [Official White House photos by Daniel Torok, June 25, 2025](https://www.whitehouse.gov/gallery/president-trump-attends-the-2025-nato-summit/)
 
 * [Associated Press • NATO leaders back a 5% spending goal by 2035](https://apnews.com/article/db0912cbfdaedc4c6b57809c9e11d6bd) · [Photo](https://www.whitehouse.gov/wp-content/uploads/2025/06/P20250625DT-0408.jpg?w=1200)

@@ -15,7 +15,7 @@ Start in **Global Feed**. Read the wire as reports come in, watch live video or 
 
 [![Global Feed showing reports on diplomacy, heat and spaceflight](docs/public/gallery/edition.jpg)](docs/public/gallery/edition.jpg)
 
-*Global Feed · June 2025. A meeting in The Hague, a US heat wave and the arrival of Axiom Mission 4. [Archived stories and image credits](docs/public/NEWS_CREDITS.md)*
+*Global Feed · June 2025. A meeting in The Hague, a US heat wave and the arrival of Axiom Mission 4. I wrote the demo headlines and summaries. [Reporting and photo credits](docs/public/NEWS_CREDITS.md)*
 
 <table>
   <tr>
