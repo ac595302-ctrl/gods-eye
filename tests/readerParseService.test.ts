@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { extractReadableArticle } from '../src/features/article-reader/server/parse/readability';
 import { ReaderParseService } from '../src/features/article-reader/server/parse/service';
+
+// V8's process-wide heap flags override Worker.resourceLimits even with an
+// empty worker execArgv. Run the entire test in a clean process when CI or a
+// developer sets a heap override. Keep the real 64 MB failure and restart check.
+const heapFlag = /--max[-_](?:old|semi)[-_]space[-_]size/;
+if (heapFlag.test(process.env.NODE_OPTIONS ?? '') || process.execArgv.some(arg => heapFlag.test(arg))) {
+  execFileSync(process.execPath, ['--import', 'tsx', fileURLToPath(import.meta.url)], {
+    env: { ...process.env, NODE_OPTIONS: '' }, stdio: 'inherit', timeout: 120_000,
+  });
+  process.exit(0);
+}
 
 const html = `<html><head><title>Fixture story</title><link rel="canonical" href="/video/harbor#chapter"></head><body><article><h1>Fixture story</h1>${'<p>Complete publisher reporting with original evidence and analysis. This paragraph must remain available.</p>'.repeat(100)}<img src="https://example.com/chart.png"><script>globalThis.executed = true</script></article></body></html>`;
 const parser = new ReaderParseService();

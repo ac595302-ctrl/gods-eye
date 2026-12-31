@@ -83,7 +83,14 @@ try {
 
   // A code that is taken back, one that is too old, and one with a wrong secret.
   let code = (await ann.service.invite('doc')).invite!.code; assert.ok(await listens(port()));
-  await ann.service.endInvite('doc'); await until(async () => !await listens(port()), 'without a guest or a code nothing listens');
+  // A connected socket that has not identified a guest cannot prolong an invitation.
+  const pending = net.connect(port(), '127.0.0.1');
+  try {
+    await new Promise<void>((resolve, reject) => { pending.once('connect', resolve); pending.once('error', reject); });
+    await ann.service.endInvite('doc');
+    assert.equal(await listens(port()), false, 'without a guest or a code nothing listens');
+    await until(() => pending.destroyed, 'withdrawing the last invitation disconnects pending visitors');
+  } finally { pending.destroy(); }
   await assert.rejects(eve.service.join('d', { name: 'Eve', code }), /does not answer/);
   code = (await ann.service.invite('doc')).invite!.code; clock += 11 * 60_000;
   await assert.rejects(eve.service.join('d', { name: 'Eve', code }), /not accepted/); assert.equal((await ann.service.view('doc'))!.invite, undefined);

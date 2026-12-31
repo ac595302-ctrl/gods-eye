@@ -14,6 +14,7 @@ process.env.GODS_EYE_WORLD_MEMORY_DIR = path.join(folder, 'world-memory');
 delete process.env.GODS_EYE_PACK_NEWS_RECEIPTS; // packing is on unless the setting says 0 (6 Dec 2026)
 const { IntelRuntimeStore } = await import('../src/platform/memory/server/intelRuntimeStore');
 const { coldJson, migrateColdJson, packNewsReceipt } = await import('../src/platform/memory/server/storage/coldJson');
+const { NEWS_ACTOR_COVERAGE } = await import('../src/features/global-feed/server/canonical/newsActorMentions');
 const { compactProjectionEvents } = await import('../src/platform/memory/server/storage/projectionEventRetention');
 const store = new IntelRuntimeStore(path.join(folder, 'runtime.sqlite')), db = (store as any).db as Database.Database;
 const all = (sql: string, ...values: unknown[]) => db.prepare(sql).all(...values) as any[];
@@ -52,7 +53,10 @@ try {
   for (const purpose of ['actor-result', 'projection-event']) assert.ok(one('SELECT 1 FROM memory_codec_dictionaries WHERE purpose=?', purpose), purpose);
   const packedActors = all('SELECT rowid, result_json value, coverage_version FROM intel_news_actor_projections ORDER BY rowid');
   assert.ok(packedActors.every(row => Buffer.isBuffer(row.value)), 'every actor result is packed');
-  assert.ok(packedActors.every(row => row.coverage_version === 3), 'the pass records each coverage before it packs');
+  const versions = plain.actors.map(row => JSON.parse(row.value).coverageVersion);
+  assert.equal(versions.length, ids.length);
+  assert.ok(versions.every(version => version === NEWS_ACTOR_COVERAGE), 'original receipts record the current actor policy');
+  assert.deepEqual(packedActors.map(row => row.coverage_version), versions, 'the pass restores each coverage from its original receipt');
   assert.deepEqual(Object.fromEntries(all('SELECT rowid, mention_text FROM intel_news_actor_projections').map(row => [row.rowid, row.mention_text])), names, 'and the same names a new receipt records');
   assert.deepEqual(packedActors.map(row => [row.rowid, coldJson(db).text(row.value)]), plain.actors.map(row => [row.rowid, row.value]));
   const packedEvents = all('SELECT rowid, details_json value FROM intel_news_memory_projection_events ORDER BY rowid');
@@ -64,7 +68,7 @@ try {
   // New receipts are written packed, with their coverage.
   const fresh = publication('Mira Solano opens a new harbour office');
   const row = one('SELECT result_json, coverage_version FROM intel_news_actor_projections WHERE projection_id=?', fresh);
-  assert.ok(Buffer.isBuffer(row.result_json)); assert.equal(row.coverage_version, 3);
+  assert.ok(Buffer.isBuffer(row.result_json)); assert.equal(row.coverage_version, NEWS_ACTOR_COVERAGE);
   const freshEvents = all('SELECT details_json FROM intel_news_memory_projection_events WHERE projection_id=?', fresh);
   assert.ok(freshEvents.length >= 3 && freshEvents.every(event => Buffer.isBuffer(event.details_json) || event.details_json.length < 160), 'new event details are written packed');
   assert.ok(freshEvents.some(event => Buffer.isBuffer(event.details_json)));

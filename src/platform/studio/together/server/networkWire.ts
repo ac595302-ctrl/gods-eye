@@ -88,10 +88,12 @@ export class HostWire implements Wire {
       if (!guest) {
         // The code lets one person in, once.
         if (!this.code || (this.link.guests?.length ?? 0) >= GUESTS) { line.end('closed'); return; }
-        this.endInvite();
         const key = randomBytes(16).toString('hex'), secret = randomBytes(32).toString('hex');
         guest = { key, sealed: this.options.vault.seal(secret, `together:${key}`), id: person.id, name: person.name };
         this.link.guests = [...(this.link.guests ?? []).filter(item => item.id !== person.id), guest];
+        // The accepted guest now owns the listener. Unauthenticated connections
+        // must never keep it open after a code expires or is withdrawn.
+        this.endInvite();
         await this.session.save();
         line.send({ type: 'back', key, secret });
       }
@@ -126,7 +128,7 @@ export class HostWire implements Wire {
     this.closeIfAlone();
   }
   /** Nobody is let in and nobody can come back: the address closes. */
-  private closeIfAlone() { if (!this.code && !this.link.guests?.length && !this.waiting.size) void this.shut(); }
+  private closeIfAlone() { if (!this.code && !this.link.guests?.length) void this.shut(); }
   private async forget(id: string) { this.link.guests = this.link.guests?.filter(item => item.id !== id); this.lines.delete(id); await this.session.save(); }
   private others(id: string, message: LineMessage) { for (const [to, line] of this.lines) if (to !== id) line.send(message); }
 

@@ -42,7 +42,7 @@ export function retainedReaderView(record:MemoryRecord,mode:Extract<ReaderLaunch
  // blended description of an object supported by multiple sources.
  const paragraphs=retained?.text?[retained.text]:Array.isArray(record.chunks)?record.chunks.filter(chunk=>chunk.sourceId===source.id).map(chunk=>text(chunk.text)).filter(Boolean):[];
  if(!paragraphs.length)throw failure();
- return {title:retained?.title||source.title,publisher:retained?.publisher||text(source.metadata.publisher)||'Retained source',
+ return {title:retained?.title||source.title,publisher:retained?.publisher||text(source.metadata.publisherDisplayName).trim()||text(source.metadata.publisher)||'Retained source',
    url,paragraphs,label:retained?'Saved publisher text · exact retained edition':'Retained source passages',objectId:object.id,
    sourceId:source.id,expiresAt:expiry,partial:!retained||record.chunkHasMore};
 }
