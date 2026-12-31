@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -34,6 +34,7 @@ async function uninstall(folder) {
   const files = await fs.readdir(folder);
   const names = files.filter(name => /^Uninstall.*\.exe$/i.test(name));
   assert.equal(names.length, 1, 'Expected NSIS uninstaller in isolated install directory');
+  console.log('Removing the Windows test installation');
   command(path.join(folder, names[0]), ['/S', `_?=${folder}`]);
   // NSIS may leave its own executable in the directory when using _?=.
   for (let attempt = 0; attempt < 30; attempt++) {
@@ -50,6 +51,7 @@ async function install(candidate, label) {
   let executable;
   if (platform === 'win32') {
     // /D must be the last argument and NSIS expects it unquoted.
+    console.log('Installing the Windows package in the disposable profile');
     command(candidate.file, ['/S', `/D=${target}`], { windowsVerbatimArguments: true });
     executable = path.join(target, "God's Eye Preview.exe");
     entry.mode = 'NSIS silent installed payload';
@@ -64,6 +66,15 @@ async function install(candidate, label) {
       const bundle = path.join(target, bundles[0]);
       command('ditto', [path.join(mount, bundles[0]), bundle]);
       executable = bundleExecutable(bundle);
+      // Check the installed copy. A working Electron binary can still have a generic Dock icon.
+      if (label === 'candidate') {
+        const icon = execFileSync('plutil', ['-extract', 'CFBundleIconFile', 'raw', '-o', '-',
+          path.join(bundle, 'Contents', 'Info.plist')], {encoding: 'utf8', timeout: 10000}).trim();
+        assert.equal(icon, 'icon.icns');
+        const installedIcon = await hash(path.join(bundle, 'Contents', 'Resources', icon));
+        assert.equal(installedIcon, await hash(path.resolve('desktop/assets/icon.icns')));
+        entry.dockIconSha256 = installedIcon;
+      }
     } finally { command('hdiutil', ['detach', mount]); }
     entry.mode = 'mounted DMG and copied application';
   } else {
@@ -94,6 +105,7 @@ try {
   }
   installed = await install(candidate, 'candidate');
   const env = { ...process.env, GODS_EYE_DESKTOP_TEST_EXECUTABLE: installed.executable };
+  console.log('Starting installed application checks');
   command(process.execPath, ['scripts/testPackagedCandidate.mjs'], { env });
   installed.entry.smokePassed = true;
   if (process.env.GODS_EYE_INSTALLED_SMOKE_ONLY !== '1') {

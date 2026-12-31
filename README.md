@@ -7,7 +7,7 @@
   <p><strong>The world in context.</strong></p>
 </div>
 
-**[Take the visual tour](docs/public/TOUR.md)** · [Get the desktop app](#get-the-desktop-app) · [Explore every feature](docs/public/GALLERY.md) · [Contribute](CONTRIBUTING.md)
+**[Download the desktop app](https://github.com/ac595302-ctrl/gods-eye/releases)** · [First minute without API keys](docs/public/INSTALLATION.md#your-first-minute) · [Visual tour](docs/public/TOUR.md) · [Explore every feature](docs/public/GALLERY.md) · [Contribute](CONTRIBUTING.md)
 
 God’s Eye Preview is an open source desktop app for following breaking news, comparing coverage and connecting the people and places behind a story.
 
@@ -34,7 +34,11 @@ Start in **Global Feed**. Read the wire as reports come in, watch live video or 
 
 **[Desktop downloads](https://github.com/ac595302-ctrl/gods-eye/releases)** · **[Download source ZIP](https://github.com/ac595302-ctrl/gods-eye/archive/refs/heads/main.zip)** · [Install with an agent](INSTALL/AGENTS.md)
 
-Check **Releases** for available installers and checksums. If there’s no installer for your system, download the source ZIP, extract it and open the **INSTALL** folder. The helpers build and launch the Electron app. The first run needs internet access and may require [platform build tools](INSTALL/README.md#platform-prerequisites).
+The desktop downloads include the full Electron app. Choose the Apple silicon DMG, Windows x64 installer, or Linux x64 package. Check the signing notes and checksums on the release page.
+
+### Build from source
+
+If there’s no installer for your system, download the source ZIP, extract it and open the **INSTALL** folder. The helpers build and launch the Electron app. The first run needs internet access and may require [platform build tools](INSTALL/README.md#platform-prerequisites).
 
 | System | Inside the extracted folder |
 | --- | --- |

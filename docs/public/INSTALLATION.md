@@ -22,6 +22,8 @@ The platform helpers run locally from a complete checkout. Use them when an inst
 4. Choose **INITIATE**, name your session and press Enter. On later launches, use
    **RESUME** or **SESSIONS** to reopen saved work. Every normal app start returns to the Launcher. Your setup choices persist. Desktop and browser profiles are separate.
 
+To keep the blue eye icon on a Mac, open **God’s Eye Preview** from Applications, then Control-click its Dock icon and choose **Options → Keep in Dock**.
+
 ### Windows on x86-64
 
 Download the Windows installer from the matching release. In PowerShell run
@@ -41,6 +43,16 @@ chmod +x ./filename.AppImage
 ```
 
 Extraction needs temporary disk space. Close one copy before starting another. You can explore the notice map without a Maps key. The Google globe requires your own key.
+
+## Your first minute
+
+Start a session in the full desktop app. You can skip **Setup** and come back to it later. These steps use public feeds over the internet and don’t need an AI account or an API key.
+
+1. Open **Global Feed**. Pick a headline that has a row of publisher icons. Click the publisher count or **View coverage**.
+2. Compare the first two headlines. Do they agree on what happened? Open a report to see who the publisher is quoting.
+3. Open **World Map** and select **Open notice map** below the Google Maps prompt. Pick a notice and check its location and dates. The 3D globe needs a Maps key. The notice map works without one.
+
+If the feeds are still loading, [try three sample reports in Analytics](OVERVIEW.md#try-it-without-an-account). You can also [browse the screenshots](TOUR.md) before installing.
 
 The remaining steps describe building Electron from source and the optional development server.
 
