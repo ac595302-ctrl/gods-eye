@@ -149,13 +149,16 @@ export default function Lens({launchData}:{launchData?:unknown}){
   };
   if(picture.localOnly||pin||blocked===picture.imageId)check();
   const invalidate=()=>{hide(picture.imageId);check();};
-  const interval=win.setInterval(()=>{if(!doc.hidden&&(picture.localOnly||pin||getLens().memory[getLens().regionId]?.matches.length))check();},30_000);
+  // Visibility changes already call check immediately to revalidate access.
+  const interval=startVisibilityOwnedInterval(()=>{
+   if(picture.localOnly||pin||getLens().memory[getLens().regionId]?.matches.length)check();
+  },30_000,{ownerWindow:win,runOnResume:false});
   for(const host of new Set([window,win])){
    host.addEventListener('world-memory:invalidated',invalidate,{signal:life.signal});
    host.addEventListener('memory-adapter:changed',invalidate,{signal:life.signal});
   }
   doc.addEventListener('visibilitychange',check,{signal:life.signal});
-  return ()=>{life.abort();active?.abort();win.clearInterval(interval);};
+  return ()=>{life.abort();active?.abort();interval.stop();};
  },[picture?.imageId,picture?.localOnly,pin,saving,retry]);
  const saveNow=useRef<()=>Promise<string|null>>(async()=>null),asking=useRef(false);
  // The question before unsaved work is left: save first, leave it, or stay. A press outside it stays.

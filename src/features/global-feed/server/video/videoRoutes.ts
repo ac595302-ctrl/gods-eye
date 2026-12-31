@@ -44,9 +44,13 @@ const CATEGORY = /^(ALL|WORLD|TECHNOLOGY|FINANCE|SPORTS|CYBERSECURITY)$/, VIDEO_
  * Memory (owner, 24 Nov 2026: "only have what's visible save into unified memory"); the response carries each retained
  * video's Memory ID. A channel without one good answer is listed as unavailable; an API problem keeps the feed values and
  * says why. */
-const releases = new Set<() => void>();
+const videoOwners = new WeakMap<express.Express, { release(): void; stop(): void }>();
 /** Gives back the video lists, comments and details when nobody has used the app for a while (idleMemory.ts). */
-export const releaseVideoReads = () => { for (const release of releases) release(); };
+export const releaseVideoReads = (app: express.Express) => videoOwners.get(app)?.release();
+export function stopVideoReads(app: express.Express) {
+  videoOwners.get(app)?.stop();
+  videoOwners.delete(app);
+}
 
 export function registerVideoRoutes(app: express.Express, deps: Deps) {
   const cache = new Map<string, CategoryRead>(), building = new Map<string, Promise<CategoryRead>>();
@@ -190,11 +194,11 @@ export function registerVideoRoutes(app: express.Express, deps: Deps) {
     while (enriched.size > 800) enriched.delete(enriched.keys().next().value!);
     return items.map((item) => { const known = enriched.get(item.key); return known && known.at >= since ? { ...known.item, categories: item.categories } : item; });
   };
-  releases.add(() => {
+  const release = () => {
     for (const map of [cache, enriched, comments]) map.clear();
     while (served.size > 3 * PAGE_SIZE) served.delete(served.keys().next().value!);
     reads.release();
-  });
+  };
   let previousKey = youtubeKey();
   const sweep = () => {
     const current = youtubeKey(), switched = current !== previousKey;
@@ -206,7 +210,17 @@ export function registerVideoRoutes(app: express.Express, deps: Deps) {
     reads.prune(switched || !current);
     previousKey = current;
   };
-  const expiryTimer = setInterval(sweep, 60_000); expiryTimer.unref?.();
+  stopVideoReads(app);
+  const expiryTimer = setInterval(sweep, 60_000);
+  expiryTimer.unref?.();
+  videoOwners.set(app, {
+    release,
+    stop() {
+      clearInterval(expiryTimer);
+      release();
+      served.clear();
+    },
+  });
   app.use('/api/global-feed/videos', (_req, _res, next) => { sweep(); next(); });
   const buildCategory = async (category: string): Promise<CategoryRead> => {
     const channels = channelsIn(category), key = youtubeKey(), version = `${reads.version()}|${key ? 1 : 0}`, held = cache.get(category);

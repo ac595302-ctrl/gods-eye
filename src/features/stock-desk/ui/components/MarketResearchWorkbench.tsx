@@ -1,3 +1,5 @@
+import { startVisibilityOwnedInterval } from '../../../../utils/visibilityScheduler';
+import { useOwnerWindow } from '../../../../platform/windows/ownerWindow';
 import React,{useEffect,useMemo,useState} from 'react';
 import {Search,RefreshCw,BarChart3} from 'lucide-react';
 import {getQuote,resolveMarketSymbol,type Quote} from '../lib/api';
@@ -89,6 +91,7 @@ function RecordedHistory({history}:{history:MarketHistory}) {
 }
 
 function CurrentMarket({symbol}:{symbol:string}){
+  const ownerWindow=useOwnerWindow();
   const [quote,setQuote]=useState<Quote|null>(null),[error,setError]=useState('');
   const [,setNow]=useState(0);
   useEffect(()=>{
@@ -107,11 +110,9 @@ function CurrentMarket({symbol}:{symbol:string}){
   },[symbol]);
   useEffect(()=>{
     if(!quote)return;
-    const update=()=>{if(!document.hidden)setNow(Date.now());};
-    document.addEventListener('visibilitychange',update);
-    const clock=setInterval(update,30000);
-    return ()=>{clearInterval(clock);document.removeEventListener('visibilitychange',update);};
-  },[quote]);
+    const clock=startVisibilityOwnedInterval(()=>setNow(Date.now()),30_000,{ownerWindow});
+    return ()=>clock.stop();
+  },[quote,ownerWindow]);
   const status=getQuoteDisplayStatus(quote,Date.now(),{pending:!error&&!quote,symbol});
   return <>
     <div className="market-research-summary">

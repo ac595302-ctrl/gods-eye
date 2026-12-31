@@ -1,3 +1,4 @@
+import { startVisibilityOwnedInterval } from '../../../utils/visibilityScheduler';
 import WaitButton from '../../../shared/ui/WaitButton';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ChevronDown, ChevronUp, Copy, FileText, Plus, Table2, ChartNoAxesCombined } from 'lucide-react';
@@ -108,6 +109,7 @@ function WeekActivity({ quality, failed }: { quality: AlertQuality | null; faile
 }
 
 export default function AlertsWorkspace({ launchData }: { launchData?: unknown }) {
+  const ownerWindow = useOwnerWindow();
   const snapshot = useAlertsSnapshot();
   const openWindow = useAppStore(store => store.openWindow);
   const [section, setSection] = useState<Section>('inbox');
@@ -199,7 +201,12 @@ export default function AlertsWorkspace({ launchData }: { launchData?: unknown }
   const channels = snapshot?.settings.channels || [];
   const datasetRules = snapshot?.datasetRules || [], sportsRules=snapshot?.settings.sportsRules || [], market = useMarketRules();
   const selectedChannel = channels.find(channel => channel.id === deliveryView) || null;
-  useEffect(()=>{if(section!=='rules'||!sportsRules.some(rule=>rule.enabled))return;const timer=setInterval(()=>{if(document.visibilityState==='visible')void load();},60_000);return()=>clearInterval(timer);},[section,sportsRules.some(rule=>rule.enabled),load]);
+  const watchSports = section === 'rules' && sportsRules.some(rule => rule.enabled);
+  useEffect(() => {
+    if (!watchSports) return;
+    const timer = startVisibilityOwnedInterval(load, 60_000, { ownerWindow });
+    return () => timer.stop();
+  }, [watchSports, load, ownerWindow]);
   const openInterrupts = alerts.filter(alert => alert.state === 'open' && alert.tier === 'interrupt').length;
   const overview = section === 'inbox' && !selected;
 

@@ -149,7 +149,8 @@ assert.match(source('src/shared/ui/liquidGlass.css'), /@media \(prefers-reduced-
 const memoryAdapterUi = source('src/features/unified-memory/ui/adapter/MemoryAdapterUI.tsx');
 assert.match(memoryAdapterUi, /return sources\[top\] \? top : undefined;/);
 assert.match(memoryAdapterUi, /feature\.id !== 'files' && <button/);
-assert.match(files, /initialQuery \|\| seed\.query \|\| seedOrigin\?'all':'sources'/);
+// Direct record links, query and origin handoffs all search the full library.
+assert.ok(files.replace(/\s+/g, '').includes("initialQuery||seed.query||seedOrigin||seed.objectId?'all':'sources'"));
 // A switch that is locked on is words, not a control that ignores a press.
 assert.equal(memoryAdapterUi.match(/feature\.alwaysReads \? <span className="memory-always">Always on<\/span>/g)?.length, 2);
 // Hidden table labels stay inside the Settings scroller; outside it they let the whole window scroll blank.

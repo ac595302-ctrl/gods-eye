@@ -249,7 +249,7 @@
 .cw-map .cw-map-place:is(:hover,[aria-pressed=true]) i{background:white;box-shadow:0 0 0 3px var(--volume)}
 .cw-map-ranked .cw-ranked small{color:var(--volume)}
 .cw-map-ranked button{min-width:0}
-.cw-map-headline{display:block;font-size:12px;line-height:1.45;color:var(--ge-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-map-headline{display:block;font-size:12px;line-height:1.45;color:var(--ge-ink-2);white-space:normal;overflow-wrap:anywhere}
 .cw-map-frame :is(.cw-map-place,.cw-map-layer,.cw-map-label){position:absolute;left:0;top:0}
 /* The press area is never smaller than 26 points; the disc shows how many stories. */
 .cw-map-place,.cw-map-layer{--hit:max(26px,2*var(--r,0px));display:grid;place-items:center;width:var(--hit);height:var(--hit);margin:calc(var(--hit)/-2) 0 0 calc(var(--hit)/-2);padding:0;border:0;border-radius:50%;background:none;cursor:pointer}

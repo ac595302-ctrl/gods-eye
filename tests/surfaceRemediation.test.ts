@@ -77,7 +77,12 @@ try {
     (snapshot.metadata!.marketView as any).quotes[0].quality,
     "delayed",
   );
-  const research = new NeuralResearchSources(memory);
+  const unscoped = new NeuralResearchSources(memory);
+  assert.equal(unscoped.read(instrument.id, { provenance: scope }), null,
+    "a provenance filter cannot grant access to a model without a receiving app");
+  assert(!unscoped.search("NVDA", 0, { provenance: scope }).objects.some(row => row.id === instrument.id));
+  const research = unscoped.forAudience("stock-desk");
+  assert.equal(research.read(instrument.id, { provenance: scope })?.object.id, instrument.id);
   assert(
     research
       .search("NVDA", 0, { provenance: scope })
@@ -218,7 +223,7 @@ try {
     "market_instrument",
   );
   assert.equal(
-    new NeuralResearchSources(memory)
+    new NeuralResearchSources(memory).forAudience("stock-desk")
       .search("NVDA", 0, { provenance: scope })
       .objects.some((row) => row.id === instrument.id),
     true,

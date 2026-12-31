@@ -1,3 +1,4 @@
+import { startVisibilityOwnedInterval } from '../../../utils/visibilityScheduler';
 import {useEffect,useRef,useState} from 'react';
 import {Bookmark,ClipboardPaste,ImageUp,Link2,Trash2} from 'lucide-react';
 
@@ -36,13 +37,14 @@ export default function StartView(){
   };
   const invalidate=()=>{setSaved(null);setNews([]);refresh();};
   refresh();
-  const timer=win.setInterval(()=>{if(!doc.hidden)refresh();},30_000);
+  // The visibility listener below already revokes access and reloads on resume.
+  const timer=startVisibilityOwnedInterval(refresh,30_000,{ownerWindow:win,runOnResume:false});
   for(const host of new Set([window,win])){
    host.addEventListener('world-memory:invalidated',invalidate,{signal:life.signal});
    host.addEventListener('memory-adapter:changed',invalidate,{signal:life.signal});
   }
   doc.addEventListener('visibilitychange',invalidate,{signal:life.signal});
-  return()=>{active?.abort();life.abort();win.clearInterval(timer);};
+  return()=>{active?.abort();life.abort();timer.stop();};
  },[attempt]);
  const paste=async()=>{
   setProblem('');

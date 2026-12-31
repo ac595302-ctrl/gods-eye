@@ -1,3 +1,5 @@
+import { startVisibilityOwnedInterval } from '../../../../utils/visibilityScheduler';
+import { useOwnerWindow } from '../../../../platform/windows/ownerWindow';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CameraOff, Cctv, ChevronRight, MapPin, Newspaper, PanelsTopLeft, X } from 'lucide-react';
 import { mapProjector, type MapViewCamera } from '../../runtime/mapProjection';
@@ -27,13 +29,14 @@ function usePreviewStills(cameras: readonly PinnedCamera[], enabled: boolean) {
   const cache = useRef(new Map<string, Still>()), pending = useRef(new Map<string, { owner: AbortController; timer: number }>());
   const expires = useRef(new Map<string, number>());
   const wanted = useRef(new Set<string>());
+  const ownerWindow = useOwnerWindow();
   const [revision, setRevision] = useState(0);
   const desired = useMemo(() => new Map(cameras.map(camera => [camera.id, camera])), [cameras]);
   useEffect(() => {
     if (!enabled || !desired.size) return;
-    const timer = window.setInterval(() => setRevision(n=>n+1), 60_000);
-    return () => window.clearInterval(timer);
-  }, [enabled, desired.size]);
+    const timer = startVisibilityOwnedInterval(() => setRevision(n => n + 1), 60_000, { ownerWindow });
+    return () => timer.stop();
+  }, [enabled, desired.size, ownerWindow]);
   useEffect(() => {
     wanted.current = new Set(desired.keys());
     const replace = (id: string, still: Still) => {

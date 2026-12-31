@@ -29,7 +29,7 @@ import { readerParseService } from '../../features/article-reader/server/parse/s
 import { getIntelRuntimeStore } from '../../platform/memory/server/intelRuntimeStore';
 import { releaseNewsCache } from '../../features/global-feed/server/ingestion/unifiedNewsService';
 import { releaseSportsCache } from '../../features/global-feed/server/sports/service';
-import { releaseVideoReads } from '../../features/global-feed/server/video/videoRoutes';
+import { releaseVideoReads, stopVideoReads } from '../../features/global-feed/server/video/videoRoutes';
 import { releaseRadioLists } from '../../features/global-feed/server/radio/radioRoutes';
 import { scheduleArticleRecordConsolidation } from '../../platform/memory/server/articleRecordConsolidation';
 import { scheduleArticlePlaceMaintenance } from '../../platform/memory/server/articlePlaceMaintenance';
@@ -223,7 +223,7 @@ export async function serveApplication(app: express.Express, { evidenceWatches, 
   (process as NodeJS.EventEmitter).on('gods-eye-returned', warmWorldMemoryReads);
   const idleMemory = scheduleIdleMemory({
     lastActivityAt: () => presence.unusedSince(lastRequestAt),
-    release: [() => { getWorkspaceDb().pragma('shrink_memory'); }, releasePageCaches, trimWorldMemoryReads, releaseNewsCache, releaseVideoReads, releaseRadioLists, releaseSportsCache, releaseMapMemory],
+    release: [() => { getWorkspaceDb().pragma('shrink_memory'); }, releasePageCaches, trimWorldMemoryReads, releaseNewsCache, () => releaseVideoReads(app), releaseRadioLists, releaseSportsCache, releaseMapMemory],
     // The caches serve the next click: they go when the person has left, or has not used the app for a quarter of an hour.
     mayRelease: quietForMs => presence.isAway() || quietForMs >= 15 * 60_000,
     // Every trim is logged (at most one in ten minutes): what is still held after it shows what the backend keeps.
@@ -239,7 +239,9 @@ export async function serveApplication(app: express.Express, { evidenceWatches, 
     walCheckpoints?.stop();
     storageMaintenance?.stop();
     driveBackup.stop();
+    saveAlertsBeforeExit();
     socialFeed.stop();
+    stopVideoReads(app);
     void closeSafeExternalFetch().catch(() => console.warn('External transport shutdown did not complete.'));
     evidenceWatches.dispose(); analyticsIntakeService.dispose();
     readerParseService.close();

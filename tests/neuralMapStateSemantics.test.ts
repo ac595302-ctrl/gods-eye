@@ -39,7 +39,7 @@ assert.match(lifecycle, /'waiting-for-data'/);
 // Whole Memory hides Build and leaves it as it was, and a count of one is singular.
 assert.match(neuralMap, /graphUpdate==='Graph cleared'\|\|graphUpdate\.startsWith\('Updated '\)\?'sr-only'/);
 // The shared selection owner clears the relation even on a null selection.
-assert.match(neuralMap, /const setSelectedNode\s*=\s*useCallback\(\(node:[^)]*\)\s*=>\s*\{\s*setSelectedConnection\(null\);\s*setCurrentNode\(node\);/);
+assert.match(neuralMap, /const setSelectedNode\s*=\s*useCallback\(\(node:[^)]*\)\s*=>\s*\{\s*cancelSelectionPan\(\);\s*setSelectedConnection\(null\);\s*setCurrentNode\(node\);/);
 assert.match(neuralMap, /aria-label="Filter records"[^>]*onClick=\{\(\)\s*=>\s*\{[^}]*setSelectedNode\(null\);\s*setShowSourceFilter\(true\)/);
 assert.match(neuralMap, /visible=\{buildVisible&&!wholeMemory\}/);
 assert.match(neuralMap, /===1\?'Node':'Nodes'/);

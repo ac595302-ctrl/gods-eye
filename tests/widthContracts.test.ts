@@ -53,7 +53,13 @@ assert.match(windowBase, /flex h-3 w-3 items-center justify-center rounded-full/
 assert.match(windowBase, /className="window-bar-title"/);
 // Corners reach inside the rounded clip, and the bar's buttons stay above them.
 assert.equal(windowBase.match(/w-7 h-7 cursor-(nw|ne|sw|se)-resize/g)?.length, 4);
-assert.equal(windowBase.match(/relative z-\[60\]/g)?.length, 2);
+// Check each hit target rather than counting z-index classes across the whole window.
+// A fresh window and moving the current window are separate controls.
+for (const label of ['aria-label={ariaLabel}', 'aria-label={`Open ${windowTitle} in its own window`}', 'aria-label={`Open a fresh ${windowTitle} in its own window`}']) {
+  const control = windowBase.split('<button').slice(1).find(part => part.split('</button>')[0].includes(label));
+  assert.ok(control, label);
+  assert.match(control.split('</button>')[0], /className="[^"]*relative\s+z-\[60\][^"]*"/, label);
+}
 assert.match(source('src/features/notepad/ui/notepad.css'), /@container notepad \(max-width:479px\)\{\s*\.notepad-page\{flex-direction:column;overflow-y:auto\}/);
 assert.match(source('src/platform/featureWindow.css'), /\.window-bar-title \{ flex: 1; min-width: 0;[^}]*overflow-wrap: anywhere; \}/); // full title, wrapped (owner, 4 Dec 2026: no cut-off text)
 assert.match(windowBase, /const windowTitle = currentWindowTitle\(windowState\.type, title \?\? windowState\.title\)/);

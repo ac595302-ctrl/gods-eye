@@ -32,6 +32,11 @@ assert.deepEqual(serverIntervals, [
   'src/features/ask-ai/server/research/researchProgress.ts',
   // Reads the quick accounts on X for first reports, only while the person has reading X on; stopped at shutdown.
   'src/features/alerts/server/firstReportWatcher.ts',
+  // Sports and Bluesky reuse their own read caches while alert rules are active.
+  'src/features/alerts/server/deskAlertSources.ts',
+  'src/features/global-feed/server/social/blueskyFeed.ts',
+  // Temporary provider metadata must expire even when no video tab is open.
+  'src/features/global-feed/server/video/videoRoutes.ts',
   'src/features/analytics/server/intakeService.ts',
   'src/features/external-apps/server/drive/driveBackupService.ts',
   'src/features/investigations/server/evidenceWatchRuntime.ts',
@@ -79,3 +84,19 @@ const watchOwner=fs.readFileSync('src/features/investigations/server/evidenceWat
 const servingOwner=fs.readFileSync('src/server/bootstrap/serveApplication.ts','utf8');
 assert.match(servingOwner,/server\.on\("close", \(\) => \{[\s\S]*?evidenceWatches\.dispose\(\);/,'server close must dispose evidence watches, not only the owner implementation');
 assert.match(servingOwner,/server\.on\("close", \(\) => \{[\s\S]*?analyticsIntakeService\.dispose\(\);/,'server close must dispose active intake work');
+
+// Each feed timer must release the server on exit and retire on an explicit close.
+const sportsOwner = fs.readFileSync('src/features/alerts/server/deskAlertSources.ts', 'utf8');
+const socialOwner = fs.readFileSync('src/features/global-feed/server/social/blueskyFeed.ts', 'utf8');
+const videoOwner = fs.readFileSync('src/features/global-feed/server/video/videoRoutes.ts', 'utf8');
+assert.match(sportsOwner, /timer\.unref/);
+assert.match(sportsOwner, /clearInterval\(timer\)/);
+assert.match(fs.readFileSync('src/features/alerts/server/sharedAlerts.ts', 'utf8'), /sportsWatcher\?\.stop\(\)/);
+assert.match(socialOwner, /watch\?\.unref/);
+assert.match(socialOwner, /clearInterval\(watch\)/);
+assert.match(videoOwner, /expiryTimer\.unref/);
+assert.match(videoOwner, /clearInterval\(expiryTimer\)/);
+const onClose = servingOwner.split('server.on("close", () => {')[1].split('\n  });')[0];
+assert.match(onClose, /saveAlertsBeforeExit\(\)/);
+assert.match(onClose, /socialFeed\.stop\(\)/);
+assert.match(onClose, /stopVideoReads\(app\)/);
