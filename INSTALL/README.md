@@ -21,6 +21,10 @@ Choose your computer to download the full desktop app. You can launch it without
 
 The Mac app has an ad hoc signature and has not been notarized. The Windows installer is unsigned. You may see a warning or your system may block the app. Review the release notes and verify your download before opening it.
 
+macOS has had the most hands-on testing. If you’re trying Windows or Linux, [tell me how the install went](../docs/public/REQUESTS.md#quick-tests).
+
+For optional AI research, [set up OpenAI Codex CLI or OpenCode CLI 1.x](AGENTS.md#choose-an-ai-engine). One is enough. OpenCode Go requires a paid subscription. You can also use a compatible provider you already have or a free model while available.
+
 Once the Launcher opens, choose **Launch God’s Eye**. [Try the first minute without API keys](../docs/public/INSTALLATION.md#your-first-minute).
 
 ## Build from source

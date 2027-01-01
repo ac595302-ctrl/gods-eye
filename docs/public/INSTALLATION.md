@@ -4,9 +4,11 @@
 
 ## Start here
 
-[Run the Electron setup helper](../../INSTALL/README.md) · [Set up with a coding agent](../../INSTALL/AGENTS.md)
+[Download the desktop app](../../README.md#preview) · [Build from source](../../INSTALL/README.md) · [Set up with a coding agent](../../INSTALL/AGENTS.md)
 
-The platform helpers run locally from a complete checkout. Use them when an installer has yet to be published. The browser development server is for contributors.
+macOS has had the most hands-on testing. Start with the installer for your system. Use the source helpers if there’s no matching download or you want to work on the code.
+
+You can try the workspace without an account. To use AI, [connect OpenAI Codex CLI or OpenCode CLI 1.x](../../INSTALL/AGENTS.md#choose-an-ai-engine). The guide covers model access and billing.
 
 ## Desktop app
 

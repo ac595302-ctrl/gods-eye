@@ -2,12 +2,28 @@
 
 These are the things I'd love help with. A few take ten minutes to test. Others could be entire projects on their own. This is a wishlist, with no promised integrations or release dates.
 
-[Quick tests](#quick-tests) · [First fixes](#first-fixes) · [Bigger projects](#bigger-projects) · [Pitch your own](#pitch-your-own)
+[Connections](#connections-i-need-help-testing) · [Quick tests](#quick-tests) · [First fixes](#first-fixes) · [Bigger projects](#bigger-projects) · [Pitch your own](#pitch-your-own)
+
+## Connections I need help testing
+
+I’ve spent the most time testing on macOS. If you already use one of these services, I’d love to know if you can get from **Setup** to a useful result on your computer. Please don’t buy a plan or use up your quota just to test this.
+
+| Connection | What to try | What I’d like to know |
+| --- | --- | --- |
+| OpenCode CLI 1.x | Pick a model in Intel Search, ask one short question about a public source and reopen the app. | Which CLI version, provider and model did you use? Did it answer and remember your selection? If you hit a limit, did it explain what to do? |
+| X API | Connect your account, then look up a public post you can already see on X. | Did sign in return you to the app? Could you tell the difference between no matches and a billing or access issue? |
+| YouTube Data API v3 | Search for a known public video in Watch and open it. | Did the title and channel match? If playback failed, did the app explain whether the problem was search quota or embedding? |
+| Paid or metered APIs | Try one feature you already use, like a Google Maps layer, a Finnhub quote or a Lens search with Cloud Vision. | Did the result match the provider? If your plan excluded it, what did the app show? |
+
+[Setup instructions](../../INSTALL/AGENTS.md) · [Report a problem](https://github.com/ac595302-ctrl/gods-eye/issues/new?template=bug.md) · [Share a successful test](https://github.com/ac595302-ctrl/gods-eye/issues/new)
+
+Include the app version, operating system, processor, install method and what happened. Keep API keys, account details, login URLs, private searches and raw logs out of public issues.
 
 ## Quick tests
 
 | Try this | Tell me |
 | --- | --- |
+| Install the [desktop release](../../README.md#preview) on Windows or Linux. | Did the Launcher open, did the workspace load and were your settings still there after a restart? Which installer did you use? |
 | Start from a fresh checkout on Windows, macOS or Linux. | Which step made you stop? Include OS, processor, time to Launcher and whether a second start kept your settings. |
 | Open a situation, pin an article and browse nearby stories using the keyboard. | Where did focus go? Could you get back to the same article without closing a panel? |
 | Try the [sample investigation](OVERVIEW.md) with no accounts connected. | What did you expect to happen next? Which control was hard to find? |

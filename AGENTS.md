@@ -8,6 +8,11 @@ run the Electron installer or helper, verify the Launcher and guide the chosen
 connections. Keep the user's existing profile, keys and preferences. A web development
 server alone does not complete a desktop installation.
 
+For optional AI research, [choose one engine](INSTALL/AGENTS.md#choose-an-ai-engine).
+Check for OpenAI Codex CLI (`codex`, npm `@openai/codex`) or OpenCode CLI 1.x
+(`opencode`, npm `opencode-ai@1`) under the desktop user's account. Reuse a
+compatible installation. Confirm model access and costs before running a query.
+
 ## Before editing
 
 Read the [developer guide](docs/DEVELOPER_GUIDE.md) and [architecture walkthrough](docs/public/ARCHITECTURE.md). Follow [Contributing](CONTRIBUTING.md) for the review process.

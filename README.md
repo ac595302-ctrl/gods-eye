@@ -56,6 +56,10 @@ Start in **Global Feed**. Read the wire as reports come in, watch live video or 
 
 Choose a button above to download the full Electron app. On a Mac with Apple silicon, open the DMG and drag God’s Eye Preview to Applications. On Windows, run the EXE. On Ubuntu or Debian, open the DEB in your software installer. For other Linux desktops, allow the AppImage to run and open it.
 
+**I’ve tested macOS the most.** If you’re on Windows or Linux, I’d love to hear how your first launch goes. I’m also looking for [help testing OpenCode, X, YouTube and paid data sources](docs/public/REQUESTS.md#connections-i-need-help-testing).
+
+**You can start without an AI account.** For AI research, [connect OpenAI Codex CLI or OpenCode CLI 1.x](INSTALL/AGENTS.md#choose-an-ai-engine). You only need one. OpenCode Go requires a paid subscription. Other providers have their own prices, and free models have usage limits.
+
 The Mac app has an ad hoc signature and has not been notarized. The Windows installer is unsigned. Check the [release notes and checksums](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.2) before opening the file.
 
 ### Build your own workspace

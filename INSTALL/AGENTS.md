@@ -59,7 +59,20 @@ Choose the services you actually need. Each provider can change its pricing, ter
 
 [Official Maps JavaScript setup](https://developers.google.com/maps/documentation/javascript/get-api-key) · [Map Tiles setup](https://developers.google.com/maps/documentation/tile/get-api-key) · [API key security](https://developers.google.com/maps/api-security-best-practices)
 
-### Codex CLI — AI research (one engine is sufficient)
+### Choose an AI engine
+
+The desktop app runs without either command line tool. If the user wants AI research, ask which account they already use. **Set up one engine.** The agent doing the installation can be different from the engine God’s Eye will use.
+
+| Engine | Check the executable first | Install with npm if missing | Interface used by the app |
+| --- | --- | --- | --- |
+| OpenAI Codex CLI | `codex --version` | `npm install -g @openai/codex` | `codex app-server` |
+| OpenCode CLI 1.x | `opencode --version` | `npm install -g opencode-ai@1` | `opencode serve` |
+
+Run checks as the person who will open the desktop app. A browser login, editor extension or desktop chat app alone does not confirm the executable is available. The app starts the server itself. If npm is missing, use a supported install method for the chosen CLI or set up Node.js with npm for that user. The packaged app’s runtime is private to the app.
+
+**Check costs first.** [OpenCode Go](https://opencode.ai/docs/console/go/) requires a paid subscription. OpenCode CLI can also use [available free models or another configured provider](https://opencode.ai/docs/console/models/). Free allowances can run out. An API key may bill separately from a chat subscription. Explain the selected model’s billing before sending a prompt. Leave billing and plan changes to the user.
+
+### OpenAI Codex CLI
 
 1. If you already have a working Codex CLI, check its version with `codex --version`. Otherwise use the official installation appropriate to your operating system. The launcher also shows this npm command:
 
@@ -79,11 +92,11 @@ Choose the services you actually need. Each provider can change its pricing, ter
 
 [Official Codex CLI documentation](https://learn.chatgpt.com/docs/codex/cli) · [Codex repository and installation](https://github.com/openai/codex) · [Authentication options](https://developers.openai.com/codex/auth)
 
-### OpenCode — alternative AI engine
+### OpenCode CLI 1.x
 
-God's Eye's current adapter uses the OpenCode 1.x local-server interface. Its source documents compatibility against the 1.18.30 interface. The next-generation OpenCode installation now uses a different npm package, so preserve an existing working 1.x installation and avoid assuming 2.x is qualified for this preview.
+This preview uses the [server interface documented for OpenCode 1.18.30](../src/features/ask-ai/server/agentSessions/openCodeAgentDriver.ts). If `opencode --version` reports 2.x, leave that installation in place. Explain that compatibility is unverified and offer Codex or a separate 1.x installation.
 
-1. In your terminal, check whether OpenCode is already installed using `opencode --version`. To install the 1.x package shown by the launcher, use:
+1. Check `opencode --version` first. To keep a new install on the compatible major version, run
 
    ```sh
    npm install -g opencode-ai@1
