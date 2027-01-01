@@ -119,9 +119,15 @@ test('instruction editor saves bounded drafts, confirms restore, reports persist
   }
 });
 
-test('the app-wide checkbox look leaves the instruction switch alone', async () => {
+test('global checkbox styles exclude the instruction and session switches', async () => {
   const { readFileSync } = await import('node:fs');
   const rules = readFileSync('src/index.css', 'utf8').split('\n').filter(line => /^\s*input[^{]*type="checkbox"[^{]*\{/.test(line) && !line.includes('indeterminate {') && !line.includes(':indeterminate {'));
   assert.equal(rules.length, 4);
-  for (const rule of rules) assert.match(rule, /:not\(:where\(\.instruction-editor-switch\)\)/);
+  for (const rule of rules) {
+    const exclusions = [...rule.matchAll(/:not\(:where\(([^)]+)\)\)/g)]
+      .flatMap(match => match[1].split(',').map(selector => selector.trim()));
+    for (const selector of ['.instruction-editor-switch', '.session-feed-switch']) {
+      assert.ok(exclusions.includes(selector), `${selector} must be excluded from ${rule}`);
+    }
+  }
 });
