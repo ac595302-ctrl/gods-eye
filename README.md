@@ -308,7 +308,11 @@ Preserve your local encryption keys when migrating data.
 
 ## Help shape the preview
 
-I'm [Alejandro Contreras Martinez](docs/public/ABOUT.md), and I'm building this on my own. The most useful thing you can do is try it on a question you actually have. Tell me what you figured out and where you got stuck. If you build something on top of it, I'd love to see it.
+I’m [Alejandro Contreras Martinez](docs/public/ABOUT.md), and I’m building this on my own. The most useful thing you can do is try it on a question you actually have. Tell me what you figured out and where you got stuck.
+
+I made God’s Eye [open source](LICENSE) because I want y’all to take it and run with it. Add a layer to World Map, build a whole new app on top of it, whatever you want.
+
+If you make a video or write a review about God’s Eye, all I ask is that you give the project a little credit. Same goes if you build something on top of it or even if it just gave you the idea. Feel free to [send it my way](https://linktr.ee/godseye.alco) too. I’d love to see it.
 
 [Optional donations](docs/public/DONATIONS.md) · [Join Discussions](https://github.com/ac595302-ctrl/gods-eye/discussions) · [Ways to contribute](CONTRIBUTING.md) · [Project wishlist](docs/public/REQUESTS.md) · [Where this is going](docs/public/VISION.md)
 
