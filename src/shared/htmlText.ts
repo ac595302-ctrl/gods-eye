@@ -30,6 +30,8 @@ function decodeEntities(value: string): string {
  * link's address, which leaves `Name">Name`) and without a syndication line before the text. */
 export function readableFeedSnippet(value: string): string {
   const decoded = decodeHtmlText(value), text = decoded.replace(/([^\s"<>]{2,60})">\s*\1/g, '$1').replace(/^This article was originally published on [^.!?]{2,160}[.!?]\s+/i, '')
+    // Even English editions can have localized boilerplate. Remove it before language detection.
+    .replace(/\s*La entrada .{2,400}? se publicó primero en [^.]{2,120}\.?\s*$/iu, '')
     // WordPress feed footers ("The post <title> appeared first on <site>.") and truncation marks are not the summary.
     .replace(/\s*The post .{2,400}? appeared first on [^.]{2,120}\.?\s*$/i, '')
     .replace(/\s*\[(?:\.{3}|…)\]\s*$/, '').trim();

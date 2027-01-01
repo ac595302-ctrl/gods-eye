@@ -587,7 +587,7 @@ export const UNIFIED_NEWS_SOURCES: UnifiedNewsSource[] = ([
 
   { id: "open-secrets-finance-watch", name: "OpenSecrets Finance Watch", url: "https://opensecrets.org/", transport: "publisher-index", topics: ["FINANCE"], tags: ["finance", "opensecrets", "lobbying", "alternative-data"] },
   { id: "cnbc-markets", name: "CNBC", url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", topics: ["FINANCE"], tags: ["finance", "markets"] },
-  { id: "wsj-markets", name: "Wall Street Journal", url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", topics: ["FINANCE"], tags: ["finance", "markets"] },
+  { id: "wsj-markets", asleep: "Publisher feed stopped updating in January 2025", name: "Wall Street Journal", url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml", topics: ["FINANCE"], tags: ["finance", "markets"] },
   { id: "marketwatch", name: "MarketWatch", url: "https://feeds.marketwatch.com/marketwatch/topstories/", topics: ["FINANCE"], tags: ["finance", "markets"] },
   { id: "ft", name: "Financial Times", url: "https://www.ft.com/?format=rss", topics: ["FINANCE"], tags: ["finance"] },
   { id: "economist-finance", name: "The Economist", url: "https://www.economist.com/finance-and-economics/rss.xml", topics: ["FINANCE"], tags: ["finance"] },
@@ -646,6 +646,13 @@ export const UNIFIED_NEWS_SOURCES: UnifiedNewsSource[] = ([
   { id: "noaa-news", name: "NOAA", url: "https://www.noaa.gov/rss.xml", topics: ["CLIMATE"], tags: ["weather", "climate"] },
   { id: "nasa-earth", name: "NASA Earth", url: "https://earthobservatory.nasa.gov/feeds/earth-observatory.rss", topics: ["CLIMATE"], tags: ["earth", "climate"] },
   { id: "inside-climate-news", name: "Inside Climate News", url: "https://insideclimatenews.org/feed/", topics: ["CLIMATE"], tags: ["climate", "environment"] },
+  { id: "capital-news-ke", name: "Capital News", url: "https://capitalfm.africa/news/feed/", topics: ["WORLD"], tags: ["africa", "kenya", "english"] },
+  { id: "rio-times", name: "The Rio Times", url: "https://www.riotimesonline.com/feed/", topics: ["WORLD"], tags: ["latin-america", "brazil", "english"] },
+  { id: "moscow-times", name: "The Moscow Times", url: "https://www.themoscowtimes.com/rss/news", topics: ["WORLD"], tags: ["europe", "russia", "english"] },
+  { id: "buenos-aires-herald", name: "Buenos Aires Herald", url: "https://buenosairesherald.com/feed/", topics: ["WORLD"], tags: ["latin-america", "argentina", "english"] },
+  { id: "agencia-brasil-en", name: "Agência Brasil", url: "https://agenciabrasil.ebc.com.br/en/rss/ultimasnoticias/feed.xml", topics: ["WORLD"], tags: ["latin-america", "brazil", "english"] },
+  { id: "colombia-reports", name: "Colombia Reports", url: "https://colombiareports.com/feed/", topics: ["WORLD"], tags: ["latin-america", "colombia", "english"] },
+  { id: "euronews-en", name: "Euronews", url: "https://www.euronews.com/rss?level=theme&name=news", topics: ["WORLD"], tags: ["europe", "english"] },
   ...REGIONAL_NORTH_AMERICA_NEWS_SOURCES,
   ...EXPANDED_GLOBAL_NEWS_SOURCES,
 ] as UnifiedNewsSource[]).map(source => ({...source, ...(publisherFeedRegistry as Record<string, Partial<UnifiedNewsSource>>)[source.id]}));
@@ -3191,6 +3198,8 @@ const sourceMatchesFeedRegion = (source: UnifiedNewsSource, region: string) => {
   const normalized = normalizeFeedRegion(region);
   if (normalized === "global") return true;
   if (normalized === sourceRegion(source)) return true;
+  // Russia spans both regions. This only chooses publishers, never event locations.
+  if (normalized === "asia" && source.tags?.includes("russia")) return true;
   return false;
 };
 
@@ -3285,6 +3294,15 @@ const topicsInTurn = (sources: UnifiedNewsSource[]) => {
   return Array.from({ length: longest }, (_, turn) => [...groups.values()].flatMap((group) => group.slice(turn, turn + 1))).flat();
 };
 
+// Give regional desks a turn before the first page fills. All still has
+// room for at least three sources per topic in its 36-source window.
+const internationalDesks = [
+  "global-asia-pacific-singapore-cna", "global-europe-russia-meduza", "buenos-aires-herald",
+  "africanews", "global-europe-ukraine-kyiv-independent", "global-asia-pacific-australia-abc-news-australia",
+  "global-asia-pacific-pakistan-dawn", "global-africa-south-africa-daily-maverick", "rio-times",
+  "moscow-times", "japan-times", "colombia-reports", "euronews-en", "global-asia-pacific-new-zealand-rnz",
+  "capital-news-ke", "agencia-brasil-en", "global-asia-pacific-fiji-fbc-news",
+];
 const orderedSourcesForFetch = (sources: UnifiedNewsSource[], topic: string) => {
   const coreSources = sources.filter((source) => !isExpandedNewsSource(source));
   const expandedSources = sources
@@ -3293,8 +3311,19 @@ const orderedSourcesForFetch = (sources: UnifiedNewsSource[], topic: string) => 
   const topicOffset = expandedSources.length ? hashToNumber(topic) % expandedSources.length : 0;
   const rotatedExpanded = [...expandedSources.slice(topicOffset), ...expandedSources.slice(0, topicOffset)];
   // All reads one window of sources per page: the topics take turns, or the first window is all World.
-  const ordered=[...(topic.trim().toUpperCase()==='ALL'?topicsInTurn(coreSources):coreSources),...rotatedExpanded];
-  return [...ordered.filter(source=>source.transport!=="publisher-index"),...ordered.filter(source=>source.transport==="publisher-index")];
+  const section = topic.trim().toUpperCase();
+  const direct = coreSources.filter(source => source.transport !== "publisher-index");
+  const feeds = section === "ALL" ? topicsInTurn(direct) : direct;
+  feeds.push(...rotatedExpanded.filter(source => source.transport !== "publisher-index"));
+  if (section === "ALL" || section === "WORLD") {
+    const byId = new Map(feeds.map(source => [source.id, source]));
+    const desks = internationalDesks.slice(0, section === "ALL" ? 9 : undefined)
+      .flatMap(id => byId.get(id) ?? []);
+    // Move existing entries only. Respect explicit source, language and region filters.
+    for (const desk of desks) feeds.splice(feeds.indexOf(desk), 1);
+    desks.forEach((desk, index) => feeds.splice(3 + index * (section === "ALL" ? 3 : 2), 0, desk));
+  }
+  return [...feeds, ...[...coreSources, ...rotatedExpanded].filter(source => source.transport === "publisher-index")];
 };
 
 export const selectSourcesForFetch = (
@@ -3343,7 +3372,8 @@ const sourcePoolForTopic = (topic: string) => {
 };
 
 export const getUnifiedNewsSources = () =>
-  UNIFIED_NEWS_SOURCES.map(({ id, name, url, topics, tags, transport }) => ({
+  UNIFIED_NEWS_SOURCES.map(({ id, name, url, topics, tags, transport, asleep }) => ({
+    ...(asleep ? { asleep: true } : {}),
     id,
     name,
     url,
@@ -3359,8 +3389,8 @@ export const getUnifiedNewsSources = () =>
 
 /** World Map only consumes the region, language, tags and IDs of the public catalog.
  * Match the full catalog's projection exactly, without computing unused source profiles. */
-export const getRegionalNewsWindows = () => regionalNewsWindows(UNIFIED_NEWS_SOURCES.map(({ id, name, url, tags }) => ({
-  id, tags, language: sourceLanguage({ id, name, url, tags }), region: sourceRegion({ id, name, url, tags }),
+export const getRegionalNewsWindows = () => regionalNewsWindows(UNIFIED_NEWS_SOURCES.filter(source => !source.asleep).map(({ id, name, url, tags }) => ({
+  id, url, tags, language: sourceLanguage({ id, name, url, tags }), region: sourceRegion({ id, name, url, tags }),
 })));
 
 const pagedFeedSessionKey = (topic: string, pageSize: number, options: UnifiedNewsFeedOptions) => JSON.stringify({

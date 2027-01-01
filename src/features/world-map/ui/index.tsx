@@ -9,7 +9,7 @@ import {useInvestigationLens,useInvestigationSurface} from '../../investigations
 import {useInvestigationNews} from '../../investigations/ui/useInvestigationNews';
 import {readRegionalMapWindow} from './mapNewsAcquisition';
 import {mapEvidenceFocusRange, type MapCapturePose} from './mapCameraDefaults';
-import { mapArticleSet } from '../runtime/mapArticleSet';
+import { liveMapArticles, livePublication, mapArticleSet, mergeRegionalArticles } from '../runtime/mapArticleSet';
 import { useLiveCanonicalNews } from '../../global-feed/runtime/useLiveCanonicalNews';
 import type { ActivityLayer } from './activity/activityPins';
 import type { Focus as ActivityFocus } from './activity/ActivityCommon';
@@ -168,12 +168,12 @@ const WORLD_MAP_SPORTS_CONCURRENCY = 2;
  * WORLD_MAP_REUSE_MS (owner, 14 Dec 2026: going back from the launcher "can take a long time to load"). A copy of reporting
  * already read, never a store of its own: each fresh read replaces it, and quitting the app clears it. */
 const WORLD_MAP_REUSE_MS = 10 * 60_000;
-type LastWorldMapReporting = { regional: Article[]; sports: Article[]; points: NewsGeoPoint[]; readAt: Map<string, number> };
+type LastWorldMapReporting = { regional: Map<string, Article[]>; sports: Article[]; points: NewsGeoPoint[]; readAt: Map<string, number> };
 /** One copy per map layout (the full map, a tactical panel), so a panel never opens with the full map's markers. */
 const lastWorldMapReportingByLayout = new Map<string, LastWorldMapReporting>();
 const lastWorldMapReportingFor = (layout: string) => {
   let value = lastWorldMapReportingByLayout.get(layout);
-  if (!value) { value = { regional: [], sports: [], points: [], readAt: new Map() }; lastWorldMapReportingByLayout.set(layout, value); }
+  if (!value) { value = { regional: new Map(), sports: [], points: [], readAt: new Map() }; lastWorldMapReportingByLayout.set(layout, value); }
   return value;
 };
 const GEO_BATCH_SIZES = {
@@ -519,7 +519,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
   const [primarySnapshotReady, setPrimarySnapshotReady] = useState(false);
   const [explicitLiveLayerEnablements, setExplicitLiveLayerEnablements] = useState<Record<string, number>>({});
   const lastWorldMapReporting = lastWorldMapReportingFor(String(tacticalLayout));
-  const [regionalMapNews, setRegionalMapNews] = useState<Article[]>(() => lastWorldMapReporting.regional);
+  const [regionalMapNews, setRegionalMapNews] = useState<Map<string, Article[]>>(() => lastWorldMapReporting.regional);
   const [sportsMapNews, setSportsMapNews] = useState<Article[]>(() => lastWorldMapReporting.sports);
   useEffect(() => { lastWorldMapReporting.regional = regionalMapNews; }, [regionalMapNews]);
   useEffect(() => { lastWorldMapReporting.sports = sportsMapNews; }, [sportsMapNews]);
@@ -546,10 +546,13 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
   const liveReportingRead = useLiveCanonicalNews(readNews && activeLayers.newsBreaking);
   const currentReporting = useMemo(() => mapArticleSet(340, liveReportingRead.articles, keptReporting.articles),
     [liveReportingRead.articles, keptReporting.articles]);
+  const historyRequested = !!mapTime || !!investigationLens.focus;
   const candidates = useMemo(() => {
     const allTopicNews = Object.values(globalNewsByTopic).flat();
-    return mapArticleSet(WORLD_MAP_NEWS_FETCH_LIMIT, scopedNews.articles, liveReportingRead.articles, regionalMapNews, allTopicNews, commandCenterNews, keptReporting.articles);
-  }, [regionalMapNews, globalNewsByTopic, commandCenterNews,scopedNews.articles,liveReportingRead.articles,keptReporting.articles]);
+    const pools = [scopedNews.articles, liveReportingRead.articles, ...regionalMapNews.values(), allTopicNews, commandCenterNews, keptReporting.articles];
+    return historyRequested ? mapArticleSet(WORLD_MAP_NEWS_FETCH_LIMIT, ...pools)
+      : liveMapArticles(WORLD_MAP_NEWS_FETCH_LIMIT, Date.now(), ...pools);
+  }, [historyRequested, regionalMapNews, globalNewsByTopic, commandCenterNews,scopedNews.articles,liveReportingRead.articles,keptReporting.articles]);
   const editions = useCurrentMapRevisions(candidates, sportsMapNews, liveCustomNewsGeoPoints, currentReporting, keptReporting.epoch, seen);
   const worldNews = editions.news;
   // Suggestions read canonical Unified Memory when a query runs (catalog keyword
@@ -845,7 +848,9 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
               'world-map-regional-sweep',
             ],
           }, articleIndex));
-          setRegionalMapNews((previous) => mapArticleSet(WORLD_MAP_REGIONAL_NEWS_LIMIT, previous, normalized));
+          const now = Date.now();
+          setRegionalMapNews(previous => mergeRegionalArticles(previous, normalized, sweep.key,
+            Math.floor(WORLD_MAP_REGIONAL_NEWS_LIMIT / WORLD_MAP_REGIONAL_SWEEPS.length), now));
           lastWorldMapReporting.readAt.set('regional:' + sweep.key, Date.now());
           setLiveLayerStatus(`${sweep.label}: ${normalized.length} retrieved articles from ${data.sourceCount} selected sources · ${data.hasMore?'more coverage available beyond this bounded snapshot':'current source window read'}. Locations still require article evidence.`);
           void import('../../unified-memory/runtime/worldMemoryIngestBridge').then(({ queueWorldMemoryIngest }) => {
@@ -1107,19 +1112,33 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
     performanceMode: mapPerformanceMode, kept: lastWorldMapReporting.points, onStatus: setGeoPopulateStatus });
   useEffect(() => { lastWorldMapReporting.points = liveNewsGeoPoints; }, [liveNewsGeoPoints, lastWorldMapReporting]);
 
+  // Recheck retained points as well as new arrivals. Only run a clock while
+  // the live map is on screen. Advancing it never starts a network read.
+  const [ageCheck, setAgeCheck] = useState(0);
+  useEffect(() => {
+    if (!readNews || historyRequested) return;
+    const timer = window.setInterval(() => setAgeCheck(Date.now()), 5 * 60_000);
+    return () => window.clearInterval(timer);
+  }, [readNews, historyRequested]);
+  const matchesNews = useMemo(() => {
+    const now = Math.max(ageCheck, Date.now());
+    return (item: Parameters<typeof investigationLens.matches>[0]) =>
+      (historyRequested || livePublication(item.date, now)) && investigationLens.matches(item);
+  }, [ageCheck, readNews, historyRequested, investigationLens.matches, liveNewsGeoPoints]);
+
   const liveReporting = useMemo(
     () => [
       ...liveNewsGeoPoints,
       ...editions.custom,
-    ].filter(point=>investigationLens.matches({text:[point.title,point.summary,point.source].join(' '),date:newsPointRecordedDate(point)||undefined,url:point.url})),
-    [liveNewsGeoPoints, editions.custom,investigationLens.matches]
+    ].filter(point=>matchesNews({text:[point.title,point.summary,point.source].join(' '),date:newsPointRecordedDate(point)||undefined,url:point.url})),
+    [liveNewsGeoPoints, editions.custom, matchesNews]
   );
 
   const flyToCoverage = useCallback((frame: { lat: number; lng: number; range: number }) => {
     setCameraTargetLocation({ ...frame, fitPlace: true, nonce: Date.now() });
   }, []);
   const { context: situationContext, points: newsGeoPoints, requestFit } =
-    useSituationCoverage(liveReporting, seen, investigationLens.matches, flyToCoverage, readCamera, keptReporting.epoch,
+    useSituationCoverage(liveReporting, seen, matchesNews, flyToCoverage, readCamera, keptReporting.epoch,
       !footprintTicket && !graphTicket && !initialFocus && !initialScene && !initialSituation && !situationRequest, openingGlobe);
 
   const display = useSituationDisplay(situationSelection.scene?.id,
