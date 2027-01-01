@@ -2,7 +2,7 @@ import {askRowError} from './helpers/askMapRow';
 import {expect,test,type Page,type Route} from '@playwright/test';
 
 /** World Map chrome (owner, 28 Nov 2026): a centred search, a toolbar whose every control works (look, saved views,
- * measure, feed), the four map looks and the construct entrance on panels. Browser fixture with a placeholder Maps
+ * measure, feed), the five map looks and the construct entrance on panels. Browser fixture with a placeholder Maps
  * key: the Google globe does not draw here, so screenshots show the chrome over the fallback frame (synthetic). The
  * looks over real imagery and the layer reveal are checked in the installed app. No provider, no model. */
 const shots=process.env.WORLD_SHOTS||'test-results/world-map-premium';
@@ -46,17 +46,17 @@ test('the map has one bar, clear of both panels, and every control in it works',
  await expect.poll(async()=>{const left=(await layers.boundingBox())!,right=(await feed.boundingBox())!,top=(await bar.boundingBox())!;return Math.abs(left.y-right.y)<2&&left.y>=top.y+top.height;},{timeout:5_000}).toBe(true);
  await page.screenshot({path:`${shots}/0-lane-both-rails.png`});
 
- // Looks: the picker lists four; choosing one sets it on the frame and it survives a reload.
+ // Looks: the picker lists five; choosing one sets it on the frame and it survives a reload.
  await toolbar.getByRole('button',{name:'Map look'}).click();
  const menu=page.getByRole('menu',{name:'Map look'});
  await expect(menu.getByRole('menuitemradio')).toHaveText([/Realistic/,/Night/,/Construct/,/Neon/,/Ops/]);
- // Construct is the default look (owner, 30 Nov 2026: "it fits the app so well").
- await expect(menu.getByRole('menuitemradio',{name:/Construct/})).toHaveAttribute('aria-checked','true');
+ // Night starts a fresh profile. Keep explicit choices across launches.
+ await expect(menu.getByRole('menuitemradio',{name:/Night/})).toHaveAttribute('aria-checked','true');
  await page.screenshot({path:`${shots}/1-look-menu.png`});
- await menu.getByRole('menuitemradio',{name:/Night/}).click();
- await expect(page.locator('.world-globe-frame')).toHaveAttribute('data-map-theme','night');
+ await menu.getByRole('menuitemradio',{name:/Construct/}).click();
+ await expect(page.locator('.world-globe-frame')).toHaveAttribute('data-map-theme','construct');
  await page.reload();
- await expect(page.locator('.world-globe-frame')).toHaveAttribute('data-map-theme','night',{timeout:60_000});
+ await expect(page.locator('.world-globe-frame')).toHaveAttribute('data-map-theme','construct',{timeout:60_000});
 
  // Saved views opens its panel. Panels carry no construct effect (owner, 29 Nov 2026: constructs are for the Ask Map
  // world and for layers forming on the map), so nothing paints over the panel's content.

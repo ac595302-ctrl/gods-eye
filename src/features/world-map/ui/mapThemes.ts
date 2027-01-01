@@ -5,7 +5,7 @@ import type { ThemeName } from '../../../platform/theme/themeColour';
 
 /** World Map looks (owner, 28 Nov 2026: the realistic view "can be too bright sometimes"; add a dark gray-blue look, a
  * neon one and an operations one. 29 Nov 2026: the hologram skin becomes its own look, Construct; Neon is redrawn as
- * neon noir; Construct is the default since 30 Nov 2026). A look changes paint only: the Google imagery under a filter and a tint, and the
+ * neon noir; Night is the default for a new view). A look changes paint only: the Google imagery under a filter and a tint, and the
  * colours our own overlays use. It never changes data, layers, camera or what a record says. The choice is a
  * per-viewer convenience kept in this browser; nothing else depends on it. */
 
@@ -56,9 +56,9 @@ export const MAP_THEMES: readonly MapTheme[] = [
     tones: { ...terrainContrast, colors: ['#0a111d', '#152234', '#2c4157', '#546d86', '#7e93a8', '#9eaebf', '#bac9d7', '#d6dfea', '#ffffff'] } },
 ];
 
-// v2 (29 Nov 2026): Ops became the default, so every viewer starts there once; a later choice is kept as before.
+// Keep the same preference key so a new default respects existing choices.
 const KEY = 'world-map-theme-v2';
-export const DEFAULT_MAP_THEME: MapThemeId = 'construct';
+export const DEFAULT_MAP_THEME: MapThemeId = 'night';
 const ids = new Set(MAP_THEMES.map(theme => theme.id));
 let current: MapThemeId = (() => {
   try { const saved = window.localStorage.getItem(KEY); return saved && ids.has(saved as MapThemeId) ? saved as MapThemeId : DEFAULT_MAP_THEME; }

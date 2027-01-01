@@ -10,7 +10,7 @@ for (const [key, value] of Object.entries({ window: dom.window, document: dom.wi
   Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
 }
 const { createRoot } = await import('react-dom/client');
-const { applyRuntimeEnv, getRuntimeEnv, subscribeRuntimeEnv } = await import('../src/features/settings/runtime/environment/runtimeEnv');
+const { refreshRuntimeEnv, applyRuntimeEnv, getRuntimeEnv, subscribeRuntimeEnv } = await import('../src/features/settings/runtime/environment/runtimeEnv');
 const container = dom.window.document.getElementById('root')!;
 const root = createRoot(container);
 function MapConfigProbe() {
@@ -34,6 +34,18 @@ try {
   unsubscribe();
   await act(async () => { applyRuntimeEnv({ VITE_GOOGLE_MAPS_API_KEY: 'replacement-fixture' }); });
   assert.equal(notifications, 2, 'unsubscribed listeners do not retain feature instances');
+  const originalFetch = globalThis.fetch;
+  try {
+    let finish!: (response: Response) => void;
+    globalThis.fetch = () => new Promise<Response>(resolve => { finish = resolve; });
+    const stale = refreshRuntimeEnv();
+    await act(async () => {
+      applyRuntimeEnv({ VITE_GOOGLE_MAPS_API_KEY: '  freshly-saved  ' });
+      finish(Response.json({ VITE_GOOGLE_MAPS_API_KEY: 'old' }));
+      await stale;
+    });
+    assert.equal(getRuntimeEnv('GOOGLE_MAPS_API_KEY'), 'freshly-saved');
+  } finally { globalThis.fetch = originalFetch; }
   const source = fs.readFileSync(new URL('../src/features/world-map/ui/index.tsx', import.meta.url), 'utf8');
   assert.match(source, /useSyncExternalStore\(subscribeRuntimeEnv, \(\) => getRuntimeEnv\('GOOGLE_MAPS_API_KEY'\)/);
 } finally {

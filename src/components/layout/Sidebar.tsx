@@ -265,7 +265,7 @@ export default function Sidebar() {
     : null;
 
   const renderSidebarPanel = (collapsed: boolean, narrow: boolean) => (
-	    <div className="flex h-full flex-col overflow-hidden font-sans">
+	    <div className="sidebar-panel flex h-full flex-col overflow-hidden font-sans" data-folded={collapsed || undefined}>
 	      
 		      {/* Header */}
 	      <Link to="/" aria-label="God’s Eye home" className="sidebar-head relative z-10 flex h-20 shrink-0 items-center justify-center overflow-hidden border-b border-cyan-200/10">
@@ -386,8 +386,8 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer Actions */}
-      <div data-sidebar-foot="" data-moving={moving || undefined} className="sidebar-foot shrink-0 relative" style={moving && motion?.foot ? { minHeight: motion.foot.height } : undefined}>
-        {moving && <span data-sidebar-foot-ground="" className="sidebar-foot-ground" aria-hidden="true"><span data-sidebar-foot-glass="" className="sidebar-foot-glass" /></span>}
+      <div data-sidebar-foot="" data-moving={moving || undefined} className="sidebar-foot shrink-0 relative">
+        {moving && <span data-sidebar-foot-ground="" className="sidebar-foot-ground" style={{minHeight: motion?.foot?.height}} aria-hidden="true"><span data-sidebar-foot-glass="" className="sidebar-foot-glass" /></span>}
         <span data-sidebar-foot-rule="" className="sidebar-foot-rule" aria-hidden="true" />
         <SidebarFlyout open={isShortcutsOpen} from="below">{() => <Suspense fallback={null}><ShortcutsPopup onClose={() => setIsShortcutsOpen(false)} isSidebarCollapsed={collapsed} /></Suspense>}</SidebarFlyout>
 

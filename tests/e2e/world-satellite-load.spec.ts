@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-// These measure Google-drawn markers and models, which every look but Construct (the default) draws.
+// These measure Google-drawn markers and models, which every look but Construct draws.
 test.beforeEach(({page})=>page.addInitScript(()=>localStorage.setItem('world-map-theme-v2','ops')));
 
 /** Synthetic element sets: realistic orbits per group, more than each group's display limit. */

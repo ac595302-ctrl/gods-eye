@@ -28,13 +28,17 @@ export const SIDEBAR_OPEN = 13.5 * 16, SIDEBAR_CLOSED = 4.75 * 16;
 /** The rounded end of the panel, and of a row's highlight. */
 const PANEL_RADIUS = 36, PANEL_BORDER = 1, ROW_MARGIN = 8, ROW_CAP = 56;
 
-export type SidebarFootPlace = { rects: DOMRect[]; height: number };
+export type SidebarFootPlace = { rects: DOMRect[]; height: number; rows: number[] };
 
 /** Where the footer's buttons are now, before the state changes. */
 export function measureSidebarFoot(root: HTMLElement | null): SidebarFootPlace | null {
   const foot = root?.querySelector<HTMLElement>('[data-sidebar-foot]');
-  if (!foot) return null;
-  return { rects: [...foot.querySelectorAll<HTMLElement>('[data-sidebar-foot-item]')].map(item => item.getBoundingClientRect()), height: foot.offsetHeight };
+  if (!foot || !root) return null;
+  const rows = [...root.querySelectorAll('.sidebar-nav-row')].map(item => {
+    const rect = item.getBoundingClientRect();
+    return rect.top + rect.height / 2;
+  });
+  return { rows, rects: [...foot.querySelectorAll<HTMLElement>('[data-sidebar-foot-item]')].map(item => item.getBoundingClientRect()), height: foot.offsetHeight };
 }
 
 /** The least distance that is still drawn as a motion. */
@@ -100,6 +104,13 @@ export function playSidebarMotion({ from, to, root, foot, rehearse }: Motion): {
   const footer = root.querySelector<HTMLElement>('[data-sidebar-foot]');
   // Not in the rehearsal: its sample card draws such buttons, and the browser counts their return to rest as a layout shift.
   if (footer && foot && !rehearse) {
+    // Grid tracks change with the available height. Move each center from
+    // its previous position on the same clock as the footer.
+    root.querySelectorAll('.sidebar-nav-row').forEach((row, index) => {
+      const rect = row.getBoundingClientRect();
+      const delta = foot.rows[index] - (rect.top + rect.height / 2);
+      if (Math.abs(delta) > 0.5) play(row, [{transform:`translateY(${delta}px)`}, {transform:'translateY(0px)'}]);
+    });
     const items = [...footer.querySelectorAll<HTMLElement>('[data-sidebar-foot-item]')];
     items.forEach((item, index) => {
       const before = foot.rects[index];
@@ -110,12 +121,12 @@ export function playSidebarMotion({ from, to, root, foot, rehearse }: Motion): {
       if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
       play(item, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }], { ...timing, composite: 'add' });
     });
-    const tall = footer.offsetHeight, rise = (height: number) => Math.max(0, tall - height);
-    const first = rise(foot.height), last = rise(footerRestHeight(footer));
+    const tall = Math.max(foot.height, footer.offsetHeight), rise = (height: number) => Math.max(0, tall - height);
+    const first = rise(foot.height), last = rise(footer.offsetHeight);
     const ground = [{ transform: `translateY(${first}px)` }, { transform: `translateY(${last}px)` }];
     play(footer.querySelector('[data-sidebar-foot-ground]'), ground);
     play(footer.querySelector('[data-sidebar-foot-glass]'), [{ transform: `translateY(${-first}px)` }, { transform: `translateY(${-last}px)` }]);
-    play(footer.querySelector('[data-sidebar-foot-rule]'), ground);
+    play(footer.querySelector('[data-sidebar-foot-rule]'), [{transform:`translateY(${first-last}px)`}, {transform:'translateY(0px)'}]);
   }
 
   // One clock. The browser may start the parts a frame apart when the page is busy (seen on a slow machine, 22 Dec 2026):
@@ -132,7 +143,3 @@ export function playSidebarMotion({ from, to, root, foot, rehearse }: Motion): {
     release: () => { for (const animation of animations) animation.cancel(); },
   };
 }
-
-/** While it moves, the footer is as tall as the taller of its two forms (its old height is its minimum) and its buttons
- * sit at the bottom; at rest it is as tall as its buttons. */
-const footerRestHeight = (footer: HTMLElement) => footer.querySelector<HTMLElement>('[data-sidebar-foot-body]')?.offsetHeight ?? footer.offsetHeight;

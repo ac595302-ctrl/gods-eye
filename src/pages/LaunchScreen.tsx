@@ -1,3 +1,4 @@
+import { subscribeRuntimeEnv } from '../features/settings/runtime/environment/runtimeEnv';
 import React from 'react';
 import { lazy } from '../platform/lazyView';
 import { useNavigate } from 'react-router-dom';
@@ -101,6 +102,18 @@ export default function LaunchScreen() {
   // Null until Memory answered: "Nothing to resume yet" stood on the card for a moment and then turned into a place.
   const [hasMemory, setHasMemory] = React.useState<boolean | null>(null);
   const [resumeRoute] = React.useState(lastWorkspaceRoute);
+  // Only warm the SDK when this window is returning to World Map. Neither the
+  // Google script nor the route chunk needs to wait for dashboard effects.
+  React.useEffect(() => {
+    if ((lastWindowRoute() || resumeRoute) !== '/dashboard/world-map') return;
+    let active = true;
+    const warm = () => void import('../platform/navigation/routePreloader').then(routes => {
+      if (active) routes.prefetchRouteModuleOnIntent('world-map');
+    }).catch(() => undefined);
+    warm();
+    const unsubscribe = subscribeRuntimeEnv(warm);
+    return () => { active = false; unsubscribe(); };
+  }, [resumeRoute]);
   const [sessionsOpen, setSessionsOpen] = React.useState(false);
   // The name of the session Resume opens, and how many are kept. Read again after a rename in Sessions.
   const [named, setNamed] = React.useState(namedSessionSummary);

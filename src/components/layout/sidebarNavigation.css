@@ -2,22 +2,55 @@
 /* A drag that begins on the sidebar must not mark its names like page text; the panels beside it hold text to copy. */
 .sidebar-shell{user-select:none}
 .sidebar-flyout{user-select:text}
-/* The closed rail's taller footer leaves the last rows below the edge (no row moves when the sidebar closes), and the list
-   has no scrollbar: its lower edge fades while there is more, and is whole at the end. A list that fits has no fade. */
+/* Only genuinely short windows overflow. */
 @property --sidebar-rail-fade{syntax:"<length>";inherits:false;initial-value:0px}
 @keyframes sidebar-rail-fade{from,80%{--sidebar-rail-fade:34px}to{--sidebar-rail-fade:0px}}
 .sidebar-navigation[data-rail]{mask-image:linear-gradient(#000 calc(100% - var(--sidebar-rail-fade)),transparent);animation:sidebar-rail-fade linear both;animation-timeline:scroll(self)}
-/* The rows are as tall in the closed rail as in the open panel: the list fills the open panel's free height (the panel
-   less its header 80 px, open footer 64 px, list padding 16 px and border 2 px), so no row moves when the footer changes.
-   The window's title strip takes its own height off the panel, so it comes off the list too. */
-/* In a shorter window (the app in a macOS window, not full screen) the rows give way down to 28 px, so every
-   destination shows without scrolling (owner, 14 Dec 2026). Below about 690 px of window height the list scrolls. */
-.sidebar-navigation-list{--sidebar-list-fit:calc(100vh - var(--ge-strip,0px) - 1rem - 162px);--sidebar-row-min:clamp(28px,calc((var(--sidebar-list-fit) - (var(--sidebar-items) - 1)*4px)/var(--sidebar-items)),44px);min-height:max(calc(var(--sidebar-items)*var(--sidebar-row-min) + (var(--sidebar-items) - 1)*4px),var(--sidebar-list-fit));display:grid;grid-template-rows:repeat(var(--sidebar-items),minmax(var(--sidebar-row-min),1fr));grid-template-columns:minmax(0,1fr);gap:4px}
-@media (min-width:640px){.sidebar-navigation-list{--sidebar-list-fit:calc(100vh - var(--ge-strip,0px) - 1.5rem - 162px)}}
-.sidebar-navigation-list>.sidebar-nav-row{display:flex;align-items:center;min-height:var(--sidebar-row-min)}
-.sidebar-navigation-list .sidebar-nav-item{height:100%;max-height:56px;min-height:var(--sidebar-row-min);flex:1;min-width:0}
-/* The 32 px icon box (and the row's 1 px borders) set the row's content height, so it gives way with the row. */
-.sidebar-navigation-list .sidebar-nav-icon-box{width:min(2rem,calc(var(--sidebar-row-min) - 2px));height:min(2rem,calc(var(--sidebar-row-min) - 2px))}
+/* Share the actual space between the header and the tools. Grid allocates
+   residual pixels across the rows, including at fractional desktop zoom. */
+.sidebar-panel { container: sidebar-panel / size; }
+.sidebar-panel .sidebar-head { height: 68px; }
+.sidebar-panel .sidebar-navigation {
+  container: destinations / size;
+  padding-block: 8px;
+  overscroll-behavior-y: contain;
+}
+.sidebar-navigation-list {
+  --row-gap: 3px;
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(var(--sidebar-items), minmax(28px, 1fr));
+  gap: var(--row-gap);
+}
+.sidebar-navigation-list > .sidebar-nav-row { display:flex; align-items:center; min-width:0; }
+.sidebar-navigation-list .sidebar-nav-item { height:100%; max-height:56px; min-height:28px; flex:1; min-width:0; }
+.sidebar-navigation-list .sidebar-nav-icon-box { width:28px; height:26px; }
+.sidebar-navigation-list .sidebar-nav-icon { width:18px; height:18px; }
+.sidebar-navigation-list .sidebar-nav-name { font-size:13px; line-height:18px; }
+.sidebar-panel [data-sidebar-foot-body] { padding-block: 8px; }
+.sidebar-panel [data-sidebar-foot-body].grid { padding-inline: 10px; gap: 0 2px; }
+.sidebar-panel [data-sidebar-foot-body].flex { gap: 6px; padding-block: 10px; }
+@container destinations (height < 580px) {
+  .sidebar-navigation-list { --row-gap: 1px; }
+  .sidebar-navigation-list .sidebar-nav-icon { width:16px; height:16px; }
+}
+@container destinations (height < 480px) {
+  .sidebar-navigation-list { --row-gap: 0px; }
+}
+@container sidebar-panel (height < 864px) {
+  .sidebar-panel .sidebar-head { height:56px; }
+  .sidebar-panel .sidebar-navigation { padding-block:6px; }
+  .sidebar-panel [data-sidebar-foot-body].grid .sidebar-action-button { height:38px; }
+  .sidebar-panel [data-sidebar-foot-body].flex {
+    display:grid;
+    grid-template-columns:repeat(2,32px);
+    gap:5px 2px;
+    justify-content:center;
+    padding:5px 4px 8px;
+  }
+  .sidebar-panel .sidebar-bell[data-rail] .sidebar-unread { right:0; top:-4px; }
+}
 
 .sidebar-investigation-active{position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:#96cee8;pointer-events:none}
 
@@ -32,6 +65,16 @@
 .sidebar-glass::before{background-size:calc(13.5rem - 6px) 100%;background-repeat:no-repeat}
 .sidebar-nav-item.liquid-active{background-origin:border-box;background-size:198px 100%;background-repeat:no-repeat}
 .sidebar-logo{left:37px}
+.sidebar-head .sidebar-logo img { width:80px; height:80px; }
+@container sidebar-panel (height < 864px) {
+  .sidebar-head .sidebar-logo img { width:72px; height:72px; }
+}
+@container sidebar-panel (height < 680px) {
+  .sidebar-panel .sidebar-head { height:48px; }
+  .sidebar-panel .sidebar-navigation { padding-block:4px; }
+  .sidebar-navigation-list { grid-template-rows:repeat(var(--sidebar-items), minmax(26px,1fr)); }
+  .sidebar-navigation-list .sidebar-nav-item { min-height:26px; }
+}
 /* A breakpoint switches the header immediately. Only deliberate folds animate the mark. */
 .sidebar-glass:not([data-moving]) .sidebar-head>:is(.sidebar-logo,span){transition:none}
 /* The mark answers the pointer itself. The header's hover panel drew a lighter box with a line around it, and the round
@@ -72,13 +115,13 @@
 /* The footer's top rule is its own piece so it can travel with the footer's ground. */
 /* A stable icon center, including when the unread count changes width. */
 .sidebar-foot .sidebar-action-button svg { width: 16px; height: 16px; }
-.sidebar-foot [data-sidebar-foot-body].grid .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible) {
+.sidebar-foot [data-sidebar-foot-body] .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible) {
   background: transparent;
   box-shadow: none;
   border-color: transparent;
 }
-.sidebar-foot [data-sidebar-foot-body].grid .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible)::before,
-.sidebar-foot [data-sidebar-foot-body].grid .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible)::after { opacity: 0; }
+.sidebar-foot [data-sidebar-foot-body] .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible)::before,
+.sidebar-foot [data-sidebar-foot-body] .sidebar-action-button:not(.liquid-active):not(:hover):not(:focus-visible)::after { opacity: 0; }
 .sidebar-foot .sidebar-bell { display: grid; position: relative; place-items: center; width: 100%; height: 100%; pointer-events: none; }
 .sidebar-unread {
   position: absolute; top: -1px; right: max(1px, calc(50% - 16px));
@@ -90,8 +133,8 @@
 .sidebar-bell[data-rail] .sidebar-unread { top: -5px; right: -4px; }
 .sidebar-foot-rule{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(103,203,249,.1);pointer-events:none}
 .sidebar-action-swap>svg{transition:transform 320ms cubic-bezier(.22,1,.36,1),opacity 200ms ease}
-.sidebar-foot[data-moving]{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end}
-.sidebar-foot-ground{position:absolute;left:0;right:0;top:0;height:100%;overflow:hidden;pointer-events:none}
+.sidebar-foot[data-moving]{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end}
+.sidebar-foot-ground{position:absolute;left:0;right:0;bottom:0;height:100%;overflow:hidden;pointer-events:none}
 /* The panel's own glass behind the footer: as tall as the panel and held still while its box slides. */
 .sidebar-foot-glass{position:absolute;left:0;bottom:0;width:calc(13.5rem - 2px);height:calc(100vh - var(--ge-strip,0px) - 1.5rem - 2px);border-radius:35px;background:var(--ge-sidebar-surface);box-shadow:inset 0 -1px 0 rgba(89,217,255,.055)}
 .sidebar-foot-glass::before{content:"";position:absolute;inset:1px;border-radius:inherit;border:1px solid var(--ge-sidebar-rim);background:var(--ge-sidebar-edge-reflection);opacity:var(--ge-sidebar-edge-opacity)}

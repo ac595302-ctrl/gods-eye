@@ -1,6 +1,6 @@
 /** Cross-window invalidation carries only a provider name. A listener must reread
  * its own authorized source. Never broadcast credentials, identity or content. */
-type Connector = 'bluesky' | 'gmail' | 'x';
+type Connector = 'maps' | 'bluesky' | 'gmail' | 'x';
 const channelName = 'ge-connector-changed-v1';
 const listeners = new Map<Connector, Set<() => void>>();
 let channel: BroadcastChannel | undefined;
@@ -21,6 +21,8 @@ export function notifyConnectorChange(name: Connector) {
   connect()?.postMessage(name);
 }
 export function notifyCredentialChanges(names: string[]) {
+  // The saving window already applied its local change synchronously.
+  if (names.some(name => name === 'VITE_GOOGLE_MAPS_API_KEY' || name === 'GOOGLE_MAPS_API_KEY')) connect()?.postMessage('maps');
   if (names.some(name => name === 'BLUESKY_HANDLE' || name === 'BLUESKY_APP_PASSWORD')) notifyConnectorChange('bluesky');
 }
 export function onConnectorChange(name: Connector, listen: () => void) {

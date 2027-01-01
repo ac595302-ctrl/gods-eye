@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-// These measure Google-drawn markers and models, which every look but Construct (the default) draws.
+// These measure Google-drawn markers and models, which every look but Construct draws.
 test.beforeEach(({page})=>page.addInitScript(()=>localStorage.setItem('world-map-theme-v2','ops')));
 // Records are drawn by the canvas overlay since 29 Nov 2026; the overlay host reports how many it draws.
 const drawn=(page:import('@playwright/test').Page)=>page.locator('[data-drawn-records]').getAttribute('data-drawn-records').then(Number);

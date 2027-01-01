@@ -123,3 +123,20 @@
 .world-map-compass svg { width: 18px; height: 18px; }
 .world-map-compass .north { fill: var(--ge-ink); }
 .world-map-compass .south { fill: var(--ge-ink-3); opacity: .6; }
+
+/* Outside the filtered imagery. Leave the camera and panels usable while tiles arrive. */
+.world-map-opening {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: rgba(6, 18, 32, .88);
+  color: #d8e7f5;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}

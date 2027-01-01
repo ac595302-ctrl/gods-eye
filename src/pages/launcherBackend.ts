@@ -1,3 +1,4 @@
+import { applyRuntimeEnv } from '../features/settings/runtime/environment/runtimeEnv';
 import { notifyCredentialChanges } from '../platform/connectorChanges';
 import { noJson } from '../shared/noJson';
 /** Setup's reads and writes. Reads carry saved or not saved and labels: a saved value never comes back. */
@@ -38,6 +39,9 @@ export async function saveKeys(updates: Record<string, string>) {
     if (!/^[A-Z][A-Z0-9_]{1,63}$/.test(key) || typeof value !== 'string' || !value.trim() || value.length > 8192) throw new Error('A key could not be accepted.');
   }
   const payload = await call('/api/config/keys', { method: 'POST', body: JSON.stringify({ updates }) });
+  // Publish public client settings as soon as the write succeeds. Resume can
+  // happen before the separate key-status list returns.
+  applyRuntimeEnv(updates);
   notifyCredentialChanges(Object.keys(updates));
   return { saved: Array.isArray(payload.updated) ? payload.updated.length as number : entries.length, keys: await readKeyStatus() };
 }
@@ -46,6 +50,7 @@ export async function saveKeys(updates: Record<string, string>) {
 export async function removeKey(key: string): Promise<KeyStatus[]> {
   if (!/^[A-Z][A-Z0-9_]{1,63}$/.test(key)) throw new Error('That key is not one of the app\'s.');
   await call('/api/config/keys', { method: 'POST', body: JSON.stringify({ updates: {}, removals: [key] }) });
+  applyRuntimeEnv({ [key]: '' });
   notifyCredentialChanges([key]);
   return readKeyStatus();
 }

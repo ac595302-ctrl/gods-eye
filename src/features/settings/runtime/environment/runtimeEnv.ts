@@ -1,9 +1,14 @@
+import { onConnectorChange } from '../../../../platform/connectorChanges';
+
 type RuntimeWindow = Window & {
   __GODS_EYE_RUNTIME_ENV__?: Record<string, string | undefined>;
   __GODS_EYE_CONFIGURED_KEYS__?: Record<string, boolean>;
   process?: { env: Record<string, string | undefined> };
 };
 
+// A delayed startup response must not overwrite a key just saved in this window.
+let revision = 0;
+const editedAt = new Map<string, number>();
 let runtimeEnvLoad: Promise<void> | null = null;
 const runtimeEnvListeners = new Set<() => void>();
 
@@ -68,6 +73,8 @@ export async function loadRuntimeEnv(): Promise<void> {
 
   ensureBrowserProcessEnv();
 
+  onConnectorChange('maps', () => { void refreshRuntimeEnv().catch(() => undefined); });
+  const started = ++revision;
   runtimeEnvLoad = (async () => {
     try {
       const response = await fetch('/api/config/client-env.json', {
@@ -76,7 +83,7 @@ export async function loadRuntimeEnv(): Promise<void> {
       });
       if (!response.ok) return;
       const payload = await response.json() as Record<string, string>;
-      applyRuntimeEnv(payload);
+      applySnapshot(payload, started);
     } catch {
       // Local static builds can run without the Express runtime config endpoint.
     }
@@ -120,7 +127,16 @@ export function getRuntimeEnv(name: string): string {
   );
 }
 
+function applySnapshot(values: Record<string, string>, started: number) {
+  const current = Object.entries(values).filter(([key]) => (editedAt.get(key) ?? 0) <= started);
+  publishRuntimeEnv(Object.fromEntries(current), started);
+}
+
 export function applyRuntimeEnv(updates: Record<string, string>) {
+  publishRuntimeEnv(updates, ++revision);
+}
+
+function publishRuntimeEnv(updates: Record<string, string>, sequence: number) {
   if (typeof window === 'undefined') return;
 
   ensureBrowserProcessEnv();
@@ -129,8 +145,9 @@ export function applyRuntimeEnv(updates: Record<string, string>) {
   stripSensitiveBrowserEnv(Object.keys(updates));
 
   const publicUpdates = Object.fromEntries(
-    Object.entries(updates).filter(([key, value]) => isPublicRuntimeKey(key) && typeof value === 'string')
+    Object.entries(updates).filter(([key, value]) => isPublicRuntimeKey(key) && typeof value === 'string').map(([key,value]) => [key,value.trim()])
   );
+  for (const key of Object.keys(publicUpdates)) editedAt.set(key, sequence);
   const changed = Object.entries(publicUpdates).some(([key, value]) => runtimeWindow.__GODS_EYE_RUNTIME_ENV__?.[key] !== value);
 
   runtimeWindow.__GODS_EYE_RUNTIME_ENV__ = {
@@ -186,8 +203,9 @@ export function markRuntimeKeysConfigured(names: Iterable<string>) {
 
 /** After a key was saved or removed: public keys the server no longer sends are cleared here too, without a restart. */
 export async function refreshRuntimeEnv(): Promise<void> {
+  const started = ++revision;
   const response = await fetch('/api/config/client-env.json', { cache: 'no-store', headers: { Accept: 'application/json' } });
   if (!response.ok) return;
   const payload = await response.json() as Record<string, string>;
-  applyRuntimeEnv({ ...Object.fromEntries([...PUBLIC_RUNTIME_KEYS].map(key => [key, ''])), ...payload });
+  applySnapshot({ ...Object.fromEntries([...PUBLIC_RUNTIME_KEYS].map(key => [key, ''])), ...payload }, started);
 }

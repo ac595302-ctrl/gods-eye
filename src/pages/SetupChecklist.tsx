@@ -1,7 +1,6 @@
 import WaitButton from '../shared/ui/WaitButton';
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, Plug, AtSign } from 'lucide-react';
-import { refreshRuntimeEnv } from '../features/settings/runtime/environment/runtimeEnv';
 import { cancelEngineLogin, readKeyStatus, removeKey, saveKeys, startEngineLogin, type EngineLogin, type EngineStatus, type KeyStatus } from './launcherBackend';
 import { useAppStore } from '../store/useAppStore';
 
@@ -52,7 +51,7 @@ function KeyCheck({ item, saved, known, onKeys }: { item: KeyItem; saved: boolea
   useEffect(() => { setReplacing(false); setRemoving(false); }, [saved]);
   const run = async (work: () => Promise<KeyStatus[]>, done: string) => {
     setBusy(true); setMessage('');
-    try { const keys = await work(); onKeys(keys); setValue(''); setReplacing(false); setRemoving(false); setMessage(done); await refreshRuntimeEnv().catch(() => undefined); }
+    try { const keys = await work(); onKeys(keys); setValue(''); setReplacing(false); setRemoving(false); setMessage(done); }
     catch (error) { setMessage(error instanceof Error ? error.message : 'That did not work. Nothing was changed.'); }
     finally { setBusy(false); }
   };

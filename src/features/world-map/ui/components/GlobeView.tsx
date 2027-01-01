@@ -1356,6 +1356,9 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
           />
         )}
       </Map3D>}
+      {seen && !drawn && !mapIssue && <div className="world-map-opening" role="status">
+        {mapElement ? 'Loading imagery…' : 'Opening World Map…'}
+      </div>}
       <MapLookFilters/>
       <div ref={tip} className="world-record-tip" hidden aria-hidden="true"/>
       <div className="world-theme-tint" aria-hidden="true"/>
