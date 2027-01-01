@@ -296,13 +296,25 @@ try {
   const sandboxResult=await window.evaluate(async()=>{
     const frame=document.createElement('iframe');frame.sandbox.add('allow-scripts');frame.hidden=true;
     const result=new Promise((resolve,reject)=>{
-      const timer=setTimeout(()=>reject(Error('Packaged sandbox bootstrap timed out')),3000);
-      frame.onload=()=>{const channel=new MessageChannel();channel.port1.onmessage=message=>{
-        const value=message.data;if(value?.token!==71)return;
-        if(value.type==='ready')channel.port1.postMessage({type:'run',token:71,code:'return {kind:"json",content:JSON.stringify({sum:2+3,nestedWorkers:typeof Worker,origin:self.origin})};'});
-        else if(value.type==='result'){clearTimeout(timer);channel.port1.close();resolve(JSON.parse(value.output.content));}
-        else if(value.type==='error'){clearTimeout(timer);channel.port1.close();reject(Error(value.error));}
-      };frame.contentWindow.postMessage({type:'connect',token:71},'*',[channel.port2]);};
+      // Distinguish cold subframe navigation on a VM from the actual
+      // handshake and computation. The runtime's own watchdog still applies.
+      let timer=setTimeout(()=>reject(Error('Packaged sandbox frame navigation timed out')),10000);
+      frame.onload=()=>{
+        clearTimeout(timer);
+        let stage='waiting for ready';
+        timer=setTimeout(()=>reject(Error('Packaged sandbox timed out ' + stage)),3000);
+        const channel=new MessageChannel();
+        channel.port1.onmessage=message=>{
+          const value=message.data;if(value?.token!==71)return;
+          if(value.type==='ready'){
+            stage='waiting for the calculation';
+            channel.port1.postMessage({type:'run',token:71,code:'return {kind:"json",content:JSON.stringify({sum:2+3,nestedWorkers:typeof Worker,origin:self.origin})};'});
+          }
+          else if(value.type==='result'){clearTimeout(timer);channel.port1.close();resolve(JSON.parse(value.output.content));}
+          else if(value.type==='error'){clearTimeout(timer);channel.port1.close();reject(Error(value.error));}
+        };
+        frame.contentWindow.postMessage({type:'connect',token:71},'*',[channel.port2]);
+      };
     });frame.src='/research-runtime/artifact-frame.html';document.body.append(frame);
     try{return await result;}finally{frame.remove();}
   });
@@ -310,14 +322,20 @@ try {
   checkpoint('scene sandbox');
   const sceneResult=await window.evaluate(async()=>{
     const frame=document.createElement('iframe');frame.sandbox.add('allow-scripts');frame.hidden=true;
-    const result=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Packaged scene bridge timed out')),3000);frame.onload=()=>{
-      const channel=new MessageChannel();channel.port1.onmessage=message=>{const value=message.data;if(value?.token!==72)return;
-        if(value.type==='ready')channel.port1.postMessage({type:'render',token:72,html:'<button data-scene-event="select" data-scene-value="node:qualified">Qualified scene</button>',media:{}});
-        // This deliberate hidden frame verifies the real bootstrap/private-API
-        // boundary, not compositor hit testing. Visible surfaces wait for the
-        // separate, paint-qualified rendered acknowledgment.
-        else if(value.type==='dom-committed'){clearTimeout(timer);channel.port1.close();resolve(true);}
-      };frame.contentWindow.postMessage({type:'connect',token:72},'*',[channel.port2]);};
+    const result=new Promise((resolve,reject)=>{
+      let timer=setTimeout(()=>reject(Error('Packaged scene frame navigation timed out')),10000);
+      frame.onload=()=>{
+        clearTimeout(timer);
+        timer=setTimeout(()=>reject(Error('Packaged scene bridge timed out')),3000);
+        const channel=new MessageChannel();channel.port1.onmessage=message=>{const value=message.data;if(value?.token!==72)return;
+          if(value.type==='ready')channel.port1.postMessage({type:'render',token:72,html:'<button data-scene-event="select" data-scene-value="node:qualified">Qualified scene</button>',media:{}});
+          // This deliberate hidden frame verifies the real bootstrap/private-API
+          // boundary, not compositor hit testing. Visible surfaces wait for the
+          // separate, paint-qualified rendered acknowledgment.
+          else if(value.type==='dom-committed'){clearTimeout(timer);channel.port1.close();resolve(true);}
+        };
+        frame.contentWindow.postMessage({type:'connect',token:72},'*',[channel.port2]);
+      };
     });frame.src='/research-runtime/scene-frame.html';document.body.append(frame);try{return await result;}finally{frame.remove();}
   });
   assert.equal(sceneResult,true,'The real packaged renderer commits scene DOM without private API access.');
@@ -437,12 +455,20 @@ try {
   await capture(window,'analytics-source-review-synthetic');
   checkpoint('Analytics source library');
   await window.getByRole('button',{name:'Sources',exact:true}).click();
-  // Covers are intentionally visible-only. The extra retained Office fixture
-  // can put the PDF below the fold; exercise real scrolling before asserting it.
-  await window.getByRole('button',{name:'Open packaged-synthetic-brief.pdf',exact:true}).scrollIntoViewIfNeeded();
-  await expect(window.getByRole('img',{name:'First page of the PDF'})).toBeVisible();
-  await window.getByRole('button',{name:'Open packaged-synthetic-image.jpg',exact:true}).scrollIntoViewIfNeeded();
-  await expect(window.getByRole('img',{name:'Picture: packaged-synthetic-image.jpg',exact:true})).toBeVisible();
+  // On shorter displays the title can be visible while the corresponding
+  // preview is below the fold. Exercise the same target the observer watches.
+  for (const [file, description] of [
+    ['packaged-synthetic-brief.pdf', 'First page of the PDF'],
+    ['packaged-synthetic-image.jpg', 'Picture: packaged-synthetic-image.jpg'],
+  ]) {
+    checkpoint('Analytics cover ' + file);
+    const cover = window.getByLabel('Original source preview of ' + file, {exact: true});
+    await cover.scrollIntoViewIfNeeded();
+    await expect(cover).toBeInViewport();
+    const image = cover.getByRole('img', {name: description, exact: true});
+    await expect(image).toBeVisible({timeout: 15000});
+    await expect.poll(() => image.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
+  }
   await capture(window,'analytics-library-synthetic');
   checkpoint('dashboard and Settings');
   await window.getByRole('button',{name:'Open packaged-synthetic-source.csv',exact:true}).click();
