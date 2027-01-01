@@ -92,3 +92,30 @@ test('Resume never opens an address that does not exist',async({page})=>{
  await page.goto('/dashboard/no-such-page');await expect(page.getByText('This page does not exist')).toBeVisible();
  expect(await page.evaluate(()=>localStorage.getItem('gods-eye:last-workspace-route'))).toBe('/dashboard');
 });
+
+test('Global Feed uses one switch, remembers the session choice and restores the default', async ({page}) => {
+  await page.goto('/');
+  const open = async () => {
+    await page.getByRole('button',{name:/SESSIONS/}).click();
+    await page.getByRole('button',{name:'Settings for Primary Map'}).click();
+  };
+  await open();
+  const control = page.getByRole('switch',{name:'Stream Global Feed into Memory'});
+  await expect(control).toBeChecked();
+  for (const width of [1050,390]) {
+    await page.setViewportSize({width,height:820});
+    await expect(control).toHaveCSS('width','40px');
+    await expect(control).toHaveCSS('height','23px');
+    await expect(control).toHaveCSS('background-image','none');
+    await control.click();
+    await expect(control).not.toBeChecked();
+    await page.reload();
+    await open();
+    await expect(control).not.toBeChecked();
+    await control.press('Space');
+    await expect(control).toBeChecked();
+    await control.click();
+    await page.getByRole('button',{name:'Use default settings'}).click();
+    await expect(control).toBeChecked();
+  }
+});

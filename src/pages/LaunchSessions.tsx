@@ -130,7 +130,7 @@ export default function LaunchSessions({ onClose, onOpen, onBrowse }: { onClose(
           {renaming?.key === session.key && renaming.error && <p className="launch-session-error" role="alert">{renaming.error}</p>}
           {open && <section className="launch-session-settings" aria-label={`Settings for ${session.title}`}>
             {settings || base ? <SessionSettingsFields value={settings || base!} onChange={next => change(session.key, next)}/> : <p role="status">Reading the current settings…</p>}
-            <footer>{session.kind === 'session' && <button type="button" onClick={() => remove(session)} aria-label={`Remove ${session.title} from Sessions`}><Trash2 size={13} aria-hidden="true"/> Remove from list</button>}<p>{settings ? 'Set when you open this session, and set back when you open another.' : 'Uses your usual settings. Change one to give this session its own.'}</p>{settings && <button type="button" onClick={() => change(session.key, null)}>Use the usual settings</button>}</footer>
+            <footer>{session.kind === 'session' && <button type="button" onClick={() => remove(session)} aria-label={`Remove ${session.title} from Sessions`}><Trash2 size={13} aria-hidden="true"/> Remove from list</button>}<p>{settings ? 'These choices apply when you open this session.' : 'Change a setting to customize this session.'}</p>{settings && <button type="button" onClick={() => change(session.key, null)}>Use default settings</button>}</footer>
           </section>}
         </li>;
       })}</ul>

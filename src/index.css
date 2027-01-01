@@ -149,8 +149,8 @@
   summary { list-style-type: "\203A\2002"; padding-block: 3px; }
   details[open] > summary { list-style-type: "\2304\2002"; }
   /* These win over a feature's style for its text fields, which had covered the tick in some forms (20 Dec 2026). */
-  /* The instruction editor's on/off control is a checkbox drawn as a switch by its own style. */
-  input[type="checkbox"]:not(:where(.instruction-editor-switch)), input[type="radio"] {
+  /* The instruction editor and session settings draw their own switch track and thumb. */
+  input[type="checkbox"]:not(:where(.instruction-editor-switch, .session-feed-switch)), input[type="radio"] {
     appearance: none !important;
     flex: none !important;
     width: 16px !important;
@@ -166,15 +166,15 @@
     cursor: pointer;
   }
   input[type="radio"] { border-radius: 50% !important; }
-  input:is([type="checkbox"], [type="radio"]):is(:checked, :indeterminate):not(:where(.instruction-editor-switch)) {
+  input:is([type="checkbox"], [type="radio"]):is(:checked, :indeterminate):not(:where(.instruction-editor-switch, .session-feed-switch)) {
     border-color: var(--ge-check) !important;
     background-color: var(--ge-check) !important;
   }
-  input[type="checkbox"]:checked:not(:where(.instruction-editor-switch)) { background-image: var(--ge-check-tick) !important; }
+  input[type="checkbox"]:checked:not(:where(.instruction-editor-switch, .session-feed-switch)) { background-image: var(--ge-check-tick) !important; }
   input[type="checkbox"]:indeterminate { background-image: var(--ge-check-dash) !important; }
   input[type="radio"]:indeterminate { border-color: var(--ge-ink-4) !important; background-color: var(--ge-field) !important; }
   input[type="radio"]:checked { background-image: radial-gradient(circle, var(--ge-check-ink) 0 45%, transparent 50%) !important; }
-  input:is([type="checkbox"], [type="radio"]):disabled:not(:where(.instruction-editor-switch)) { opacity: .45; cursor: default; }
+  input:is([type="checkbox"], [type="radio"]):disabled:not(:where(.instruction-editor-switch, .session-feed-switch)) { opacity: .45; cursor: default; }
   /* One slider for the whole app: a thin line and a light handle (the system's own was a thick bright bar). */
   input[type="range"] { -webkit-appearance: none; appearance: none; height: 18px; margin: 0; background: none; cursor: pointer; }
   input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--ge-track); }
