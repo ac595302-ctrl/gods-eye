@@ -13,3 +13,15 @@ const interrupted=new AbortController();const inFlight=extractIntakeInWorker({na
 assert.equal(intakeWorkerStats().worker,false);assert.equal(intakeWorkerStats().active,false);
 assert.equal((await extractIntakeInWorker({name:'retry.txt',text:'Retained retry.'},new AbortController().signal)).units[0].text,'Retained retry.');
 console.log('Bounded extraction worker releases queued input, retires on cancellation and returns to zero workers at idle.');
+
+// A queued text file can be cancelled as its turn starts on an already running
+// reader. Neither its input nor the prior result may leak into the next file.
+const batch = new AbortController(), skip = new AbortController();
+const before = extractIntakeInWorker({name:'before.txt',text:'First text'}, batch.signal);
+const middle = extractIntakeInWorker({name:'skip.txt',text:'Cancelled text'}, skip.signal, () => skip.abort(Error('cancel on start')));
+const skipped = assert.rejects(middle, /cancel on start/);
+const after = extractIntakeInWorker({name:'after.txt',text:'Final text'}, batch.signal);
+assert.equal((await before).units[0].text, 'First text');
+await skipped;
+assert.equal((await after).units[0].text, 'Final text');
+assert.deepEqual(intakeWorkerStats(), {queued:0,queuedBytes:0,active:false,worker:false,retiring:false});

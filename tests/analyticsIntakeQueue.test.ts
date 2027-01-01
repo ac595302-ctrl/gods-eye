@@ -23,6 +23,10 @@ for (let turn = 0; turn < 600; turn += 1) {
 }
 assert.deepEqual([...new Set(ids.slice(0, -1).map(id => service.sources.get(id).status))].filter(status => status === 'failed'), [], 'no file is refused');
 assert.ok(ids.slice(0, -1).every(id => service.sources.units(id).length === 1), 'each file has its own row');
+for (const [index,id] of ids.slice(0,-1).entries()) {
+  assert.deepEqual(service.sources.units(id)[0].values, [`Harbor ${index}`,String(index)], 'the worker returned this file’s own data');
+}
+assert.deepEqual(intakeWorkerStats(), {queued:0,queuedBytes:0,active:false,worker:false,retiring:false});
 assert.ok(most <= 2, `at most two originals are loaded at once (${most})`);
 assert.equal(service.sources.units(stopped).length, 0, 'the one that was stopped is not read');
 console.log(`analyticsIntakeQueue: ${FILES - 1} files read in turn, at most ${most} loaded at once`);
