@@ -51,7 +51,20 @@ On a Mac, drag the app from the DMG to Applications. **Setup** lets you review t
 checklist, engine and key settings and display preferences. **Launch God's Eye**
 continues to session selection without requiring credentials. Choose **INITIATE**,
 name the new session and press Enter. Later launches skip the initial setup panel.
-The packaged app includes its runtime. Data import and signed updates remain open.
+The packaged app includes its runtime. The launcher checks for updates without delaying startup. Preview builds check GitHub for numbered previews and stable releases, reusing results for four hours. Stable releases check daily and ignore previews. Turn off **Check for Updates Automatically** in the application menu to check only on demand. Only a manual action starts a download.
+
+### Updating from Preview 4 onward
+
+Choose **Update & restart** in the launcher. On macOS, run the app from a writable Applications folder, outside the DMG. Windows uses the installer and portable Linux updates the AppImage in place. On Debian or Ubuntu, **Open installer** hands the verified package to your system software installer. Approve any prompts there, then restart the app. If the app cannot update in place, download the appropriate installer from [Releases](https://github.com/ac595302-ctrl/gods-eye/releases). Your work stays in your profile.
+
+The launcher verifies the release's Ed25519 signature over the exact checksum file, the version and platform names, then the SHA256 of the installer. This is separate from Apple notarization and Windows code signing. Never disable operating system protections to install an update.
+
+### Publishing a launcher update
+
+1. Build the version tag with the Release workflow. Leave it in draft until CI and installed checks pass. Verify the four full downloads against the workflow checksums and GitHub digests.
+2. Download the draft's original `SHA256SUMS.txt` and run `node scripts/signDesktopUpdate.mjs VERSION PATH_TO_SHA256SUMS.txt` on the signing machine. VERSION excludes the leading v. The signing key is held outside the repository and CI. Keep an encrypted backup offline. Only the verification key in `desktop/updateKey.cjs` ships.
+3. Upload `SHA256SUMS.txt.sig` alongside the unchanged checksum file. Verify it against the embedded public key before publishing. If assets change, repeat verification and signing. A missing or invalid signature stops installation.
+4. Forks distributing their own builds must change the repository in both the desktop package and installer and provision their own key pair before distribution.
 
 To prepare a development installer:
 
@@ -66,7 +79,7 @@ The generated installer is under `desktop/out/`. On Linux x86-64, `npm run deskt
 
 ## Remaining desktop release gates
 
-- Sign/notarize the tested macOS development DMG, qualify platform-specific candidates, and test clean machines/architectures. No updater feed is configured; no unsigned auto-update channel is enabled.
+- Sign/notarize the tested macOS development DMG, qualify platform-specific candidates, and test clean machines/architectures. Launcher downloads require a signed checksum file.
 - Qualify OAuth and connector popup flows with real credentials and registered desktop callback URLs. OAuth/local popup windows remain blocked; ordinary public source links use the confirmed system-browser handoff. Google/X login is **not desktop-parity complete**.
 - Camera/microphone/location and clipboard-read requests now have native, session-only confirmations, restricted to the main app frame. Remote frames and unrelated device APIs remain denied. Hardware/OS grant paths must still be exercised by the operator; automated tests do not accept real camera/microphone/location prompts. Ordinary main-frame clipboard writes/fullscreen are supported.
 - Existing native Codex/ChatGPT authentication and discovery of 10 models were verified on macOS without submitting an AI turn or copying credential bytes. Custom CODEX_HOME/runtime paths are passed through; live inference, connector credentials, browser capture binaries, optional native vector extensions and cross-OS worker behavior still need qualification.

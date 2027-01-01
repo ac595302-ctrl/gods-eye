@@ -1,3 +1,4 @@
+import LauncherUpdate from './LauncherUpdate';
 import WaitButton from '../shared/ui/WaitButton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -35,6 +36,7 @@ export default function Launcher() {
   // The drawings of the app behind this screen are practised here, while the person reads (platform/drawingRehearsal.ts).
   useEffect(() => scheduleOwnedIdleTask(() => { void import('../platform/drawingRehearsal').then(part => part.rehearseWhenStill(), () => undefined); }, 300, 1_000), []);
   const navigate = useNavigate();
+  const [updating, setUpdating] = useState(false);
   const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
   const [tab, setTab] = useState<TabId>('checklist');
   const [keys, setKeys] = useState<KeyStatus[]>([]);
@@ -213,10 +215,10 @@ export default function Launcher() {
             <button id="open-setup" ref={openButton} type="button" className="setup-open" aria-expanded={open} aria-controls="setup-pane" onClick={() => (open ? close() : show())}>
               Setup <span>Checklist, keys and display</span>
             </button>
-            <button id="continue" type="button" onClick={launch}>
+            <button id="continue" type="button" onClick={launch} disabled={updating}>
               Launch God&apos;s Eye <span aria-hidden="true">↗</span>
             </button>
-            <p className="foot">Preview build · Start without keys. Connect services when you need them.</p>
+            <LauncherUpdate setBusy={setUpdating} />
           </section>
           <div className="setup-pane-reveal">
             <aside id="setup-pane" className={`setup-pane${open ? ' open' : ''}`} aria-label="Setup" inert={!open}>

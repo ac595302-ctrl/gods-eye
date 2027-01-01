@@ -13,6 +13,15 @@ contextBridge.exposeInMainWorld('desktopDictation', Object.freeze({
   cancel: id => ipcRenderer.invoke('desktop-dictation:cancel', id),
 }));
 contextBridge.exposeInMainWorld('desktopSetup', Object.freeze({
+  update: action => {
+    if ((action === 'install' || action === 'page') && !navigator.userActivation.isActive) return Promise.reject(Error('Click required'));
+    return ipcRenderer.invoke('desktop-setup:update', action);
+  },
+  onUpdate: callback => {
+    const receive = (_event, data) => callback(data);
+    ipcRenderer.on('desktop-setup:progress', receive);
+    return () => ipcRenderer.removeListener('desktop-setup:progress', receive);
+  },
   finish: () => ipcRenderer.invoke('desktop-setup:finish'),
   preferences: () => ipcRenderer.invoke('desktop-setup:preferences'),
   setZoom: zoom => ipcRenderer.invoke('desktop-setup:set-zoom', zoom),

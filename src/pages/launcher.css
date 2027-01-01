@@ -761,3 +761,29 @@
   .launcher-page .checklist li,
   .launcher-page .check-mark { transition: none; }
 }
+
+.launcher-page .launcher-update {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-height: 22px;
+  font-variant-numeric: tabular-nums;
+  color: #aac0d4;
+}
+.launcher-page .launcher-update button {
+  display: inline;
+  width: auto;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  box-shadow: none;
+  color: #9cd4ff;
+}
+.launcher-page .launcher-update button:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

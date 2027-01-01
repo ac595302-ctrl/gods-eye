@@ -89,7 +89,7 @@ function startUpdateChecks(configDirectory) {
     currentVersion: app.getVersion(),
     repository: githubRepository(require("./package.json").repository),
     preferencesFile: path.join(configDirectory, "update-check.json"),
-    notify: (result, { manual }) => { if (!manual) announceUpdate(result); },
+    notify: (result, { manual }) => { if (!manual && !window?.webContents.getURL().endsWith('/launcher')) announceUpdate(result); },
     log: (line) => console.warn(line),
   });
   const menu = Menu.getApplicationMenu();
@@ -781,8 +781,13 @@ else
         } catch (error) { if (error.code !== 'EEXIST') throw error; }
         return { ok: true };
       });
-      await window.loadURL(launchURL);
       startUpdateChecks(owned.config);
+      ipcMain.handle('desktop-setup:update', require('./launcherUpdate.cjs').launcherUpdate({
+        app, shell, updates, config: owned.config, repository: githubRepository(require('./package.json').repository),
+        owns: event => ownsLauncher(event, 'app') && event.sender === window?.webContents &&
+          new URL(event.senderFrame.url).pathname === '/launcher',
+      }));
+      await window.loadURL(launchURL);
     })
     .catch((error) => {
       dialog.showErrorBox("Desktop preview could not start", error.message);

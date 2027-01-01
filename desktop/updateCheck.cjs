@@ -1,12 +1,12 @@
-// Tells the person when a newer public release is on GitHub. It only reads the repository's latest published release
-// (no account, no telemetry, nothing about this computer but the request itself) and never downloads or installs
-// anything: the download page opens in the browser when the person asks. Local builds (version 0.0.0) never check.
+// Discover updates. The launcher handles the separate, explicit install request.
+// No account, telemetry or downloads on discovery. Local source builds never
+// check automatically.
 const fs = require("node:fs");
 const path = require("node:path");
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const FIRST_CHECK_DELAY_MS = 90 * 1000;
-const RESPONSE_LIMIT_BYTES = 256 * 1024;
+const FIRST_CHECK_DELAY_MS = 2500;
+const RESPONSE_LIMIT_BYTES = 512 * 1024;
 
 /** "1.2.3" or "v1.2.3-beta.1" as comparable parts; null for anything else. */
 function parseVersion(text) {
@@ -40,7 +40,7 @@ function githubRepository(repository) {
   return match ? `${match[1]}/${match[2]}` : null;
 }
 
-/** A local build is any version this check cannot compare: 0.0.0 is what source builds carry. */
+/** A local build is any version this check cannot compare: 0.0.0 is an unversioned build. */
 function isLocalBuild(version) {
   return !parseVersion(version) || /^0\.0\.0(?:-|$)/.test(String(version));
 }
@@ -51,28 +51,32 @@ function releasePage(release, repository) {
   return url.startsWith(`https://github.com/${repository}/releases/`) ? url : null;
 }
 
-/** Reads the latest published release (drafts and pre-releases are not "latest" on GitHub). */
-async function readLatestRelease({ repository, fetchImpl, signal }) {
-  const response = await fetchImpl(`https://api.github.com/repos/${repository}/releases/latest`, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "GodsEye-Desktop-Update-Check", "X-GitHub-Api-Version": "2022-11-28" },
-    redirect: "error",
-    signal,
-  });
-  if (response.status === 404) return { state: "none" };
-  if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
-  const text = await response.text();
-  if (text.length > RESPONSE_LIMIT_BYTES) throw new Error("GitHub's answer was larger than expected");
-  const release = JSON.parse(text);
-  const version = String(release && release.tag_name || "");
-  if (!parseVersion(version) || release.draft || release.prerelease) return { state: "none" };
-  return { state: "found", version: version.replace(/^v/, ""), page: releasePage(release, repository) };
+// GitHub's /latest excludes previews. Preview users follow both stable releases
+// and the numbered preview channel. A stable installation never opts into previews.
+async function readLatestRelease({ repository, fetchImpl, signal, preview=false, cached }) {
+  const endpoint=preview?'releases?per_page=10':'releases/latest';
+  const headers={Accept:'application/vnd.github+json','User-Agent':'GodsEye-Desktop-Update-Check','X-GitHub-Api-Version':'2022-11-28'};
+  if(cached?.etag)headers['If-None-Match']=cached.etag;
+  const response=await fetchImpl('https://api.github.com/repos/'+repository+'/'+endpoint,{headers,redirect:'error',signal});
+  if(response.status===304 && cached)return cached;
+  if(response.status===404)return {state:'none'};
+  if(!response.ok)throw Error('GitHub answered '+response.status);
+  const text=await response.text();
+  if(text.length>RESPONSE_LIMIT_BYTES)throw Error('Update response too large');
+  const body=JSON.parse(text);
+  const versions=(preview?body:[body]).filter(r=>r && !r.draft && (preview||!r.prerelease))
+    .map(r=>r.tag_name).filter(tag=>typeof tag==='string' && /^v?\d+\.\d+\.\d+(?:-preview\.\d+)?$/.test(tag) && (preview||!tag.includes('-')) && parseVersion(tag))
+    .sort((a,b)=>compareVersions(b,a));
+  if(!versions.length)return {state:'none'};
+  const tag=versions[0];
+  return {state:'found',version:tag.replace(/^v/,''),page:'https://github.com/'+repository+'/releases/tag/'+tag,etag:response.headers?.get('etag')||''};
 }
 
 function createUpdateCheck({ currentVersion, repository, preferencesFile, fetchImpl = globalThis.fetch, now = () => Date.now(), notify, log = () => {} }) {
   const readPreferences = () => {
     try {
       const value = JSON.parse(fs.readFileSync(preferencesFile, "utf8"));
-      return { automatic: value.automatic !== false, lastCheckedAt: Number(value.lastCheckedAt) || 0, notifiedVersion: typeof value.notifiedVersion === "string" ? value.notifiedVersion : "" };
+      return { cached:value.cached, automatic: value.automatic !== false, lastCheckedAt: Number(value.lastCheckedAt) || 0, notifiedVersion: typeof value.notifiedVersion === "string" ? value.notifiedVersion : "" };
     } catch {
       return { automatic: true, lastCheckedAt: 0, notifiedVersion: "" };
     }
@@ -83,19 +87,31 @@ function createUpdateCheck({ currentVersion, repository, preferencesFile, fetchI
       fs.writeFileSync(preferencesFile, JSON.stringify(next, null, 2), { mode: 0o600 });
     } catch (error) { log("update preferences not saved: " + (error && error.message)); }
   };
-  let timer, controller;
+  let timer, controller, pending, stopped=false;
+  const preview=!!parseVersion(currentVersion)?.pre.length;
+  const interval=preview?4*60*60*1000:DAY_MS;
+  const channel=repository+'|'+preview;
+  const cache=p=>p.cached?.channel===channel && parseVersion(p.cached.version) ?
+    {...p.cached,page:'https://github.com/'+repository+'/releases/tag/v'+p.cached.version}:null;
+  function check(options={}) {
+    if(!pending)pending=perform(options).finally(()=>{pending=undefined;});
+    return pending;
+  }
 
   /** One check. `manual` answers the person even when nothing is new; automatic checks speak only about a new version, once. */
-  async function check({ manual = false } = {}) {
+  async function perform({ manual = false } = {}) {
     if (!repository) return { state: "unconfigured" };
     if (isLocalBuild(currentVersion)) return { state: "local-build" };
-    controller?.abort();
+    const prior=readPreferences(), cached=cache(prior);
+    if(!manual && !prior.automatic)return {state:'disabled'};
+    if(cached && !manual && now()>=prior.lastCheckedAt && now()-prior.lastCheckedAt<interval)
+      return compareVersions(cached.version,currentVersion)>0 ? {state:'newer',version:cached.version,page:cached.page} : {state:'current'};
     controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 15_000);
     try {
-      const latest = await readLatestRelease({ repository, fetchImpl, signal: controller.signal });
+      const latest = await readLatestRelease({ repository, fetchImpl, signal: controller.signal, preview, cached });
       const preferences = readPreferences();
-      writePreferences({ ...preferences, lastCheckedAt: now() });
+      writePreferences({ ...preferences, lastCheckedAt: now(), cached:latest.state==="found"?{...latest,channel}:undefined });
       if (latest.state !== "found" || compareVersions(latest.version, currentVersion) <= 0) return { state: "current", latest: latest.version || null };
       const result = { state: "newer", version: latest.version, page: latest.page };
       if (manual || preferences.notifiedVersion !== latest.version) {
@@ -111,15 +127,16 @@ function createUpdateCheck({ currentVersion, repository, preferencesFile, fetchI
     }
   }
 
-  /** Automatic checks: the first a while after start, then at most once a day while the app stays open. */
+  /** Automatic checks: the first a while after start, then at most once per interval while the app stays open. */
   function start() {
     if (!repository || isLocalBuild(currentVersion) || timer) return;
     const schedule = (delay) => {
+      if(stopped)return;
       timer = setTimeout(async () => {
         timer = undefined;
         const preferences = readPreferences();
-        if (preferences.automatic && now() - preferences.lastCheckedAt >= DAY_MS) await check();
-        schedule(DAY_MS);
+        if (preferences.automatic && now() - preferences.lastCheckedAt >= interval) await check();
+        schedule(interval);
       }, delay);
       timer.unref?.();
     };
@@ -127,6 +144,7 @@ function createUpdateCheck({ currentVersion, repository, preferencesFile, fetchI
   }
 
   function stop() {
+    stopped=true;
     clearTimeout(timer);
     timer = undefined;
     controller?.abort();

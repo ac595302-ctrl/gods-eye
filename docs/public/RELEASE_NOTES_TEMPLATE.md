@@ -23,8 +23,7 @@ The desktop workspace is stored in your user profile. Data requests go to the
 providers you use. An online model can receive your question and the research
 context included with it. Review provider permissions before connecting accounts
 or sending private material. You can start a session without credentials.
-Published builds can check GitHub for updates daily. To turn this off, go to
-**Help → Check for Updates**. Updates are installed manually.
+The launcher checks GitHub in the background. Select **Update & restart** to download and verify a new build. Debian and Ubuntu users confirm installation in the system package manager. To check only on demand, turn off **Check for Updates Automatically** in the application menu.
 
 ## What changed
 

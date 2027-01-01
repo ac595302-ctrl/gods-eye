@@ -24,7 +24,9 @@ export default function FeedStorage({bin=false,onTrash}:{bin?:boolean;onTrash?:(
   const [revision,refresh]=useState(0),[expand,setExpand]=useState(false),[apps,setApps]=useState<AppSize[]>();
   useEffect(()=>{
     const controller=new AbortController();
-    void call('feed',controller.signal).then(value=>{if(!controller.signal.aborted){setInfo(value);setBusy(false);setError('');}})
+    void call('feed',controller.signal).then(value=>{
+      if(!Array.isArray(value?.trash) || !value.settings || !Number.isFinite(value.used)) throw Error('Invalid storage summary');
+      if(!controller.signal.aborted){setInfo(value);setBusy(false);setError('');}})
       .catch(()=>{if(!controller.signal.aborted){setError('Could not read storage.');setBusy(false);}});
     return ()=>controller.abort();
   },[revision]);
@@ -32,7 +34,7 @@ export default function FeedStorage({bin=false,onTrash}:{bin?:boolean;onTrash?:(
     if(!expand)return;
     const controller=new AbortController();
     setApps(undefined);
-    void call('features',controller.signal).then(data=>{if(!controller.signal.aborted)setApps(data);})
+    void call('features',controller.signal).then(data=>{if(!Array.isArray(data))throw Error("Invalid sources");if(!controller.signal.aborted)setApps(data);})
       .catch(()=>{if(!controller.signal.aborted){setError('Could not measure saved sources.');setExpand(false);}});
     return ()=>controller.abort();
   },[expand,revision]);

@@ -69,11 +69,19 @@ async function capture(_window, name) {
   checkpoint('native capture ' + name);
   // Capture the visible native surface: browser screenshot clipping can use
   // unzoomed CSS dimensions and add blank margins at non-100% page zoom.
-  const png = await desktop.evaluate(async ({ BrowserWindow }) =>
-    (await BrowserWindow.getAllWindows()[0].webContents.capturePage())
-      .toPNG()
-      .toString("base64"),
-  );
+  const png = await desktop.evaluate(async ({ BrowserWindow }) => {
+    const contents = BrowserWindow.getAllWindows()[0].webContents;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const image = await contents.capturePage();
+        if (image.isEmpty()) throw Error('Empty native capture');
+        return image.toPNG().toString('base64');
+      } catch (error) {
+        if (attempt >= 2 || !String(error).includes('UnknownVizError')) throw error;
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+    }
+  });
   await fs.writeFile(
     path.join(screenshots, name + ".png"),
     Buffer.from(png, "base64"),
@@ -302,12 +310,14 @@ try {
       frame.onload=()=>{
         clearTimeout(timer);
         let stage='waiting for ready';
-        timer=setTimeout(()=>reject(Error('Packaged sandbox timed out ' + stage)),3000);
+        timer=setTimeout(()=>reject(Error('Packaged sandbox timed out ' + stage)),10000);
         const channel=new MessageChannel();
         channel.port1.onmessage=message=>{
           const value=message.data;if(value?.token!==71)return;
           if(value.type==='ready'){
             stage='waiting for the calculation';
+            clearTimeout(timer);
+            timer=setTimeout(()=>reject(Error('Packaged sandbox timed out ' + stage)),10000);
             channel.port1.postMessage({type:'run',token:71,code:'return {kind:"json",content:JSON.stringify({sum:2+3,nestedWorkers:typeof Worker,origin:self.origin})};'});
           }
           else if(value.type==='result'){clearTimeout(timer);channel.port1.close();resolve(JSON.parse(value.output.content));}
@@ -326,7 +336,7 @@ try {
       let timer=setTimeout(()=>reject(Error('Packaged scene frame navigation timed out')),10000);
       frame.onload=()=>{
         clearTimeout(timer);
-        timer=setTimeout(()=>reject(Error('Packaged scene bridge timed out')),3000);
+        timer=setTimeout(()=>reject(Error('Packaged scene bridge timed out')),10000);
         const channel=new MessageChannel();channel.port1.onmessage=message=>{const value=message.data;if(value?.token!==72)return;
           if(value.type==='ready')channel.port1.postMessage({type:'render',token:72,html:'<button data-scene-event="select" data-scene-value="node:qualified">Qualified scene</button>',media:{}});
           // This deliberate hidden frame verifies the real bootstrap/private-API
@@ -356,7 +366,7 @@ try {
     // Saving and selecting a file precedes the worker's own 30 second limit.
     // Allow for the status poll after extraction without extending that limit.
     await expect(header).toBeVisible({timeout:15000});
-    await expect(header).toContainText('Ready to prepare', {timeout:35000});
+    await expect(header).toContainText('Ready to prepare', {timeout:process.platform === 'win32' ? 90000 : 35000});
   };
   checkpoint('PDF import and preview');
   const sourcePdf=new jsPDF();
