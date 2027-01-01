@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import type {Article} from '../../../store/useNewsStore';
 import {coverageOf, namesIn, normalizeName} from '../../../shared/questionCoverage';
 import {getArticlePublisherDisplayName} from '../runtime/sources-review/newsPublisher';
@@ -61,7 +61,7 @@ export function useMoreCoverage(story: {id: string; leadTitle: string; records: 
     })();
     return () => owner.abort();
   }, [id, title, tries]);
-  const keptArticles = story && found.id === id ? keptOf(story, found.articles) : [];
+  const keptArticles = useMemo(() => story && found.id === id ? keptOf(story, found.articles) : [], [story, found.id, found.articles, id]);
   const keptKey = found.wide ? keptArticles.map(article => article.link).join('\n') : '';
   const topic = story?.records[0]?.category || 'WORLD';
   useEffect(() => {
@@ -75,8 +75,8 @@ export function useMoreCoverage(story: {id: string; leadTitle: string; records: 
     // keptKey names the articles; the list itself is rebuilt each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, keptKey, topic]);
-  if (!story) return {articles: [], searching: false, kept: {state: 'off', saved: 0}, failed: false, again};
-  if (found.id !== id) return {articles: [], searching: true, kept: {state: 'off', saved: 0}, failed: false, again};
+  if (!story) return {articles: keptArticles, searching: false, kept: {state: 'off', saved: 0}, failed: false, again};
+  if (found.id !== id) return {articles: keptArticles, searching: true, kept: {state: 'off', saved: 0}, failed: false, again};
   return {failed: found.wide && Boolean(found.failed), again, articles: keptArticles, searching: !found.wide, kept: kept.id === id ? kept : {state: found.wide ? 'saving' : 'off', saved: 0}};
 }
 

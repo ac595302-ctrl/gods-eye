@@ -55,3 +55,16 @@ console.log('Coverage story completeness, counts and filtering passed.');
   assert.deepEqual(story.articleIds, ['lead-Meghalt', 'lead-Unknown', 'lead-Dies at 96', 'lead-Later'], 'the order of the reports stays');
   assert.equal(describeStoryGroup('story', [told('hu', 'Meghalt'), told('es', 'Muere')]).leadTitle, 'Meghalt', 'without one, the newest report leads');
 }
+
+const saved = {...article('a','Independent Journal Review'),canonicalRevisionId:'old',biasRating:'unknown',factualityRating:'unknown',publisherDisplayName:'Independent Journal Review',publisherResolution:'item-source'} as Article;
+const review = coverageStories(grouped,[saved])[0];
+assert.equal(review.counts.right,1);
+assert.equal(review.publishers[0].factualityRating,'mostly-factual');
+assert.equal(review.records[0],saved);
+assert.equal(saved.biasRating,'unknown');
+assert.equal(coverageStories(grouped,[{...saved,publisherDisplayName:'The Pioneer'}])[0].counts.unknown,1);
+const network = {...saved, publisherDisplayName:'EWTN Global Catholic Television Network'};
+const online = coverageStories(grouped,[{...network,link:'https://www.ewtnnews.com/news/example'}])[0];
+assert.equal(online.counts.right,1);
+assert.equal(online.publishers[0].factualityRating,'unknown');
+assert.equal(coverageStories(grouped,[{...network,link:'https://www.ewtn.com/tv/'}])[0].counts.unknown,1);

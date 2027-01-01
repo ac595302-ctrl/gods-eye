@@ -80,7 +80,7 @@ const checked:Array<[string[],string,string,AssessorRating[]]>=[
   [["fox"],"Fox News","USA",[A("Right","fox-news-media-bias","Not stated","listing","2021-05 (held since; Oct 2026 blind survey said Lean Right, rating not changed)"),M("Right","Low","fox-news/","page","2026-10-27")]],
   [["fox-news","fox-latest"],"Fox News (Digital)","",[A("Right","fox-news-media-bias","Medium","listing","2026-08"),M("Right","Low","fox-news/","page","2026-10-27")]],
   [["gizmodo"],"Gizmodo","USA",[M("Left","High","gizmodo/","page","2023-05-24")]],
-  [["guardian","the-guardian","guardian-world"],"The Guardian","",[A("Left","guardian-media-bias","Low or initial","listing","2024-11"),M("Left-Center","High","the-guardian/","page","2025-09-26")]],
+  [["guardian","the-guardian","guardian-world","the-guardian-uk","the-guardian-australia"],"The Guardian","",[A("Left","guardian-media-bias","Low or initial","listing","2024-11"),M("Left-Center","High","the-guardian/","page","2025-09-26")]],
   [["hartford-courant"],"Hartford Courant","United States",[A("Center","hartford-courant-media-bias","Low or initial","listing","2026-07"),M("Left-Center","High","the-hartford-courant","listing","2022-12-09")]],
   [["helsingin-sanomat"],"Helsingin Sanomat","Finland",[M("Left-Center","High","helsingin-sanomat","listing")]],
   [["hong-kong-free-press"],"Hong Kong Free Press","Hong Kong",[M("Left-Center","High","hong-kong-free-press/","listing","2025-11-14")]],
@@ -89,7 +89,7 @@ const checked:Array<[string[],string,string,AssessorRating[]]>=[
   [["hotnews"],"HotNews.ro","Romania",[M("Left-Center","High","hotnews-romania-bias","listing")]],
   [["idaho-capital-sun"],"Idaho Capital Sun","USA",[M("Left","High","idaho-capital-sun-bias/","listing")]],
   [["indiana-capital-chronicle"],"Indiana Capital Chronicle","USA",[M("Left","High","indiana-capital-chronicle-bias","listing")]],
-  [["inside-climate"],"InsideClimate News","USA",[M("Left-Center","High","insideclimate-news/","listing")]],
+  [["inside-climate","inside-climate-news","insideclimate-news"],"InsideClimate News","USA",[M("Left-Center","High","insideclimate-news/","listing")]],
   [["iol"],"IOL (Independent Online)","South Africa",[M("Least Biased","Mixed","independent-online-iol-bias/","listing")]],
   [["iowa-capital-dispatch"],"Iowa Capital Dispatch","US",[A("Center","iowa-capital-dispatch-media-bias","Low or initial","listing","2026-07"),M("Left","Mostly Factual","iowa-capital-dispatch/","listing")]],
   [["kentucky-lantern"],"Kentucky Lantern","USA",[M("Left","High","kentucky-lantern-bias/","page","2024-06-27")]],
@@ -259,8 +259,26 @@ const assessmentOf=(outlet:string,country:string,ratings:AssessorRating[],checke
     note:[first.note,disagree?'Assessors disagree; each rating is shown.':'',others.length?`Also: ${others.join('; ')}.`:''].filter(Boolean).join(' ')||undefined,
     outlet,...(country?{country}:{}),ratings,disagree};
 };
+// Exact outlet names and verified editions only. Directory feeds can contain unrelated publishers.
+const january: typeof checked = [
+  [['independent-journal-review','ijr-com'],'Independent Journal Review','USA',[M('Right','Mostly Factual','independent-journal-review/','listing')]],
+  [['national-catholic-register','ncregister-com'],'National Catholic Register','USA',[M('Right','Mixed','national-catholic-register/','listing')]],
+  [['religion-news-service','religion-news-service-rns','religionnews-com'],'Religion News Service','USA',[M('Left-Center','High','religion-news-service-rns/','listing')]],
+  [['ewtn-news','ewtnnews-com'],'EWTN News','USA',[A('Right','ewtn-news-media-bias','Low or initial','page',undefined,'Online news only. This rating does not cover television broadcasts.')]],
+  [['moscow-times','the-moscow-times'],'The Moscow Times','Russia',[M('Left-Center','High','moscow-times/','page')]],
+  [['rio-times'],'The Rio Times','Brazil',[M('Right-Center','Mostly Factual','the-rio-times-bias-and-credibility/','page')]],
+  [['colombia-reports'],'Colombia Reports','Colombia',[M('Left-Center','Mixed','columbia-reports/','page')]],
+  [['euronews','euronews-en'],'Euronews','',[M('Left-Center','Mostly Factual','euronews/','listing')]],
+  [['windsor-star'],'Windsor Star','Canada',[M('Right-Center','High','windsor-star/','listing')]],
+  [['hamilton-spectator'],'Hamilton Spectator','Canada',[M('Left-Center','High','hamilton-spectator-bias/','listing')]],
+  [['toronto-star'],'Toronto Star','Canada',[M('Left-Center','High','toronto-star/','listing')]],
+  [['london-free-press'],'London Free Press','Canada',[M('Right-Center','Mostly Factual','london-free-press/','listing')]],
+  [['cbc-news','cbc-windsor','cbc-hamilton','cbc-toronto','cbc-kitchener-waterloo','cbc-ottawa'],'CBC News','Canada',[M('Left-Center','High','cbc-news-canadian-broadcasting/','listing',undefined,'Network assessment, not a separate rating of the regional desk.')]],
+  [['ctv-news','ctv-windsor','ctv-toronto','ctv-kitchener','ctv-london','ctv-ottawa'],'CTV News','Canada',[M('Least Biased','High','ctv-news/','listing',undefined,'Network assessment, not a separate rating of the regional desk.')]],
+  [['rnz-pacific','radio-new-zealand','rnz'],'Radio New Zealand','New Zealand',[M('Least Biased','High','rnz-radio-new-zealand-bias/','listing',undefined,'Network assessment, including its Pacific desk.')]],
+];
 const byKey=new Map<string,PublisherAssessment>();
-for(const [rows,checkedAt] of [[checked,'2026-12-17'],[checkedSecond,'2026-12-18'],[checkedThird,'2026-12-18'],[earlier,'2026-10-19']] as const)for(const [keys,outlet,country,ratings] of rows){
+for(const [rows,checkedAt] of [[january,'2027-01-01'],[checked,'2026-12-17'],[checkedSecond,'2026-12-18'],[checkedThird,'2026-12-18'],[earlier,'2026-10-19']] as const)for(const [keys,outlet,country,ratings] of rows){
   const assessment=assessmentOf(outlet,country,ratings,checkedAt);
   if(assessment)for(const key of keys)if(!byKey.has(key))byKey.set(key,assessment);
 }

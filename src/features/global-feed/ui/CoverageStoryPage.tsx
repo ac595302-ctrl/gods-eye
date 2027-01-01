@@ -18,7 +18,7 @@ import StoryVideos from './StoryVideos';
 import {FactSentences, StoryDifferences, StoryWriter, useStoryFacts} from './StoryFacts';
 import {ownWording} from './coverageBreakdown';
 import {sideWords, SIDES, type Side} from './coverageSides';
-import type {CoverageStory, PublisherCounts} from './coverageStories';
+import {coveragePublisher, type CoverageStory, type PublisherCounts} from './coverageStories';
 import {sendPicturesToLens, storyPictureOffers} from './sendPicturesToLens';
 import type {FoundKept} from './useMoreCoverage';
 import {useStoryReading} from './useStoryReading';
@@ -35,7 +35,10 @@ export function storySources(story: CoverageStory | undefined, more: Article[]):
     const publisher = getArticlePublisherDisplayName(article), list = groups.get(publisher);
     if (list) list.push(article); else groups.set(publisher, [article]);
   }
-  return [...groups].map(([publisher, records]) => ({publisher, records, article: records[0], bucket: coverageBucket(records[0].biasRating)}));
+  return [...groups].map(([publisher, records]) => {
+    const article = coveragePublisher(records[0]);
+    return {publisher, records, article, bucket: coverageBucket(article.biasRating)};
+  });
 }
 
 /** One story (22 Dec 2026): who covers it and from which side, then what each side says and leaves out, in the publishers'
@@ -59,7 +62,7 @@ export default function CoverageStoryPage({story, sources, foundIds, kept, searc
   const headlines = useMemo(() => sources.flatMap(source => source.records.map(article => ({publisher: source.publisher, title: article.title}))), [sources]);
   const headline = (article: Article, publisher: string) => ownWording(article.title, headlines.filter(item => item.publisher !== publisher).map(item => item.title))
     .map((part, index) => part.own ? <mark key={index} title="No other headline of this story uses these words">{part.text}</mark> : <React.Fragment key={index}>{part.text}</React.Fragment>);
-  const shown = useMemo(() => sources.filter(source => !ratedOnly || source.article.sourceProfile && sourceProfileIsRated(source.article.sourceProfile))
+  const shown = useMemo(() => sources.filter(source => !ratedOnly || sourceProfileIsRated({bias: source.article.biasRating || 'unknown', factuality: source.article.factualityRating || 'unknown'}))
     .sort((a, b) => sort === 'publisher' ? a.publisher.localeCompare(b.publisher) : (Date.parse(b.article.pubDate) || 0) - (Date.parse(a.article.pubDate) || 0)), [sources, ratedOnly, sort]);
   const of = (bucket: string) => shown.filter(source => source.bucket === bucket), unrated = of('unknown'), rated = shown.length - unrated.length;
   // A pressed mark shows its report: every list opens far enough, and the row is lit until the next one.
@@ -72,7 +75,7 @@ export default function CoverageStoryPage({story, sources, foundIds, kept, searc
   const more = [...foundIds].length;
 
   const row = (source: FieldSource, lead = false) => {
-    const article = source.article, wide = open['p:' + source.publisher], about = open['a:' + source.publisher];
+    const article = source.records[0], wide = open['p:' + source.publisher], about = open['a:' + source.publisher];
     const flip = (key: string) => setOpen(current => ({...current, [key]: !current[key]}));
     return <li key={source.publisher} tabIndex={-1} data-lead={lead || undefined} data-found={found === source.publisher || undefined} ref={element => { if (element) rows.current.set(source.publisher, element); else rows.current.delete(source.publisher); }}>
       {lead && <button type="button" className="cv-report-open" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(article)}><CoverageStoryImage articles={[article]} className="cv-photo cv-report-photo"/></button>}
@@ -81,7 +84,7 @@ export default function CoverageStoryPage({story, sources, foundIds, kept, searc
         <button type="button" aria-expanded={Boolean(about)} aria-label={`About ${source.publisher}`} title={`About ${source.publisher}`} onClick={() => flip('a:' + source.publisher)}><PublisherMark article={article} withName/></button>
         {article.pubDate && <time dateTime={article.pubDate}>{when(article.pubDate)}</time>}
       </div>
-      {about && <SourceAssessment article={article}/>}
+      {about && <SourceAssessment article={article} coverage={source.article !== article}/>}
       <button type="button" className="cv-report" onClick={() => onOpen(article)} aria-label={`Read: ${article.title}`}>
         <strong>{headline(article, source.publisher)}</strong>
         {lead && <span>{leadSentences(cleanArticleCaption({title: article.title, snippet: article.contentSnippet, publisher: source.publisher}), 220)}</span>}

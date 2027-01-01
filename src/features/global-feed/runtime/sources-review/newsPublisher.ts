@@ -51,6 +51,10 @@ export function publisherIconUrl(article:{source:string;publisherDisplayName?:st
 // with a public-suffix or hostname-brand guess: a URL is evidence only for a
 // publisher we have chosen to recognize.
 const VERIFIED_HOSTS: Readonly<Record<string, string>> = {
+  'ijr.com': 'Independent Journal Review',
+  'religionnews.com': 'Religion News Service',
+  'ncregister.com': 'National Catholic Register',
+  'ewtnnews.com': 'EWTN News',
   'techradar.com': 'TechRadar',
   'cnet.com': 'CNET',
   'nytimes.com': 'The New York Times',
@@ -141,6 +145,7 @@ function onePublisher(name: string, ...addresses: unknown[]) {
     const known = PLATFORM.test(hostnameFrom(address)) ? '' : publisherOfAddress(address);
     if (!known) continue;
     const plain = (value: string) => value.toLowerCase().replace(/^the /, ''), brand = plain(known).replace(/ news$/, ''), own = plain(name);
+    if (known === 'EWTN News' && own === 'ewtn global catholic television network') return known;
     if (own === brand || (own.startsWith(`${brand} `) && own.slice(brand.length + 1).split(' ').every((word) => SECTIONS.has(word)))) return known;
   }
   return name;

@@ -14,7 +14,7 @@ import {foundForStory} from './foundReports';
 import {useStoryAlerts} from './alertCoverage';
 import {openAlerts} from '../../alerts/runtime/alertSignals';
 import {useMoreCoverage} from './useMoreCoverage';
-import {COVERAGE_BUCKETS, COVERAGE_NAMES, coverageStories, openStory, selectCoverageStories, type CoverageOrder, type CoverageStory, type PublisherCounts} from './coverageStories';
+import {COVERAGE_BUCKETS, COVERAGE_NAMES, coveragePublisher, coverageStories, openStory, selectCoverageStories, type CoverageOrder, type CoverageStory, type PublisherCounts} from './coverageStories';
 import {FACTUALITY_KINDS, FACTUALITY_NAMES, OWNERSHIP_KINDS, OWNERSHIP_NAMES} from './coverageBreakdown';
 import {sideShort} from './coverageSides';
 import {inSection} from '../runtime/reportSection';
@@ -45,8 +45,9 @@ function widened(cluster: CoverageStory): {publishers: Article[]; counts: Publis
   const found = foundForStory.get(cluster.groupId || cluster.id) || foundForStory.get(cluster.id) || [];
   if (!found.length) return cluster;
   const counts = {...cluster.counts};
-  for (const article of found) counts[coverageBucket(article.biasRating)]++;
-  return {publishers: [...cluster.publishers, ...found], counts};
+  const reviewed = found.map(coveragePublisher);
+  for (const article of reviewed) counts[coverageBucket(article.biasRating)]++;
+  return {publishers: [...cluster.publishers, ...reviewed], counts};
 }
 const RANK = {left: 0, center: 1, right: 2, unknown: 3};
 /** The publishers' marks from left to right, one row of equal steps; the line under them says how many are on each side. */
@@ -82,8 +83,8 @@ export default function CoverageView({layer, articles, section = '', sectionName
   const story = useMemo(() => detail ? openStory(clusters, chosen, reading.current, initialArticleId) : undefined, [detail, clusters, chosen, initialArticleId]);
   useLayoutEffect(() => { reading.current = story; }, [story]);
   const {articles: more, searching, kept, failed, again} = useMoreCoverage(story);
-  const foundIds = useMemo(() => new Set(more.map(article => article.id)), [more.length, story?.id]);
-  const sources = useMemo(() => storySources(story, more), [story, more.length]);
+  const foundIds = useMemo(() => new Set(more.map(article => article.id)), [more, story?.id]);
+  const sources = useMemo(() => storySources(story, more), [story, more]);
   // The story an alert opened keeps that alert; any other story shows the alert that stands on one of its reports.
   const storyAlert = story && (story.id.startsWith('alert-') ? story.id.slice(6) : alertOf(story.records)?.id);
   const counts = useMemo(() => { const value: PublisherCounts = {left: 0, center: 0, right: 0, unknown: 0}; for (const source of sources) value[source.bucket as keyof PublisherCounts]++; return value; }, [sources]);

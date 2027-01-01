@@ -1,7 +1,23 @@
 import type {Article} from '../../../store/useNewsStore';
 import {coverageBucket, type NewsRouterLayer} from '../runtime/sources-review/newsCoverageLens';
 import {getArticlePublisherDisplayName} from '../runtime/sources-review/newsPublisher';
+import {publisherBiasAssessment} from '../runtime/sources-review/newsSourceAssessments';
+import {articleSourceRatingsFromStored, isRatedBias, isRatedFactuality} from '../runtime/sources-review/newsSourceCatalog';
 import {missingSide} from './coverageBreakdown';
+
+// A display projection only. Keep article records, saved assessments and exports intact.
+export function coveragePublisher(article: Article): Article {
+  if (isRatedBias(article.biasRating) && isRatedFactuality(article.factualityRating)) return article;
+  const publisher = getArticlePublisherDisplayName(article);
+  const assessment = publisherBiasAssessment([publisher]);
+  if (!assessment) return article;
+  const stored = articleSourceRatingsFromStored(article).profile;
+  const bias = isRatedBias(stored.bias) ? stored.bias : assessment.bias;
+  const factuality = isRatedFactuality(stored.factuality) ? stored.factuality : assessment.factuality || 'unknown';
+  if (bias === stored.bias && factuality === stored.factuality) return article;
+  return {...article, biasRating: bias, factualityRating: factuality,
+    sourceProfile: {...stored, bias, factuality}};
+}
 
 export const COVERAGE_BUCKETS = ['left', 'center', 'right', 'unknown'] as const;
 export const COVERAGE_NAMES = {left: 'Left', center: 'Center', right: 'Right', unknown: 'Not rated'};
@@ -22,7 +38,7 @@ export function coverageStories(layer: NewsRouterLayer, articles: Article[]): Co
   return layer.clusters.flatMap(cluster => {
     const records = [...new Set(cluster.articleIds)].flatMap(id => byId.get(id) || []);
     if (!records.length) return [];
-    const publishers = [...new Map(records.map(article => [getArticlePublisherDisplayName(article), article])).values()];
+    const publishers = [...new Map(records.map(article => [getArticlePublisherDisplayName(article), article])).values()].map(coveragePublisher);
     const counts: PublisherCounts = {left: 0, center: 0, right: 0, unknown: 0};
     for (const article of publishers) counts[coverageBucket(article.biasRating)]++;
     return [{...cluster, records, publishers, counts, latest: Math.max(...records.map(article => Date.parse(article.pubDate) || 0))}];
