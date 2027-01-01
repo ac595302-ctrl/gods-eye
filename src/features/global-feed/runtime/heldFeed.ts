@@ -90,3 +90,30 @@ export function checkedLabel(at: number | string | undefined, now = Date.now()) 
   return `Checked ${days} ${days === 1 ? 'day' : 'days'} ago`;
 }
 export const newStoriesLabel = (count: number) => `${count} new ${count === 1 ? 'story' : 'stories'}`;
+
+/** Publisher feeds sometimes put an upcoming webinar's start time in pubDate.
+ * Keep the original record available to search and history, outside live reporting. */
+export function livePublications<T extends {pubDate?: string}>(items: readonly T[], now = Date.now()) {
+  return items.filter(item => {
+    const stamp = Date.parse(item.pubDate || '');
+    return !Number.isFinite(stamp) || stamp <= now + 10 * 60_000;
+  });
+}
+
+/** Delivery pages overlap in time. When a later page crosses a day boundary
+ * backwards, regroup once by local day, preserving editorial order within days.
+ * Leave already ordered pages alone so normal infinite scroll stays anchored. */
+export function publicationPages<T extends {pubDate?: string}>(pages: T[][]): T[][] {
+  const days = new Map<string, T[]>();
+  let previous: string | undefined;
+  let outOfOrder = false;
+  for (const page of pages) for (const item of page) {
+    const day = localDayKey(item.pubDate) || '';
+    if (previous !== undefined && day > previous) outOfOrder = true;
+    previous = day;
+    const group = days.get(day);
+    if (group) group.push(item);
+    else days.set(day, [item]);
+  }
+  return outOfOrder ? [[...days.keys()].sort().reverse().flatMap(day => days.get(day)!)] : pages;
+}

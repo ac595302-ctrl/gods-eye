@@ -15,7 +15,7 @@ import {compileFeedArticleQuery} from '../runtime/search/feedArticleQuery';
 import './newsMedia.css';
 import { retryVisibleNewsMedia, subscribeNewsMediaResume, useVisibleNewsMedia } from '../runtime/useVisibleNewsMedia';
 import { compareNewsPromotion, editorialFirst } from "../../../shared/newsPromotion";
-import { batchDays, feedArticleKey, feedBatches, type FeedBatch } from '../runtime/heldFeed';
+import { batchDays, livePublications, publicationPages, feedArticleKey, feedBatches, type FeedBatch } from '../runtime/heldFeed';
 import { startReadingList } from '../../../platform/readingList';
 import { AUTO_FEED_PAGES, FeedChecked, FeedEnd, FeedTop, useHeldFeed } from './KeepReading';
 import type { ReviewSource } from '../../../shared/reviewDecisions';
@@ -1775,7 +1775,7 @@ export function GlobalNewsFeed({
   const feedDayWindowRef = useRef(feedDayWindow);
   feedDayWindowRef.current = feedDayWindow;
   const feedDayWindowExempt = localSearchQuery ? 'Search covers every date' : investigationLens.focus ? 'The investigation scope covers every date' : '';
-  const windowedFeed = useMemo(() => applyDayWindow(activeFeedArticles, article => article.pubDate, feedDayWindowExempt ? null : feedDayWindow), [activeFeedArticles, feedDayWindow, feedDayWindowExempt]);
+  const windowedFeed = useMemo(() => applyDayWindow(feedDayWindowExempt ? activeFeedArticles : livePublications(activeFeedArticles), article => article.pubDate, feedDayWindowExempt ? null : feedDayWindow), [activeFeedArticles, feedDayWindow, feedDayWindowExempt]);
   // Keep reading (owner, 18 Dec 2026): the list on screen does not move when news arrives. New stories wait in a pill,
   // older pages come in below, and a search shows its own answer as it arrives.
   const listHeld = !localSearchQuery && !investigationLens.focus;
@@ -1791,11 +1791,13 @@ export function GlobalNewsFeed({
   const [hideRead, setHideRead] = useState(() => { try { return window.localStorage.getItem('global-feed-hide-read') === '1'; } catch { return false; } });
   const readHistory = useReadHistory();
   const unreadFeed = useMemo(() => {
-    const all = held.batches.map(batch => batch.articles), isRead = hideRead ? readKeys(readHistory) : null;
+    const pages = held.batches.map(batch => batch.articles);
+    const all = listHeld && sortMode !== 'source' ? publicationPages(pages) : pages;
+    const isRead = hideRead ? readKeys(readHistory) : null;
     const lists = isRead ? all.map(articles => articles.filter(article => !isRead(article))) : all;
     const shown = lists.length === 1 ? lists[0] : lists.flat();
     return { shown, later: lists.slice(1), hidden: all.reduce((count, articles) => count + articles.length, 0) - shown.length };
-  }, [hideRead, readHistory, held.batches]);
+  }, [hideRead, readHistory, held.batches, listHeld, sortMode]);
   const listedArticles = useMemo(() => held.batches.length === 1 ? held.batches[0].articles : held.batches.flatMap(batch => batch.articles), [held.batches]);
   const chooseHideRead = useCallback((next: boolean) => { setHideRead(next); try { window.localStorage.setItem('global-feed-hide-read', next ? '1' : '0'); } catch { /* applies to this view */ } }, []);
   // The stories that For You shows stay in its pool (forYouStories); a filter below still takes one away.
