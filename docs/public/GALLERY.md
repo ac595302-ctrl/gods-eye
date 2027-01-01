@@ -68,17 +68,15 @@ These are demo notes about the eruption. Open the link on each card to see how m
 
 ### Coverage Lens
 
-Choose a topic and sort by **Most covered** to see which stories attracted more publishers. Open a group for its headline, summary and source breakdown. Check the names of the outlets before interpreting a gap. Your filters and the feeds that answered affect what you see.
-
-[![Coverage Lens groups three reports about Beryl’s Texas landfall above individual storm updates](gallery/coverage-lens.jpg)](gallery/coverage-lens.jpg)
+[Sort by **Most covered**](gallery/coverage-lens.jpg) to see which stories appeared across several outlets. Open a story to compare the reports. The count depends on your filters and which feeds responded.
 
 ### Inside a coverage group
 
-Choose **By time** to compare the landfall bulletin, the report on Houston power outages and the city’s request to stay off flooded roads. “First” applies only to these three selected reports. Two outlets may rely on the same advisory.
-
-Open the lead article and check who provided the original figures. To trace a photograph separately, choose **Picture to Lens**. For a group of images, choose **Pictures to Lens**.
+Three outlets covered Hurricane Beryl’s landfall in Texas. The National Hurricane Center reported where it came ashore, Texas Standard covered power outages and The Texas Tribune relayed Houston’s warning about flooded roads. **By time** puts the three reports on one timeline.
 
 [![NOAA satellite view of Beryl above a timeline comparing the National Hurricane Center, Texas Standard and The Texas Tribune](gallery/coverage-detail.jpg)](gallery/coverage-detail.jpg)
+
+Open the lead article to see where the figures came from. Two outlets can cite the same advisory. To trace a photo, choose **Picture to Lens** or **Pictures to Lens** for a group.
 
 ### Timeline
 

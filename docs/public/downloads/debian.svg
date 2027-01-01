@@ -1,9 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="142" height="68" viewBox="-3 -4 142 68" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="100" viewBox="0 0 144 100" role="img">
   <title>Download for Ubuntu or Debian x64</title>
-  <rect x=".5" y=".5" width="135" height="59" rx="12" fill="#0e2946" stroke="#32638d"/>
-  <path d="M16 21v12m-4.5-4.5L16 33l4.5-4.5M8.5 33v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" fill="none" stroke="#9ed1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif">
-    <text x="31" y="26" font-weight="600" font-size="13" fill="#fff">Ubuntu/Debian</text>
-    <text x="31" y="43" font-size="11" fill="#c5deef">x64 · DEB</text>
+  <style>
+    .surface { fill: #f6f8fa; stroke: #c8d2df; }
+    .name { fill: #141b25; }
+    .format { fill: #47586d; }
+    @media (prefers-color-scheme: dark) {
+      .surface { fill: #131e2c; stroke: #314155; }
+      .name { fill: #f3f8ff; }
+      .format { fill: #acbdd2; }
+    }
+  </style>
+  <rect class="surface" x="3.5" y="3.5" width="137" height="93" rx="14"/>
+  <g transform="translate(60 17)">
+    <path d="m12 .75 10 5.5-10 5.5-10-5.5Z" fill="#FFD19A"/>
+    <path d="m2 6.25 10 5.5v11.5l-10-5.5Z" fill="#EF9D57"/>
+    <path d="m22 6.25-10 5.5v11.5l10-5.5Z" fill="#C57439"/>
+    <path d="m15.75 2.81 2.5 1.38-10 5.5v4L5.75 12.3v-4Z" fill="#FFF2DA"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <text class="name" x="72" y="62" font-weight="600" font-size="14" letter-spacing="-.25">Ubuntu / Debian</text>
+    <text class="format" x="72" y="80" font-size="12">x64 · DEB</text>
   </g>
 </svg>

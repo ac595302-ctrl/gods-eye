@@ -2,16 +2,14 @@
 
 <a id="preview"></a>
 <div align="center">
-  <img src="docs/public/preview-icon.png" width="148" alt="God's Eye desktop icon">
-  <h1>God's Eye Preview</h1>
-  <p><strong>The world in context.</strong></p>
+  <p><img src="docs/public/social-preview.png" width="582" alt="God’s Eye Preview. The world in context."></p>
 </div>
 
 <div align="center">
 
 **Download the desktop app**
 
-[![Download for Apple silicon Mac](docs/public/downloads/mac.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-mac-arm64.dmg) [![Download for Windows x64](docs/public/downloads/windows.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-win-x64.exe) [![Download for Ubuntu or Debian x64](docs/public/downloads/debian.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-amd64.deb) [![Download for Linux x64 AppImage](docs/public/downloads/linux.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-x86_64.AppImage)
+[<picture><source media="(max-width: 359px), (min-width: 1012px) and (max-width: 1036px)" width="122" srcset="docs/public/downloads/mac.svg"><source media="(min-width: 496px) and (max-width: 692px), (min-width: 770px) and (max-width: 956px)" width="198" srcset="docs/public/downloads/mac.svg"><img alt="Download for Apple silicon Mac" src="docs/public/downloads/mac.svg"></picture>](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-mac-arm64.dmg) [<picture><source media="(max-width: 359px), (min-width: 1012px) and (max-width: 1036px)" width="122" srcset="docs/public/downloads/windows.svg"><source media="(min-width: 496px) and (max-width: 692px), (min-width: 770px) and (max-width: 956px)" width="198" srcset="docs/public/downloads/windows.svg"><img alt="Download for Windows x64" src="docs/public/downloads/windows.svg"></picture>](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-win-x64.exe) [<picture><source media="(max-width: 359px), (min-width: 1012px) and (max-width: 1036px)" width="122" srcset="docs/public/downloads/debian.svg"><source media="(min-width: 496px) and (max-width: 692px), (min-width: 770px) and (max-width: 956px)" width="198" srcset="docs/public/downloads/debian.svg"><img alt="Download for Ubuntu or Debian x64" src="docs/public/downloads/debian.svg"></picture>](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-amd64.deb) [<picture><source media="(max-width: 359px), (min-width: 1012px) and (max-width: 1036px)" width="122" srcset="docs/public/downloads/linux.svg"><source media="(min-width: 496px) and (max-width: 692px), (min-width: 770px) and (max-width: 956px)" width="198" srcset="docs/public/downloads/linux.svg"><img alt="Download for Linux x64 AppImage" src="docs/public/downloads/linux.svg"></picture>](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-x86_64.AppImage)
 
 [Release notes](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.2) · [SHA256 checksums](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/SHA256SUMS.txt)
 
@@ -32,7 +30,7 @@ Start in **Global Feed**. Read the wire as reports come in, watch live video or 
 *World Map · Open a situation to follow the reports and flights around a region.*
 
 <details>
-<summary><strong>See Neural Map, Watch and Radio</strong></summary>
+<summary><strong>See Neural Map and Watch</strong></summary>
 
 **Neural Map** · Connect a summit to the people and countries involved.
 
@@ -41,10 +39,6 @@ Start in **Global Feed**. Read the wire as reports come in, watch live video or 
 **Watch** · Open a live camera alongside the news.
 
 [![A paused view of Kīlauea erupting](docs/public/gallery/watch.jpg)](docs/public/gallery/watch.jpg)
-
-**Radio** · Listen while you read.
-
-[![Hawaiʻi Public Radio and seven other stations in the Radio directory](docs/public/gallery/radio.jpg)](docs/public/gallery/radio.jpg)
 
 </details>
 
@@ -110,15 +104,11 @@ The [first screenshot](#preview) shows **For You**. Pick a topic in [Live Feed](
 
 #### [Coverage Lens](docs/public/GALLERY.md#coverage-lens)
 
-When a story breaks, I want to know who’s covering it and what each outlet adds. Sort by **Most covered** to see which reports belong together.
+What counts toward NATO’s 5% spending goal? Open the story in **Coverage Lens** to compare AP and Al Jazeera with the [summit declaration](https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2025/06/25/the-hague-summit-declaration). Choose **By time** to see the order the reports appeared in your feed.
 
-[![Coverage Lens groups three reports about Beryl’s Texas landfall above individual storm updates](docs/public/gallery/coverage-lens.jpg)](docs/public/gallery/coverage-lens.jpg)
+[![Coverage Lens showing the summit photo and a timeline for NATO, AP and Al Jazeera](docs/public/gallery/summit-coverage.jpg)](docs/public/gallery/summit-coverage.jpg)
 
-#### [Inside a coverage group](docs/public/GALLERY.md#inside-a-coverage-group)
-
-One story, three angles. The National Hurricane Center reported landfall. Texas Standard covered power outages. The Texas Tribune reported Houston’s warning about flooded roads. **By time** puts all three on the same timeline.
-
-[![NOAA satellite view of Beryl above a timeline comparing the National Hurricane Center, Texas Standard and The Texas Tribune](docs/public/gallery/coverage-detail.jpg)](docs/public/gallery/coverage-detail.jpg)
+*I wrote the demo summaries and used sample times. [Sources and photo credits](docs/public/NEWS_CREDITS.md#the-hague-june-2025)*
 
 #### [Social Feed](docs/public/GALLERY.md#social-feed)
 
@@ -128,13 +118,13 @@ Open the links behind a group of posts. How many people are sharing the same rep
 
 #### [Radio](docs/public/GALLERY.md#radio)
 
-Listen to a local station while you read. Here I’ve picked Hawaiʻi Public Radio.
+Tune in to a local station while you read. Here I’ve picked Hawaiʻi Public Radio.
 
 [![Hawaiʻi Public Radio and seven other stations in the Radio directory](docs/public/gallery/radio.jpg)](docs/public/gallery/radio.jpg)
 
 #### [Timeline](docs/public/GALLERY.md#timeline)
 
-The earliest bulletin here came out the night before landfall. Follow all five reports across two days, or switch to **Upcoming** to see scheduled events.
+The earliest bulletin here came out the night before Hurricane Beryl made landfall in Texas. Follow all five reports across two days, or switch to **Upcoming** to see scheduled events.
 
 [![Hurricane Center bulletins from July 7 and 8 grouped by day](docs/public/gallery/timeline.jpg)](docs/public/gallery/timeline.jpg)
 
@@ -177,21 +167,21 @@ Follow four reports about Hurricane Beryl in Texas on July 8, 2024. Turn on stat
 
 #### [A report on the map](docs/public/GALLERY.md#a-report-on-the-map)
 
-Select Matagorda to read the landfall bulletin alongside nearby reports. The satellite image shows Beryl over the Gulf the day before landfall.
+Select Matagorda to read the [landfall bulletin](docs/public/gallery/map-report.jpg) beside nearby reports. In this view of The Hague, you can keep the flight data and regional briefing open while you read.
 
-[![Matagorda selected with the 4 a.m. National Hurricane Center bulletin, a July 7 satellite image and nearby reports](docs/public/gallery/map-report.jpg)](docs/public/gallery/map-report.jpg)
+[![An open report from The Hague between the Benelux briefing and Live Geo Feed](docs/public/gallery/europe.jpg)](docs/public/gallery/europe.jpg)
 
 #### [Ask Map](docs/public/GALLERY.md#ask-map)
 
-Expand **Ask Map** and check the four reports in the source list before asking what changed after landfall.
+What changed for Ukraine between the meetings in The Hague and Brussels? Check the reports that **Ask Map** can see before sending the question.
 
-[![Expanded Ask Map with four dated reports, a source list and an unsent question about changes since landfall](docs/public/gallery/ask-map.jpg)](docs/public/gallery/ask-map.jpg)
+[![Ask Map expanded with a draft question about European commitments to Ukraine](docs/public/gallery/ask-europe.jpg)](docs/public/gallery/ask-europe.jpg)
 
 #### [Ask Map timeline](docs/public/GALLERY.md#ask-map-timeline)
 
-The bars show when each report came out in Central daylight time. Both questions are unsent drafts.
+In the Texas example, the bars show when each of the four [reports in view](docs/public/gallery/ask-map.jpg) came out. Open the bulletin to check when the storm actually came ashore. Both questions are unsent drafts.
 
-[![Ask Map Timeline with a 24-hour histogram and four reports dated July 8 in Central daylight time](docs/public/gallery/ask-map-timeline.jpg)](docs/public/gallery/ask-map-timeline.jpg)
+[![Ask Map with a draft question and a timeline of four July 8 reports in Central daylight time](docs/public/gallery/ask-map-timeline.jpg)](docs/public/gallery/ask-map-timeline.jpg)
 
 *These app captures use archived reports and a [test map with credited geography](docs/public/GALLERY.md#map-data).*
 
