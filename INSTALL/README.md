@@ -2,11 +2,15 @@
 
 # Install God’s Eye Preview
 
+<div align="center">
+
 Choose your computer to download the full desktop app. You can launch it without API keys.
 
 [![Download for Apple silicon Mac](../docs/public/downloads/mac.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-mac-arm64.dmg) [![Download for Windows x64](../docs/public/downloads/windows.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-win-x64.exe) [![Download for Ubuntu or Debian x64](../docs/public/downloads/debian.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-amd64.deb) [![Download for Linux x64 AppImage](../docs/public/downloads/linux.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-x86_64.AppImage)
 
-[Release notes and signing details](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.2) · [SHA256 checksums](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/SHA256SUMS.txt)
+[Release notes](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.2) · [SHA256 checksums](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/SHA256SUMS.txt)
+
+</div>
 
 | Your computer | After downloading |
 | --- | --- |

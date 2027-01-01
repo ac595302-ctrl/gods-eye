@@ -1,18 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="168" height="72" viewBox="-4 -5 168 72" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="68" viewBox="-3 -4 142 68" role="img">
   <title>Download for Windows x64</title>
-  <defs>
-    <linearGradient id="panel" x2="0.75" y2="1">
-      <stop stop-color="#14395e"/>
-      <stop offset="1" stop-color="#081b35"/>
-    </linearGradient>
-  </defs>
-  <rect x=".5" y=".5" width="159" height="61" rx="13" fill="url(#panel)" stroke="#346897"/>
-  <path d="M12 1h136" stroke="#a7deff" stroke-opacity=".48"/>
-  <g stroke="#9ed1ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path d="M22 20v13m-5-5 5 5 5-5M13 34v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3"/>
-  </g>
+  <rect x=".5" y=".5" width="135" height="59" rx="12" fill="#0e2946" stroke="#32638d"/>
+  <path d="M16 21v12m-4.5-4.5L16 33l4.5-4.5M8.5 33v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" fill="none" stroke="#9ed1ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
   <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif">
-    <text x="40" y="27" font-weight="600" font-size="14" fill="#fff">Windows</text>
-    <text x="40" y="44" font-size="11.5" fill="#c5deef">x64 · EXE</text>
+    <text x="31" y="26" font-weight="600" font-size="13" fill="#fff">Windows</text>
+    <text x="31" y="43" font-size="11" fill="#c5deef">x64 · EXE</text>
   </g>
 </svg>
