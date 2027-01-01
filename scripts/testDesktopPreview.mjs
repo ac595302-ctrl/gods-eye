@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -33,14 +34,39 @@ if(!packagedExecutable){
     assert.equal((await fs.readFile(prepared)).equals(await fs.readFile(compiled)),true,'Native resources are stale. Prepare desktop:build from the reviewed source before desktop:test.');
   }
 }
-const launch = () =>
-  _electron.launch({
+// Standalone Playwright has no test-runner deadline. Bound native operations
+// like evaluate(), capture and quit separately from actions and navigation.
+let phase, deadline;
+function checkpoint(name, ms = 90_000) {
+  clearTimeout(deadline);
+  phase = name;
+  console.log('[desktop smoke] ' + name);
+  deadline = setTimeout(() => {
+    console.error('[desktop smoke] Timed out after ' + ms + ' ms during ' + name);
+    const child = desktop?.process();
+    if (child?.pid && child.exitCode === null && child.signalCode === null) {
+      if (process.platform === 'win32') {
+        spawnSync('taskkill.exe', ['/pid', String(child.pid), '/T', '/F'], { timeout: 10_000, stdio: 'inherit' });
+      }
+      child.kill('SIGKILL');
+    }
+    process.exit(1);
+  }, ms);
+}
+const launch = async () => {
+  checkpoint('launch Electron');
+  const app = await _electron.launch({
     executablePath: packagedExecutable || require("electron"),
     args: [...qualificationArgs(), ...(packagedExecutable ? [] : [path.join(root, "desktop")])],
     env,
     timeout: 45000,
   });
+  app.context().setDefaultTimeout(25_000);
+  app.context().setDefaultNavigationTimeout(35_000);
+  return app;
+};
 async function capture(_window, name) {
+  checkpoint('native capture ' + name);
   // Capture the visible native surface: browser screenshot clipping can use
   // unzoomed CSS dimensions and add blank margins at non-100% page zoom.
   const png = await desktop.evaluate(async ({ BrowserWindow }) =>
@@ -78,11 +104,13 @@ async function assertStopped() {
 }
 try {
   desktop = await launch();
+  checkpoint('first window and identity');
   const window = await desktop.firstWindow({ timeout: 35000 });
   window.on("pageerror", (error) => pageErrors.push(error.message));
   await window.waitForLoadState("domcontentloaded");
   await expect(window.getByText('Preview', { exact: true }).first()).toBeVisible();
   if (packagedExecutable) console.log(JSON.stringify(await verifyDesktop(desktop, window, profile, 'http://127.0.0.1:3468')));
+  checkpoint('health and application policy');
   const health = await window.evaluate(async () => {
     const response = await fetch("/api/health");
     return { status: response.status, body: await response.json() };
@@ -111,6 +139,7 @@ try {
   const executionPolicy = await window.evaluate(() => window.__nativeExecutionPolicy);
   assert.equal(executionPolicy.javascriptEvalBlocked, true, 'Maps WASM support must not enable JavaScript eval');
   assert.equal(executionPolicy.wasmCompiled, true, 'trusted Maps renderer can compile its WASM');
+  checkpoint('reader media policy');
   const mediaPolicy = await window.evaluate(async () => {
     const response = await fetch('/api/news/reader-media?url=http%3A%2F%2F127.0.0.1%3A1%2Fprivate.png');
     return response.status;
@@ -126,11 +155,13 @@ try {
     });
     assert(decoded > 0); console.log('Actual publisher media passed the native image/authentication recovery path.');
   }
+  checkpoint('graph API');
   const graph = await window.evaluate(async () => {
     const response = await fetch("/api/world-memory/graph-v2?limit=10");
     return { status: response.status, body: await response.json() };
   });
   assert.equal(graph.status, 200, JSON.stringify(graph.body));
+  checkpoint('keyword recall');
   const recall = await window.evaluate(async () => {
     // The 384-d recall route is retired (F-002); canonical search owns retrieval.
     const response = await fetch('/api/world-memory/search', {
@@ -143,6 +174,7 @@ try {
   assert.equal(recall.status, 200, JSON.stringify(recall.body));
   assert(Array.isArray(recall.body.hits));
   assert.equal(recall.body.lanes?.keyword, 'used', 'canonical keyword search answered the desktop read');
+  checkpoint('catalog API');
   const catalog = await window.evaluate(async () => {
     const response = await fetch('/api/world-memory/objects?query=desktop-catalog-fixture&limit=1&includeTotal=0&includeRelations=1&relationLimit=120');
     return { status: response.status, body: await response.json() };
@@ -150,6 +182,7 @@ try {
   assert.equal(catalog.status, 200, JSON.stringify(catalog.body));
   assert(Array.isArray(catalog.body.objects));
   assert(Number.isSafeInteger(catalog.body.graphRevision));
+  checkpoint('lookup by ID');
   const byIds = await window.evaluate(async () => {
     const response = await fetch('/api/world-memory/objects/by-ids?ids=desktop-catalog-fixture-missing');
     return { status: response.status, body: await response.json() };
@@ -157,6 +190,7 @@ try {
   assert.equal(byIds.status, 200, JSON.stringify(byIds.body));
   assert.deepEqual(byIds.body.objects, []);
   assert(Number.isSafeInteger(byIds.body.graphRevision));
+  checkpoint('reader worker');
   const parsed = await desktop.evaluate(async ({ app }) => {
     const path = process.getBuiltinModule('node:path');
     const { Worker } = process.getBuiltinModule('node:worker_threads');
@@ -212,6 +246,7 @@ try {
   // The worker-only check cannot catch a bundle endpoint's missing internal
   // capability. A private publisher URL is denied before any external fetch;
   // the rejection must come from URL policy, not from its own desktop guard.
+  checkpoint('reader bundle and API policy');
   const bundleAccess = await window.evaluate(async () => {
     const response = await fetch('/api/news/reader-bundle', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: 'http://127.0.0.1:1/desktop-fixture' }) });
@@ -257,6 +292,7 @@ try {
   // Real packaged boundary: sandbox bootstraps must work WITHOUT inheriting
   // this window's API header. This caught a production-only timeout missed by
   // the unprivileged dev server and by the plain subframe denial test above.
+  checkpoint('artifact sandbox');
   const sandboxResult=await window.evaluate(async()=>{
     const frame=document.createElement('iframe');frame.sandbox.add('allow-scripts');frame.hidden=true;
     const result=new Promise((resolve,reject)=>{
@@ -271,6 +307,7 @@ try {
     try{return await result;}finally{frame.remove();}
   });
   assert.equal(sandboxResult.sum,5);assert.equal(sandboxResult.nestedWorkers,'undefined');assert.equal(sandboxResult.origin,'null');
+  checkpoint('scene sandbox');
   const sceneResult=await window.evaluate(async()=>{
     const frame=document.createElement('iframe');frame.sandbox.add('allow-scripts');frame.hidden=true;
     const result=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Packaged scene bridge timed out')),3000);frame.onload=()=>{
@@ -284,12 +321,15 @@ try {
     });frame.src='/research-runtime/scene-frame.html';document.body.append(frame);try{return await result;}finally{frame.remove();}
   });
   assert.equal(sceneResult,true,'The real packaged renderer commits scene DOM without private API access.');
+  checkpoint('feed fixture admission');
   const feedFixture = await installPackagedFeedFixture(window);
   // Exercise the compiled intake worker and canonical admission in this freshly
   // created smoke profile. No operator source or native model is involved.
+  checkpoint('open Analytics');
   await window.goto("http://127.0.0.1:3468/dashboard/analytics");
   await expect(window.getByRole('heading',{name:'Drop files here',exact:true})).toBeVisible();
   await capture(window,'analytics-empty');
+  checkpoint('PDF import and preview');
   const sourcePdf=new jsPDF();
   for(let number=1;number<=2;number++){
     if(number>1)sourcePdf.addPage();sourcePdf.setFontSize(24);sourcePdf.text('Shipping risk brief',20,25);sourcePdf.setFontSize(11);sourcePdf.text('Synthetic packaged qualification source | no operator data',20,37);
@@ -302,15 +342,18 @@ try {
   await window.getByRole('button',{name:'Next PDF page',exact:true}).click();
   await expect(window.locator('canvas[aria-label="Original PDF page 2"]')).toHaveAttribute('data-rendered','true');
   await capture(window,'analytics-original-pdf-synthetic');
+  checkpoint('PDF text and image import');
   await window.getByRole('button',{name:'Extracted text',exact:true}).click();
   await expect(window.getByRole('checkbox',{name:'Select Page 2 for Codex',exact:true})).toBeVisible();
   await window.locator('input[type=file]').setInputFiles({name:'packaged-synthetic-image.jpg',mimeType:'image/jpeg',buffer:await fs.readFile(path.join(root,'public/assets/world-map/natural-earth-relief.jpg'))});
   await expect(window.getByRole('img',{name:'Original image: packaged-synthetic-image.jpg',exact:true})).toBeVisible();
   await capture(window,'analytics-image-synthetic');
+  checkpoint('Office document import');
   const word=new JSZip();word.file('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');word.file('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');word.file('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Packaged synthetic Office document.</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:body></w:document>');
   await window.locator('input[type=file]').setInputFiles({name:'packaged-synthetic-document.docx',mimeType:'application/octet-stream',buffer:await word.generateAsync({type:'nodebuffer'})});
   await expect(window.frameLocator('iframe[title="Page preview"]').getByText('Packaged synthetic Office document.')).toBeVisible({timeout:30000});
   await capture(window,'analytics-original-word-synthetic');
+  checkpoint('Office text and font handling');
   await window.getByRole('button',{name:'Extracted text',exact:true}).click();
   await expect(window.locator('.analytics-text-units pre')).toContainText('Packaged synthetic Office document.');
   // A real malicious font must stay CSS text after the compiled renderer's
@@ -322,6 +365,7 @@ try {
   await window.locator('input[type=file]').setInputFiles({name:'packaged-font-boundary.docx',mimeType:'application/octet-stream',buffer:await word.generateAsync({type:'nodebuffer'})});
   const safeWord=window.frameLocator('iframe[title="Page preview"]');await expect(safeWord.getByText('Packaged synthetic Office document.')).toBeVisible({timeout:30000});await expect(safeWord.locator('#font-breakout-link,[href],meta[http-equiv="refresh"],img[src^="https:"]')).toHaveCount(0);
   // Use the installed worker/API/renderer, not a mocked workbook response.
+  checkpoint('workbook import');
   const workbook=new JSZip();
   workbook.file('xl/workbook.xml','<workbook xmlns:r="r"><sheets><sheet name="Ledger" r:id="s1"/><sheet name="Mixed" r:id="s2"/></sheets></workbook>');
   workbook.file('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="s1" Target="worksheets/sheet1.xml"/><Relationship Id="s2" Target="worksheets/sheet2.xml"/></Relationships>');
@@ -335,6 +379,7 @@ try {
   await expect(sheetGrid.getByRole('cell',{name:'60 (Excel 1900-02-29; not a calendar date)',exact:true})).toBeVisible();
   await expect(window.locator('.analytics-workbench')).toContainText('Ready to prepare',{timeout:30000});
   await capture(window,'analytics-workbook-original-synthetic');
+  checkpoint('workbook calculations');
   await window.getByRole('button',{name:'Prepare',exact:true}).click();await window.getByText('Sheet calculations',{exact:true}).click();
   await expect(window.getByRole('region',{name:'Sheet table preview'})).toContainText('Synthetic quarterly ledger');
   await window.getByRole('spinbutton',{name:'Header row',exact:true}).fill('2');
@@ -352,6 +397,7 @@ try {
   await expect(workbookReceipt).toContainText('1 check');
   // Electron downloads are owned by its native session. Direct only this
   // disposable session's save destination, and verify the completed disk bytes.
+  checkpoint('native workbook download');
   const receiptPath=path.join(profile,'source-calculation.json');
   await desktop.evaluate(({BrowserWindow},destination)=>{
     globalThis.__workbookDownload={state:'waiting'};
@@ -364,17 +410,21 @@ try {
   const exported=JSON.parse(await fs.readFile(receiptPath,'utf8'));assert.equal(exported.result.value,3000);assert.equal(exported.verificationCount,1);assert.equal(exported.result.cells.sheet,'Ledger');
   await workbookReceipt.locator('strong').first().scrollIntoViewIfNeeded();
   await capture(window,'analytics-workbook-receipt-synthetic');
+  checkpoint('mixed currency validation');
   await window.getByRole('combobox',{name:'Calculation sheet'}).selectOption('Mixed');
   await expect(window.locator('.analytics-sheet-summary')).toContainText('2 records in rows 2–3');
   await window.getByRole('button',{name:'Run calculation',exact:true}).click();
   await expect(window.locator('.analytics-source-calculations').getByRole('alert')).toContainText('Values mix units: currency € (e.g. A2); currency $ (e.g. A3)');
+  checkpoint('evidence watch');
   const watchWiring=await window.evaluate(async()=>{
     const request=async(path,body,method='POST')=>{const response=await fetch(path,{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const value=await response.json();if(!response.ok)throw Error(value.error||'Packaged evidence-watch wiring failed');return value;};
     const base='/api/connectors/research/conversations',project=await request(base+'/projects',{name:'Packaged watch fixture',workspace:'intel-search'}),chat=await request(base,{projectId:project.id,title:'Packaged source watch'}),pin=crypto.randomUUID();
     await request(base+'/'+chat.id+'/investigation',{version:'intel-investigation/v1',revision:0,annotations:[{id:pin,kind:'note',text:'Synthetic captured source',evidence:[],context:{kind:'memory',title:'Synthetic captured source',objectId:'wmobj_packaged_watch_fixture',textRevision:'a'.repeat(64)}}]});
     const url='/api/investigations/'+chat.id+'/evidence-watch',created=await request(url,{annotationIds:[pin],intervalMinutes:15,durationDays:1}),stopped=await request(url+'/stop',{});await request(url,undefined,'DELETE');return{created:created.watch.status,stopped:stopped.watch.status};
   });assert.deepEqual(watchWiring,{created:'active',stopped:'paused'});
+  checkpoint('original retention');
   const retainedBytes=await window.evaluate(async()=>{const bytes=new Uint8Array(2*1024*1024);bytes.fill(71);bytes.set(new TextEncoder().encode('RIFF'),0);bytes.set(new TextEncoder().encode('WAVE'),8);const response=await fetch('/api/workspace/originals?name=packaged-isolated.wav&mimeType=audio/wav',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bytes});const {original}=await response.json();if(!response.ok)throw Error('Original retention failed');const content=await fetch('/api/workspace/originals/'+original.id+'/content');return{size:(await content.arrayBuffer()).byteLength,expected:original.bytes};});assert.equal(retainedBytes.size,2*1024*1024);assert.equal(retainedBytes.expected,retainedBytes.size);
+  checkpoint('CSV identity review');
   await window.locator('input[type=file]').setInputFiles({name:'packaged-synthetic-source.csv',mimeType:'text/csv',buffer:Buffer.from('Organization,Context\nPackaged Fixture Harbor,Isolated smoke only')});
   await expect(window.locator('.analytics-workbench')).toContainText('Ready to prepare',{timeout:30000});
   await window.getByRole('button',{name:'Prepare',exact:true}).click();
@@ -385,6 +435,7 @@ try {
   await window.getByRole('button',{name:'Add accepted records to Memory'}).click();
   await expect(window.getByRole('heading',{name:'1 record added'})).toBeVisible();
   await capture(window,'analytics-source-review-synthetic');
+  checkpoint('Analytics source library');
   await window.getByRole('button',{name:'Sources',exact:true}).click();
   // Covers are intentionally visible-only. The extra retained Office fixture
   // can put the PDF below the fold; exercise real scrolling before asserting it.
@@ -393,6 +444,7 @@ try {
   await window.getByRole('button',{name:'Open packaged-synthetic-image.jpg',exact:true}).scrollIntoViewIfNeeded();
   await expect(window.getByRole('img',{name:'Picture: packaged-synthetic-image.jpg',exact:true})).toBeVisible();
   await capture(window,'analytics-library-synthetic');
+  checkpoint('dashboard and Settings');
   await window.getByRole('button',{name:'Open packaged-synthetic-source.csv',exact:true}).click();
   await window.goto("http://127.0.0.1:3468/dashboard");
   await window.getByTestId("sidebar-settings").click();
@@ -414,6 +466,7 @@ try {
     path: path.join(os.tmpdir(), "gods-eye-desktop-settings.png"),
   });
   await capture(window, "settings");
+  checkpoint('notification controls');
   await settingsDialog.getByRole('tab',{name:'Notifications',exact:true}).click();
   await expect(settingsDialog.getByRole('switch',{name:'Do not disturb'})).toBeVisible();
   await expect(settingsDialog.getByRole('combobox',{name:'Card and sound style',exact:true})).toBeVisible();
@@ -421,6 +474,7 @@ try {
 
   // Exercise actual Electron navigation hooks. OS opening/dialogs are stubbed
   // only here so tests never launch a browser or navigate the user's accounts.
+  checkpoint('external navigation');
   await desktop.evaluate(({ dialog, shell }) => {
     globalThis.__desktopLinkChecks = { response: 0, prompts: [], opened: [] };
     dialog.showMessageBox = async (_owner, options) => {
@@ -467,6 +521,7 @@ try {
   );
   assert.equal(window.url(), "http://127.0.0.1:3468/dashboard");
 
+  checkpoint('note editing');
   await window.goto("http://127.0.0.1:3468/dashboard/notepad");
   await window.getByPlaceholder("Note title").fill("Desktop verification note");
   const noteBody = window.getByPlaceholder(/Write here, or paste|Paste notes, app context/);
@@ -487,6 +542,7 @@ try {
     )
     .toBe(true);
   await capture(window, "notepad");
+  checkpoint('note reload');
   await window.reload();
   await assertDefaultZoom();
   await expect(window.getByPlaceholder("Note title")).toHaveValue(
@@ -501,6 +557,7 @@ try {
     ["flash-wire", ".external-apps"],
     ["intel-search", ".intel-workspace-layout"],
   ]) {
+    checkpoint('open ' + route);
     await window.goto(`http://127.0.0.1:3468/dashboard/${route}`);
     await window.locator(ready).first().waitFor({ timeout: 15000 });
     if (route === "global-feed") {
@@ -518,6 +575,7 @@ try {
       await expect(window.locator(".global-article-card").first()).toBeVisible({
         timeout: 15000,
       });
+      checkpoint('canonical Reader handoff');
       await checkPackagedFeedReader(window, feedFixture, () => capture(window, "global-feed-reader-synthetic"));
       console.log("Global Feed and Reader verified with a synthetic, canonical source revision and offline publisher transport.");
     }
@@ -527,6 +585,7 @@ try {
     await capture(window, route === "global-feed" ? "global-feed-synthetic" : route);
     await assertDefaultZoom();
   }
+  checkpoint('Neural Map');
   await window.goto("http://127.0.0.1:3468/dashboard/neural-map");
   await window
     .getByRole("button", { name: "View", exact: true })
@@ -538,11 +597,13 @@ try {
     "No unhandled renderer errors across exercised routes.",
   );
 
+  checkpoint('first shutdown', 20_000);
   await desktop.close();
   desktop = undefined;
   await assertStopped();
   desktop = await launch();
-  const restarted = await desktop.firstWindow();
+  checkpoint('relaunch and persisted note');
+  const restarted = await desktop.firstWindow({ timeout: 35_000 });
   await restarted.waitForLoadState("domcontentloaded");
   await restarted.getByRole("button", { name: /INITIATE|NEW SESSION/ }).waitFor();
   await restarted.goto("http://127.0.0.1:3468/dashboard/notepad");
@@ -555,15 +616,28 @@ try {
   ).toHaveValue(
     "Synthetic test evidence. No operator data or credentials imported.",
   );
+  checkpoint('persisted Analytics admission');
   await restarted.goto("http://127.0.0.1:3468/dashboard/analytics");
   await expect(restarted.getByRole('heading',{name:'1 record added'})).toBeVisible();
+  checkpoint('final shutdown', 20_000);
+  await desktop.close();
+  desktop = undefined;
+  await assertStopped();
   console.log(
     "Electron startup, 90% native zoom across reload/routes/relaunch, graph/catalog/recall reads, compiled Analytics extraction/admission/restart, private API/subframes, navigation, external-link cancel/approval, note persistence and shutdown passed.",
   );
   console.log("Screenshots: " + screenshots);
+} catch (error) {
+  // A native prompt can block shutdown. Print the original failure first.
+  console.error('[desktop smoke] Failed during ' + phase, error);
+  if (pageErrors.length) console.error('[desktop smoke] Renderer errors', pageErrors.slice(0, 4));
+  process.exitCode = 1;
 } finally {
-  await desktop?.close();
-  await assertStopped();
-  // Remove only this test's newly-created profile, after closing its process.
-  await fs.rm(profile, { recursive: true, force: true });
+  checkpoint('cleanup', 30_000);
+  try {
+    await desktop?.close();
+    await assertStopped();
+    // Windows may briefly hold Chromium files after the backend stops.
+    await fs.rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } finally { clearTimeout(deadline); }
 }
