@@ -33,7 +33,7 @@ export default function ReaderSourceActions({article,articleRoot}:{article:Artic
  useEffect(()=>{const change=()=>setSelection(readSelection());const doc=articleRoot.current?.ownerDocument??document;doc.addEventListener('selectionchange',change);return()=>doc.removeEventListener('selectionchange',change);},[articleRoot]);
  const ensureRecord=async(signal:AbortSignal)=>{
   const current=retained||article;if(newsReference(current))return current;
-  const result=await intelRuntimeClient.automaticallyProjectCanonicalNewsArticles([current],current.category||'WORLD',signal);
+  const result=await intelRuntimeClient.automaticallyProjectCanonicalNewsArticles([current],current.category||'WORLD',signal,true);
   signal.throwIfAborted();const next=result.articles[0]as Article|undefined;
   if(!next||!newsReference(next)||!['promoted','reused'].includes(result.outcomes[0]?.status||''))throw Error(result.outcomes[0]?.message||'This source needs review in Global Feed before it can be sent.');
   setRetained(next);return next;

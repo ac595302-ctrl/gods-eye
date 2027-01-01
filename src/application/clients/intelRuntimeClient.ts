@@ -505,11 +505,11 @@ export const intelRuntimeClient = {
     );
   },
 
-  async automaticallyProjectCanonicalNewsArticles(articles: Article[], topic: string, signal?: AbortSignal) {
+  async automaticallyProjectCanonicalNewsArticles(articles: Article[], topic: string, signal?: AbortSignal, saveForResearch=false) {
     if (articles.length > 60) throw new Error('Canonical News automatic projection is limited to 60 articles per request.');
     return post<CanonicalNewsAutomaticProjectionResult<Article>>(
       '/api/news/canonical/auto-project-batch',
-      { articles: articles.map(canonicalNewsAdmissionPayload), topic },
+      { articles: articles.map(canonicalNewsAdmissionPayload), topic, ...(saveForResearch ? {saveForResearch} : {}) },
       signal,
     );
   },

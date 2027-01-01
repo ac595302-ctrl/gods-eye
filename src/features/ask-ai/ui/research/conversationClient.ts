@@ -1,3 +1,4 @@
+import {protectArticles} from '../../../global-feed/runtime/protectArticle';
 import type {InvestigationContext} from '../../../../shared/investigationContext';
 import type {CapturedSourceReference} from '../../../../shared/sourceDependencies';
 import type { ResearchProject, SavedResearchConversation } from '../../../../shared/researchConversations';
@@ -57,6 +58,10 @@ export const conversationClient = {
   peek: (id: string): SavedResearchConversation | undefined => recent.get(id),
   update: (id: string, patch: { title?: string; archived?: boolean; projectId?: string }) => request<SavedResearchConversation>(`${base}/${encodeURIComponent(id)}/update`, patch),
   saveInvestigation: async (id: string, value: IntelInvestigation) => {
+    for (const {context} of value.annotations) {
+      if (context?.kind==='article') protectArticles([{url:context.url}]);
+      if (context?.kind==='memory') protectArticles([{objectId:context.objectId}]);
+    }
     const saved=await request<SavedResearchConversation>(`${base}/${encodeURIComponent(id)}/investigation`, value);
     if(saved.investigation)for(const listener of investigationListeners){
       try{listener({id:saved.id,investigation:saved.investigation});}catch{/* An observer cannot invalidate a completed server save. */}

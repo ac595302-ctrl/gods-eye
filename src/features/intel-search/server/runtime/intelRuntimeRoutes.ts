@@ -1052,7 +1052,7 @@ export function registerIntelRuntimeRoutes(app: Express, deps: IntelRuntimeRoute
       const topic = admissionText(body, 'topic', 120, 'WORLD');
       const articles = rawArticles.map(normalizeAdmissionArticle);
       // One article per event-loop turn, so a 60-article batch no longer holds every other request (23 Nov: 39.6 s).
-      const result = await automaticallyProjectUnifiedNewsArticlesInSlices(articles, { topic, limit: 60, writer: store, asked: true, onWorked: (ms) => { res.locals.workMs = ms; } });
+      const result = await automaticallyProjectUnifiedNewsArticlesInSlices(articles, { topic, limit: 60, writer: store, protect: body.saveForResearch===true, asked: true, onWorked: (ms) => { res.locals.workMs = ms; } });
       res.status(result.diagnostics.promoted > 0 || result.diagnostics.admissionCreated > 0 ? 201 : 200).json(result);
     } catch (error) { routeError(error, res); }
   });
@@ -1068,8 +1068,10 @@ export function registerIntelRuntimeRoutes(app: Express, deps: IntelRuntimeRoute
     db: getWorkspaceDb(),
     energy: backgroundEnergy, lastActivityAt: lastForegroundActivityAt, allowance: newsAllowance,
     sources: () => [...UNIFIED_NEWS_SOURCES, ...newsSitemaps.sources(UNIFIED_NEWS_SOURCES)],
+    storagePaused: () => store.feedRetention.pressure().paused,
     fetch: (source, signal) => source.id.startsWith('sitemap:') ? newsSitemaps.fetch(source, signal) : fetchUnifiedRssFeed(source, signal),
     upkeep: async (signal, deliver, waiting) => {
+      if (store.feedRetention.pressure().paused) return;
       await newsSitemaps.discover(UNIFIED_NEWS_SOURCES, 3, signal);
       // Deliveries the automatic policy approved that stopped on a storage error (disk full, file not openable) go in
       // again once storage is back: bounded, guarded, and only while automatic delivery is on (storageFailureRetry.ts).
@@ -1086,6 +1088,7 @@ export function registerIntelRuntimeRoutes(app: Express, deps: IntelRuntimeRoute
     // Delivery one article per turn, views first between them (24 Nov 2026: the unsliced call froze the server).
     // What the day's allowance leaves joins Memory; the rest is kept in the feed, in one commit (newsAllowance.ts).
     admit: (articles, topic, deliver) => namedBackgroundWork('news-collection', async () => {
+      if (store.feedRetention.pressure().paused) return 0;
       const joining = deliver ? Math.min(articles.length, newsAllowance.joinLeft()) : 0;
       let created = 0;
       if (joining) {
@@ -1093,7 +1096,7 @@ export function registerIntelRuntimeRoutes(app: Express, deps: IntelRuntimeRoute
         newsAllowance.note(0, diagnostics.promoted);
         created += diagnostics.admissionCreated;
       }
-      if (joining < articles.length) created += store.inOneCommit(() => admitUnifiedNewsArticles(articles.slice(joining), { topic, limit: 60, writer: store })).diagnostics.created;
+      if (joining < articles.length && !store.feedRetention.pressure().paused) created += store.inOneCommit(() => admitUnifiedNewsArticles(articles.slice(joining), { automatic:true, topic, limit: 60, writer: store })).diagnostics.created;
       return created;
     }),
   }) : null;
@@ -1107,7 +1110,8 @@ export function registerIntelRuntimeRoutes(app: Express, deps: IntelRuntimeRoute
     store: newsPhotos,
     feedPhoto: (revision, signal) => feedPhotoFor({ image: revision.imageUrl, link: revision.articleUrl }, signal),
     fetchImage: (url, signal) => photoImages.read(url, signal),
-    allowed: () => backgroundEnergy() === 'normal',
+    allowed: () => backgroundEnergy() === 'normal' && !store.feedRetention.pressure().low,
+    savingPaused: () => store.feedRetention.pressure().paused,
     dataDirectory: godsEyeDataDirectory(),
     // With the owner's `coldPhotos` switch on and Google Drive connected, a photo goes below card size only once its Drive
     // copy is verified; otherwise the publisher's address is the way back (coldTier.ts, newsPhotos.ts).

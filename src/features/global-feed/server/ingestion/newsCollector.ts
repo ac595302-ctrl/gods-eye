@@ -65,6 +65,7 @@ export interface NewsCollectorDeps {
   upkeep?(signal: AbortSignal, deliver: boolean, waiting: number): Promise<void>;
   /** Free bytes on the store's disk; read before each tick. */
   freeBytes?(): number | undefined;
+  storagePaused?(): boolean;
   /** How much background work the computer can afford (backgroundEnergy.ts). */
   energy?(): BackgroundEnergy;
   /** The day's allowance (newsAllowance.ts); without one, everything. Collect now ignores it. */
@@ -171,6 +172,7 @@ export function createNewsCollector(deps: NewsCollectorDeps) {
     if ((stopped && !explicit) || running) return;
     if (setting('enabled', 'true') !== 'true') { if (!explicit) schedule(TICK_MS); return; }
     free = freeBytes(); pace = collectorPace(free, pace, explicit ? 'normal' : energy());
+    if (deps.storagePaused?.()) pace = 'paused';
     if (!PACE[pace].perTick) { if (!explicit) schedule(TICK_MS); return; }
     running = true;
     try {
@@ -202,7 +204,7 @@ export function createNewsCollector(deps: NewsCollectorDeps) {
     },
     status(): CollectorStatus {
       const t = now(), ids = new Set(deps.sources().map((source) => source.id));
-      free = freeBytes(); pace = collectorPace(free, pace, energy());
+      free = freeBytes(); pace = deps.storagePaused?.() ? 'paused' : collectorPace(free, pace, energy());
       const rows = (db.prepare('SELECT source_id,next_due,failures,saved_total,last_error FROM news_collector_sources').all() as Array<{ source_id: string; next_due: number; failures: number; saved_total: number; last_error: string | null }>).filter((r) => ids.has(r.source_id));
       // One failure is a passing fault; three in a row, hours apart, are a source that does not answer.
       const known = new Map(rows.map((r) => [r.source_id, r]));

@@ -7,6 +7,10 @@ import { writeReceipt } from './receipt.mjs';
 import { idleSeconds, launch, quitAll } from './runningApp.mjs';
 import { candidateFile, currentRelease, gigabytes, git, megabytes, needRoom, places, say, stagedApp } from './workspace.mjs';
 
+function backupBudget() {
+  const gb = Number(process.env.GODS_EYE_BACKUP_GB);
+  return (Number.isInteger(gb) && gb >= 1 && gb <= 128 ? gb : 4) * 1e9;
+}
 const IDLE_BEFORE_INSTALL = 120;
 /** Snapshots an install leaves: before this build, and before the two that came earlier. */
 export const KEPT_SNAPSHOTS = 3;
@@ -36,7 +40,7 @@ export async function installBuild(name, { now = false } = {}) {
   // The package is installed; its 1.8 GB of build output is made again for the next one.
   fs.rmSync(path.join(places.staging, 'desktop'), { recursive: true, force: true });
   fs.rmSync(candidateFile, { force: true });
-  const kept = await new ProfileVault(places.vault, { root: places.root }).retain(KEPT_SNAPSHOTS);
+  const kept = await new ProfileVault(places.vault, { root: places.root }).retain(KEPT_SNAPSHOTS, backupBudget());
   say(`the stored profile reads back; kept ${kept.left.join(', ')}${kept.removed.length ? `, removed ${kept.removed.length} older` : ''}`);
 }
 

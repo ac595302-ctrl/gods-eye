@@ -188,6 +188,7 @@ import {PAYLOAD_LIMIT_BYTES,payloadContent,SourcePayloads} from './storage/sourc
 import {sameCaptureAsKept} from './unchangedCapture';
 import { knownInPublic, ownRecordIds } from './search/ownRecords';
 import {readSourceGraphs,sourceGraphRowsFromBuild,sourceGraphTotals,writeSourceGraph,type SourceGraphEdgeRow,type SourceGraphNodeRow} from './storage/sourceGraphs';
+import {FeedRetention} from './storage/feedRetention';
 import {readStorageSettings,saveStorageSettings} from './storage/storageSettings';
 import {
   createWorldMemoryDeliveryIdentity,
@@ -941,6 +942,7 @@ const lensWrites=new WeakSet<WorldMemoryIngressEnvelopeV2>();
 const registerOriginal = Object.freeze({clientSubmission:false});
 export class IntelRuntimeStore {
   readonly path: string;
+  readonly feedRetention: FeedRetention;
   private db: Sqlite;
   private events = (() => {
     const emitter = new EventEmitter();
@@ -993,6 +995,7 @@ export class IntelRuntimeStore {
       }
     });
     stage('schemaMs', () => this.initializeSchema());
+    this.feedRetention = new FeedRetention(this.db,this);
     stage('migrateMs', () => {
       runIntelRuntimeMigrations(this.db, dbPath);
       protectPersonalMarkets(this.db);
@@ -10044,6 +10047,7 @@ export class IntelRuntimeStore {
    * commit of up to seconds on a cold store, and with only a turn of the event loop between them a search or a Reader
    * opened meanwhile waited behind one projection for each of its own steps (each await, each internal request). */
   reconcileCurrentCanonicalNewsAutomaticProjectionInSlices(input: { limit?: number; pause?: () => Promise<void> } = {}): Promise<CanonicalNewsAutomaticReconciliationResult> {
+    if (this.feedRetention.pressure().paused) return Promise.resolve({attempted:0,projected:0,promoted:0,reused:0,failed:0,remaining:this.newsWaiting.left,errors:[]});
     if (this.canonicalNewsReconcileRunning) return this.canonicalNewsReconcileRunning;
     const pause = input.pause ?? (() => new Promise<void>((resolve) => setImmediate(resolve)));
     const run = namedBackgroundWork('news-projection', async () => {
@@ -10056,6 +10060,7 @@ export class IntelRuntimeStore {
       const result: CanonicalNewsAutomaticReconciliationResult = { attempted: ids.length, projected: 0, promoted: 0, reused: 0, failed: 0, remaining: 0, errors: [] };
       for (const [index, projectionId] of ids.entries()) {
         if (index > 0 || input.pause) await pause();
+        if (this.feedRetention.pressure().paused) { result.attempted=index; break; }
         const part: CanonicalNewsAutomaticReconciliationResult = this.inOneCommit(() => {
           const own: CanonicalNewsAutomaticReconciliationResult = { attempted: 0, projected: 0, promoted: 0, reused: 0, failed: 0, remaining: 0, errors: [] };
           this.reconcileOneCanonicalNewsProjection(projectionId, own);
@@ -10096,6 +10101,7 @@ export class IntelRuntimeStore {
   /** Bounded Memory storage maintenance on this connection (storage/storageMaintenance.ts): the codec migration of
    * older promotion receipts and, when the owner turned it on, projection-event retention. */
   runStorageMaintenance(options: Parameters<typeof runMemoryStorageMaintenance>[1] = {}) {
+    if (!options.signal?.aborted) this.feedRetention.sweep(options.now);
     return runMemoryStorageMaintenance(this.db, { payloads: this.sourcePayloads, organizations: rest => repairSplitOrganizations(this.db, input => this.mergeWorldMemoryObjects(input), rest), ...options });
   }
   /** Local, Google Drive and total sizes of Memory storage (coldTier/coldTier.ts). */

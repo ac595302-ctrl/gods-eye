@@ -1,3 +1,4 @@
+import {protectArticles} from '../../global-feed/runtime/protectArticle';
 import {useReaderExpiry} from './useReaderExpiry';
 import ReaderReadOnly from './ReaderReadOnly';
 import {readerLaunchMode,readerLaunchKey,checkedReaderLaunch,readerAddress,exactReaderReference,readerOwnerBinding} from '../runtime/readerLaunchIdentity';
@@ -942,6 +943,8 @@ IMPORTANT: You MUST return ONLY a valid JSON object. All property names MUST be 
     let isMounted = true;
     const lifecycleController = new AbortController();
     const modalData = windowState.data;
+    if(modalData.sourceType!=='email' && modalData.sourceType!=='twitter')
+      protectArticles([{articleId:modalData.canonicalArticleId,url:getModalArticleUrl(modalData)}]);
     const retrying = readerRetry.attempt > 0 && readerRetry.data === modalData;
     const retainedArticle = retrying ? article : null;
 

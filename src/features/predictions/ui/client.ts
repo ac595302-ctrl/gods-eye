@@ -55,7 +55,7 @@ export const searchWords=(question:string)=>question.replace(/[^\p{L}\p{N}\s'&.-
 /** Current reports about a question: dated, from the feed's news index (no model). */
 const newReports=(query:string,signal?:AbortSignal)=>call<{articles:Article[]}>(`/api/news/new-reports?q=${encodeURIComponent(query)}`,{},signal).then(body=>body.articles||[]);
 /** Reports someone chose become Memory records through the feed's own admission, so they can be evidence. */
-const saveReports=(articles:Article[])=>intelRuntimeClient.automaticallyProjectCanonicalNewsArticles(articles,'WORLD');
+const saveReports=(articles:Article[])=>intelRuntimeClient.automaticallyProjectCanonicalNewsArticles(articles,'WORLD',undefined,true);
 /** Saves the publisher's text of each report (free, through the Reader), five at a time. One that cannot be read stays a
  * preview; the answer is how many. */
 async function readReports(references:Array<{articleId:string;revisionId:string}>,progress:(done:number,total:number)=>void):Promise<number>{

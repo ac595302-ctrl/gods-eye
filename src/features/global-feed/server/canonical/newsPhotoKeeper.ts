@@ -75,6 +75,7 @@ export type NewsPhotoKeeperDeps = {
   fetchImage: (url: string, signal: AbortSignal) => Promise<{ bytes: Buffer; mime: string }>;
   /** Background work is allowed now (energy and foreground rules). */
   allowed: () => boolean;
+  savingPaused?: () => boolean;
   dataDirectory?: string;
   compress?: (source: Buffer, tier: PhotoTier) => Promise<KeptPhoto>;
   now?: () => number;
@@ -114,6 +115,7 @@ export function createNewsPhotoKeeper(deps: NewsPhotoKeeperDeps) {
     const photo = deps.store.photo(revisionId);
     if (!photo) return Promise.resolve(null);
     if (want === 'full') uses.set(photo.sha256, new Date(now()).toISOString());
+    if (deps.savingPaused?.()) return Promise.resolve(photo);
     if (tierRank(photo.tier) >= tierRank(want)) return Promise.resolve(photo);
     const key = photo.sha256 + ':' + want, running = upgrades.get(key);
     if (running) return running;
@@ -184,7 +186,7 @@ export function createNewsPhotoKeeper(deps: NewsPhotoKeeperDeps) {
       if (!deps.allowed()) { status.state = 'waiting'; return; }
       if (diskLow()) { status.state = 'disk-low'; return; }
       // At the total bound no new photo is kept, but shrinking goes on: it is what makes room again.
-      const full = deps.store.totalBytes() > NEWS_PHOTO_TOTAL_BYTES - NEWS_PHOTO_MAX_BYTES;
+      const full = deps.savingPaused?.() || deps.store.totalBytes() > NEWS_PHOTO_TOTAL_BYTES - NEWS_PHOTO_MAX_BYTES;
       status.state = full ? 'full' : 'working';
       try {
         for (const revision of full ? [] : deps.store.pending(limit)) {

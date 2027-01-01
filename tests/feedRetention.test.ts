@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { rotateMigrationBackups } from '../src/platform/memory/server/storage/migrationBackups';
+import { IntelRuntimeStore } from '../src/platform/memory/server/intelRuntimeStore';
+import { FeedRetention } from '../src/platform/memory/server/storage/feedRetention';
+import { automaticallyProjectUnifiedNewsArticles } from '../src/features/global-feed/server/canonical/canonicalNewsBridge';
+
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'eye-retention-'));
+process.env.GODS_EYE_WORLD_MEMORY_DIR=path.join(dir,'memory');
+const store=new IntelRuntimeStore(path.join(dir,'workspace.sqlite'));
+const db=(store as any).db;
+const policy=new FeedRetention(db,store,()=>30e9);
+const item=(i:number)=>({id:'story-'+i,title:'Regional research update '+i,link:'https://example.org/news/'+i,
+  source:'Example News',sourceId:'example',category:'WORLD',provider:'rss',contentSnippet:'A new report from the regional research team.',pubDate:new Date().toISOString()} as any);
+try {
+  assert.equal(policy.pressure().limit,4e9);
+  assert.equal(new FeedRetention(db,store,()=>1).pressure().paused,true);
+  policy.protect('',item(1).link+'?utm_campaign=test');
+  const result=automaticallyProjectUnifiedNewsArticles([1,2,3,4].map(item),{topic:'WORLD',writer:store});
+  assert.equal(result.diagnostics.promoted,4,JSON.stringify(result.diagnostics));
+  const id=(i:number)=>result.articles[i-1].canonicalArticleId!;
+  policy.protect(id(2),'');
+  db.prepare('DELETE FROM feed_retention WHERE article=?').run(id(4)); // legacy
+  assert.equal(policy.sweep(),0);
+  store.saveStorageSettings({unreadDays:3,databaseGB:8});
+  assert.equal(policy.pressure().limit,8e9);
+  assert.equal(policy.sweep(Date.now()+4*86400000),1);
+  assert.deepEqual((policy.summary().trash as any[]).map(x=>x.article),[id(3)]);
+  policy.restore(id(3));
+  assert.equal(policy.sweep(Date.now()+5*86400000),0);
+  assert.equal(policy.summary().trash.length,0);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM intel_world_memory_sources WHERE deleted_at IS NOT NULL AND source_app='global-feed'").get().n,0);
+  const future=Date.now()+10*86400000;
+  const extra=automaticallyProjectUnifiedNewsArticles([5,6,7].map(item),{topic:'WORLD',writer:store});
+  assert.equal(extra.diagnostics.promoted,3);
+  store.saveStorageSettings({databaseGB:4,unreadDays:0});
+  const normal=policy.pressure();
+  const over=()=>({...normal,used:4e9,paused:true});
+  policy.pressure=over;
+  const added=extra.articles.map(entry=>entry.canonicalArticleId!);
+  db.prepare('UPDATE feed_retention SET admitted=? WHERE article=?').run(future,added[1]);
+  policy.protect('',item(7).link);
+  assert.equal(policy.sweep(future),1);
+  assert.deepEqual((policy.summary().trash as any[]).map(x=>x.article),[added[0]]);
+  assert.equal(policy.sweep(future+2*86400000),0,'a paused store does not drain its whole backlog');
+  policy.protect('',item(5).link);
+  assert.equal(policy.summary().trash.length,0,'reading restores an automatically withdrawn article');
+  const apps=await policy.features(new AbortController().signal);
+  assert.ok(apps.some(a=>a.app==='global-feed' && a.bytes>0));
+  store.feedRetention.pressure=over;
+  const blocked=automaticallyProjectUnifiedNewsArticles([item(8)],{topic:'WORLD',writer:store});
+  assert.equal(blocked.diagnostics.admissionCreated,0);
+  assert.equal(blocked.articles[0].link,item(8).link);
+  const keep=automaticallyProjectUnifiedNewsArticles([item(9)],{topic:'WORLD',writer:store,protect:true});
+  assert.equal(keep.diagnostics.promoted,1);
+  assert.equal(db.prepare('SELECT 1 FROM feed_retention WHERE article=?').get(keep.articles[0].canonicalArticleId),undefined);
+  const file=path.join(dir,'rotation.sqlite');
+  const names=[1,2,3,4].map(i=>file+'.pre-intel-v4-2026-01-0'+i+'T00-00-00-000Z.bak');
+  for(const name of [...names,file+'.manual.bak'])fs.writeFileSync(name,'fixture');
+  rotateMigrationBackups(file,names[3],1);
+  assert.deepEqual(names.map(n=>fs.existsSync(n)),[false,false,false,true]);
+  assert.ok(fs.existsSync(file+'.manual.bak'));
+  console.log('Automatic feed retention passed');
+} finally { store.close();fs.rmSync(dir,{recursive:true,force:true}); }

@@ -1,3 +1,4 @@
+import {protectArticles} from './protectArticle';
 import {useSyncExternalStore} from 'react';
 import type {Article} from '../../../store/useNewsStore';
 import {readerLaunchMode,exactReaderReference} from '../../article-reader/runtime/readerLaunchIdentity';
@@ -87,6 +88,7 @@ function load(): ReadEntry[] {
 export function recordRead(article: Pick<Article, 'id' | 'link' | 'source'> & Partial<Article>) {
   const access=readerLaunchMode(article);
   if(access.kind!=='public'&&access.kind!=='exact')return;
+  protectArticles([{articleId:article.canonicalArticleId,url:article.link || article.url}]);
   const entry: ReadEntry = {id: String(article.id || ''), link: String(article.link || ''), publisher: getArticlePublisherDisplayName(article as Article), side: coverageBucket(article.biasRating), at: Date.now(),
     factuality: factualityKind(article), ownership: ownershipKind(article),
     ...(access.kind==='exact'?{newsReference:access.reference}:{}),

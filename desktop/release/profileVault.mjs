@@ -113,12 +113,24 @@ export class ProfileVault {
   }
 
   /** Keeps the newest snapshots, once the newest of them reads back whole. */
-  async retain(count) {
+  async retain(count, budgetBytes = Infinity) {
+    if (!Number.isSafeInteger(count) || count < 1 || !(budgetBytes > 0)) throw Error('Invalid recovery limits.');
     const all = this.list();
     await this.verify(all.at(-1).id);
-    if (all.length <= count) return { left: all.map(item => item.id), removed: [], repacked: 0 };
-    const removed = all.slice(0, -count).map(item => item.id);
-    return { ...await this.remove(removed), removed };
+    // Shared packs cannot be charged per snapshot. Measure after each rotation.
+    // Even a single snapshot over budget is kept, never sacrifice the last one.
+    const bytes = () => fs.readdirSync(this.folder,{recursive:true,withFileTypes:true})
+      .reduce((n,f)=>n+(f.isFile()?fs.statSync(path.join(f.parentPath,f.name)).size:0),0);
+    let left = all.map(item=>item.id), repacked = 0;
+    const removed = [];
+    while (left.length > 1 && (left.length > count || bytes() > budgetBytes)) {
+      const drop = left.slice(0,Math.max(1,left.length-count));
+      const result = await this.remove(drop);
+      removed.push(...drop);
+      left = result.left;
+      repacked += result.repacked;
+    }
+    return {left,removed,repacked};
   }
 
   async #repack(snapshots) {

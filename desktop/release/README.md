@@ -5,7 +5,7 @@ From source to the running app, one command per step.
 | Command | What it does | What it touches |
 | --- | --- | --- |
 | `npm run release -- package` | builds the current commit, checks the budgets, packs it, tests the package against the installed release | the staging folder |
-| `npm run release -- install [name]` | closes the app, stores the closed profile in the vault, installs the package beside the earlier releases, opens it, writes the receipt, reads the stored profile back and keeps the newest three | releases, vault, launcher |
+| `npm run release -- install [name]` | closes the app, stores the closed profile in the vault, installs the package beside the earlier releases, opens it, writes the receipt, reads the stored profile back and keeps up to three under the backup budget | releases, vault, launcher |
 | `npm run release -- rollback <release>` | opens an earlier release on the current profile | launcher |
 | `npm run release -- backups` | lists the vault's snapshots | nothing |
 | `npm run release -- verify <snapshot>` | reads a snapshot back and compares every file | nothing |
@@ -35,3 +35,7 @@ The live profile is only ever read, except by `tidy` and `laydown`, which need t
 
 Why not APFS clones: a clone shares every disk block with the live store, so each later write moves, and every install
 scattered the store further. See [docs/MEMORY_STORAGE.md](../../docs/MEMORY_STORAGE.md).
+
+## Development backup budget
+
+The local development installer rotates its own recovery vault after checking the newest snapshot. It defaults to 4 GB across up to three snapshots. Set `GODS_EYE_BACKUP_GB` to a whole number from 1 through 128 before running the development install to change that budget. The last verified snapshot stays even if it exceeds the budget. Temporary space is needed to write and verify the next snapshot. This setting does not change exported archives or the public desktop install.

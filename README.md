@@ -60,6 +60,10 @@ The Mac app has an ad hoc signature and has not been notarized. The Windows inst
 
 By default, Global Feed automatically saves the articles you load to Unified Memory. As you read, you build a searchable database of reporting.
 
+**Storage in the source build** · In **Settings → Memory**, automatic feed saving pauses at 4 GB of workspace data or below 3 GB of free disk space. You can change the database limit, set an age for unread articles and review source sizes by app. During idle time, the oldest eligible unread imports move to the Recycle Bin. They remain recoverable and still take up space. Read articles, saved work and articles from before tracking began stay put. Manual work can exceed the limit.
+
+**Storage in Preview 2** · This version can keep collecting articles in the background and has no database size limit. To control growth, open **Global Feed → Review → Collection and Memory settings**. Turn off **Collect news in the background** and **Add loaded articles automatically**. You can still browse and save individual articles. Your existing library stays intact.
+
 If you’d rather pick what goes in, I recommend starting a new session with **Initiate**. Return to the main menu, open **Sessions**, click the sliders beside your session and turn off **Stream Global Feed into Memory**. Choose which other features can save to Memory, then reopen that session. You can still browse Global Feed and save individual stories. Sessions share a library, so your existing records stay put.
 
 <details>

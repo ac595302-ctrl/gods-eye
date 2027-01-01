@@ -44,7 +44,7 @@ export default function NewsSendDialog({articles,origin='global-feed',passage,pi
    const missing=articles.filter(article=>!newsReference(article)),delivered=new Map<string,Article>();
    for(const topic of new Set(missing.map(article=>article.category||'WORLD'))){
     const batch=missing.filter(article=>(article.category||'WORLD')===topic);
-    const result=await intelRuntimeClient.automaticallyProjectCanonicalNewsArticles(batch,topic,owner.signal);
+    const result=await intelRuntimeClient.automaticallyProjectCanonicalNewsArticles(batch,topic,owner.signal,true);
     batch.forEach((article,index)=>{const next=result.articles[index]as Article|undefined;if(next&&newsReference(next)&&['promoted','reused'].includes(result.outcomes[index]?.status||''))delivered.set(article.id,next);});
    }
    const refs=articles.map(article=>pick(delivered.get(article.id)||article));

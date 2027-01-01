@@ -1,3 +1,4 @@
+import {protectArticles} from '../runtime/protectArticle';
 import { articleInvestigationItems } from './articleInvestigationItems';
 import { readFeedPlace, writeFeedPlace, type FeedPlace } from './feedPlace';
 import { isFlag, isText, isTextOrNull, useRememberedState, type Accept } from '../../../platform/rememberedPlace';
@@ -2237,6 +2238,7 @@ export function GlobalNewsFeed({
   const savedShown = useMemo(() => savedList.cards.length ? [...savedArticles, ...savedList.cards] : savedArticles, [savedArticles, savedList.cards]);
 
   const openArticleMemoryReview = useCallback(async (article: Article) => {
+    protectArticles([{articleId:article.canonicalArticleId,url:article.link || article.url}]);
     let admission: CanonicalNewsAdmissionResult | null = null;
     let projectionId = article.canonicalProjectionId;
     if (!projectionId) {

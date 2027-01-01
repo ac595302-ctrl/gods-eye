@@ -1,3 +1,4 @@
+import FeedStorage from '../../features/settings/ui/FeedStorage';
 import { notifyCredentialChanges } from '../../platform/connectorChanges';
 import {noJson} from '../../shared/noJson';
 import MemoryDeliveryDetails from '../../features/unified-memory/ui/MemoryDeliveryDetails';
@@ -474,7 +475,7 @@ export default function SettingsModal({ windowId }: { windowId: string }) {
             </div>
           )}
 
-          {activeTab === 'memory' && <div className="settings-page"><Suspense fallback={<p className="text-xs text-(--ge-ink-3)">Reading Memory…</p>}><MemoryAdapterSettings/><SearchHistorySettings/><SessionsTogetherSettings/></Suspense></div>}
+          {activeTab === 'memory' && <div className="settings-page"><Suspense fallback={<p className="text-xs text-(--ge-ink-3)">Reading Memory…</p>}><FeedStorage/><MemoryAdapterSettings/><SearchHistorySettings/><SessionsTogetherSettings/></Suspense></div>}
           {activeTab === 'data' && (
             <div className="space-y-6 settings-page">
               <section aria-label="Data & recovery">

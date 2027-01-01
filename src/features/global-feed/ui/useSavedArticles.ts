@@ -1,3 +1,4 @@
+import {protectArticles} from '../runtime/protectArticle';
 import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {useAppStore,type AppData,type ArchivedAppData} from '../../../store/useAppStore';
 import type {Article} from '../../../store/useNewsStore';
@@ -38,7 +39,9 @@ export function syncSavedArticles():Promise<void>{
    if(snapshot.phase==='idle')publish({phase:'reading',entries:readSavedArticlesCache(window.localStorage).entries});
    const state=useAppStore.getState(),seen=savedItemsSignature(state.storage.articles),local=localSavedArticleRefs(state);
    try{
+    protectArticles(local);
     const result=await reconcileSavedArticles(local);
+    protectArticles(result.entries);
     publish(result.state==='unavailable'?{phase:'unavailable',entries:result.entries,message:result.message}:{phase:'ready',entries:result.entries});
     if(result.state!=='unavailable')writeSeen(seen);
    }catch(error){

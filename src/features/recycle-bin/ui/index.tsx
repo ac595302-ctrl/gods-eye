@@ -1,3 +1,4 @@
+import FeedStorage from '../../settings/ui/FeedStorage';
 import { DelayedReadStatus } from '../../../shared/ui/DelayedReadStatus';
 import { noJson } from '../../../shared/noJson';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -108,6 +109,7 @@ export default function RecycleBin() {
   const { trashFiles, restoreFile, permanentlyDeleteFile } = useFileSystem(true);
   const { entries: localItems, error: localError, refresh: rereadLocal } = useLocalTrash();
   // Its place comes back after another feature was open (owner, 6 Dec 2026: every feature keeps its last view).
+  const [hasFeedTrash,setHasFeedTrash] = useState(false);
   const [filter, setFilter] = useRememberedState<Filter>('recycle-bin:filter', 'all', oneOf(['all', 'chat', 'item', 'file', 'original', 'record'] as const)), [app, setApp] = useRememberedState('recycle-bin:app', '', isText), [query, setQuery] = useRememberedState('recycle-bin:query', '', isText);
   const owner = useOwnerWindow(), visible = useTrashVisibility();
   const visibleRef = useRef(visible); visibleRef.current = visible;
@@ -342,6 +344,7 @@ export default function RecycleBin() {
     : plural(totals[kind], kind === 'item' ? 'app item' : kind === 'file' ? 'saved file' : 'original'));
 
   return <div className="recycle-bin">
+    {visible && filter==='all' && <FeedStorage bin onTrash={setHasFeedTrash}/>}
     {/* An empty Trash has nothing to sort or search: the message stands alone. Until the first answer nobody knows, so the
         bar keeps its place unseen: it stood there and went. */}
     {visible && (loading || total > 0 || next || readError || memory.error || localError) && <div className="recycle-bin-bar" style={loading && !known.current ? { visibility: 'hidden' } : undefined}>
@@ -374,6 +377,7 @@ export default function RecycleBin() {
     {(error || readError || memory.error) && <p className="recycle-bin-message" role="alert">{[error, readError, memory.error].filter(Boolean).join(' ')} <button type="button" className="ge-btn ge-btn-small" disabled={working} onClick={()=>void load()}>Retry</button></p>}
 
     {!visible ? <p className="recycle-bin-empty" role="status">Trash reads resume when this window is active.</p> : loading && !shown.length ? <DelayedReadStatus><p className="recycle-bin-empty" role="status">Reading Trash…</p></DelayedReadStatus>
+      : hasFeedTrash && filter==='all' && !total && !next && !readError && !memory.error && !localError ? null
       : !shown.length ? <div className="recycle-bin-empty ge-start">
           <strong>{(readError || memory.error || localError) ? 'Some items could not be read' : next && (filter === 'all' || filter === 'record') ? 'Older Memory records remain' : total && needle ? 'Nothing matches your search' : filter === 'all' || !total ? 'Trash is empty' : `No ${kindOf(filter).label.toLowerCase()} in Trash`}</strong>
           {/* The search covers what is loaded, so it must not say that nothing matches while older records wait. */}

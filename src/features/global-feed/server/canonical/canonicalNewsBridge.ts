@@ -18,6 +18,7 @@ import { normalizeCanonicalNewsStoryKey } from '../../runtime/canonical-news/can
 import { isAppStockNewsImageUrl } from '../../../../utils/newsImageProvenance';
 
 type CanonicalNewsWriter = {
+  feedRetention?: Pick<import('../../../../platform/memory/server/storage/feedRetention').FeedRetention,'track'|'pressure'|'protect'>;
   ingestCanonicalNewsObservation(input: CanonicalNewsObservationInput): CanonicalNewsIngestResult;
 };
 
@@ -113,6 +114,7 @@ export function admitUnifiedNewsArticle(
   article: UnifiedNewsArticle,
   options: {
     topic: string;
+    automatic?: boolean;
     writer?: CanonicalNewsWriter;
   },
 ): CanonicalNewsAdmissionResult {
@@ -120,6 +122,9 @@ export function admitUnifiedNewsArticle(
   const result = writer.ingestCanonicalNewsObservation(
     unifiedArticleToCanonicalObservation(article, options.topic),
   );
+  if (options.automatic) {
+    if (result.created.article) writer.feedRetention?.track(result.article.id,result.projection.id);
+  } else writer.feedRetention?.protect(result.article.id,article.link || '');
   return {
     ...result,
     status: 'durable',
@@ -136,6 +141,7 @@ export function admitUnifiedNewsArticles(
   options: {
     topic: string;
     limit?: number;
+    automatic?: boolean;
     writer?: CanonicalNewsWriter;
   },
 ): { articles: UnifiedNewsArticle[]; diagnostics: CanonicalNewsFanInDiagnostics } {
@@ -205,6 +211,7 @@ export function automaticallyProjectUnifiedNewsArticles(
   options: {
     topic: string;
     limit?: number;
+    protect?: boolean;
     writer?: CanonicalNewsAutomaticProjectionWriter;
   },
 ): {
@@ -238,9 +245,16 @@ export function automaticallyProjectUnifiedNewsArticles(
       return;
     }
 
+    if (!options.protect && writer.feedRetention?.pressure().paused) {
+      diagnostics.excluded++;
+      projectedArticles.push(article);
+      outcomes.push({articleId,status:'excluded',message:'Automatic saving paused. Check Settings → Memory.'});
+      return;
+    }
     let admission: CanonicalNewsAdmissionResult;
     try {
       admission = admitUnifiedNewsArticle(article, {
+        automatic: !options.protect,
         topic: cleanText(article.category, 120) || options.topic,
         writer,
       });
@@ -351,7 +365,7 @@ const COUNTED_PROJECTION_FIELDS = ['admissionCreated', 'admissionReused', 'appro
  * other requests are served between articles. */
 export async function automaticallyProjectUnifiedNewsArticlesInSlices(
   articles: UnifiedNewsArticle[],
-  options: { topic: string; limit?: number; writer?: CanonicalNewsAutomaticProjectionWriter; /** The background collector: several articles per commit while nobody uses the app. */ together?: boolean;
+  options: { topic: string; limit?: number; protect?: boolean; writer?: CanonicalNewsAutomaticProjectionWriter; /** The background collector: several articles per commit while nobody uses the app. */ together?: boolean;
     /** A page asked for this save and shows it: views still go first, for at most `ASKED_WAIT_MS` in all. */ asked?: boolean;
     /** How long this thread worked on the articles, without the waiting between them. */ onWorked?: (ms: number) => void },
 ): Promise<ReturnType<typeof automaticallyProjectUnifiedNewsArticles>> {

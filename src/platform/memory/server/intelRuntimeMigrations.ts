@@ -4,7 +4,9 @@ import {librarySubtypeSql} from './catalog/librarySubtypeSql';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type Database from 'better-sqlite3';
+import Database from 'better-sqlite3';
+import {rotateMigrationBackups} from './storage/migrationBackups';
+import {readStorageSettings} from './storage/storageSettings';
 import { RETIRED_INDEXES } from './storage/retiredIndexes';
 import { payloadBytesSql } from './storage/sourcePayloads';
 import { createSourceAppCounts } from './storage/sourceAppCounts';
@@ -2400,6 +2402,16 @@ const MIGRATIONS: Migration[] = [
     CREATE INDEX IF NOT EXISTS idx_wm_notebook_withdrawn_scope
       ON intel_world_memory_tombstones(scope_key,former_source_id) WHERE source_app='notepad-notes';
   `)},
+  {version:85,name:'automatic-news-retention',backupPolicy:'additive-schema-only',apply:db=>db.exec(`
+    CREATE TABLE IF NOT EXISTS feed_retention (
+      article TEXT PRIMARY KEY REFERENCES intel_news_articles(id) ON DELETE CASCADE,
+      projection TEXT NOT NULL UNIQUE, url_key TEXT NOT NULL, admitted INTEGER NOT NULL,
+      state TEXT NOT NULL CHECK(state IN ('unread','protected','trash')), moved TEXT
+    );
+    CREATE INDEX IF NOT EXISTS feed_retention_oldest ON feed_retention(state,admitted,article);
+    CREATE INDEX IF NOT EXISTS feed_retention_url ON feed_retention(url_key);
+    CREATE TABLE IF NOT EXISTS feed_protected_keys (key TEXT PRIMARY KEY) WITHOUT ROWID;
+  `)},
 ];
 
 // An operator assertion is not an extraction from a source. Retire
@@ -2497,6 +2509,15 @@ export function runIntelRuntimeMigrations(db: Sqlite, dbPath: string) {
         .run(migration.version, migration.name, checksum(migration), new Date().toISOString());
     })();
     appliedNow.push(migration.version);
+  }
+  if (backupPath) {
+    try {
+      const copy = new Database(backupPath, {readonly:true,fileMustExist:true});
+      try {
+        if (copy.pragma('quick_check',{simple:true})==='ok')
+          rotateMigrationBackups(dbPath,backupPath,readStorageSettings(db).backupGB*1e9);
+      } finally { copy.close(); }
+    } catch { console.warn('Migration backup rotation could not complete. Check recovery storage.'); }
   }
   return { applied: appliedNow, backupPath };
 }

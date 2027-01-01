@@ -8,6 +8,34 @@ import { coldFiles } from '../coldTier/coldFiles';
  * Unified Files, and the on-demand read of a cold admission payload. Never accepts SQL, paths or credentials. */
 export function registerMemoryStorageRoutes(app: Express, store: IntelRuntimeStore, read: RequestHandler, mutate: RequestHandler) {
   const operator: RequestHandler = (req, res, next) => /^Bearer gek_v1\./i.test(req.headers.authorization || '') ? void res.status(403).json({ error: 'Memory storage settings require the local operator.' }) : next();
+  app.get('/api/world-memory/storage/features', read, operator, async (_req,res) => {
+    const controller = new AbortController();
+    res.once('close',()=>controller.abort());
+    try {
+      const result = await store.feedRetention.features(controller.signal);
+      if (!controller.signal.aborted) res.set('Cache-Control','no-store').json(result);
+    } catch { if (!controller.signal.aborted) res.sendStatus(503); }
+  });
+  app.get('/api/world-memory/storage/feed', read, operator, (_req,res) => {
+    res.setHeader('Cache-Control','no-store');
+    res.json(store.feedRetention.summary());
+  });
+  app.post('/api/world-memory/storage/protect', mutate, operator, (req,res) => {
+    const items = req.body?.items;
+    if (!Array.isArray(items) || items.length > 64) return void res.sendStatus(400);
+    store.inOneCommit(() => {
+      for (const item of items) store.feedRetention.protect(
+        typeof item?.articleId==='string' ? item.articleId.slice(0,180) : '',
+        typeof item?.url==='string' ? item.url.slice(0,4096) : '',
+        typeof item?.objectId==='string' ? item.objectId.slice(0,180) : '',
+        typeof item?.urlKey==='string' ? item.urlKey : '');
+    });
+    res.sendStatus(204);
+  });
+  app.post('/api/world-memory/storage/restore', mutate, operator, (req,res) => {
+    try { store.feedRetention.restore(String(req.body?.article || '')); res.sendStatus(204); }
+    catch { res.status(409).json({error:'Could not restore this article. Refresh Trash.'}); }
+  });
   app.get('/api/world-memory/storage', read, operator, (_req, res) => {
     try {
       res.setHeader('Cache-Control', 'no-store');

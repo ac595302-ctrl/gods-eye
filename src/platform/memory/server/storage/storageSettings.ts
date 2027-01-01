@@ -11,6 +11,9 @@ import type Database from 'better-sqlite3';
  *   `coldTierAfterDays` to Google Drive; each comes back when it is opened (27 Dec 2026; coldFiles.ts).
  * Lossless work (vector compaction, the codec migration) needs no switch. */
 export type StorageSettings = {
+  backupGB: number;
+  databaseGB: number;
+  unreadDays: number;
   projectionEventRetention: 'off' | 'on';
   /** Events older than this many days are eligible (after durable promotion). */
   projectionEventRetentionDays: number;
@@ -23,10 +26,12 @@ export type StorageSettings = {
   coldCacheBytes: number;
 };
 export const DEFAULT_STORAGE_SETTINGS: StorageSettings = {
+  backupGB: 4, databaseGB: 4, unreadDays: 0,
   projectionEventRetention: 'off', projectionEventRetentionDays: 7,
   coldTier: 'off', coldPhotos: 'off', coldFiles: 'off', coldTierAfterDays: 30, coldCacheBytes: 512 * 1024 * 1024,
 };
 const BOUNDS: Partial<Record<keyof StorageSettings, [number, number]>> = {
+  backupGB: [1, 128], databaseGB: [1, 128], unreadDays: [0, 3650],
   projectionEventRetentionDays: [1, 365], coldTierAfterDays: [7, 3650], coldCacheBytes: [64 * 1024 * 1024, 8 * 1024 ** 3],
 };
 

@@ -150,6 +150,9 @@ assert.equal(fs.readFileSync(path.join(back, 'settings.json'), 'utf8'), '{"a":1}
 // The oldest goes; what the others need stays, and damage is found.
 assert.deepEqual((await other.retain(2)).left, ['b', 'c']);
 assert.equal((await other.verify('b')).files, 2);
+await assert.rejects(other.retain(0), /Invalid recovery/);
+assert.deepEqual((await other.retain(3,1)).left,['c']);
+assert.equal((await other.verify('c')).files,2);
 const rowPack = path.join(root, 'rows', 'stores', 'packs', fs.readdirSync(path.join(root, 'rows', 'stores', 'packs'))[0]), rowBytes = fs.readFileSync(rowPack);
 rowBytes[100] ^= 1;
 fs.writeFileSync(rowPack, rowBytes);
