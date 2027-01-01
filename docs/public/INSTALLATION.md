@@ -12,7 +12,7 @@ You can try the workspace without an account. To use AI, [connect OpenAI Codex C
 
 ## Desktop app
 
-**Updating from Preview 2?** Quit God’s Eye, [download Preview 4](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.4) and install it over the previous version. Keep your existing profile. Preview 2 skips prereleases. Starting with Preview 4, the launcher checks GitHub and offers **Update & restart**. On Debian or Ubuntu, select **Open installer** and confirm in the package manager. You can review the 4 GB automatic saving limit in **Settings → Memory**.
+**Updating from Preview 2?** Quit God’s Eye, [download Preview 5](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.5) and install it over the previous version. Keep your existing profile. Preview 2 skips prereleases. Starting with Preview 4, the launcher checks GitHub and offers **Update & restart**. On Debian or Ubuntu, select **Open installer** and confirm in the package manager. You can review the 4 GB automatic saving limit in **Settings → Memory**.
 
 1. Look for your platform under [GitHub Releases](https://github.com/ac595302-ctrl/gods-eye/releases).
    Check the published SHA-256 and read the signing notes. The packaged app includes
