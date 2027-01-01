@@ -353,7 +353,10 @@ try {
     const header = window.locator('.analytics-source-title').filter({
       has: window.getByRole('heading', {name, exact:true}),
     });
-    await expect(header).toContainText('Ready to prepare', {timeout:30000});
+    // Saving and selecting a file precedes the worker's own 30 second limit.
+    // Allow for the status poll after extraction without extending that limit.
+    await expect(header).toBeVisible({timeout:15000});
+    await expect(header).toContainText('Ready to prepare', {timeout:35000});
   };
   checkpoint('PDF import and preview');
   const sourcePdf=new jsPDF();
