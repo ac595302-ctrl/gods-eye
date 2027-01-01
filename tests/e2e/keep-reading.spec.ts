@@ -61,6 +61,10 @@ test('new stories wait in a pill while the list is being read; one press puts th
   const cards = page.locator('.global-article-card');
   await scroller(page).evaluate(node => node.scrollTo({ top: 300 }));
   await scroller(page).hover(); await page.mouse.wheel(0, 120);
+  // Wheel deltas vary with display scale. Verify the gesture, then set the
+  // exact position used by the following scroll-preservation assertion.
+  await expect.poll(() => scroller(page).evaluate(node => node.scrollTop)).toBeGreaterThan(300);
+  await scroller(page).evaluate(node => node.scrollTo({top: 420, behavior: 'instant'}));
   await expect.poll(() => scroller(page).evaluate(node => node.scrollTop)).toBe(420);
   // A story that is on the screen: those above it are not drawn, and their places may change size.
   const seen = await cards.evaluateAll(nodes => nodes.findIndex(node => node.getBoundingClientRect().top > 130));
