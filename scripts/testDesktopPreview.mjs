@@ -347,6 +347,14 @@ try {
   await window.goto("http://127.0.0.1:3468/dashboard/analytics");
   await expect(window.getByRole('heading',{name:'Drop files here',exact:true})).toBeVisible();
   await capture(window,'analytics-empty');
+  // A previous workbook can still be ready while the next upload is queued.
+  // Require readiness in the header of the file we just selected.
+  const waitForPreparedSource = async (name) => {
+    const header = window.locator('.analytics-source-title').filter({
+      has: window.getByRole('heading', {name, exact:true}),
+    });
+    await expect(header).toContainText('Ready to prepare', {timeout:30000});
+  };
   checkpoint('PDF import and preview');
   const sourcePdf=new jsPDF();
   for(let number=1;number<=2;number++){
@@ -355,7 +363,7 @@ try {
     sourcePdf.setFontSize(13);sourcePdf.text('Suez Canal traffic remains exposed to disruption.',20,140);sourcePdf.setFontSize(10);sourcePdf.text('Reference map | bundled Natural Earth relief',20,126);sourcePdf.text('Original PDF rendering and exact page text qualification.',20,156);sourcePdf.text('Page '+number,20,280);
   }
   await window.locator('input[type=file]').setInputFiles({name:'packaged-synthetic-brief.pdf',mimeType:'application/pdf',buffer:Buffer.from(sourcePdf.output('arraybuffer'))});
-  await expect(window.locator('.analytics-workbench')).toContainText('Ready to prepare',{timeout:30000});
+  await waitForPreparedSource('packaged-synthetic-brief.pdf');
   await expect(window.locator('canvas[aria-label="Original PDF page 1"]')).toHaveAttribute('data-rendered','true');
   await window.getByRole('button',{name:'Next PDF page',exact:true}).click();
   await expect(window.locator('canvas[aria-label="Original PDF page 2"]')).toHaveAttribute('data-rendered','true');
@@ -395,7 +403,7 @@ try {
   await expect(sheetGrid.getByRole('cell',{name:'€ 1200.5',exact:true})).toBeVisible({timeout:30000});
   await expect(sheetGrid.getByRole('cell',{name:'1900-02-28',exact:true})).toBeVisible();
   await expect(sheetGrid.getByRole('cell',{name:'60 (Excel 1900-02-29; not a calendar date)',exact:true})).toBeVisible();
-  await expect(window.locator('.analytics-workbench')).toContainText('Ready to prepare',{timeout:30000});
+  await waitForPreparedSource('packaged-synthetic-ledger.xlsx');
   await capture(window,'analytics-workbook-original-synthetic');
   checkpoint('workbook calculations');
   await window.getByRole('button',{name:'Prepare',exact:true}).click();await window.getByText('Sheet calculations',{exact:true}).click();
@@ -444,7 +452,7 @@ try {
   const retainedBytes=await window.evaluate(async()=>{const bytes=new Uint8Array(2*1024*1024);bytes.fill(71);bytes.set(new TextEncoder().encode('RIFF'),0);bytes.set(new TextEncoder().encode('WAVE'),8);const response=await fetch('/api/workspace/originals?name=packaged-isolated.wav&mimeType=audio/wav',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bytes});const {original}=await response.json();if(!response.ok)throw Error('Original retention failed');const content=await fetch('/api/workspace/originals/'+original.id+'/content');return{size:(await content.arrayBuffer()).byteLength,expected:original.bytes};});assert.equal(retainedBytes.size,2*1024*1024);assert.equal(retainedBytes.expected,retainedBytes.size);
   checkpoint('CSV identity review');
   await window.locator('input[type=file]').setInputFiles({name:'packaged-synthetic-source.csv',mimeType:'text/csv',buffer:Buffer.from('Organization,Context\nPackaged Fixture Harbor,Isolated smoke only')});
-  await expect(window.locator('.analytics-workbench')).toContainText('Ready to prepare',{timeout:30000});
+  await waitForPreparedSource('packaged-synthetic-source.csv');
   await window.getByRole('button',{name:'Prepare',exact:true}).click();
   await window.getByRole('button',{name:'Preview proposed identities'}).click();
   await expect(window.getByRole('heading',{name:'Packaged Fixture Harbor',exact:true})).toBeVisible();
