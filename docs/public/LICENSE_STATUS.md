@@ -1,6 +1,6 @@
 # License and notices
 
-Copyright 2026 Alejandro Contreras Martinez · [Project notice](../../NOTICE)
+Copyright 2026-2027 Alejandro Contreras Martinez · [Project notice](../../NOTICE)
 
 The original code in God's Eye Preview is available under the [Apache License, Version 2.0](../../LICENSE).
 You can build on it, modify it and redistribute it, including commercially.
