@@ -152,6 +152,26 @@ test('a saved rule stands in the list, and can be switched off and deleted there
     await expect(mine.getByRole('listitem')).toHaveCount(4);
     // The page opens on a new rule, never on the one that is already saved.
     const editor = window.getByRole('region', { name: 'New rule' });
+    await editor.getByText('More choices', { exact: true }).click();
+    const publisher = editor.getByLabel('Only these news publishers');
+    const writer = window.getByRole('form', { name: 'Draft an alert rule' });
+    await expect(writer.getByRole('button', { name: 'Draft rule' })).toBeDisabled();
+    await expect(writer.getByRole('button', { name: 'Model and reasoning' })).toBeVisible();
+    for (const width of [390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      // A placeholder can be clipped even when the input fits. Measure it in the actual font.
+      expect(await publisher.evaluate((input: HTMLInputElement) => {
+        const style = getComputedStyle(input), context = document.createElement('canvas').getContext('2d')!;
+        context.font = style.font;
+        return context.measureText(input.placeholder).width <= input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      })).toBe(true);
+      expect(await writer.evaluate(form => form.scrollWidth <= form.clientWidth + 1)).toBe(true);
+    }
+    await publisher.fill('Synthetic Wire');
+    await publisher.press('Enter');
+    await editor.getByRole('button', { name: 'Remove Synthetic Wire' }).click();
+    await expect(publisher).toHaveAttribute('placeholder', 'Any publisher');
+    await editor.getByText('More choices', { exact: true }).click();
     await editor.getByRole('combobox', { name: 'Publishers' }).selectOption('6');
     await editor.getByRole('button', { name: 'Save rule' }).click();
     await expect(mine.getByRole('listitem')).toHaveCount(5);

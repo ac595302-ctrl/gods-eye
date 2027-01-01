@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowUp, ChevronDown, Plus, Trash2, Workflow, X } from 'lucide-react';
+import { ChevronDown, Plus, Trash2, Workflow, X } from 'lucide-react';
 import { USE_IN_WORKFLOW, sendToWorkflow } from '../../automation/runtime/flowEntry';
 import DictationControl from '../../../components/ai/DictationControl';
 import { lazy } from '../../../platform/lazyView';
@@ -167,7 +167,12 @@ function StoryRuleCard({ rule, channels, alerts, draft: written, onSaved, onDele
       {week.limited && <p className="alerts-note">Counted in the 600 stories with the most reports.</p>}</> : <p>No story with two or more publishers was kept in the last 7 days, so there is nothing to check yet.</p>
       : <p role={failed ? 'alert' : 'status'}>{failed || 'Counting the last 7 days…'}</p>}</div>}
     more={<><SwitchList><SwitchRow title="Stories that only one side carries" text="Also tell me when three or more publishers rated on one side carry a story and none on the other side does. A rating describes the publisher, not the story." checked={draft.oneSided} onChange={oneSided => set({ oneSided })} /></SwitchList>
-      <div className="alerts-field"><span className="alerts-field-head"><span>News source filter</span></span><span><TermsWord label="Only these news publishers" terms={draft.publishers || []} limit={20} max={120} placeholder="Any publisher or enter a name" onChange={publishers => set({ publishers })} /></span></div>
+      <div className="alerts-field">
+        <span className="alerts-field-head">News source filter</span>
+        <div className="alerts-publishers">
+          <TermsWord label="Only these news publishers" terms={draft.publishers || []} limit={20} max={120} placeholder="Any publisher" onChange={publishers => set({ publishers })} />
+        </div>
+      </div>
       <p className="alerts-note">Copies from one publisher count once. Topic pages and very large subjects never count.</p></>} />;
 }
 // ---- Quick accounts on X ----
@@ -180,7 +185,7 @@ function FirstReportsCard({ snapshot }: { snapshot: AlertsSnapshot }) {
 }
 function SourceWords({ scope, publishers, onScope, onPublishers }: { scope: AlertSourceScope; publishers: string[]; onScope(value: AlertSourceScope): void; onPublishers(value: string[]): void }) {
   return <><Pick label="Source type" value={scope} options={SOURCES} onChange={onScope} /> from <WordPanel label="Sources" text={publishers.length ? publishers.join(', ') : 'any source'}>
-    <TermsWord label="Only these sources" terms={publishers} limit={20} max={120} placeholder="publisher or @handle" onChange={onPublishers} />
+    <TermsWord label="Only these sources" terms={publishers} limit={20} max={120} placeholder="Name or @handle" onChange={onPublishers} />
     <small>Use a publisher name or an account such as @handle, X:@handle or Bluesky:@handle.</small>
   </WordPanel></>;
 }
@@ -278,7 +283,7 @@ function WordsRule({ rule, seed, channels, alerts, onSaved, onDeleted }: { rule:
   return <RuleCard label={rule ? `${rule.name} settings` : 'New rule'} title={rule ? rule.name : 'New rule'} busy={busy} ready={ready && changed} action={rule ? 'Save changes' : 'Save rule'} note={note} channels={channels} sendTo={draft.sendTo} onSendTo={sendTo => set({ sendTo })}
     onSave={() => void act(async () => { const result = rule ? await alertsApi.updateRule(rule.id, named) : await alertsApi.createRule(named); setDraft(fields(result.rule)); onSaved(result.rule); }, 'Saved. New reports are checked as they arrive.')}
     remove={rule ? { question: `Delete “${rule.name}”?${deletionNote(alerts.length)} Alert records already in Unified Memory stay there.`, run: () => void act(async () => { await alertsApi.deleteRule(rule.id); onDeleted(); }, '') } : undefined}
-    sentence={<>a report has {draft.keywords.length > 1 && <Pick label="Keyword match" value={draft.match} options={[['any', 'one of'], ['all', 'all of']] as const} onChange={match => set({ match })} />} <TermsWord label="Keywords" terms={draft.keywords} limit={12} max={80} placeholder="a word or a name" onChange={keywords => set({ keywords })} /> about <TopicsWord topics={draft.topics} onChange={topics => set({ topics })} /> in <SourceWords scope={draft.sourceScope || 'both'} publishers={draft.publishers} onScope={sourceScope => set({ sourceScope })} onPublishers={publishers => set({ publishers })} />, and <Pick label="Then" value={draft.notifyAt} options={NOTIFY} onChange={notifyAt => set({ notifyAt })} /></>}
+    sentence={<>a report has {draft.keywords.length > 1 && <Pick label="Keyword match" value={draft.match} options={[['any', 'one of'], ['all', 'all of']] as const} onChange={match => set({ match })} />} <TermsWord label="Keywords" terms={draft.keywords} limit={12} max={80} placeholder="Word or name" onChange={keywords => set({ keywords })} /> about <TopicsWord topics={draft.topics} onChange={topics => set({ topics })} /> in <SourceWords scope={draft.sourceScope || 'both'} publishers={draft.publishers} onScope={sourceScope => set({ sourceScope })} onPublishers={publishers => set({ publishers })} />, and <Pick label="Then" value={draft.notifyAt} options={NOTIFY} onChange={notifyAt => set({ notifyAt })} /></>}
     check={<>{rule && <RuleWeek alerts={alerts} />}{check && <div className="alerts-check">
       <p>{check.checked ? <><strong>{check.matched} of {check.checked} reports</strong> since the app started have it{check.matched ? `: ${check.byTier.interrupt} would interrupt you, ${check.byTier.digest} would go in the digest, ${check.byTier.log} only in the list.` : '.'}</> : 'No report has come in since the app started, so there is nothing to check yet.'}</p>
       {check.examples.length > 0 && <ul className="alerts-examples">{check.examples.slice(0, 3).map(example => <li key={example.title + example.publisher}>{example.title}<small>{example.publisher} · {ALERT_TIER_LABEL[example.tier]}</small></li>)}</ul>}</div>}</>}
@@ -372,16 +377,29 @@ function RuleWriter({ onWritten }: { onWritten(rule: WrittenRule): void }) {
   const send = async (event: FormEvent) => {
     event.preventDefault(); if (busy || !text.trim() || !model.choice) return;
     const mine = owner.current = new AbortController(); setBusy(true); setNote('');
-    try { const rule = await alertsApi.write({ ...model.choice, text: text.trim() }, mine.signal); if (rule.kind === 'none') setNote(rule.reason); else { setText(''); setNote('The rule is in the sentence. Check it, then save it.'); onWritten(rule); } }
+    try { const rule = await alertsApi.write({ ...model.choice, text: text.trim() }, mine.signal); if (rule.kind === 'none') setNote(rule.reason); else { setText(''); setNote('Review your draft before saving.'); onWritten(rule); } }
     catch (error) { if (!mine.signal.aborted) setNote(problem(error, 'The model did not answer. Your words are kept.')); } finally { setBusy(false); }
   };
-  return <form className="ge-composer alerts-writer" aria-label="Write a rule for me" onSubmit={event => void send(event)}>
-    <textarea rows={2} value={text} maxLength={1000} aria-label="What you want to know about" placeholder="Say what you want to know about…" onChange={event => setText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
+  return <form className="ge-composer alerts-writer" aria-label="Draft an alert rule" onSubmit={event => void send(event)}>
+    <textarea rows={2} value={text} maxLength={1000} aria-label="What you want to know about" placeholder="What should trigger an alert?"
+      onChange={event => setText(event.target.value)}
+      onKeyDown={event => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          event.currentTarget.form?.requestSubmit();
+        }
+      }} />
     {note && <p className="alerts-note" role="status">{note}</p>}
-    <div className="ge-composer-row"><span className="alerts-writer-what"><IconAlerts size={16} />Writes the rule for you</span>
+    <div className="ge-composer-row">
       <Suspense fallback={null}><CatalogModelControl label="Model and reasoning" {...model.control} disabled={busy} /></Suspense>
-      <span className="ge-composer-end"><DictationControl active disabled={busy} sessionKey="alert-rule" onTranscript={spoken => setText(current => appendDictation(current, spoken))} />
-        {busy ? <button key="stop" type="button" className="ge-btn ge-btn-small" onClick={() => owner.current?.abort()}>Stop</button> : <button key="send" type="submit" className="ge-composer-send" disabled={!text.trim() || !model.ready} aria-label="Write the rule" title={model.ready ? 'Write the rule' : 'Choose a model that is ready'}><ArrowUp size={17} strokeWidth={1.8} aria-hidden="true" /></button>}</span></div>
+      <span className="ge-composer-end">
+        <DictationControl active disabled={busy} sessionKey="alert-rule" onTranscript={spoken => setText(current => appendDictation(current, spoken))} />
+        {busy
+          ? <button key="stop" type="button" className="ge-btn ge-btn-small" onClick={() => owner.current?.abort()}>Stop</button>
+          : <button key="send" type="submit" className="ge-btn ge-btn-primary" disabled={!text.trim() || !model.ready}
+              title={model.ready ? 'Draft a rule for review' : 'Choose a model that is ready'}>Draft rule</button>}
+      </span>
+    </div>
   </form>;
 }
 

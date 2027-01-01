@@ -69,7 +69,16 @@ await assert.rejects(writeAlertRule(undefined, wish, signal), /Connect a model/)
   const { RulesPage } = await import('../src/features/alerts/ui/AlertRulesView');
   const saved = { id: 'r1', name: 'Harbour', keywords: ['harbour'], topics: [], publishers: [], match: 'any', agent: 'intel-search', instructions: '', enabled: true, notifyAt: 'interrupt', sendTo: [], createdAt: iso(1), updatedAt: iso(1) };
   const snapshot: any = { alerts: [], rules: [saved], datasetRules: [], settings: { channels: [], systemNotifications: false, firstReports: { enabled: true, minVoices: 2, notifyAt: 'interrupt' }, stories: [{ id: 'developing', enabled: true, topics: [], minPublishers: 4, windowMinutes: 120, oneSided: false, notifyAt: 'interrupt', sendTo: [] }] } };
-  const html = renderToStaticMarkup(createElement(RulesPage, { snapshot, market: { data: null, error: '', refresh() {} }, view: 'r1', seed: null, dataSeed: null, openWindow: () => {}, onView() {} }));
+  const renderRules = (view: string) => renderToStaticMarkup(createElement(RulesPage, { snapshot, market: { data: null, error: '', refresh() {} }, view, seed: null, dataSeed: null, openWindow: () => {}, onView() {} }));
+  const html = renderRules('r1');
   assert.match(html, /<button[^>]*disabled=""[^>]*>Save changes<\/button>/);
+  // Opening a rule offers a draft. A draft cannot be sent without a model and a prompt.
+  const story = renderRules('story:new');
+  assert.match(story, /<input[^>]*aria-label="Only these news publishers"[^>]*placeholder="Any publisher"/);
+  const writer = story.match(/<form[^>]*aria-label="Draft an alert rule"[^>]*>[\s\S]*?<\/form>/)?.[0];
+  assert.ok(writer);
+  assert.match(writer, /<textarea[^>]*aria-label="What you want to know about"/);
+  assert.match(writer, /<button[^>]*type="submit"[^>]*disabled=""[^>]*>Draft rule<\/button>/);
+  assert.doesNotMatch(writer, /Save rule/);
 }
 console.log('ok alertRulesPage');
