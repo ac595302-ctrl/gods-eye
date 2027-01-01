@@ -38,7 +38,7 @@ assert.match(globalFeed, /\['wire', 'Live Wire'\][\s\S]*\['lens', 'Coverage Lens
 assert.match(globalFeed, /\['memory-review', 'Review'\]/);
 assert.match(globalFeed, /viewMode === 'wire'[\s\S]*overflow-hidden/);
 // 11 Nov owner decision (d3cb103b): the Live Wire shows the same Published window as the grid.
-assert.match(globalFeed, /const windowedFeed = useMemo\(\(\) => applyDayWindow\(activeFeedArticles,/);
+assert.match(globalFeed, /const windowedFeed = useMemo\(\(\) => applyDayWindow\(feedDayWindowExempt \? activeFeedArticles : livePublications\(activeFeedArticles\),/);
 // 18 Dec: the list is the window's stories held in pages while the operator reads (Keep reading), for the grid and the Wire.
 assert.match(globalFeed, /articles: windowedFeed\.shown \}/);
 assert.match(globalFeed, /<GlobalFeedLiveWire articles=\{unreadFeed\.shown\}/);
