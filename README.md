@@ -17,16 +17,26 @@ Start in **Global Feed**. Read the wire as reports come in, watch live video or 
 
 *Global Feed · June 2025. A meeting in The Hague, a US heat wave and the arrival of Axiom Mission 4. I wrote the demo headlines and summaries. [Reporting and photo credits](docs/public/NEWS_CREDITS.md)*
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/public/gallery/situation.jpg"><img width="100%" src="docs/public/gallery/situation.jpg" alt="Benelux in Night view with the Situations briefing open, aircraft over the region and eight reports in the Live Geo Feed"></a><br><strong>World Map</strong> · Follow a region</td>
-    <td width="50%" valign="top"><a href="docs/public/gallery/watch.jpg"><img width="100%" src="docs/public/gallery/watch.jpg" alt="Kīlauea erupting in a paused Watch view"></a><br><strong>Watch</strong> · Open a live camera</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/public/gallery/radio.jpg"><img width="100%" src="docs/public/gallery/radio.jpg" alt="Hawaiʻi Public Radio and seven other stations in the Radio directory"></a><br><strong>Radio</strong> · Listen while you read</td>
-    <td width="50%" valign="top"><a href="docs/public/gallery/summit.png"><img width="100%" src="docs/public/gallery/summit.png" alt="A hand built graph linking the meeting to people and countries"></a><br><strong>Neural Map</strong> · Connect the people behind a story</td>
-  </tr>
-</table>
+[![Benelux in Night view with the Situations panel open, aircraft over the region and eight reports in the Live Geo Feed](docs/public/gallery/situation.jpg)](docs/public/gallery/situation.jpg)
+
+*World Map · Open a situation to follow the reports and flights around a region.*
+
+<details>
+<summary><strong>See Neural Map, Watch and Radio</strong></summary>
+
+**Neural Map** · Connect a summit to the people and countries involved.
+
+[![The Hague summit linked to people, countries and source articles](docs/public/gallery/summit.png)](docs/public/gallery/summit.png)
+
+**Watch** · Open a live camera alongside the news.
+
+[![A paused view of Kīlauea erupting](docs/public/gallery/watch.jpg)](docs/public/gallery/watch.jpg)
+
+**Radio** · Listen while you read.
+
+[![Hawaiʻi Public Radio and seven other stations in the Radio directory](docs/public/gallery/radio.jpg)](docs/public/gallery/radio.jpg)
+
+</details>
 
 [Ask about a region](docs/public/TOUR.md#view-3) · [Compare news coverage](docs/public/TOUR.md#view-6) · [Explore map layers](docs/public/TOUR.md#view-9) · [See what’s in preview](docs/public/OVERVIEW.md#limits)
 
@@ -35,6 +45,19 @@ Start in **Global Feed**. Read the wire as reports come in, watch live video or 
 **[Desktop downloads](https://github.com/ac595302-ctrl/gods-eye/releases)** · **[Download source ZIP](https://github.com/ac595302-ctrl/gods-eye/archive/refs/heads/main.zip)** · [Install with an agent](INSTALL/AGENTS.md)
 
 The desktop downloads include the full Electron app. Choose the Apple silicon DMG, Windows x64 installer, or Linux x64 package. Check the signing notes and checksums on the release page.
+
+### Build your own workspace
+
+By default, Global Feed automatically saves the articles you load to Unified Memory. As you read, you build a searchable database of reporting.
+
+If you’d rather pick what goes in, I recommend starting a new session with **Initiate**. Return to the main menu, open **Sessions**, click the sliders beside your session and turn off **Stream Global Feed into Memory**. Choose which other features can save to Memory, then reopen that session. You can still browse Global Feed and save individual stories. Sessions share a library, so your existing records stay put.
+
+<details>
+<summary><strong>See where to turn off automatic saving for one session</strong></summary>
+
+[![Session settings for Pacific trade with Global Feed streaming off and other features available to select](docs/public/gallery/session-settings.png)](docs/public/gallery/session-settings.png)
+
+</details>
 
 ### Build from source
 
@@ -61,119 +84,161 @@ Your agent needs access to this repository and the computer where you want to ru
 
 ## Gallery
 
-The [full gallery](docs/public/GALLERY.md) includes a tour through European diplomacy, US public radio, Kīlauea and Hurricane Beryl. The screenshots use archived material and demo data.
+I hid some of the coolest stuff behind those little arrows to keep this README from turning into a book. Open **Command Center**, **Unified Files** and **Notepad** below for more screenshots, or [see everything at once](docs/public/GALLERY.md).
+
+Select any screenshot to see it at full size. I used [archived reporting and demo data](docs/public/GALLERY.md#sources-and-photo-credits) for these examples.
 
 ### Global Feed
 
-The [preview](#preview) opens with **For You**. Pick a topic in **Live Feed**, follow updates in **Live Wire**, queue a video in **Watch** or compare publishers in **Coverage Lens**. Here’s what I’d open next.
+The [first screenshot](#preview) shows **For You**. Pick a topic in [Live Feed](docs/public/TOUR.md#view-4), follow each update in [Live Wire](docs/public/TOUR.md#view-5) or open [Watch](docs/public/GALLERY.md#watch) for video.
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/public/gallery/social-feed.jpg"><img src="docs/public/gallery/social-feed.jpg" alt="Demo notes linking to reporting on the Kīlauea eruption" width="100%"></a><br><strong>Social Feed</strong> · Compare posts on one story</td>
-    <td width="50%" valign="top"><a href="docs/public/gallery/coverage-lens.jpg"><img src="docs/public/gallery/coverage-lens.jpg" alt="Coverage Lens groups three reports about Beryl’s Texas landfall above individual storm updates" width="100%"></a><br><strong>Most covered</strong> · Find stories across outlets</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/public/gallery/radio.jpg"><img src="docs/public/gallery/radio.jpg" alt="Hawaiʻi Public Radio and seven other stations in the Radio directory" width="100%"></a><br><strong>Radio</strong> · Listen to a local station</td>
-    <td width="50%" valign="top"><a href="docs/public/gallery/timeline.jpg"><img src="docs/public/gallery/timeline.jpg" alt="Hurricane Center bulletins from July 7 and 8 grouped by day" width="100%"></a><br><strong>Timeline</strong> · Separate reports from events</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/public/gallery/review.jpg"><img src="docs/public/gallery/review.jpg" alt="Saved reports on Kīlauea in the Review list" width="100%"></a><br><strong>Review</strong> · Find saved articles</td>
-    <td width="50%" valign="top"><a href="docs/public/gallery/stock-desk.jpg"><img src="docs/public/gallery/stock-desk.jpg" alt="ETF overview, watchlist and six-month candlestick chart with synthetic prices" width="100%"></a><br><strong>Stock Desk</strong> · Inspect a chart and its session</td>
-  </tr>
-</table>
+#### [Coverage Lens](docs/public/GALLERY.md#coverage-lens)
 
-[![Global Home showing illustrative final scores, team records and venues across leagues](docs/public/gallery/sports-desk.jpg)](docs/public/gallery/sports-desk.jpg)
+When a story breaks, I want to know who’s covering it and what each outlet adds. Sort by **Most covered** to see which reports belong together.
 
-*Sports Desk · Switch from a global scoreboard to a league or team. The scores and matchups are examples.*
+[![Coverage Lens groups three reports about Beryl’s Texas landfall above individual storm updates](docs/public/gallery/coverage-lens.jpg)](docs/public/gallery/coverage-lens.jpg)
+
+#### [Inside a coverage group](docs/public/GALLERY.md#inside-a-coverage-group)
+
+One story, three angles. The National Hurricane Center reported landfall. Texas Standard covered power outages. The Texas Tribune reported Houston’s warning about flooded roads. **By time** puts all three on the same timeline.
+
+[![NOAA satellite view of Beryl above a timeline comparing the National Hurricane Center, Texas Standard and The Texas Tribune](docs/public/gallery/coverage-detail.jpg)](docs/public/gallery/coverage-detail.jpg)
+
+#### [Social Feed](docs/public/GALLERY.md#social-feed)
+
+Open the links behind a group of posts. How many people are sharing the same report?
+
+[![Demo notes linking to reporting on the Kīlauea eruption](docs/public/gallery/social-feed.jpg)](docs/public/gallery/social-feed.jpg)
+
+#### [Radio](docs/public/GALLERY.md#radio)
+
+Listen to a local station while you read. Here I’ve picked Hawaiʻi Public Radio.
+
+[![Hawaiʻi Public Radio and seven other stations in the Radio directory](docs/public/gallery/radio.jpg)](docs/public/gallery/radio.jpg)
+
+#### [Timeline](docs/public/GALLERY.md#timeline)
+
+The earliest bulletin here came out the night before landfall. Follow all five reports across two days, or switch to **Upcoming** to see scheduled events.
+
+[![Hurricane Center bulletins from July 7 and 8 grouped by day](docs/public/gallery/timeline.jpg)](docs/public/gallery/timeline.jpg)
+
+#### [Review](docs/public/GALLERY.md#review)
+
+Here are four articles I saved about Kīlauea. **In Memory** and **Left out** show which reports made it into the library and which stayed out.
+
+[![Saved reports on Kīlauea in the Review list](docs/public/gallery/review.jpg)](docs/public/gallery/review.jpg)
+
+#### [Stock Desk](docs/public/GALLERY.md#stock-desk)
+
+Open a symbol, check the trading session and compare its chart with your watchlist. The prices and chart data here are examples.
+
+[![ETF overview, watchlist and six-month candlestick chart with synthetic prices](docs/public/gallery/stock-desk.jpg)](docs/public/gallery/stock-desk.jpg)
+
+#### [Sports Desk](docs/public/GALLERY.md#sports-desk)
+
+Pick **Add league** and choose **World Cup**. Here’s how the first four games in the [2022 round of 16](docs/public/NEWS_CREDITS.md#world-cup-december-2022) looked on the scoreboard.
+
+[![Sports Desk showing four 2022 World Cup results with eight national flags, scores and venues](docs/public/gallery/sports-desk.jpg)](docs/public/gallery/sports-desk.jpg)
 
 [Read the complete Global Feed walkthrough](docs/public/GALLERY.md#global-feed)
 
+### More to explore
+
 <details>
-<summary><strong>Command Center, World Map, Ask Map, Notice Map and Alerts</strong></summary>
+<summary><strong>Command Center · World Map · Ask Map · Notice Map · Alerts</strong></summary>
 
-**[Command Center](docs/public/GALLERY.md#command-center)**
+#### [Command Center](docs/public/GALLERY.md#command-center)
 
-Use **Customize** to choose what you want beside the headlines. The Memory widget surfaces subjects gaining coverage. **Where the news is** colors places by story count and gives you a headline to start from. A larger count means more reporting at that location. It says nothing about severity.
+Use **Customize** to put headlines, video and your most mentioned places together. **Where the news is** colors each place by the number of stories about it.
 
 [![Command Center brings together Kīlauea reporting, video, places in Memory and a news map](docs/public/gallery/command-center.jpg)](docs/public/gallery/command-center.jpg)
 
-**[World Map](docs/public/GALLERY.md#world-map)**
+#### [World Map](docs/public/GALLERY.md#world-map)
 
-Follow four reports about Hurricane Beryl through Texas on July 8, 2024. Turn on state borders, open the landfall bulletin and expand [Ask Map](docs/public/GALLERY.md#ask-map) to compare publication times. Both questions are unsent drafts.
+Follow four reports about Hurricane Beryl in Texas on July 8, 2024. Turn on state borders in [Data layers](docs/public/GALLERY.md#map-layers) and place names in **Map display**.
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/public/gallery/world-map.jpg"><img src="docs/public/gallery/world-map.jpg" alt="Texas with country and state borders enabled, city labels, four Beryl reports and the Live Geo Feed" width="100%"></a><br><strong>World Map</strong> · State lines and place names</td>
-    <td width="50%" valign="top"><a href="docs/public/gallery/map-report.jpg"><img src="docs/public/gallery/map-report.jpg" alt="Matagorda selected with the 4 a.m. National Hurricane Center bulletin, a July 7 satellite image and nearby reports" width="100%"></a><br><strong>A report on the map</strong> · The landfall bulletin</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/public/gallery/ask-map.jpg"><img src="docs/public/gallery/ask-map.jpg" alt="Expanded Ask Map with four dated reports, a source list and an unsent question about changes since landfall" width="100%"></a><br><strong>Ask Map</strong> · A question about four reports</td>
-    <td width="50%" valign="top"><a href="docs/public/gallery/ask-map-timeline.jpg"><img src="docs/public/gallery/ask-map-timeline.jpg" alt="Ask Map Timeline with a 24-hour histogram and four reports dated July 8 in Central daylight time" width="100%"></a><br><strong>Ask Map timeline</strong> · Publication times in CDT</td>
-  </tr>
-</table>
+[![Texas with country and state borders enabled, city labels, four Beryl reports and the Live Geo Feed](docs/public/gallery/world-map.jpg)](docs/public/gallery/world-map.jpg)
+
+#### [A report on the map](docs/public/GALLERY.md#a-report-on-the-map)
+
+Select Matagorda to read the landfall bulletin alongside nearby reports. The satellite image shows Beryl over the Gulf the day before landfall.
+
+[![Matagorda selected with the 4 a.m. National Hurricane Center bulletin, a July 7 satellite image and nearby reports](docs/public/gallery/map-report.jpg)](docs/public/gallery/map-report.jpg)
+
+#### [Ask Map](docs/public/GALLERY.md#ask-map)
+
+Expand **Ask Map** and check the four reports in the source list before asking what changed after landfall.
+
+[![Expanded Ask Map with four dated reports, a source list and an unsent question about changes since landfall](docs/public/gallery/ask-map.jpg)](docs/public/gallery/ask-map.jpg)
+
+#### [Ask Map timeline](docs/public/GALLERY.md#ask-map-timeline)
+
+The bars show when each report came out in Central daylight time. Both questions are unsent drafts.
+
+[![Ask Map Timeline with a 24-hour histogram and four reports dated July 8 in Central daylight time](docs/public/gallery/ask-map-timeline.jpg)](docs/public/gallery/ask-map-timeline.jpg)
 
 *These app captures use archived reports and a [test map with credited geography](docs/public/GALLERY.md#map-data).*
 
-**[Notice Map](docs/public/GALLERY.md#notice-map)**
+#### [Notice Map](docs/public/GALLERY.md#notice-map)
 
-Switch between **Airspace** and **Maritime**, search by area and select a notice. For a current notice with source geometry, the chart fits the supplied outline. Check the issuing authority, scope, effective window and exceptions. Nearby notices can overlap while applying to different operators.
+Switch between **Airspace** and **Maritime**, search by area and open a notice. This example includes an outline off the coast of Portugal. These are sample notices. Check the issuing authority for current restrictions.
 
 [![An illustrative Portugal advisory with an offshore outline and a list of notices by region](docs/public/gallery/notice-map.png)](docs/public/gallery/notice-map.png)
 
-**[A notice without an outline](docs/public/GALLERY.md#a-notice-without-an-outline)**
+#### [A notice without an outline](docs/public/GALLERY.md#a-notice-without-an-outline)
 
 Here the notice names Japan but supplies no usable outline. The chart shows the region with **Regional context only**. A country’s border can’t substitute for an airspace boundary. When even the region is unclear, the chart stays at world scale. Use the notice text to see what the issuer actually specified.
 
 [![The chart centered on Japan with Regional context only and no invented boundary](docs/public/gallery/japan.png)](docs/public/gallery/japan.png)
 
-**[Alerts](docs/public/GALLERY.md#alerts)**
+#### [Alerts](docs/public/GALLERY.md#alerts)
 
-Choose a rule for the change you care about. A first report from several accounts and a story covered by several publishers are different triggers. Check the time window and the sources that fired the rule. Review the **Inbox** and **Delivery** settings separately so you know which matches can interrupt you.
+Set a rule for a story that reaches four publishers in two hours. Check **Inbox** for matches and **Delivery** to choose which ones can interrupt you.
 
-[![Alert rules for breaking reports, market changes, sports and data thresholds](docs/public/gallery/alerts.jpg)](docs/public/gallery/alerts.jpg)
+[![Alerts with More choices open, the publisher filter, saved rules and the Draft rule control](docs/public/gallery/alerts.jpg)](docs/public/gallery/alerts.jpg)
 
 </details>
 
 <details>
-<summary><strong>Unified Files, Neural Map, Intel Search, Lens, Predictions, Analytics and Report Studio</strong></summary>
+<summary><strong>Unified Files · Neural Map · Intel Search · Lens · Predictions · Analytics · Report Studio</strong></summary>
 
-**[Unified Files and Article Reader](docs/public/GALLERY.md#unified-files-and-article-reader)**
+#### [Unified Files and Article Reader](docs/public/GALLERY.md#unified-files-and-article-reader)
 
 Search by keyword or browse Sources, People, Events, Places and Topics. Open the landfall record and check both dates. The bulletin came out on July 8. The satellite image shows Beryl over the Gulf on July 7.
 
 [![Unified Files with a summary of the Matagorda landfall advisory and a July 7 satellite image](docs/public/gallery/library.jpg)](docs/public/gallery/library.jpg)
 
-**[Neural Map](docs/public/GALLERY.md#neural-map)**
+#### [Neural Map](docs/public/GALLERY.md#neural-map)
 
 Start with a record in Unified Files and choose **Show in Neural Map**. Follow the connections from the vents to the places that reported falling debris. I linked the records by hand for this walkthrough. Open a connection to check its supporting material.
 
 [![A curated network connecting the summit vents, Highway 11, Hilo and the sources covering the eruption](docs/public/gallery/neural-map.png)](docs/public/gallery/neural-map.png)
 
-**[Intel Search](docs/public/GALLERY.md#intel-search)**
+#### [Intel Search](docs/public/GALLERY.md#intel-search)
 
 Which reports describe wind speeds, and which describe what happened to people in Houston? Draft the question, review the selected sources and check which engine will receive them. The screenshot stops before sending the question.
 
 [![Draft research question comparing sources on Beryl’s impact in Houston](docs/public/gallery/intel-search.png)](docs/public/gallery/intel-search.png)
 
-**[Lens](docs/public/GALLERY.md#lens)**
+#### [Lens](docs/public/GALLERY.md#lens)
 
 Choose a picture, paste one or supply a web address. Inspect the file details and matches against material in Memory. Check what a search will send before starting it. A visually similar image is a lead. Look for the earliest source, caption and date before identifying the place.
 
 [![Picture input with file, paste and web address options](docs/public/gallery/lens.jpg)](docs/public/gallery/lens.jpg)
 
-**[Predictions](docs/public/GALLERY.md#predictions)**
+#### [Predictions](docs/public/GALLERY.md#predictions)
 
 As of July 8, would the National Hurricane Center classify Beryl as a tropical depression by July 9? Set the deadline and decide which bulletin would settle the question. This is a historical exercise. No model ran for the screenshot.
 
 [![Draft question about Beryl’s classification by July 9 with criteria for checking the outcome](docs/public/gallery/predictions.jpg)](docs/public/gallery/predictions.jpg)
 
-**[Analytics](docs/public/GALLERY.md#analytics)**
+#### [Analytics](docs/public/GALLERY.md#analytics)
 
 Follow the maximum sustained wind column from 70 mph to 80 mph and back down to 45 mph. The five advisories are unevenly spaced. Use the dates and Central times when comparing how fast conditions changed. **Outputs** keeps the results of earlier analysis.
 
 [![Five Hurricane Center advisories with dates, Central times, storm classifications and maximum sustained winds in mph](docs/public/gallery/analytics.jpg)](docs/public/gallery/analytics.jpg)
 
-**[Report Studio](docs/public/GALLERY.md#report-studio)**
+#### [Report Studio](docs/public/GALLERY.md#report-studio)
 
 Choose a brief and attach the advisories alongside the reporting from Houston. Give the time of each wind estimate, then explain what residents were dealing with after the storm weakened. Check the cited passages before sharing.
 
@@ -182,39 +247,39 @@ Choose a brief and attach the advisories alongside the reporting from Houston. G
 </details>
 
 <details>
-<summary><strong>Notepad, Echo Memos, External Apps, Tactical Tools, Recycle Bin and Launcher</strong></summary>
+<summary><strong>Notepad · Echo Memos · External Apps · Tactical Tools · Recycle Bin · Launcher</strong></summary>
 
-**[Notepad](docs/public/GALLERY.md#notepad)**
+#### [Notepad](docs/public/GALLERY.md#notepad)
 
 Keep a running note on Beryl’s first twelve hours in Texas. Record each time in the same time zone. Check **What Intel Search receives** before passing the note along, or save it to Memory beside the reporting.
 
 [![Research notes on Beryl’s first twelve hours in Texas](docs/public/gallery/notepad.jpg)](docs/public/gallery/notepad.jpg)
 
-**[Echo Memos](docs/public/GALLERY.md#echo-memos)**
+#### [Echo Memos](docs/public/GALLERY.md#echo-memos)
 
 Choose a recording you have permission to use or add a transcript passage. Compare the text with the original audio before quoting a name, number or date. The **Saved** view brings you back to the memo.
 
 [![Audio import and manual transcript passage controls](docs/public/gallery/echo-memos.jpg)](docs/public/gallery/echo-memos.jpg)
 
-**[External Apps](docs/public/GALLERY.md#external-apps)**
+#### [External Apps](docs/public/GALLERY.md#external-apps)
 
 Choose which services to connect and what may appear in your inbox. Set who can interrupt you and review the permissions separately for each account. This screenshot is the initial view with no private correspondence. See [connection setup](docs/EXTERNAL_APPS_SETUP.md) before adding a service.
 
 [![Empty inbox and account setup before any outside service is connected](docs/public/gallery/external-apps.jpg)](docs/public/gallery/external-apps.jpg)
 
-**[Tactical Tools](docs/public/GALLERY.md#tactical-tools)**
+#### [Tactical Tools](docs/public/GALLERY.md#tactical-tools)
 
 Choose the tool that fits the evidence you have. For example, look up an aircraft registration and compare the registry date with a story. A registered owner and an operator can be different. Check the destination before sending a query to an outside service.
 
 [![Lookup directory with examples for archives, documents, aircraft and maps](docs/public/gallery/tactical-tools.jpg)](docs/public/gallery/tactical-tools.jpg)
 
-**[Recycle Bin](docs/public/GALLERY.md#recycle-bin)**
+#### [Recycle Bin](docs/public/GALLERY.md#recycle-bin)
 
 Look here first if you removed something by mistake. Restore a recoverable item before rebuilding it from scratch. Keep a separate backup of important work and the keys needed to read it.
 
 [![Recycle Bin showing an empty recovery list](docs/public/gallery/recycle-bin.jpg)](docs/public/gallery/recycle-bin.jpg)
 
-**[Launcher and Setup](docs/public/GALLERY.md#launcher-and-setup)**
+#### [Launcher and Setup](docs/public/GALLERY.md#launcher-and-setup)
 
 Launch the workspace first if you want to look around. Open **Setup** when you need a map key, a media provider or a research engine. The [installation guide](INSTALL/AGENTS.md) walks through each connection and explains when you may need an account or billing.
 

@@ -23,3 +23,7 @@ In Coverage Lens, the automatic source label names AP News. I linked the reporti
 * [The Guardian • Rutte points to Russia as allies weigh higher spending](https://www.theguardian.com/world/2025/jun/24/nato-members-willingly-increasing-defence-spending-amid-rising-threat-from-russia-says-rutte) · [Photo](https://www.whitehouse.gov/wp-content/uploads/2025/06/P20250625DT-0232.jpg?w=1200)
 * [Al Jazeera • Trump secures a spending pledge from NATO allies](https://www.aljazeera.com/news/2025/6/25/nato-commits-to-major-defence-spending-hike-sought-by-trump) · [Photo](https://www.whitehouse.gov/wp-content/uploads/2025/06/P20250625DT-0940.jpg?w=1200)
 * [UK Government • Britain sets out its plan for the NATO target](https://www.gov.uk/government/news/uk-to-deliver-on-5-nato-pledge-as-government-drives-greater-security-for-working-people) · [Photo](https://www.whitehouse.gov/wp-content/uploads/2025/06/P20250625DT-0463.jpg?w=1200)
+
+### World Cup, December 2022
+
+I recreated the first four round of 16 matches in Sports Desk using the [FIFA knockout results](https://www.fifa.com/en/articles/knockout-phase-possible-opponents-road-to-the-final-fifa-world-cup-qatar-2022) and the [Japan Football Association match schedule](https://jfa.jp/eng/samuraiblue/worldcup_2022/schedule_result/). The [national flags](https://github.com/hampusborgos/country-flags) identify the eight teams. The example shows final scores from December 3 and 4, 2022.

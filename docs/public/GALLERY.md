@@ -6,7 +6,7 @@
 
 Start with the [twelve screen tour](TOUR.md) or jump into one of the detailed examples below. See what happened around Kīlauea on March 10–11, 2026, then trace Hurricane Beryl’s Texas landfall on July 7–8, 2024. Select any screenshot to open it at full size.
 
-I recreated these views with selected reports, original summaries and separately credited images. Relative times refer to the dates above. The social notes, graph connections and research drafts are examples I put together for the tour. Prices, scores and operational notices are illustrative. [Sources and photo credits](#sources-and-photo-credits) · [How we choose examples](LICENSE_STATUS.md#what-can-go-in-a-screenshot)
+I recreated these views with selected reports, original summaries and separately credited images. Relative times refer to the dates above. The social notes, graph connections and research drafts are examples I put together for the tour. Prices and operational notices are illustrative. Sports Desk shows archived World Cup results. [Sources and photo credits](#sources-and-photo-credits) · [How we choose examples](LICENSE_STATUS.md#what-can-go-in-a-screenshot)
 
 ## News around the world
 
@@ -76,7 +76,7 @@ Choose a topic and sort by **Most covered** to see which stories attracted more 
 
 Choose **By time** to compare the landfall bulletin, the report on Houston power outages and the city’s request to stay off flooded roads. “First” applies only to these three selected reports. Two outlets may rely on the same advisory.
 
-Open the lead article and check who provided the original figures. To trace a photograph separately, choose **Pictures to Lens**.
+Open the lead article and check who provided the original figures. To trace a photograph separately, choose **Picture to Lens**. For a group of images, choose **Pictures to Lens**.
 
 [![NOAA satellite view of Beryl above a timeline comparing the National Hurricane Center, Texas Standard and The Texas Tribune](gallery/coverage-detail.jpg)](gallery/coverage-detail.jpg)
 
@@ -102,15 +102,15 @@ Open **Terminal** for a closer look, **Screener** to narrow the field, or **Watc
 
 ### Sports Desk
 
-Start with **Global Home**, then narrow the board to a league or team. Read the game status before the score. A final, a game in progress and a scheduled matchup answer different questions. Check the venue and date when two teams play more than once in a week.
+Start with **Global Home**, then narrow the board to a league or team. Read the game status before the score. A final, a game in progress and a scheduled matchup answer different questions. Choose **Add league** and select **World Cup**. These are the [first four matches of the 2022 round of 16](NEWS_CREDITS.md#world-cup-december-2022), played on December 3 and 4.
 
-[![Global Home showing illustrative final scores, team records and venues across leagues](gallery/sports-desk.jpg)](gallery/sports-desk.jpg)
+[![Sports Desk showing four 2022 World Cup results with eight national flags, scores and venues](gallery/sports-desk.jpg)](gallery/sports-desk.jpg)
 
 [Back to the gallery](#inside-gods-eye-preview) · [Project home](../../README.md)
 
 ## Maps and alerts
 
-[Command Center](#command-center) · [World Map](#world-map) · [Ask Map](#ask-map) · [Timeline in Ask Map](#ask-map-timeline) · [Notice Map](#notice-map) · [A notice without an outline](#a-notice-without-an-outline) · [Alerts](#alerts)
+[Command Center](#command-center) · [World Map](#world-map) · [Map layers](#map-layers) · [A report on the map](#a-report-on-the-map) · [Ask Map](#ask-map) · [Timeline in Ask Map](#ask-map-timeline) · [Notice Map](#notice-map) · [A notice without an outline](#a-notice-without-an-outline) · [Alerts](#alerts)
 
 ### Command Center
 
@@ -172,7 +172,7 @@ Here the notice names Japan but supplies no usable outline. The chart shows the 
 
 Choose a rule for the change you care about. A first report from several accounts and a story covered by several publishers are different triggers. Check the time window and the sources that fired the rule. Review the **Inbox** and **Delivery** settings separately so you know which matches can interrupt you.
 
-[![Alert rules for breaking reports, market changes, sports and data thresholds](gallery/alerts.jpg)](gallery/alerts.jpg)
+[![Alerts with More choices open, the publisher filter, saved rules and the Draft rule control](gallery/alerts.jpg)](gallery/alerts.jpg)
 
 [Back to the gallery](#inside-gods-eye-preview) · [Project home](../../README.md)
 
@@ -230,7 +230,7 @@ Choose a brief and attach the advisories alongside the reporting from Houston. G
 
 ## Your workspace
 
-[Notepad](#notepad) · [Echo Memos](#echo-memos) · [External Apps](#external-apps) · [Tactical Tools](#tactical-tools) · [Recycle Bin](#recycle-bin) · [Launcher and Setup](#launcher-and-setup)
+[Notepad](#notepad) · [Echo Memos](#echo-memos) · [External Apps](#external-apps) · [Tactical Tools](#tactical-tools) · [Recycle Bin](#recycle-bin) · [Launcher and Setup](#launcher-and-setup) · [Sessions](#sessions)
 
 ### Notepad
 
@@ -267,6 +267,12 @@ Look here first if you removed something by mistake. Restore a recoverable item 
 Launch the workspace first if you want to look around. Open **Setup** when you need a map key, a media provider or a research engine. The [installation guide](../../INSTALL/AGENTS.md) walks through each connection and explains when you may need an account or billing.
 
 [![Desktop Launcher with Setup and Launch options](gallery/launcher.jpg)](gallery/launcher.jpg)
+
+### Sessions
+
+Global Feed saves the articles you load to Unified Memory by default. In **Sessions**, open the sliders beside a session and turn off **Stream Global Feed into Memory** if you prefer to save articles yourself. The other buttons let you choose which features can add records when you open that session. Your existing library stays intact.
+
+[![Pacific trade session with Global Feed streaming turned off](gallery/session-settings.png)](gallery/session-settings.png)
 
 [Back to the gallery](#inside-gods-eye-preview) · [Project home](../../README.md)
 
