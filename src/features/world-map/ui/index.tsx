@@ -1,3 +1,4 @@
+import { startVisibilityOwnedInterval } from '../../../utils/visibilityScheduler';
 import {readFindingGraphic} from '../../tactical-tools/contracts/mapFinding';
 import {readerCitationLaunch} from '../../article-reader/runtime/readerLaunchIdentity';
 import InvestigationScopeControl from '../../investigations/ui/InvestigationScopeControl';
@@ -1117,8 +1118,8 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
   const [ageCheck, setAgeCheck] = useState(0);
   useEffect(() => {
     if (!readNews || historyRequested) return;
-    const timer = window.setInterval(() => setAgeCheck(Date.now()), 5 * 60_000);
-    return () => window.clearInterval(timer);
+    const timer = startVisibilityOwnedInterval(() => setAgeCheck(Date.now()), 5 * 60_000);
+    return () => timer.stop();
   }, [readNews, historyRequested]);
   const matchesNews = useMemo(() => {
     const now = Math.max(ageCheck, Date.now());
