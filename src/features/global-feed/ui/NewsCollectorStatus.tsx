@@ -41,7 +41,7 @@ export default function NewsCollectorStatus() {
   // One sentence: what it does now, and why it does less than usual.
   const pace = !status.enabled ? 'Off. News is read only while a feed is open.'
     : status.pace === 'hot' ? 'Paused while this computer is hot.'
-    : status.pace === 'paused' ? `Paused: ${gigabytes} GB free on this computer. It starts again above 4 GB.`
+    : status.pace === 'paused' ? 'Automatic collection paused. Check the database limit and free disk space in Settings → Memory.'
     : status.pace === 'slow' ? `Slower: ${gigabytes} GB free on this computer. The usual pace returns above 12 GB.`
     : status.pace === 'battery' ? 'On battery it reads a few sources every ten minutes.' : '';
   const today = `${number(status.savedToday)} saved today from ${number(status.sources)} sources${status.failing ? `, ${number(status.failing)} of them do not answer` : ''}.${last ? ` Last read at ${last}.` : ''}`;

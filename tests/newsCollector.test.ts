@@ -15,7 +15,9 @@ const sources = [
 ] as never[];
 const seen = new Set<string>(); const admitted: Array<{ topic: string; deliver: boolean; titles: string[] }> = []; const fetched: string[] = [];
 const article = (id: string, hoursAgo: number) => ({ id, title: id, link: `https://x.example/${id}`, pubDate: new Date(clock - hoursAgo * 3_600_000).toISOString() });
+let storagePaused = true;
 const collector = createNewsCollector({
+  storagePaused: () => storagePaused,
   db, sources: () => sources, now: () => clock, setTimer: () => ({}), clearTimer: () => undefined,
   fetch: async (source: any) => {
     fetched.push(source.id);
@@ -25,6 +27,10 @@ const collector = createNewsCollector({
   },
   admit: (articles: any[], topic, deliver) => { admitted.push({ topic, deliver, titles: articles.map((a) => a.title) }); let created = 0; for (const a of articles) if (!seen.has(a.title)) { seen.add(a.title); created++; } return created; },
 });
+await collector.runOnce();
+assert.equal(collector.status().pace,'paused');
+assert.deepEqual(fetched,[], 'over the database limit, no background feed is fetched');
+storagePaused = false;
 await collector.runOnce();
 assert.deepEqual(fetched.sort(), ['broken', 'busy', 'quiet'], 'one source per publisher host per tick');
 assert.ok(admitted.every((call) => !call.titles.some((t) => t.endsWith('-archive'))), 'articles older than three days are not imported');
