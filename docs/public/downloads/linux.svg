@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="72" viewBox="-4 -5 168 72" role="img">
+  <title>Download for Linux x64 AppImage</title>
+  <defs>
+    <linearGradient id="panel" x2="0.75" y2="1">
+      <stop stop-color="#14395e"/>
+      <stop offset="1" stop-color="#081b35"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="159" height="61" rx="13" fill="url(#panel)" stroke="#346897"/>
+  <path d="M12 1h136" stroke="#a7deff" stroke-opacity=".48"/>
+  <g stroke="#9ed1ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M22 20v13m-5-5 5 5 5-5M13 34v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3"/>
+  </g>
+  <g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif">
+    <text x="40" y="27" font-weight="600" font-size="14" fill="#fff">Linux portable</text>
+    <text x="40" y="44" font-size="11.5" fill="#c5deef">x64 · AppImage</text>
+  </g>
+</svg>

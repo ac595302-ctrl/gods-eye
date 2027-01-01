@@ -18,7 +18,7 @@ test('release packages an Apple silicon tag and only updates a draft', { skip: p
   const cwd = mkdtempSync(join(tmpdir(), 'desktop-release-test-'));
   try {
     mkdirSync(join(cwd,'docs/public'), { recursive: true });
-    writeFileSync(join(cwd,'docs/public/RELEASE_NOTES_TEMPLATE.md'), 'review');
+    writeFileSync(join(cwd,'docs/public/RELEASE_NOTES_TEMPLATE.md'), readFileSync('docs/public/RELEASE_NOTES_TEMPLATE.md'));
     mkdirSync(join(cwd,'installers'));
     const put = (file: string, body = 'preview') => writeFileSync(join(cwd,'installers',file),body);
     const run = (name: string, state = '', tag = 'v1.2.3') => {
@@ -29,13 +29,18 @@ test('release packages an Apple silicon tag and only updates a draft', { skip: p
             [[ "$STATE" != absent ]] || return 1
             echo "$STATE"
           else
+            if [[ "$2" == create ]]; then
+              for ((i=1; i<=$#; i++)); do
+                if [[ "\${!i}" == --notes-file ]]; then ((i+=1)); cat "\${!i}"; fi
+              done
+            fi
             printf '%s\\n' "$@"
           fi
         }
         sha256sum() { printf '%s\\n' "$@"; }
       `;
       return spawnSync('bash', ['-eo','pipefail','-c',stub + script(name)], {
-        cwd, encoding:'utf8', env:{ PATH:process.env.PATH, TMPDIR:cwd, RELEASE_TAG:tag, STATE:state },
+        cwd, encoding:'utf8', env:{ PATH:process.env.PATH, TMPDIR:cwd, RELEASE_TAG:tag, GITHUB_REPOSITORY:"owner/repository", STATE:state },
       });
     };
     put("God's Eye.dmg");
@@ -66,6 +71,10 @@ test('release packages an Apple silicon tag and only updates a draft', { skip: p
       assert.match(created.stdout,/create[\s\S]*--verify-tag\n--draft/);
       assert.match(created.stdout, /installers\/Preview\.deb\n/);
       assert.equal(created.stdout.includes('--prerelease'),tag.includes('-'));
+      for (const file of ['God%27s%20Eye.dmg','Windows.exe','Preview.deb','App.AppImage','SHA256SUMS.txt']) {
+        assert.ok(created.stdout.includes(`(https://github.com/owner/repository/releases/download/${tag}/${file})`), file);
+      }
+      assert.doesNotMatch(created.stdout, /installer-buttons|releases\/latest/);
     }
     put('Extra.dmg');
     assert.notEqual(run('Checksums').status,0);

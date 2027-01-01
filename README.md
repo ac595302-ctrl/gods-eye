@@ -7,7 +7,17 @@
   <p><strong>The world in context.</strong></p>
 </div>
 
-**[Download the desktop app](https://github.com/ac595302-ctrl/gods-eye/releases)** · [First minute without API keys](docs/public/INSTALLATION.md#your-first-minute) · [Visual tour](docs/public/TOUR.md) · [Explore every feature](docs/public/GALLERY.md) · [Contribute](CONTRIBUTING.md)
+<div align="center">
+
+**Download the desktop app**
+
+[![Download for Apple silicon Mac](docs/public/downloads/mac.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-mac-arm64.dmg) [![Download for Windows x64](docs/public/downloads/windows.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-win-x64.exe) [![Download for Ubuntu or Debian x64](docs/public/downloads/debian.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-amd64.deb) [![Download for Linux x64 AppImage](docs/public/downloads/linux.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-x86_64.AppImage)
+
+[Release notes and signing details](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.2) · [SHA256 checksums](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/SHA256SUMS.txt)
+
+</div>
+
+[First minute without API keys](docs/public/INSTALLATION.md#your-first-minute) · [Visual tour](docs/public/TOUR.md) · [Explore every feature](docs/public/GALLERY.md) · [Contribute](CONTRIBUTING.md)
 
 God’s Eye Preview is an open source desktop app for following breaking news, comparing coverage and connecting the people and places behind a story.
 
@@ -42,9 +52,11 @@ Start in **Global Feed**. Read the wire as reports come in, watch live video or 
 
 ## Get the desktop app
 
-**[Desktop downloads](https://github.com/ac595302-ctrl/gods-eye/releases)** · **[Download source ZIP](https://github.com/ac595302-ctrl/gods-eye/archive/refs/heads/main.zip)** · [Install with an agent](INSTALL/AGENTS.md)
+**[Download for your computer](#preview)** · **[Download source ZIP](https://github.com/ac595302-ctrl/gods-eye/archive/refs/heads/main.zip)** · [Install with an agent](INSTALL/AGENTS.md)
 
-The desktop downloads include the full Electron app. Choose the Apple silicon DMG, Windows x64 installer, or Linux x64 package. Check the signing notes and checksums on the release page.
+Choose a button above to download the full Electron app. On a Mac with Apple silicon, open the DMG and drag God’s Eye Preview to Applications. On Windows, run the EXE. On Ubuntu or Debian, open the DEB in your software installer. For other Linux desktops, allow the AppImage to run and open it.
+
+The Mac app has an ad hoc signature and has not been notarized. The Windows installer is unsigned. Check the [release notes and checksums](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.2) before opening the file.
 
 ### Build your own workspace
 

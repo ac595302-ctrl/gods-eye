@@ -117,11 +117,32 @@ jobs:
         run: |
           artifacts=(installers/*.dmg installers/*.exe installers/*.AppImage installers/*.deb installers/SHA256SUMS.txt)
           notes="$(mktemp)"
-          cat docs/public/RELEASE_NOTES_TEMPLATE.md > "$notes"
+          # Use the actual installer names. A prerelease does not have a /latest download URL.
+          python3 - "${artifacts[@]}" > "$notes" <<'PY'
+          import os, sys
+          from pathlib import Path
+          from urllib.parse import quote
+          repo = os.environ['GITHUB_REPOSITORY']
+          tag = quote(os.environ['RELEASE_TAG'], safe='')
+          base = f'https://github.com/{repo}/releases/download/{tag}/'
+          images = f'https://raw.githubusercontent.com/{repo}/{tag}/docs/public/downloads/'
+          files = {Path(f).suffix: quote(Path(f).name, safe='') for f in sys.argv[1:]}
+          buttons = []
+          for ext, icon, label in [
+              ('.dmg', 'mac', 'Apple silicon Mac'),
+              ('.exe', 'windows', 'Windows x64'),
+              ('.deb', 'debian', 'Ubuntu or Debian x64'),
+              ('.AppImage', 'linux', 'Linux x64 AppImage'),
+          ]:
+              buttons.append(f'[![Download for {label}]({images}{icon}.svg)]({base}{files[ext]})')
+          template = Path('docs/public/RELEASE_NOTES_TEMPLATE.md').read_text()
+          links = ' '.join(buttons) + f"\n\n[SHA256SUMS.txt]({base}{files['.txt']})"
+          print(template.replace('<!-- installer-buttons -->', links))
+          PY
           if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft); then
             [[ "$draft" == true ]] || { echo "Refusing to replace published installers"; exit 1; }
             gh release upload "$RELEASE_TAG" "${artifacts[@]}" --clobber
           else
-            gh release create "$RELEASE_TAG" "${artifacts[@]}" --verify-tag --draft --title "God's Eye ${RELEASE_TAG}" --notes-file "$notes" \
+            gh release create "$RELEASE_TAG" "${artifacts[@]}" --verify-tag --draft --title "God’s Eye Preview ${RELEASE_TAG}" --notes-file "$notes" \
               $([[ "$RELEASE_TAG" == *-* ]] && echo --prerelease)
           fi

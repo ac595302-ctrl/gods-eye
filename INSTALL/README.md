@@ -1,10 +1,29 @@
 [![Install (current)](../docs/public/tabs/install-active.svg)](README.md) [![Install with an agent](../docs/public/tabs/agent.svg)](AGENTS.md) [![Docs](../docs/public/tabs/docs.svg)](../docs/public/README.md) [![Gallery](../docs/public/tabs/gallery.svg)](../docs/public/GALLERY.md) [![History](../docs/public/tabs/history.svg)](../docs/public/HISTORY.md) [![Vision](../docs/public/tabs/vision.svg)](../docs/public/VISION.md) [![About me](../docs/public/tabs/about.svg)](../docs/public/ABOUT.md) [![Donations](../docs/public/tabs/donations.svg)](../docs/public/DONATIONS.md)
 
-# Install God's Eye from source
+# Install God’s Eye Preview
+
+Choose your computer to download the full desktop app. You can launch it without API keys.
+
+[![Download for Apple silicon Mac](../docs/public/downloads/mac.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-mac-arm64.dmg) [![Download for Windows x64](../docs/public/downloads/windows.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-win-x64.exe) [![Download for Ubuntu or Debian x64](../docs/public/downloads/debian.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-amd64.deb) [![Download for Linux x64 AppImage](../docs/public/downloads/linux.svg)](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/GodsEye-Preview-0.1.0-preview.2-linux-x86_64.AppImage)
+
+[Release notes and signing details](https://github.com/ac595302-ctrl/gods-eye/releases/tag/v0.1.0-preview.2) · [SHA256 checksums](https://github.com/ac595302-ctrl/gods-eye/releases/download/v0.1.0-preview.2/SHA256SUMS.txt)
+
+| Your computer | After downloading |
+| --- | --- |
+| Mac with Apple silicon | Open the DMG, drag the app to Applications and open it there. |
+| Windows x64 | Run the EXE installer. |
+| Debian or Ubuntu x64 | Open the DEB with your software installer. |
+| Other Linux desktops on x64 | Allow the AppImage to run as a program and open it. |
+
+The Mac app has an ad hoc signature and has not been notarized. The Windows installer is unsigned. You may see a warning or your system may block the app. Review the release notes and verify your download before opening it.
+
+Once the Launcher opens, choose **Launch God’s Eye**. [Try the first minute without API keys](../docs/public/INSTALLATION.md#your-first-minute).
+
+## Build from source
 
 These launchers prepare the source checkout on your computer and open the Electron desktop app. Keep this folder inside the complete God's Eye repository, including both package lockfiles. No API key is required to reach the first launch screen. This is a source installation, not a signed or notarized application installer.
 
-## Start here
+### Source launchers
 
 | System | Open this file |
 | --- | --- |
