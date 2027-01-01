@@ -70,7 +70,8 @@ export const sheetById = (doc: SheetDocument, id: string): SheetData => {
   if (!sheet) throw new Error('That sheet is no longer in the workbook.');
   return sheet;
 };
-const sameCell = (a: SheetCell | undefined, b: SheetCell | undefined) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const sameCell = (a: SheetCell | undefined, b: SheetCell | undefined) =>
+  a == null || b == null ? a == null && b == null : JSON.stringify(a) === JSON.stringify(b);
 const clean = (cell: SheetCell): SheetCell | undefined => {
   const out: SheetCell = {};
   if (cell.v !== undefined && cell.v !== null && cell.v !== '') out.v = cell.v;
@@ -397,6 +398,15 @@ export function pasteClip(doc: SheetDocument, sheetId: string, target: Area, cli
   const fromHere = clip.origin?.doc === doc.id;
   const takesFormulas = what === 'all' || what === 'formulas' || what === 'formulasAndNumbers' || what === 'allButBorders';
   const writes: Array<{ row: number; column: number; cell: SheetCell | undefined }> = [];
+  const cells: CellChange[] = [];
+  // The rectangle visits each destination once, so a copy can stage its undo patch directly.
+  // Cuts still need deferred writes: formula rewrites and source clears can overlap the destination.
+  const stage = (row: number, column: number, address: string, before: SheetCell | undefined, cell: SheetCell) => {
+    if (clip.cut) { writes.push({ row, column, cell }); return; }
+    if (row < 0 || column < 0 || row >= MAX_ROWS || column >= MAX_COLUMNS) return;
+    const after = clean(cell);
+    if (!sameCell(before, after)) cells.push({ sheet: sheetId, address, before, after });
+  };
   let leftText = 0;
   for (let row = area.top; row <= area.bottom; row++) for (let column = area.left; column <= area.right; column++) {
     const ti = (row - area.top) % blockHeight, tj = (column - area.left) % blockWidth;
@@ -404,9 +414,10 @@ export function pasteClip(doc: SheetDocument, sheetId: string, target: Area, cli
     const source = clip.rows[i]?.[j] ?? {};
     const formula = source.cell?.f;
     const value = formula !== undefined ? source.value : source.cell?.v ?? source.value;
-    const current = sheet.cells[cellAddress(row, column)];
+    const address = cellAddress(row, column);
+    const current = sheet.cells[address];
     // Notes only: each copied note is written over the cell's own; a cell copied without a note leaves the one there.
-    if (what === 'notes') { if (source.cell?.note) writes.push({ row, column, cell: { ...current, note: source.cell.note } }); continue; }
+    if (what === 'notes') { if (source.cell?.note) stage(row, column, address, current, { ...current, note: source.cell.note }); continue; }
     if (skipBlanks && formula === undefined && blankScalar(value)) continue;
     const currentStyle = doc.styles[current?.s ?? 0] ?? {};
     let style: CellStyle | undefined;
@@ -437,7 +448,7 @@ export function pasteClip(doc: SheetDocument, sheetId: string, target: Area, cli
         s = styleAt(doc, next) || undefined;
       } else s = own;
     }
-    if (what === 'formats') { writes.push({ row, column, cell: { ...current, s } }); continue; }
+    if (what === 'formats') { stage(row, column, address, current, { ...current, s }); continue; }
     const keepsLink = what === 'all' || what === 'allButBorders';
     // A pasted note replaces the cell's own; a copy without a note leaves the cell's note (Excel's notes).
     let cell: SheetCell = { s, link: keepsLink ? source.cell?.link : current?.link, note: (keepsLink ? source.cell?.note : undefined) ?? current?.note };
@@ -451,12 +462,12 @@ export function pasteClip(doc: SheetDocument, sheetId: string, target: Area, cli
     }
     if (operation) {
       const combined = combineCell(current, pastedFormula, value, operation);
-      if (combined === null) { leftText++; writes.push({ row, column, cell: { ...current, s, link: cell.link } }); continue; }
+      if (combined === null) { leftText++; stage(row, column, address, current, { ...current, s, link: cell.link }); continue; }
       cell = { ...cell, ...combined };
     } else if (pastedFormula !== undefined) {
       cell = { ...cell, f: pastedFormula, legacy: source.cell?.legacy };
     } else if (value !== undefined) cell.v = value;
-    writes.push({ row, column, cell });
+    stage(row, column, address, current, cell);
   }
   // A cut clears its source (apart from the cells it is pasted over) and points formulas at the cells' new place.
   const cutWrites: typeof writes = [];
@@ -477,7 +488,6 @@ export function pasteClip(doc: SheetDocument, sheetId: string, target: Area, cli
     // Pasted formulas are moved too when they pointed into the cut area.
     for (const write of writes) if (write.cell?.f !== undefined) write.cell.f = relocateReferences(write.cell.f, sheet.name, { sheet: sourceSheet.name, ...source }, rowsMoved, columnsMoved, sheet.name);
   }
-  const cells: CellChange[] = [];
   // Formula rewrites first, so the writes below see (and keep) them.
   for (const change of formulaWrites) { sheetById(doc, change.sheet).cells[change.address] = change.after!; cells.push(change); }
   if (clip.cut && clip.origin && fromHere) {
@@ -485,8 +495,10 @@ export function pasteClip(doc: SheetDocument, sheetId: string, target: Area, cli
     // One by one: a spread of a paste's cells (it can be millions) would overflow the call stack.
     if (cleared) for (const change of cleared.cells) cells.push(change);
   }
-  const written = writeCells(doc, sheetId, writes, label);
-  if (written) for (const change of written.cells) cells.push(change);
+  if (clip.cut) {
+    const written = writeCells(doc, sheetId, writes, label);
+    if (written) for (const change of written.cells) cells.push(change);
+  } else if (cells.length) applyPatch(doc, { label, cells });
   // The copied cells' rules come too, in place of the written cells' own: everything carries data validation and
   // format rules, formats carry format rules (both suites). A turned (transposed) paste leaves rules as they are.
   const kinds: RuleKinds = clip.typed || transpose ? { validations: false, formats: false }
@@ -496,7 +508,7 @@ export function pasteClip(doc: SheetDocument, sheetId: string, target: Area, cli
     [area], { height, width }, kinds, label,
     clip.cut && fromHere ? { sheetId: clip.origin.sheet, area: { top: clip.origin.row, left: clip.origin.column, bottom: clip.origin.row + height - 1, right: clip.origin.column + width - 1 }, rows: area.top - clip.origin.row, columns: area.left - clip.origin.column } : undefined) : null;
   if (!cells.length && !ruled) return { patch: null, area, ...(leftText ? { leftText } : {}) };
-  return { patch: { label, cells: mergeChanges(cells), ...(ruled?.sheets ? { sheets: ruled.sheets } : {}) }, area, ...(leftText ? { leftText } : {}) };
+  return { patch: { label, cells: clip.cut ? mergeChanges(cells) : cells, ...(ruled?.sheets ? { sheets: ruled.sheets } : {}) }, area, ...(leftText ? { leftText } : {}) };
 }
 
 /** A cell's content after a paste that adds, subtracts, multiplies or divides (Excel's Operation). An empty cell counts
