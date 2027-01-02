@@ -158,13 +158,34 @@ html body .gf-watch-queue .ge-btn-icon:hover{background:rgba(255,255,255,.07)}
 .gf-foryou-stage small{font-size:12px;color:var(--ge-ink-3)}
 .gf-foryou-stage button{margin-left:0;justify-self:start}
 @media (max-width:900px){.gf-foryou-stage{grid-template-columns:1fr}}
-.gf-live-now{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:8px 10px;margin-bottom:10px;border-radius:12px;border:1px solid var(--ge-sidebar-border);background:var(--ge-sidebar-card);flex-shrink:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
-.gf-live-now-label{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;font-size:11px;font-weight:700;color:#f08a93}
-.gf-live-now button{display:inline-flex;align-items:baseline;gap:6px;flex-shrink:0;max-width:340px;padding:5px 10px;border-radius:999px;border:1px solid var(--ge-sidebar-divider);background:var(--ge-sidebar-control);color:var(--ge-ink-2);font:inherit;font-size:12px;cursor:pointer}
-.gf-live-now button:hover{background:var(--ge-sidebar-control-hover);color:var(--ge-ink)}
-.gf-live-now strong{color:var(--ge-ink);font-weight:600}
-.gf-live-now button span{overflow-wrap:break-word;min-width:0}
-.gf-live-now small{color:var(--ge-ink-3);font-size:11px;white-space:nowrap}
+.gf-live-now { min-width: 0; margin: 0 0 14px; container: broadcasts / inline-size; }
+.gf-live-now-head { display: flex; align-items: center; gap: 6px; min-height: 28px; margin-bottom: 7px; }
+.gf-live-now-label { display: flex; align-items: center; gap: 7px; color: var(--ge-ink); font-size: 14px; font-weight: 650; margin-right: auto; }
+.gf-live-now-label svg { color: #ff747d; }
+.gf-live-now-head small { color: var(--ge-ink-3); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 5px; }
+.gf-live-now-head button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ge-sidebar-control); color: var(--ge-ink); }
+.gf-live-now-head button:disabled { opacity: .4; }
+.gf-live-now-head button:enabled:hover { background: var(--ge-sidebar-control-hover); }
+.gf-broadcasts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+.gf-broadcast {
+  display: flex; align-items: center; text-align: left; gap: 12px; padding: 9px; min-width: 0;
+  border-radius: 15px; border: 1px solid var(--ge-sidebar-border); background: var(--ge-sidebar-control);
+  color: var(--ge-ink); transition: background 140ms ease, border-color 140ms ease;
+}
+.gf-broadcast:is(:hover,:focus-visible) { background: var(--ge-sidebar-control-hover); border-color: var(--ge-sel-border); }
+.gf-broadcast-picture {
+  flex: none; position: relative; overflow: hidden; width: clamp(90px, 32%, 138px); aspect-ratio: 16 / 9;
+  border-radius: 9px; background: var(--ge-inset); color: white;
+}
+.gf-broadcast-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gf-broadcast-picture svg { position: absolute; left: 6px; bottom: 6px; width: 22px; height: 22px; padding: 5px; border-radius: 50%; background: #010918ad; }
+.gf-broadcast-copy { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.gf-broadcast-source { display: flex; align-items: baseline; gap: 8px; font-size: 12px; line-height: 16px; }
+.gf-broadcast-source strong { color: var(--ge-ink-2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gf-broadcast-source small { flex: none; color: var(--ge-ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.gf-broadcast-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 13px; line-height: 1.35; font-weight: 550; }
+@container broadcasts (max-width: 300px) { .gf-broadcast-source small { display: none; } }
+
 .gf-earnings{display:grid;gap:10px}
 .gf-earnings header{display:flex;align-items:center;gap:8px;color:var(--ge-ink-2)}
 .gf-earnings h3{margin:0;font-size:16px;font-weight:600;color:var(--ge-ink)}

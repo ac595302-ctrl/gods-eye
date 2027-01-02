@@ -263,3 +263,28 @@ test('switching category replaces the player at once, the description reads in f
   await expect(pages).toContainText('Page 2 of 3');
   await expect(stage, 'turning a page keeps what is playing').toContainText('Reuters report 0');
 });
+
+test('Live Wire broadcast row fits full cards and opens later streams', async ({page},info)=>{
+  const items = ['DW News','Associated Press','Reuters','France 24','An international channel with a long name'].map((name,index)=>({
+    ...video(index+1,name,'WORLD'), live:'live', liveDetails:{concurrentViewers:1234}
+  }));
+  await page.route('**/api/global-feed/videos?**',route=>route.fulfill({json:{category:'WORLD',retrievedAt:new Date().toISOString(),enrichment:{state:'applied'},items,channels:[]}}));
+  await page.goto('/tests/e2e/fixtures/watch.html?mode=extras');
+  const nav = page.getByRole('navigation',{name:'On air now'});
+  await expect(nav).toBeVisible();
+  for(const width of [1280,850,390]){
+    await page.setViewportSize({width,height:780});
+    const cards=nav.locator('.gf-broadcast');
+    await expect(cards).toHaveCount(width>1200?3:width>800?2:1);
+    const fits = await nav.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      const cards=Array.from(el.querySelectorAll('.gf-broadcast'),b=>b.getBoundingClientRect());
+      return cards.every(c=>c.left>=r.left-1 && c.right<=r.right+1 && c.y===cards[0].y && c.height===cards[0].height);
+    });
+    expect(fits).toBe(true);
+    await nav.screenshot({path:info.outputPath('on-air-'+width+'.png')});
+  }
+  await nav.getByRole('button',{name:'Next broadcasts'}).click();
+  await nav.getByRole('button',{name:/Associated Press/}).click();
+  expect(await page.evaluate(()=>(window as any).watched[0].key)).toEqual(items[1].key);
+});
