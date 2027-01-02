@@ -172,6 +172,13 @@ try {
   assert.ok(xTab);
   await act(async () => { xTab.click(); });
   await settle();
+  const readingSource = container.querySelector('nav[aria-label="X reading source"]');
+  assert.ok(readingSource, 'Public reading and account access have distinct controls');
+  assert.equal(button(container, 'Public posts').getAttribute('aria-pressed'), 'true', 'without an account the local reader opens first');
+  assert.equal(container.querySelector('header #gmail-search'), null);
+  assert.equal(calls.some(call => call.url === '/api/integrations/x/status' || call.url === '/api/connectors/invoke'), false);
+  await act(async () => { button(container, 'Account / API').click(); });
+  await settle();
   assert.ok(container.querySelector('header #x-read-search'), 'X search replaces Gmail search without a duplicate app-tab row');
   const xPanel = container.querySelector<HTMLElement>('#external-apps-panel-x');
   assert.ok(xPanel);

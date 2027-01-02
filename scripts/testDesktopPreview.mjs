@@ -365,10 +365,15 @@ try {
     });
     // Saving and selecting a file precedes the worker's own 30 second limit.
     // Allow for the status poll after extraction without extending that limit.
+    checkpoint('selected source header ' + name, 25_000);
     await expect(header).toBeVisible({timeout:15000});
-    await expect(header).toContainText('Ready to prepare', {timeout:process.platform === 'win32' ? 90000 : 35000});
+    const readyMs = process.platform === 'win32' ? 90_000 : 35_000;
+    // The phase watchdog must leave time for Playwright to report the actual source status.
+    checkpoint('source preparation ' + name, readyMs + 10_000);
+    await expect(header).toContainText('Ready to prepare', {timeout:readyMs});
+    checkpoint('prepared preview ' + name);
   };
-  checkpoint('PDF import and preview');
+  checkpoint('PDF generation and upload');
   const sourcePdf=new jsPDF();
   for(let number=1;number<=2;number++){
     if(number>1)sourcePdf.addPage();sourcePdf.setFontSize(24);sourcePdf.text('Shipping risk brief',20,25);sourcePdf.setFontSize(11);sourcePdf.text('Synthetic packaged qualification source | no operator data',20,37);
@@ -378,6 +383,7 @@ try {
   await window.locator('input[type=file]').setInputFiles({name:'packaged-synthetic-brief.pdf',mimeType:'application/pdf',buffer:Buffer.from(sourcePdf.output('arraybuffer'))});
   await waitForPreparedSource('packaged-synthetic-brief.pdf');
   await expect(window.locator('canvas[aria-label="Original PDF page 1"]')).toHaveAttribute('data-rendered','true');
+  checkpoint('PDF preview page 2');
   await window.getByRole('button',{name:'Next PDF page',exact:true}).click();
   await expect(window.locator('canvas[aria-label="Original PDF page 2"]')).toHaveAttribute('data-rendered','true');
   await capture(window,'analytics-original-pdf-synthetic');
