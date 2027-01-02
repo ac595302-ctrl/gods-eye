@@ -20,8 +20,28 @@ assert.deepEqual(noToken.sources.map(source=>[source.id,source.state]),[['cloudf
 assert.match(noToken.sources[1].error!,/HTTP 500/);
 // With a token the Radar request carries it, and both sources' events are merged newest first.
 let auth='';
-const both=await readOutages(async(url,init)=>{if(String(url).includes('cloudflare')){auth=init.headers.Authorization;return radar;}return {data:[{location:'country/IR',start:1764400000,duration:600}]};},'fixture-token',Date.parse('2026-11-28T12:00:00Z'));
+const both=await readOutages(async(url,init)=>{if(String(url).includes('cloudflare')){auth=init.headers.Authorization;return radar;}return {data:[{location:'country/IR',start:Date.parse('2026-11-27T00:00:00Z')/1000,duration:600}]};},'fixture-token',Date.parse('2026-11-28T12:00:00Z'));
 assert.equal(auth,'Bearer fixture-token');
 assert.deepEqual(both.sources.map(source=>source.state),['ready','ready']);
 assert.equal(both.events.length,3);assert.ok(both.events[0].start>=both.events[1].start);
 console.log('internetOutages: ok');
+
+const checkedAt=Date.parse('2026-11-28T12:00:00Z');
+const earliest=checkedAt/1000-7*86400;
+const filtered=await readOutages(async url=>{
+  const query=new URL(url).searchParams;
+  assert.equal(query.get('limit'),'200');
+  assert.equal(query.get('entityType'),'country');
+  assert.equal(query.get('from'),String(earliest));
+  return {error:null,data:[
+    {location:'country/IR',start:earliest-60,duration:120,score:null},
+    {location:'country/IL',start:earliest+60,duration:120,datasource:'bgp',overlaps_window:false},
+    {location:'country/IR',start:earliest-500,duration:120},
+    {location:'country/IL',start:checkedAt/1000+60,duration:10},
+    {location:'country/IR',start:earliest+60,duration:-25},
+    {location:'region/123',start:earliest+60,duration:100},
+  ]};
+},null,checkedAt);
+assert.equal(filtered.sources[1].count,2,filtered.sources[1].error);
+assert.deepEqual(filtered.events.map(e=>[e.countries[0],e.score]),[['IL',null],['IR',null]]);
+assert.throws(()=>parseIodaEvents({error:'failed',data:[]}));

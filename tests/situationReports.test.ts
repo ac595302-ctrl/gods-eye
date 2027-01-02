@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { matchesSituationStory } from '../src/features/world-map/ui/situation';
 import type { NewsGeoPoint } from '../src/features/world-map/runtime/geographic-data/newsGeoExtraction';
 import { classifySituationReport, selectSituationReports } from '../src/features/world-map/ui/situationReports';
 
@@ -102,3 +103,42 @@ assert.equal(crowded.timeline.length, 48);
 assert.equal(crowded.groups[0].reports.length, 24);
 assert.equal(crowded.groups[0].hourlyReports[23].length, 24);
 assert.equal(crowded.groups[0].hourlyReports[13][0].point.id, 'older-hour', 'An older chart bar still has its own matching report even after the recent list is full.');
+
+const phrases = [
+  ['Tankers crossing the Strait of Hormuz', ['shipping']],
+  ['LNG carriers and global shipping', ['shipping']],
+  ['Aircraft carrier departs', ['military','shipping']],
+  ['UKMTO issues warning to mariners', ['shipping','notices']],
+  ['Airport reopens after a flight ban', ['aviation','notices']],
+  ['Air defenses intercepted incoming ballistic missiles', ['military','airDefense']],
+  ['Missiles were intercepted', ['airDefense']],
+  ['Iron Dome intercepts 12 drones', ['airDefense']],
+  ['דיווח על כיפת ברזל', ['airDefense']],
+  ['پدافند هوایی', ['airDefense']],
+  ['ناقلات النفط', ['shipping']],
+  ['إغلاق المجال الجوي', ['aviation','notices']],
+  ['Free shipping and returns', []],
+  ['Blood vessels and circulation', []],
+  ['Air tanker helps firefighters', []],
+  ['Strait of Hormuz', []],
+] as const;
+for (const [title,expected] of phrases) assert.deepEqual(classifySituationReport({title,summary:''}),expected,title);
+const intercepted = selectSituationReports([story('span','Regional update', {summary:'Reports of David’s Sling and Iron Dome.'})],now);
+assert.deepEqual(intercepted.groups[2].reports[0].match,{field:'summary',phrase:'David’s Sling'});
+
+// Independent watch frames around two countries do not include the gap or
+// supply any tracking positions. All coordinates below are synthetic.
+const place = (label:string, countryCode:string, lng:number) => ({
+  kind:'country' as const, label, country:label, countryCode, lat:32, lng,
+  area:{south:30,north:34,west:lng-1,east:lng+1}, range:200000,aliases:[],
+});
+const primary=place('Iran','IR',51), additional=place('Israel','IL',35);
+const watch={place:primary,area:primary.area,additionalPlaces:[additional],words:[]};
+const regional = [
+  story('first','LNG carriers in port',{lat:32,lng:51,locationName:'Iran'}),
+  story('second','Iron Dome and airspace restrictions',{lat:32,lng:35,locationName:'Israel'}),
+  story('gap','Warships',{lat:32,lng:41,locationName:'Outside'}),
+];
+const selectedRegion=selectSituationReports(regional.filter(item=>matchesSituationStory(item,watch)),now);
+assert.deepEqual(selectedRegion.places.map(place=>place.name), ['Iran','Israel']);
+assert.deepEqual(selectedRegion.groups.map(group=>group.count), [1,0,1,1,1]);

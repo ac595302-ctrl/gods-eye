@@ -149,7 +149,7 @@ export function toggleVerified(watch: SituationWatch, item: Story, now = new Dat
   const exact = verifiedEdition(item, watch);
   if (exact) return clearVerified(watch, exact.id);
   const previous = watch.verified.find(entry => entry.id === item.id);
-  if (previous) throw Error('This story changed. Clear its earlier mark in What we know before verifying the new edition.');
+  if (previous) throw Error('This story changed. Clear its earlier mark in My checks before verifying the new edition.');
   if (watch.verified.length >= MAX_VERIFIED_ITEMS) throw Error(`This situation holds ${MAX_VERIFIED_ITEMS} verified items. Clear a mark before adding another.`);
   const article = situationArticleIdentity(item);
   const url = publicSituationUrl(item.url);

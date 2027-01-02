@@ -23,12 +23,55 @@ export type SituationReportGroup = {
 export type PlaceCoverage = { name: string; latest: SituationReport; count: number };
 export type SituationReportSelection = { places: PlaceCoverage[]; timeline: SituationReport[]; located: number; groups: SituationReportGroup[]; reportCount: number; limited: boolean; nextExpiryAt?: number };
 
+// Require a publisher phrase about activity or equipment. Place names alone
+// never establish a maritime, aviation or defense report. Patterns run against
+// bounded, accent- and punctuation-normalized fields, including regional scripts.
+const terms: Record<SituationReportKind, RegExp[]> = {
+  aviation: [
+    /aviation|aircraft(?! carriers?\b)|airlines?|airliners?|airports?|airfields?|airspace|air traffic|passenger flights?|commercial flights?|international flights?|air cargo|cargo (?:flights?|planes?|aircraft)|flights|flight (?:cancellations?|delays?|operations?|restrictions?|diversions?|schedules?)|flights? (?:cancelled|canceled|delayed|suspended|grounded|diverted|resumed)|runways?|helicopters?|notams?|aviacion|aeronaves?|aerolineas?|aeropuertos?|aerodromos?|espacio aereo|trafico aereo|vuelos?|pistas? de aterrizaje|aviones?|helicopteros?|aeronefs?|aeroports?|espace aerien|trafic aerien|vols commerciaux|aeronaves?|aeroportos?|trafego aereo|espaco aereo|voos/,
+    /air travel|air routes?|civilian planes?|passenger (?:planes?|jets?)|flight (?:bans?|suspensions?|paths?|routes?)|no fly zones?/,
+    /الطيران المدني|المجال الجوي|حركة الطيران|الرحلات الجوية|حریم هوایی|پروازها|پروازهای|המרחב האווירי|טיסות|נמל התעופה/,
+  ],
+  military: [
+    /military (?:aircraft|aviation|flights?|jets?|planes?|exercises?|activity|operations?|maneuvers?|manoeuvres?|transport aircraft|convoys?|deployments?|mobilization)|air forces?|fighter jets?|fighter aircraft|warplanes?|military helicopters?|air ?strikes?|combat aircraft|bombers?|warships?|naval (?:exercises?|operations?|forces?|vessels?|ships?)|aviones? (?:militares?|de combate|de transporte militar)|aeronaves? militares?|fuerzas? aereas?|aviacion militar|vuelos? militares?|aviones? de caza|cazas? (?:militares?|de combate|de la fuerza aerea|f ?16|f ?35|f ?22)|helicopteros? militares?|bombarderos?|ataques? aereos?|bombardeos? aereos?|(?:ejercicios?|operaciones?|maniobras?|actividad|convoyes?|despliegues?|movilizacion) militares?|buques? de guerra|fuerzas? navales?|avions? militaires?|avions? de combat|frappes aeriennes?|forces? aeriennes?|exercices militaires|avioes? militares?|forca aerea|ataques? aereos?|exercicios? militares?/,
+    /(?:drone|missile|rocket|aerial|air) (?:attacks?|strikes?|raids?|barrages?)|(?:missile|rocket|drone) launches|(?:launch(?:es|ed|ing)?|fir(?:e|es|ed|ing)) (?:\d+ |a |several )?(?:ballistic |cruise )?(?:missiles?|rockets?|drones?)/,
+    /(?:ballistic|cruise) missiles?|naval (?:deployments?|exercises?|patrols?)|aircraft carriers?|ataques? con (?:misiles|drones)|misiles balisticos/,
+    /غارات جوية|ضربات جوية|هجوم صاروخي|حمله هوایی|حمله موشکی|תקיפה אווירית|ירי טילים/,
+  ],
+  airDefense: [
+    /anti aircraft (?:guns?|missiles?|systems?|defen[cs]es?|weapons?|fire)|antiaircraft (?:guns?|missiles?|systems?|defen[cs]es?|weapons?|fire)|surface to air missiles?|defensas? aereas?|defensas? antiaereas?|sistemas? antiaereos?|artilleria antiaerea|misiles? (?:antiaereos?|tierra aire|superficie aire)|defense aerienne|missiles? sol air|defesa aerea|defesa antiaerea|sistemas? antiaereos?|misseis? terra ar/,
+    /air defen[cs]es?|missile (?:defen[cs]es?|shields?|intercept(?:ors?|ions?))|interceptor missiles?|iron dome|david s sling|arrow [23]|thaad|patriot (?:missiles?|batter(?:y|ies)|systems?)/,
+    /(?:intercept(?:s|ed|ing)?|shot down|shoots? down) (?:\d+ |an? |the |several |multiple )?(?:incoming )?(?:ballistic |cruise )?(?:missiles?|rockets?|drones?|uavs?)|(?:missiles?|rockets?|drones?|uavs?) (?:was |were |are |is )?(?:intercepted|shot down)/,
+    /cupula de hierro|defensa antimisiles|intercept(?:a|an|aron|o) (?:\d+ |un |varios )?(?:misiles|misil|drones|dron)/,
+    /الدفاع الجوي|القبة الحديدية|پدافند هوایی|گنبد اهنین|כיפת ברזל|הגנה אווירית|יירוט טילים/,
+  ],
+  shipping: [
+    /(?:oil |fuel |energy |maritime |naval )blockades?|bloqueos? (?:naval|navales|maritimos?|petroleros?|de combustible)|blocus (?:naval|maritime|petrolier)|maritime (?:shipping|traffic|transport|routes?|cargo|trade|security)|shipping (?:lanes?|routes?|companies|traffic|industry|ports?)|cargo (?:ships?|vessels?|tanker|ports?)|container (?:ships?|vessels?|ports?)|merchant (?:shipping|ships?|vessels?)|freighters?|bulk carriers?|oil tankers?|naval vessels?|warships?|shipping vessels?|port (?:closures?|operations?|traffic|authority)|maritime ports?|trafico maritimo|transporte maritimo|rutas? maritimas?|comercio maritimo|carga maritima|buques?|barcos? (?:de carga|mercantes?|portacontenedores|petroleros?|de guerra)|embarcaciones? (?:de carga|mercantes?)|portacontenedores|puertos? (?:maritimos?|comerciales?)|cierre de puertos?|navires? (?:marchands?|cargos?)|transport maritime|trafic maritime|transporte maritimo|navios? (?:cargueiros?|mercantes?|petroleiros?)|trafego maritimo/,
+    /(?:crude|gas|lng|chemical) tankers?|(?:lng|gas|oil) carriers?|supertankers?|(?:tanker|ship|vessel) (?:traffic|transits?|routes?|movements?|attacks?|crews?)|(?:sea|ocean) freight/,
+    /(?:ships?|vessels?|tankers?) (?:sail(?:s|ing|ed)?|pass(?:es|ing|ed)?|cross(?:es|ing|ed)?|transit(?:s|ing|ed)?|anchored|at sea|in port|off the coast|through|in the (?:gulf|strait|red sea)|near the (?:gulf|strait))/,
+    /(?:attacks?|strikes?) on (?:commercial |international |merchant )?(?:shipping|ships|vessels|tankers)|(?:commercial|international|global|container) shipping|shipping (?:through|disruptions?|restrictions?|corridors?)|maritime (?:warnings?|advisories?|incidents?|blockades?)|naval ships?|aircraft carriers?|ukmto/,
+    /transito de (?:barcos|buques)|trafico naval|buques? cisterna|ناقلات النفط|حركة الملاحة|السفن التجارية|نفتکش|کشتی های تجاری|מכליות נפט|אוניות סוחר|תנועת ספינות/,
+  ],
+  notices: [
+    /no fly zones?|zonas? de exclusion aerea|exclusion zones?|navareas?|notams?|notice to (?:airmen|air missions|mariners)|navigation (?:warnings?|advisories?|notices?)|maritime (?:security )?(?:advisories?|alerts?|warnings?)|aviation (?:advisories?|alerts?|warnings?)|airspace (?:closed|restricted|closures?|restrictions?|warnings?|advisories?)|(?:close|closes|closed|restricted) (?:its |the )?airspace|flight restrictions?|airport closures?|port closures?|coast guard (?:advisories?|warnings?|notices?)|avisos? (?:a los |a |para |para los )?(?:aviadores?|navegantes?|marinos?)|avisos? (?:aeronauticos?|maritimos?|de navegacion)|(?:alertas?|advertencias?|avisos?) (?:aereas?|maritimas?|de navegacion)|(?:cierre|cierres|restricciones?) (?:del|de) (?:espacio aereo|aeropuertos?|puertos?)|(?:cierra|cierran|cerrado|restringido) (?:el )?espacio aereo|(?:fermeture|restrictions?) (?:de l |de )espace aerien|avis aux navigateurs|avisos? aos navegantes|alertas? maritimos?|fechamento do espaco aereo/,
+    /navtex|navigational warnings?|warnings? to (?:mariners|airlines?|air operators)|notices to (?:mariners|airmen)|ukmto (?:issues? )?(?:warnings?|alerts?|advisories)|maritime restrictions?|shipping restrictions?|flight (?:bans?|prohibitions?)/,
+    /airspace (?:bans?|reopen(?:s|ed|ing)?)|(?:shuts?|shutting|restricts?|reopens?|reopened) (?:its |the )?airspace|airspace (?:is |was |has been )?(?:closed|restricted|reopened)/,
+    /تحذير ملاحي|اغلاق المجال الجوي|بسته شدن حریم هوایی|סגירת המרחב האווירי|אזהרת שיט/,
+  ],
+};
+
+function topicPattern(kind: SituationReportKind) {
+  const phrases = terms[kind].map(pattern => pattern.source).join('|');
+  // JavaScript's word boundaries support ASCII only.
+  return new RegExp('(?<![\\p{L}\\p{N}])(?:' + phrases + ')(?![\\p{L}\\p{N}])', 'u');
+}
+
 const definitions: readonly { kind: SituationReportKind; label: string; pattern: RegExp }[] = [
-  { kind: 'aviation', label: 'Aviation', pattern: /\b(?:aviation|aircraft|airlines?|airliners?|airports?|airfields?|airspace|air traffic|passenger flights?|commercial flights?|international flights?|air cargo|cargo (?:flights?|planes?|aircraft)|flights|flight (?:cancellations?|delays?|operations?|restrictions?|diversions?|schedules?)|flights? (?:cancelled|canceled|delayed|suspended|grounded|diverted|resumed)|runways?|helicopters?|notams?|aviacion|aeronaves?|aerolineas?|aeropuertos?|aerodromos?|espacio aereo|trafico aereo|vuelos?|pistas? de aterrizaje|aviones?|helicopteros?|aeronefs?|aeroports?|espace aerien|trafic aerien|vols commerciaux|aeronaves?|aeroportos?|trafego aereo|espaco aereo|voos)\b/ },
-  { kind: 'military', label: 'Military activity', pattern: /\b(?:military (?:aircraft|aviation|flights?|jets?|planes?|exercises?|activity|operations?|maneuvers?|manoeuvres?|transport aircraft|convoys?|deployments?|mobilization)|air forces?|fighter jets?|fighter aircraft|warplanes?|military helicopters?|air ?strikes?|combat aircraft|bombers?|warships?|naval (?:exercises?|operations?|forces?|vessels?|ships?)|aviones? (?:militares?|de combate|de transporte militar)|aeronaves? militares?|fuerzas? aereas?|aviacion militar|vuelos? militares?|aviones? de caza|cazas? (?:militares?|de combate|de la fuerza aerea|f ?16|f ?35|f ?22)|helicopteros? militares?|bombarderos?|ataques? aereos?|bombardeos? aereos?|(?:ejercicios?|operaciones?|maniobras?|actividad|convoyes?|despliegues?|movilizacion) militares?|buques? de guerra|fuerzas? navales?|avions? militaires?|avions? de combat|frappes aeriennes?|forces? aeriennes?|exercices militaires|avioes? militares?|forca aerea|ataques? aereos?|exercicios? militares?)\b/ },
-  { kind: 'airDefense', label: 'Air defense', pattern: /\b(?:air defen[cs]e|anti aircraft (?:guns?|missiles?|systems?|defen[cs]es?|weapons?|fire)|antiaircraft (?:guns?|missiles?|systems?|defen[cs]es?|weapons?|fire)|surface to air missiles?|defensas? aereas?|defensas? antiaereas?|sistemas? antiaereos?|artilleria antiaerea|misiles? (?:antiaereos?|tierra aire|superficie aire)|defense aerienne|missiles? sol air|defesa aerea|defesa antiaerea|sistemas? antiaereos?|misseis? terra ar)\b/ },
-  { kind: 'shipping', label: 'Shipping & cargo', pattern: /\b(?:(?:oil |fuel |energy |maritime |naval )blockades?|bloqueos? (?:naval|navales|maritimos?|petroleros?|de combustible)|blocus (?:naval|maritime|petrolier)|maritime (?:shipping|traffic|transport|routes?|cargo|trade|security)|shipping (?:lanes?|routes?|companies|traffic|industry|ports?)|cargo (?:ships?|vessels?|tanker|ports?)|container (?:ships?|vessels?|ports?)|merchant (?:shipping|ships?|vessels?)|freighters?|bulk carriers?|oil tankers?|naval vessels?|warships?|shipping vessels?|port (?:closures?|operations?|traffic|authority)|maritime ports?|trafico maritimo|transporte maritimo|rutas? maritimas?|comercio maritimo|carga maritima|buques?|barcos? (?:de carga|mercantes?|portacontenedores|petroleros?|de guerra)|embarcaciones? (?:de carga|mercantes?)|portacontenedores|puertos? (?:maritimos?|comerciales?)|cierre de puertos?|navires? (?:marchands?|cargos?)|transport maritime|trafic maritime|transporte maritimo|navios? (?:cargueiros?|mercantes?|petroleiros?)|trafego maritimo)\b/ },
-  { kind: 'notices', label: 'Navigation notices', pattern: /\b(?:no fly zones?|zonas? de exclusion aerea|exclusion zones?|navareas?|notams?|notice to (?:airmen|air missions|mariners)|navigation (?:warnings?|advisories?|notices?)|maritime (?:security )?(?:advisories?|alerts?|warnings?)|aviation (?:advisories?|alerts?|warnings?)|airspace (?:closed|restricted|closures?|restrictions?|warnings?|advisories?)|(?:close|closes|closed|restricted) (?:its |the )?airspace|flight restrictions?|airport closures?|port closures?|coast guard (?:advisories?|warnings?|notices?)|avisos? (?:a los |a |para |para los )?(?:aviadores?|navegantes?|marinos?)|avisos? (?:aeronauticos?|maritimos?|de navegacion)|(?:alertas?|advertencias?|avisos?) (?:aereas?|maritimas?|de navegacion)|(?:cierre|cierres|restricciones?) (?:del|de) (?:espacio aereo|aeropuertos?|puertos?)|(?:cierra|cierran|cerrado|restringido) (?:el )?espacio aereo|(?:fermeture|restrictions?) (?:de l |de )espace aerien|avis aux navigateurs|avisos? aos navegantes|alertas? maritimos?|fechamento do espaco aereo)\b/ },
+  { kind: 'aviation', label: 'Aviation', pattern: topicPattern('aviation') },
+  { kind: 'military', label: 'Military activity', pattern: topicPattern('military') },
+  { kind: 'airDefense', label: 'Air defense', pattern: topicPattern('airDefense') },
+  { kind: 'shipping', label: 'Shipping & cargo', pattern: topicPattern('shipping') },
+  { kind: 'notices', label: 'Navigation notices', pattern: topicPattern('notices') },
 ];
 
 const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
@@ -67,7 +110,7 @@ export function reportHasMappedPlace(point: NewsGeoPoint): boolean {
 }
 
 // Deduplicate URL variants without erasing real article identifiers held in queries.
-function reportUrl(url: string): string {
+export function reportUrl(url: string): string {
   const value = new URL(url);
   value.hash = '';
   for (const key of [...value.searchParams.keys()]) {

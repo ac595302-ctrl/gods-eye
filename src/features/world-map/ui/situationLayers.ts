@@ -84,7 +84,7 @@ export function sameSituationLayers(a: readonly SituationLayerCount[], b: readon
 
 function coverageStatus(state: MapLayerHealth['state'], count: number): string {
   switch (state) {
-    case 'ready': return count ? 'Loaded' : 'None in area';
+    case 'ready': return count ? 'Loaded' : 'No observations loaded in area';
     case 'empty': return 'Source returned no records';
     case 'partial': return count ? 'Partial · may include older records' : 'Partial coverage';
     case 'loading': return count ? 'Refreshing · saved records' : 'Loading';

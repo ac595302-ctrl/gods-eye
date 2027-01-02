@@ -131,3 +131,13 @@ test('published offshore notices outside Cuba keep their exact source bounds unt
   assert.deepEqual(noticeBounds(portugal),{west:-11,east:-10,south:38,north:39});
   assert.equal(projectNotices(receipt([portugal],true),undefined,now).lines.length,0);
 });
+
+test('a multi-country bulletin names an additional country without creating a new outline',()=>{
+  const local={area:outside,additionalPlaces:[{kind:'country' as const,countryCode:'QA',country:'Qatar',label:'Qatar',
+    lat:25.4,lng:51.2,area:{west:50,east:52,south:24,north:27},aliases:[],range:150000}]};
+  const bulletin={...row,wholeFir:undefined,kind:'air-advisory' as const,area:'Bahrain, Kuwait, Qatar, Oman, United Arab Emirates',
+    bulletin:{issued:'2026-12-27',until:'2027-01-15'}};
+  const projection=projectNotices(receipt([bulletin,{...bulletin,id:'wrong',area:'Waters near Qatar'}]),local,now);
+  assert.deepEqual(projection.local.map(entry=>entry.id),[bulletin.id]);
+  assert.equal(projection.mapped.size,0);
+});

@@ -78,7 +78,16 @@ export function mapLiveSources(deps: MapLiveDeps): LiveMapSource[] {
       return { total: rows.length, note: 'The whole United States, without coordinates: compare the state and the description with the place. Limits that other countries or the military publish are not here.', rows: rows.slice(0, Math.max(limit, 40)).map(row => ({ id: `tfr:${row.notam_id}`, title: `${row.type || 'Restriction'}: ${row.description || ''}`, url: 'https://tfr.faa.gov/', facts: { notam: String(row.notam_id || ''), state: String(row.state || ''), centre: String(row.facility || ''), created: String(row.creation_date || '') } })) };
     }),
     layer('outages', 'Internet outages', 'internet outages of the last seven days by country', async at => {
-      const read = await deps.outages(), rows = read.events.flatMap((event): LiveRow[] => event.countries.flatMap(country => { const anchor = read.anchors[country]; return anchor && distanceKm(at, anchor) <= Math.max(at.radiusKm, 600) ? [{ id: `outage:${event.id}:${country}`, title: `Internet outage in ${country}`, text: [event.cause, (event as { description?: string | null }).description].filter(Boolean).join('. ') || undefined, date: event.start, url: (event as { url?: string | null }).url || 'https://ioda.inetintel.cc.gatech.edu/', lat: anchor.lat, lng: anchor.lng, facts: { ongoing: !event.end, ...(event.end ? { ended: event.end } : {}) } }] : []; }));
+      const read = await deps.outages();
+      const rows = read.events.flatMap((event): LiveRow[] => event.countries.flatMap(country => {
+        const anchor = read.anchors[country];
+        if (!anchor || distanceKm(at, anchor) > Math.max(at.radiusKm, 600)) return [];
+        const detected = event.source === 'ioda';
+        return [{ id: `outage:${event.id}:${country}`, title: detected ? `IODA outage signal in ${country}` : `Cloudflare Radar outage report in ${country}`,
+          text: [event.cause, event.description].filter(Boolean).join('. ') || undefined, date: event.start,
+          url: event.link || read.sources.find(source => source.id === event.source)?.url,
+          lat: anchor.lat, lng: anchor.lng, facts: { source: event.source, ongoing: !event.end, ...(event.end ? { ended: event.end } : {}) } }];
+      }));
       const silent = read.sources.filter(source => source.state !== 'ready').map(source => source.name);
       return {         rows: rows.slice(0, at.limit), total: rows.length, coverage: { state: silent.length ? 'partial' : 'unknown', requested: read.sources.length, answered: read.sources.length - silent.length },
         ...(Number.isFinite(Date.parse(read.retrievedAt)) ? { acquiredAt: read.retrievedAt } : {}), note: `Placed at the country, not at the town. Sampled within ${Math.max(at.radiusKm, 600)} km.${silent.length ? ` Not read: ${silent.join(', ')}.` : ''}`       };

@@ -36,10 +36,13 @@ function inScope(row: RestrictionNotice, watch: NoticeScope) {
   if (row.rings) return row.rings.some(ring => intersects(ring, watch.area) || others.some(p => intersects(ring,p.area)));
   // A named area may supply context for a notice without a drawable boundary.
   // No free-text matching of articles, operator names or exception clauses.
-  const area = row.area.toLowerCase().trim();
+  const area = row.area.toLowerCase().split(' · ')[0].trim();
+  // EASA lists more than one country on some bulletins. Match complete named
+  // entries only, and never convert a country list into a boundary.
+  const names = row.bulletin ? area.split(/,\s*/) : [area];
   return [watch.place, ...others].some(p => p &&
     ((p.kind === 'country' && row.codes?.includes(p.countryCode)) ||
-     [p.label, ...p.aliases].some(name=>name.length>2 && name.trim().toLowerCase()===area.split(' · ')[0])));
+     [p.label, ...p.aliases].some(name=>name.length>2 && names.includes(name.trim().toLowerCase()))));
 }
 
 export function noticeBounds(row: RestrictionNotice) {

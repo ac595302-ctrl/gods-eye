@@ -24,3 +24,20 @@ assert.deepEqual(automaticSituationLayers(focused, [one, { ...one, id: '3' }], n
 assert.deepEqual(automaticSituationLayers(focused, [one, two], now), ['aviation', 'milAviation']);
 assert.deepEqual(automaticSituationLayers(focused, [one, { ...two, modelGenerated: true }], now), []);
 assert.deepEqual(automaticSituationLayers({ words: [] }, [one, two].map(row => ({ ...row, title: 'Wildfire alert' })), now), []);
+
+// A suggestion points to a public notice source. No ship positions, air
+// intercepts or coverage of a particular location are inferred from prose.
+const automaticFor = (title:string) => automaticSituationLayers({words:[]}, [one,two].map(row=>({...row,title})),now);
+assert.deepEqual(automaticFor('Tankers crossing the Strait of Hormuz'), ['seaRestrictions']);
+assert.deepEqual(automaticFor('כיפת ברזל'), ['airRestrictions']);
+assert.deepEqual(automaticFor('Internet disruptions'), []);
+assert.deepEqual(automaticFor('Marine biology research'), []);
+const tanker = { ...one, title: 'Oil tankers', url:'https://example.org/story' };
+for (const extra of [
+  { ...tanker, canonicalArticleId:'other', url:tanker.url+'?utm_campaign=reread' },
+  { ...two, title:tanker.title, synthetic:true },
+  { ...two, title:tanker.title, clusterCount:3 },
+  { ...two, title:tanker.title, url:'http://localhost/news' },
+  { ...two, title:'Oil', summary:'tankers' },
+]) assert.deepEqual(automaticSituationLayers({words:[]},[tanker,extra],now),[]);
+assert.deepEqual(automaticSituationLayers({words:[]},[tanker,{...two,title:tanker.title},{...tanker,title:'Revised',timestamp:now}],now),[]);
