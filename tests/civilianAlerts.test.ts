@@ -17,9 +17,21 @@ const docs: Record<string, string> = {
 };
 const results = await readCivilianAlerts(async (url, request): Promise<FeedRead> => {
   let body: string | object = '', state: 'fresh' | 'stale' = 'fresh', at = now;
-  if (url.startsWith('https://api.weather.gov/')) body = { type: 'FeatureCollection', features: [nws('https://api.weather.gov/alerts/a',{}), nws('b',{},null), nws('c',{status:'Test'}), nws('d',{messageType:'Cancel'}), nws('e',{expires:'2027-01-02T01:00:00Z'})] };
-  else if (url.startsWith('https://api.weather.gc.ca/')) { body = { type: 'FeatureCollection', features: [{ type: 'Feature',id:'ca-1',geometry:polygon,properties:{status_en:'issued',alert_name_en:'Snowfall',event_end_datetime:'2027-01-02T06:00:00Z'} }, {type:'Feature',id:'ended',geometry:polygon,properties:{status_en:'ended',alert_name_en:'Ended'}}] }; state = 'stale'; at = now - 600_000; }
-  else if (url.endsWith('/atom/pwp')) body = `<feed xmlns="http://www.w3.org/2005/Atom">${entries}<entry><link type="application/cap+xml" href="https://untrusted.example/a"/></entry></feed>`;
+  if (url.startsWith('https://api.weather.gov/')) body = { type: 'FeatureCollection', features: [nws('https://api.weather.gov/alerts/a',{}), nws('b',{},null), nws('c',{status:'Test'}), nws('d',{messageType:'Cancel'}), nws('e',{expires:'2027-01-02T01:00:00Z'}),
+    nws('expired',{expires:'2027-01-02T02:00:00Z',ends:'2027-01-02T07:00:00Z'}),
+    nws('ended',{ends:'2027-01-02T01:30:00Z'}), nws('missing',{expires:null}), nws('malformed',{ends:'yesterday'}),
+    nws('no-timezone',{expires:'2027-01-02T04:00:00'}), nws('bad-date',{expires:'2027-02-31T04:00:00Z'})] };
+  else if (url.startsWith('https://api.weather.gc.ca/')) {
+    const canada = (id:string, props:Record<string,unknown>={}) => ({type:'Feature', id, geometry:polygon,
+      properties:{status_en:'issued',alert_name_en:'Snowfall',publication_datetime:'2027-01-02T00:00:00Z',validity_datetime:'2027-01-02T01:00:00Z',
+        expiration_datetime:'2027-01-02T04:15:00Z',event_end_datetime:'2027-01-02T06:00:00Z',...props}});
+    body = {type:'FeatureCollection', features:[
+      canada('ca-1'),canada('ended',{status_en:'ended'}),canada('no-expiry',{expiration_datetime:null}),
+      canada('expired',{expiration_datetime:'2027-01-02T01:30:00Z'}),canada('shortened',{event_end_datetime:'2027-01-02T01:55:00Z'}),
+    ]};
+    state = 'stale'; at = now - 600_000;
+  }
+  else if (url.endsWith('/atom/pwp')) body = `<feed xmlns="http://www.w3.org/2005/Atom">${entries}</feed>`;
   else if (url.startsWith('https://alerthub.civildefence.govt.nz/cap/')) body = docs[url.split('/').pop()!];
   else if (url.startsWith('https://alerts.metservice.com/')) body = '<feed xmlns="http://www.w3.org/2005/Atom"></feed>';
   else if (url.startsWith('https://www.gdacs.org/')) body = { type:'FeatureCollection', features: [
@@ -34,8 +46,9 @@ const results = await readCivilianAlerts(async (url, request): Promise<FeedRead>
 const us = results.sources.find(row => row.id === 'us-nws')!;
 assert.deepEqual([us.state, us.count, us.unmapped], ['ready',2,1]);
 assert.equal(results.sources.find(row => row.id === 'ca-eccc')?.state, 'stale');
+assert.equal(results.sources.find(row => row.id === 'ca-eccc')?.count, 1);
 const nz = results.sources.find(row => row.id === 'nz-nema')!;
-assert.deepEqual([nz.state, nz.partial, nz.count, nz.unmapped], ['ready',true,2,1]);
+assert.deepEqual([nz.state, nz.partial, nz.count, nz.unmapped], ['ready',undefined,2,1]);
 assert.deepEqual(results.alerts.features.filter(row => row.properties.sourceId === 'nz-nema').map(row => row.properties.title).sort(), ['Synthetic emergency area-only','Synthetic emergency new']);
 assert.deepEqual(results.alerts.features.find(row=>row.properties.title==='Synthetic emergency new')?.geometry, {type:'MultiPolygon',coordinates:[polygon.coordinates]});
 assert.equal(results.sources.find(row => row.id === 'nz-metservice')?.count, 0);
@@ -47,4 +60,39 @@ const hazard = results.alerts.features.find(row => row.properties.sourceId === '
 assert.equal(hazard.properties.kind, 'hazard-assessment');
 assert.match(hazard.properties.locationBasis!, /representative event point/);
 assert.equal(hazard.properties.expiresAt, '2027-01-03T00:00:00.000Z');
+assert.equal(results.alerts.features.find(row => row.properties.sourceId === 'ca-eccc')?.properties.expiresAt, '2027-01-02T04:15:00.000Z');
+const splitArea = '<polygon>20,10 20,11 21,11 20,10</polygon></area><area><areaDesc>Second district</areaDesc><geocode><value>123</value></geocode>';
+const mixed = {
+  split: cap('split','Alert',{area:splitArea}),
+  empty: cap('empty','Alert',{area:'<polygon>20,10 20, 21,11 20,10</polygon>'}),
+  extra: cap('extra','Alert',{area:'<polygon>20,10 20,11,12 21,11 20,10</polygon>'}),
+};
+const link = (id:string, date = '') => `<entry><title>${id}</title><link type="application/cap+xml" href="https://alerthub.civildefence.govt.nz/cap/${id}"/>${date ? '<updated>'+date+'</updated>' : ''}</entry>`;
+async function readCap(index:string, documents:Record<string,string>) {
+  let unexpected = false;
+  const result = await readCivilianAlerts(async (url):Promise<FeedRead> => {
+    if (url.includes('untrusted.example')) unexpected = true;
+    const body = url.endsWith('/atom/pwp') ? '<feed>'+index+'</feed>' : url.startsWith('https://alerthub.civildefence.govt.nz/cap/') ? documents[url.split('/').pop()!] : null;
+    if (!body) throw Error('Missing fixture');
+    return {state:'fresh',nextReadAt:now+60_000,answer:{status:200,contentType:'application/xml',fetchedAt:now,body}};
+  }, new AbortController().signal, now);
+  assert.equal(unexpected, false);
+  return {status:result.sources.find(s => s.id === 'nz-nema')!.state, rows:result.alerts.features};
+}
+const geometry = await readCap(Object.keys(mixed).map(id => link(id)).join(''), mixed);
+assert.equal(geometry.rows.length,3);
+assert(geometry.rows.every(row => row.geometry === null));
+assert.match(geometry.rows[0].properties.area,/Second district/);
+for (const lost of [link('Cancel'), link('Update'), link('incorrect').replace('alerthub.civildefence.govt.nz','untrusted.example'),link('withdrawn')]) {
+  const missed = await readCap(link('old')+lost,{...docs,withdrawn:cap('withdrawn','Cancel')});
+  assert.deepEqual(missed,{status:'unavailable',rows:[]});
+}
+const oldEntries = Array.from({length:25},(_,i) => link('prior'+i,'2027-01-01T20:00:00Z')).join('');
+for (const malformed of [docs.cancel.replace('<scope>Public</scope>',''), docs.cancel.replace('Actual','Unknown'),
+    docs.cancel.replace('Cancel','Bogus'), docs.cancel.replace('fixture,cancelled,2027-01-02T01:00:00Z','fixture,cancelled,invalid')]) {
+  const result = await readCap(link('cancelled')+link('cancel'),{...docs,cancel:malformed});
+  assert.deepEqual(result,{status:'unavailable',rows:[]});
+}
+const limited = await readCap(oldEntries+link('old','2027-01-02T01:00:00Z'),docs);
+assert.deepEqual(limited.rows.map(row=>row.properties.title),['Synthetic emergency old']);
 console.log('Civilian alerts: provider geometry, source coverage, withdrawal, exercises/private notices, stale and unavailable snapshots passed.');

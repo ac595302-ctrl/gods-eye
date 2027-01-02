@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Marker3D } from '@vis.gl/react-google-maps';
 import { CIVILIAN_ALERT_PATH, CIVILIAN_ALERT_REFRESH_MS, type CivilianAlertSnapshot } from '../../contracts/civilianAlerts';
-import { ALERT_OUTLINE, ALERT_POINT, HAZARD_MODEL, civilianAlertDisplay, sourceFresh } from '../../runtime/civilianAlertDisplay';
+import { ALERT_OUTLINE, ALERT_POINT, HAZARD_MODEL, allAlerts, civilianAlertDisplay, sourceFresh } from '../../runtime/civilianAlertDisplay';
 import { queueGeoLayerWorldMemory } from '../../runtime/geoLayerMemory';
 import { fetchLayerJson, MapLayerRequestError } from '../layerAdapters';
 import { publishLayerInsights } from '../layerInsightStore';
@@ -24,10 +24,11 @@ async function load(signal: AbortSignal): Promise<CivilianAlertSnapshot> {
 }
 
 export default function CivilianAlerts({ replay, onHealth, onPick, Line }: Props) {
+  const [scope, setScope] = useState(allAlerts);
   const [change, setChange] = useState(0);
   const [failed, setFailed] = useState(false);
   const snapshot = useMapLayerRequest({
-    id: 'civilianAlerts', enabled: !replay, scope: 'civilian-v1', load, timeoutMs: 16_000,
+    id: 'civilianAlerts', enabled: !replay, scope: 'civilian-v2', load, timeoutMs: 16_000,
     refreshMs: CIVILIAN_ALERT_REFRESH_MS, retryBaseMs: CIVILIAN_ALERT_REFRESH_MS,
     count: value => value.alerts.features.length,
     receiptOf: value => ({ updatedAt: Date.parse(value.retrievedAt) }),
@@ -55,21 +56,27 @@ export default function CivilianAlerts({ replay, onHealth, onPick, Line }: Props
       }
     },
   });
-  const scene = useMemo(() => snapshot && !replay ? civilianAlertDisplay(snapshot, Date.now(), failed) : null, [snapshot, replay, change, failed]);
+  const scene = useMemo(() => snapshot && !replay ? civilianAlertDisplay(snapshot, Date.now(), failed, scope) : null, [snapshot, replay, change, failed, scope]);
+  // Resume against the current clock even when the browser delayed an expiry timer.
+  useEffect(() => {
+    const resume = () => { if (!document.hidden) setChange(Date.now()); };
+    document.addEventListener('visibilitychange', resume);
+    return () => document.removeEventListener('visibilitychange', resume);
+  }, []);
   useEffect(() => () => publishLayerInsights({ civilianAlerts: null }), []);
   useEffect(() => {
-    publishLayerInsights({ civilianAlerts: scene ? { kind: 'built', insight: scene.insight } : null });
+    publishLayerInsights({ civilianAlerts: scene ? { kind: 'built', insight: { ...scene.insight, alerts: { ...scene.filters, change: setScope } } } : null });
     if (replay) onHealth?.('civilianAlerts', {state: 'idle', message: 'Return to live time to read civilian bulletins.'});
     if (!scene || !snapshot) return;
     if (!failed) onHealth?.('civilianAlerts', {
       state: !scene.ready ? 'unavailable' : scene.ready < snapshot.sources.length || snapshot.sources.some(source => source.partial) ? 'partial' : scene.count ? 'ready' : 'empty',
       count: scene.count, updatedAt: Date.parse(snapshot.retrievedAt),
-      message: scene.ready + ' of ' + snapshot.sources.length + ' sources checked · ' + scene.drawings.length + ' mapped · ' + (scene.count - scene.drawings.length) + ' listed only',
+      message: (scope.query || scope.country || scope.feed ? 'Filtered · ' : '') + scene.ready + ' of ' + snapshot.sources.length + ' sources checked · ' + scene.drawings.length + ' mapped · ' + (scene.count - scene.drawings.length) + ' listed only',
     });
     if (!Number.isFinite(scene.next)) return;
     const timer = window.setTimeout(() => setChange(Date.now()), Math.max(1, scene.next - Date.now() + 5));
     return () => window.clearTimeout(timer);
-  }, [scene, snapshot, replay, failed, onHealth]);
+  }, [scene, snapshot, replay, failed, onHealth, scope]);
   return <>{scene?.drawings.map(row => <Fragment key={row.id}>
     {row.paths.map((path, i) => <Line key={i} coordinates={path} color={row.model ? HAZARD_MODEL : ALERT_OUTLINE} strokeWidth={4}/>)}
     <Marker3D position={row.anchor} altitudeMode="RELATIVE_TO_GROUND" label={row.label} onClick={() => onPick(row.info)}>

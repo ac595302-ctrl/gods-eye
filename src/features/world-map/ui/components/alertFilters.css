@@ -1,0 +1,21 @@
+#layer-insight-civilianAlerts { grid-template-columns:minmax(0,1fr); margin-left:5px; overflow-wrap:anywhere; }
+#layer-insight-civilianAlerts .layer-insight-source { width:fit-content; max-width:calc(100% - 14px); }
+#layer-insight-civilianAlerts .layer-insight-items :is(strong,small) {overflow-wrap:anywhere; line-height:1.45;}
+#layer-insight-civilianAlerts .layer-insight-items li { min-width:0; border-top:1px solid var(--ge-hair); padding-block:4px; }
+#layer-insight-civilianAlerts .layer-insight-items ul { grid-template-columns:minmax(0,1fr); }
+#layer-insight-civilianAlerts summary { color:var(--ge-ink-2); font-size:12px; }
+.alert-filters,.official-alert-sites { display:grid; gap:7px; min-width:0; grid-template-columns:minmax(0,1fr); font-size:12px; line-height:1.45; color:var(--ge-ink-2); }
+.alert-scope { display:flex; align-items:center; gap:4px; flex-wrap:wrap; justify-content:space-between; }
+.alert-scope button { color:var(--ge-accent); font-size:11px; }
+.alert-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(106px,100%),1fr)); gap:6px; }
+.alert-choices label { display:grid; min-width:0; gap:3px; align-content:start; }
+.alert-filters p { font-size:11px; color:var(--ge-ink-3); }
+.alert-filters p[role=status] { color:var(--ge-ink); }
+.alert-filters input,.alert-choices .alert-choice,.official-alert-sites input { box-sizing:border-box; min-width:0; width:100%; background:var(--ge-sidebar-control-bg, #808fa415); color:var(--ge-ink); border:1px solid var(--ge-hair); border-radius:8px; padding:6px; font:inherit; }
+.official-alert-sites a { overflow-wrap:anywhere; }
+.official-alert-sites .layer-insight-toggle { min-height:32px; padding-inline:10px; font-size:12px; color:var(--ge-ink); }
+.official-alert-sites ul li { border-top:1px solid var(--ge-hair); min-width:0; }
+.alert-choice { position:relative; display:flex; gap:5px; align-items:center; justify-content:space-between; }
+.alert-choice::after { content:'⌄'; flex:none; color:var(--ge-ink-3); }
+.alert-choice:focus-within { background:var(--ge-sidebar-control-hover, #808fa42e); }
+.alert-choice select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }

@@ -3,6 +3,8 @@ import type { Express, RequestHandler } from 'express';
 import { createHttpRequestLifetime } from '../../../../server/httpRequestLifetime';
 import { CIVILIAN_ALERT_MAX_AGE_MS, CIVILIAN_ALERT_PATH, type CivilianAlertFeature, type CivilianAlertGeometry, type CivilianAlertPosition, type CivilianAlertSnapshot, type CivilianAlertSource } from '../../contracts/civilianAlerts';
 import type { FeedRead, FeedRequest, ProxiedFeedPolicy } from '../proxiedFeedCache';
+import { ALERT_DIRECTORY_PATH } from '../../contracts/civilianAlerts';
+import { parseAuthorityDirectory } from './authorityDirectory';
 
 /** Fixed, public alerting authority endpoints. No derived event locations, private feeds, credentials or guessed areas. */
 const SOURCE_DEFINITIONS = [
@@ -15,6 +17,7 @@ const SOURCE_DEFINITIONS = [
 ] as const;
 type Definition = typeof SOURCE_DEFINITIONS[number];
 export const CIVILIAN_ALERT_FEED_POLICIES: readonly ProxiedFeedPolicy[] = [
+  { host: 'severeweather.wmo.int', label: 'WMO authority directory', minIntervalMs: 24 * 3600_000, maxStaleMs: 7 * 24 * 3600_000, basis: 'Directory links only, on demand, one snapshot a day.' },
   { host: 'api.weather.gc.ca', label: 'Canada weather alerts', minIntervalMs: 5 * 60_000, maxStaleMs: CIVILIAN_ALERT_MAX_AGE_MS, basis: 'Bounded, user-enabled public GeoMet research read.' },
   { host: 'alerthub.civildefence.govt.nz', label: 'New Zealand Emergency Mobile Alerts', minIntervalMs: 60_000, maxStaleMs: CIVILIAN_ALERT_MAX_AGE_MS, maxPer24h: 2880, basis: 'Public CAP feed and linked messages, with bounded reads.' },
   { host: 'alerts.metservice.com', label: 'New Zealand MetService', minIntervalMs: 5 * 60_000, maxStaleMs: CIVILIAN_ALERT_MAX_AGE_MS, maxPer24h: 576, basis: 'Public CAP feed and linked message reads.' },
@@ -25,7 +28,19 @@ const HOME_FRONT: CivilianAlertSource = { id: 'il-home-front', name: 'Israel Hom
 const MAX_ROWS = 1000, MAX_VERTICES_PER_FEATURE = 30_000, MAX_VERTICES = 120_000, MAX_CAP_DOCUMENTS = 24, MAX_BODY = 8_000_000;
 const text = (value: unknown, limit = 800) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
 const object = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
-const time = (value: unknown): string | null => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : null;
+function time(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value)) return null;
+  const instant = Date.parse(value);
+  if (!Number.isFinite(instant) || new Date(value.slice(0,10)).toISOString().slice(0,10) !== value.slice(0,10)) return null;
+  return new Date(instant).toISOString();
+}
+// Never extend a bulletin's validity to the end of the event it describes.
+function bulletinExpiry(expiry: unknown, end: unknown) {
+  const deadline = time(expiry);
+  if (!deadline || end == null) return deadline;
+  const stop = time(end);
+  return stop && (stop < deadline ? stop : deadline);
+}
 const publicUrl = (value: unknown, fallback: string) => { try { const url = new URL(String(value)); return url.protocol === 'https:' && !url.username && !url.password ? url.href : fallback; } catch { return fallback; } };
 const position = (value: unknown): CivilianAlertPosition | null => Array.isArray(value) && value.length >= 2 && typeof value[0] === 'number' && Number.isFinite(value[0]) && Math.abs(value[0]) <= 180 && typeof value[1] === 'number' && Number.isFinite(value[1]) && Math.abs(value[1]) <= 90 ? [value[0], value[1]] : null;
 const same = (a: CivilianAlertPosition, b: CivilianAlertPosition) => a[0] === b[0] && a[1] === b[1];
@@ -51,9 +66,14 @@ export function checkedCivilianGeometry(value: unknown): CivilianAlertGeometry |
   const polygons = row.coordinates.map(polygon);
   return polygons.every(Boolean) ? { type: 'MultiPolygon', coordinates: polygons as CivilianAlertPosition[][][] } : null;
 }
+const jurisdictions: Partial<Record<Definition['id'], [string, string]>> = {
+  'us-nws': ['United States', 'USA'], 'ca-eccc': ['Canada', 'CAN'], 'de-dwd': ['Germany', 'DEU'],
+  'nz-nema': ['New Zealand', 'NZL'], 'nz-metservice': ['New Zealand', 'NZL'],
+};
 function feature(source: Definition, key: string, geometry: CivilianAlertGeometry | null, properties: Omit<CivilianAlertFeature['properties'], 'id' | 'sourceId' | 'source'>): CivilianAlertFeature {
   const id = `${source.id}:${key}`;
-  return { type: 'Feature', id, geometry, properties: { id, sourceId: source.id, source: source.name, kind: source.type === 'gdacs' ? 'hazard-assessment' : 'civilian', ...properties } };
+  const [country, countryCode] = jurisdictions[source.id] ?? [];
+  return { type: 'Feature', id, geometry, properties: { id, sourceId: source.id, source: source.name, authority: source.name, country, countryCode, kind: source.type === 'gdacs' ? 'hazard-assessment' : 'civilian', ...properties } };
 }
 const gdacsTime = (value: unknown) => time(typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?$/.test(value) ? value + 'Z' : value);
 const expired = (expiresAt: string | null, now: number) => expiresAt !== null && Date.parse(expiresAt) <= now;
@@ -68,8 +88,8 @@ function geoJsonRows(source: Definition, body: unknown, now: number) {
     if (!key || value.type !== 'Feature') { partial = true; continue; }
     if (source.type === 'nws') {
       if (text(p.status).toLowerCase() !== 'actual' || !['alert', 'update'].includes(text(p.messageType).toLowerCase())) continue;
-      // The official active index is authoritative until its event ends. 'expires' is the CAP message expiry; 'ends' is the event end when supplied.
-      const expiresAt = time(p.ends) || time(p.expires);
+      const expiresAt = bulletinExpiry(p.expires, p.ends);
+      if (!expiresAt || !time(p.sent) || !time(p.effective)) { partial = true; continue; }
       if (expired(expiresAt, now)) continue;
       const title = text(p.event || p.headline); if (!title) { partial = true; continue; }
       rows.push(feature(source, key, checkedCivilianGeometry(value.geometry), { title, area: text(p.areaDesc, 3000), url: publicUrl(value.id || p['@id'], source.url), description: text(p.description, 6000), instruction: text(p.instruction, 4000), sentAt: time(p.sent), effectiveAt: time(p.effective), expiresAt, severity: text(p.severity) || null }));
@@ -87,7 +107,9 @@ function geoJsonRows(source: Definition, body: unknown, now: number) {
       rows.push(feature(source, key, geometry, { title, area: text(p.country, 3000), url: publicUrl(report, source.url), description: text(p.description, 6000), sentAt, effectiveAt, expiresAt, severity, locationBasis: geometry?.type === 'Point' ? 'GDACS representative event point; not a warning-zone boundary' : 'GDACS estimated hazard geometry' }));
     } else {
       if (!['issued', 'continued'].includes(text(p.status_en).toLowerCase())) continue;
-      const expiresAt = time(p.event_end_datetime) || time(p.expiration_datetime); if (expired(expiresAt, now)) continue;
+      const expiresAt = bulletinExpiry(p.expiration_datetime, p.event_end_datetime);
+      if (!expiresAt || !time(p.publication_datetime) || !time(p.validity_datetime)) { partial = true; continue; }
+      if (expired(expiresAt, now)) continue;
       const title = text(p.alert_name_en || p.alert_short_name_en); if (!title) { partial = true; continue; }
       rows.push(feature(source, key, checkedCivilianGeometry(value.geometry), { title, area: [text(p.feature_name_en), text(p.province)].filter(Boolean).join(', '), url: `https://api.weather.gc.ca/collections/weather-alerts/items/${encodeURIComponent(key)}?f=json`, description: text(p.alert_text_en, 6000), sentAt: time(p.publication_datetime), effectiveAt: time(p.validity_datetime), expiresAt, severity: text(p.risk_colour_en) || null }));
     }
@@ -112,10 +134,20 @@ function linkedCapDocuments(source: Definition, body: string) {
   if (!feed.length && !rss.length) throw Error('Invalid CAP index.');
   const entries = feed.length ? feed.children('entry') : rss.children('item');
   let partial = entries.length > MAX_CAP_DOCUMENTS; const links: string[] = [];
-  // Official indexes are ordered by publication. Read cancellation entries first
-  // when the published index itself labels them, so they can suppress older messages.
-  const prioritized = entries.toArray().sort((a, b) => Number(/cancel|all.clear/i.test($(b).children('title').first().text())) - Number(/cancel|all.clear/i.test($(a).children('title').first().text())));
-  for (const entry of prioritized.slice(0, MAX_CAP_DOCUMENTS)) {
+  // Keep a closed prefix of the newest documents. Never show an older message
+  // when a newer withdrawal could be outside the budget, or split a timestamp tie.
+  const ordered = entries.toArray().map(entry => ({
+    entry, published: Date.parse($(entry).children('pubDate, updated, published').first().text()),
+  }));
+  let selected = ordered;
+  if (partial) {
+    if (ordered.some(item => !Number.isFinite(item.published))) throw Error('Cannot order the complete CAP index.');
+    ordered.sort((a,b) => b.published - a.published);
+    const cutoff = ordered[MAX_CAP_DOCUMENTS].published;
+    selected = ordered.slice(0, MAX_CAP_DOCUMENTS).filter(item => item.published > cutoff);
+    if (!selected.length) throw Error('The newest CAP group exceeds the read budget.');
+  }
+  for (const {entry} of selected) {
     const node = $(entry), cap = node.children('link').filter((_i, element) => $(element).attr('type') === 'application/cap+xml').first();
     const raw = cap.attr('href') || node.children('link').first().text().trim() || node.children('link').first().attr('href');
     try {
@@ -125,7 +157,7 @@ function linkedCapDocuments(source: Definition, body: string) {
       const prefix = source.id === 'de-dwd' ? '/DWD/warnungen/cap-feed/' : source.id === 'nz-metservice' ? '/cap/' : '/';
       if (!target.pathname.startsWith(prefix)) throw Error('Unexpected CAP path');
       if (!links.includes(target.href)) links.push(target.href);
-    } catch { partial = true; }
+    } catch { throw Error('Cannot verify a linked CAP message.'); }
   }
   return { links, partial };
 }
@@ -135,9 +167,17 @@ function capDocument(source: Definition, body: string, url: string, now: number)
   const field = (key: string) => alert.children(key).first().text().trim();
   const identifier = field('identifier'), sender = field('sender'), sentAt = time(field('sent'));
   if (!identifier || !sender || !sentAt) throw Error('CAP identity is incomplete.');
-  const references = field('references').split(/\s+/).filter(Boolean).map(reference => reference.split(',')).filter(parts => parts.length === 3).map(parts => `${parts[0]},${parts[1]}`);
+  const references = field('references').split(/\s+/).filter(Boolean).map(reference => reference.split(','))
+    .filter(parts => parts.length === 3 && time(parts[2])).map(parts => `${parts[0]},${parts[1]}`);
   const key = `${sender},${identifier}`;
+  if (!['Actual','Exercise','System','Test','Draft'].includes(field('status')) ||
+      !['Public','Restricted','Private'].includes(field('scope')) ||
+      !['Alert','Update','Cancel','Ack','Error'].includes(field('msgType'))) throw Error('Unrecognized CAP envelope.');
   if (field('status') !== 'Actual' || field('scope') !== 'Public') return { key, references: [], row: null };
+  if (['Update','Cancel'].includes(field('msgType')) &&
+    (!references.length || references.length !== field('references').split(/\s+/).length || references.some(ref => ref.startsWith(',') || ref.endsWith(',')))) {
+    throw Error('Unresolved CAP withdrawal or replacement.');
+  }
   if (field('msgType') === 'Cancel') return { key, references, row: null };
   if (!['Alert', 'Update'].includes(field('msgType'))) return { key, references: [], row: null };
   const infos = alert.children('info'), info = infos.filter((_i, item) => $(item).children('language').first().text().toLowerCase().startsWith('en')).first();
@@ -148,15 +188,21 @@ function capDocument(source: Definition, body: string, url: string, now: number)
   const expiresAt = time(get('expires')); if (!title || !expiresAt) throw Error('CAP message has no title or expiration.');
   if (expired(expiresAt, now)) return { key, references, row: null };
   const polygons: CivilianAlertPosition[][][] = [], descriptions: string[] = []; let invalid = false;
+  const effective = get('effective');
+  if (effective && !time(effective)) throw Error('Invalid CAP effective time.');
   for (const raw of selected.children('area').toArray()) {
     const area = $(raw); descriptions.push(text(area.children('areaDesc').first().text(), 1000));
     for (const polygon of area.children('polygon').toArray()) {
-      const ring = $(polygon).text().trim().split(/\s+/).map(pair => pair.split(',').map(Number)).map(([lat, lng]) => [lng, lat]);
+      const ring = $(polygon).text().trim().split(/\s+/).map(pair => {
+        if (!/^[+-]?\d+(?:\.\d+)?,[+-]?\d+(?:\.\d+)?$/.test(pair)) return null;
+        const [lat, lng] = pair.split(',').map(Number);
+        return [lng, lat];
+      });
       const checked = checkedCivilianGeometry({ type: 'Polygon', coordinates: [ring] });
       if (checked?.type === 'Polygon') polygons.push(checked.coordinates); else invalid = true;
     }
     // CAP circles/geocodes preserve their area text; no inferred polygon is generated.
-    if (area.children('circle').length) invalid = true;
+    if (!area.children('polygon').length || area.children('circle').length) invalid = true;
   }
   const geometry = invalid ? null : polygons.length ? checkedCivilianGeometry({ type: 'MultiPolygon', coordinates: polygons }) : null;
   const row = feature(source, key, geometry, { title, area: descriptions.filter(Boolean).join('; ').slice(0, 3000), url: publicUrl(get('web'), url), description: text(get('description'), 6000), instruction: text(get('instruction'), 4000), sentAt, effectiveAt: time(get('effective')) || sentAt, expiresAt, severity: text(get('severity')) || null });
@@ -176,13 +222,17 @@ async function readOne(source: Definition, read: ReadFeed, now: number, ownerSig
       // Bounded concurrency and one shared feed-cache read per authority URL.
       for (let start = 0; start < links.links.length; start += 3) {
         ownerSignal.throwIfAborted();
-        if (signal.aborted) { partial = true; break; }
+        signal.throwIfAborted();
         const chunk = await Promise.allSettled(links.links.slice(start, start + 3).map(async url => {
           const detail = answer(await read(url, request(false, 1_000_000), signal), now);
           at = Math.min(at, detail.at); stale ||= detail.stale;
           return capDocument(source, detail.body, url, now);
         }));
-        for (const result of chunk) { if (result.status === 'fulfilled') docs.push(result.value); else partial = true; }
+        // Any missing detail could withdraw a bulletin that was read successfully.
+        for (const result of chunk) {
+          if (result.status === 'rejected') throw Error('Incomplete CAP snapshot.');
+          docs.push(result.value);
+        }
       }
       if (links.links.length && !docs.length) throw Error('The authority alert messages could not be read.');
       const replaced = new Set(docs.flatMap(doc => doc.references));
@@ -197,15 +247,30 @@ async function readOne(source: Definition, read: ReadFeed, now: number, ownerSig
     return { source: { ...base, state: 'unavailable', retrievedAt: null, count: 0, unmapped: 0, error: 'Official feed unavailable or invalid.' }, rows: [] };
   }
 }
-export async function readCivilianAlerts(read: ReadFeed, signal: AbortSignal, now = Date.now()): Promise<CivilianAlertSnapshot> {
-  const results = await Promise.all(SOURCE_DEFINITIONS.map(source => readOne(source, read, now, signal)));
+type AdditionalReader = (signal: AbortSignal) => Promise<{source: CivilianAlertSource; rows: CivilianAlertFeature[]}>;
+export async function readCivilianAlerts(read: ReadFeed, signal: AbortSignal, now = Date.now(), additional?: AdditionalReader): Promise<CivilianAlertSnapshot> {
+  const requests = SOURCE_DEFINITIONS.map(source => readOne(source, read, now, signal));
+  if (additional) requests.push(additional(signal));
+  const results = await Promise.all(requests);
+  signal.throwIfAborted();
   return { retrievedAt: new Date(now).toISOString(), sources: [...results.map(result => result.source), HOME_FRONT], alerts: { type: 'FeatureCollection', features: results.flatMap(result => result.rows) } };
 }
-export function registerCivilianAlertRoutes(app: Express, requireRead: RequestHandler, read: ReadFeed) {
+export function registerCivilianAlertRoutes(app: Express, requireRead: RequestHandler, read: ReadFeed, additional: AdditionalReader) {
+  app.get(ALERT_DIRECTORY_PATH, requireRead, async (req, res) => {
+    const lifetime = createHttpRequestLifetime(req, res);
+    try {
+      const result = await read('https://severeweather.wmo.int/json/sources.json', request(true, 1_000_000), lifetime.signal);
+      if (result.state === 'refused' || result.state === 'upstream_error') throw Error('Directory unavailable');
+      const entries = parseAuthorityDirectory(JSON.parse(result.answer.body));
+      if (!entries.length) throw Error('Directory empty');
+      if (!lifetime.signal.aborted) res.set('Cache-Control', 'no-store').json({entries, retrievedAt: result.answer.fetchedAt});
+    } catch { if (!lifetime.signal.aborted) res.status(502).json({error:'Authority directory unavailable.'}); }
+    finally { lifetime.dispose(); }
+  });
   app.get(CIVILIAN_ALERT_PATH, requireRead, async (req, res) => {
     const lifetime = createHttpRequestLifetime(req, res);
     try {
-      const result = await readCivilianAlerts(read, lifetime.signal);
+      const result = await readCivilianAlerts(read, lifetime.signal, Date.now(), additional);
       if (!lifetime.signal.aborted) res.set('Cache-Control', 'no-store').json(result);
     } catch { if (!lifetime.signal.aborted) res.status(502).json({ error: 'Civilian alerts unavailable.' }); }
     finally { lifetime.dispose(); }

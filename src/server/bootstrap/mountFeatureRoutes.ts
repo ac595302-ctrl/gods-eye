@@ -137,7 +137,8 @@ import {registerInvestigateRoutes} from '../../features/tactical-tools/server/in
 import {registerLensRoutes} from '../../features/lens/server/lensRoutes';
 import { registerCyberIndicatorRoutes } from '../../features/world-map/server/cyberIndicators';
 import { mapLiveSources } from '../../features/world-map/server/live/mapLiveSources';
-import { CIVILIAN_ALERT_FEED_POLICIES, registerCivilianAlertRoutes } from '../../features/world-map/server/live/civilianAlerts';
+import { CIVILIAN_ALERT_FEED_POLICIES, checkedCivilianGeometry, registerCivilianAlertRoutes } from '../../features/world-map/server/live/civilianAlerts';
+import { createIfrcAlertReader, IFRC_GRAPHQL_ENDPOINT, IFRC_GRAPHQL_RESPONSE_BYTES } from '../../features/world-map/server/live/ifrcAlerts';
 import { liveSources } from '../../platform/live-sources/server/liveSources';
 import { registerLiveSourceRoutes } from '../../platform/live-sources/server/liveSourceRoutes';
 import { blueskyLiveSource, newsLiveSource, xLiveSource } from '../../features/global-feed/server/live/feedLiveSources';
@@ -343,7 +344,21 @@ export function mountFeatureRoutes(app: express.Express,runtime:ApplicationRunti
       ...(response.status === 429 && retryAfterSeconds > 0 ? { retryAfterSeconds } : {}) };
   } }));
   proxiedFeeds.onFreshAnswer(createWorldBankRetention(getIntelRuntimeStore, proxiedFeeds));
-  registerCivilianAlertRoutes(app, requireSensitiveRead, (url, request, signal) => proxiedFeeds.read(url, request, signal));
+  const internationalAlerts = createIfrcAlertReader(async (body, signal) => {
+    const {response} = await safeExternalFetch(IFRC_GRAPHQL_ENDPOINT, {
+      method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json', 'User-Agent':'GodsEye/1.0 public warning viewer'}, body, signal,
+    }, { timeoutMs: 8000, maxRedirects: 0, retries: 0, signal });
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => undefined);
+      const retry = response.headers.get('retry-after')?.trim() ?? '';
+      const seconds = /^\d+$/.test(retry) ? Number(retry) : Math.ceil((Date.parse(retry) - Date.now()) / 1000);
+      throw Object.assign(Error(`Warning service HTTP ${response.status}`), {
+        status: response.status, retryAfterSeconds: Number.isFinite(seconds) && seconds > 0 ? seconds : undefined,
+      });
+    }
+    return JSON.parse(new TextDecoder().decode(await readBoundedResponseBody(response, IFRC_GRAPHQL_RESPONSE_BYTES, {timeoutMs:8000, signal})));
+  }, checkedCivilianGeometry);
+  registerCivilianAlertRoutes(app, requireSensitiveRead, (url, request, signal) => proxiedFeeds.read(url, request, signal), internationalAlerts);
   // Outbound fetch for approved World Map sources (datasets, Wikidata, Wikimedia Commons): the guarded external fetch.
   const datasetFetch: FetchUrl = async (url, init, options) => (await safeExternalFetch(url, { ...init, signal: options.signal }, { timeoutMs: options.timeoutMs, maxRedirects: 3 })).response;
   // Place photos named on place records, fetched from Wikimedia Commons on first view (bounded disk cache).
