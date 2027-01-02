@@ -13,6 +13,14 @@ export type SituationLayerCoverage = {
   state: MapLayerHealth['state']; status: string; detail: string;
 };
 
+const cameras = new Set(MAP_LAYERS.filter(row => row.kind === 'camera').map(row => row.id));
+
+/** Keep the full source inventory in Layers. A camera network only belongs
+ * in the regional briefing when it has a loaded location in that region. */
+export function briefingLayers(rows: readonly SituationLayerCoverage[]) {
+  return rows.filter(row => row.count > 0 || !cameras.has(row.id));
+}
+
 const pointLayers = ['aviation', 'milAviation', 'earthquakes', 'firms', 'threats', 'cctv'] as const;
 const observationLayers = MAP_LAYERS.filter(layer => layer.kind === 'camera' || pointLayers.some(id => id === layer.id));
 

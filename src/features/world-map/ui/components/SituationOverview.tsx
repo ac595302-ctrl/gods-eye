@@ -3,6 +3,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Layers, Locat
 import { selectSituationReports, type SituationReport, type SituationReportKind } from '../situationReports';
 import type { NewsGeoPoint } from '../../runtime/geographic-data/newsGeoExtraction';
 import { useMapObstruction } from '../mapLane';
+import { briefingLayers } from '../situationLayers';
 import { MAP_LAYERS } from '../layerRegistry';
 import { mapLayerSymbol } from '../mapLayerSymbol';
 import type { SituationContext } from '../useSituationCoverage';
@@ -109,7 +110,7 @@ export default function SituationOverview({ pinsBeside, scene, rows, context, di
  * A refresh must not change the active target or make the reports below it move. */
 function LayerSignal({tracking, onLayers}: Pick<Props, 'tracking' | 'onLayers'>) {
   const [chosen, setChosen] = useState('');
-  const layers = tracking?.layers || [];
+  const layers = briefingLayers(tracking?.layers || []);
   const row = layers.find(item => item.id === chosen) || layers.find(item => item.first && item.count && item.state === 'ready')
     || layers.find(item => item.count > 0) || layers.find(item => item.state === 'ready') || layers[0];
   const layer = row && layerById.get(row.id);

@@ -220,6 +220,7 @@ interface OverlayPanelsProps {
   keptCards?: KeptCard[];
   onKeptCards?: (update: (cards: KeptCard[]) => KeptCard[]) => void;
   mapTime?: Date | null;
+  returnToLive?: () => void;
   /** Layers made in Neural Map, shown under Data layers → Your layers. */
   yourLayers?: YourMapLayers;
   satelliteFinder?: {store:SatelliteRowsStore;onInspect(detail:any):void};
@@ -254,7 +255,7 @@ export function OverlayPanels({
   onSearchEdit,
   onSearchSuggestions,
   searchedLocationInfo,
-  keptCards = NO_KEPT_CARDS, onKeptCards, mapTime = null,
+  keptCards = NO_KEPT_CARDS, onKeptCards, mapTime = null, returnToLive,
   clearSearch,
   onWireClick,
   onFlyToLocation,
@@ -332,7 +333,7 @@ export function OverlayPanels({
   // The wide preference resumes when the story closes. Compact hosts keep the feed mounted behind the sheet.
   const readingNews = Boolean(searchedLocationInfo?.newsGeoPoint || searchedLocationInfo?.newsCluster);
   const keptNewsOpen = keptCards.some(card => card.open && card.info?.newsGeoPoint);
-  const rightRailVisible = !leftOwnsLane && (isControlsOnly || isRightPanelOpen) && !isMapOnly && !hologram && (readingNews || keptNewsOpen || !railTaken || feedClaim);
+  const rightRailVisible = !returnToLive && !leftOwnsLane && (isControlsOnly || isRightPanelOpen) && !isMapOnly && !hologram && (readingNews || keptNewsOpen || !railTaken || feedClaim);
   const wideFeed = geoFeedWide && !isControlsOnly && !readingNews && !keptNewsOpen;
   const feedBeside = rightRailVisible && detailDocked;
   // Measure before the overview takes its own space. Otherwise mounting it can
@@ -378,7 +379,7 @@ export function OverlayPanels({
   }, [situationFeedRequest, railTaken, isControlsOnly, lane.width, detailDocked, geoFeedWide, clearSearch]);
   // The briefing's visibility depends on the available side-rail layout, not
   // on which news card is being inspected or pinned in the centre.
-  const overviewVisible = Boolean(situation?.focus && !isMapOnly && !isControlsOnly && !hologram && !leftRailVisible &&
+  const overviewVisible = Boolean(!returnToLive && situation?.focus && !isMapOnly && !isControlsOnly && !hologram && !leftRailVisible &&
     (!detailDocked || readingNews) && (!keptCards.some(card => card.open) || keptNewsOpen) &&
     !(rightRailVisible && wideFeed) && (pinsBesideOverview || !pins?.cards.some(card => card.at === 'nw')) &&
     overviewSpace >= 745 && lane.height >= 560);
@@ -885,7 +886,7 @@ export function OverlayPanels({
           <MapLayerBar open={isLeftPanelOpen && !activityVisible} onToggle={handleLeftPanelToggle} layersOn={layersOn} attentionCount={attentionCount} attentionActive={attentionOnly && isLeftPanelOpen && !activityVisible} onAttention={showAttention}/>
           <div className="world-map-toolbar" role="toolbar" aria-label="Map tools">
             <button type="button" onClick={() => onOpenViews?.()} aria-expanded={viewsOpen} className="world-bar-button" title="Follow a region or open a saved map in Unified Memory" aria-label="Situations"><Radar aria-hidden="true"/><span>Situations</span></button>
-            {situation && <Suspense fallback={null}><SituationChip showPosts={display?.showPosts} onTogglePosts={display?.togglePosts} key={situation.scene.id} {...situation}
+            {!returnToLive && situation && <Suspense fallback={null}><SituationChip showPosts={display?.showPosts} onTogglePosts={display?.togglePosts} key={situation.scene.id} {...situation}
               onShowFeed={onShowSituationFeed}
               onFocus={next => { situation.onFocus(next); onShowSituationFeed?.(); }}
               onGo={() => onRestoreView?.(situation.scene)}
@@ -911,8 +912,9 @@ export function OverlayPanels({
             </div>
             {captureView && <MapCaptureLauncher {...captureView} reportScene={watched} reportStories={situationRows} />}
             <button type="button" onClick={measureFromCurrentPlace} className="world-bar-button" data-on={measureStart ? true : undefined} title="Measure distance between two selected points" aria-label="Measure distance"><Ruler aria-hidden="true"/><span>Measure</span></button>
+            {returnToLive ? <button type="button" onClick={returnToLive} className="world-bar-button world-bar-feed" data-on="true" aria-label="Return to live map"><PanelRight aria-hidden="true"/><span>Return to Live</span></button> :
             <button type="button" onClick={handleRightPanelToggle} className="world-bar-button world-bar-feed" data-on={rightRailVisible || undefined}
-              title={rightRailVisible ? 'Hide Live Geo Feed' : 'Show Live Geo Feed'} aria-label={rightRailVisible ? 'Hide Live Geo Feed' : 'Show Live Geo Feed'}><PanelRight aria-hidden="true"/><span>Live Geo Feed</span></button>
+              title={rightRailVisible ? 'Hide Live Geo Feed' : 'Show Live Geo Feed'} aria-label={rightRailVisible ? 'Hide Live Geo Feed' : 'Show Live Geo Feed'}><PanelRight aria-hidden="true"/><span>Live Geo Feed</span></button>}
           </div>
         </div>
         {/* What narrows the map, and a measurement in progress: under the bar, only while there is one. */}
@@ -938,7 +940,7 @@ export function OverlayPanels({
             context={situationContext} display={display} tracking={tracking} onLayers={handleLeftPanelToggle}
             onLocate={onFlyToLocation && (point => onFlyToLocation(buildNewsLocationInfo(point)))}
             onStory={point => onWireClick(buildNewsLocationInfo(point))}/></Suspense>}
-        {!!pins?.cards.length && !isMapOnly && !isControlsOnly && !hologram && !keptCards.some(card => card.open) &&
+        {!returnToLive && !!pins?.cards.length && !isMapOnly && !isControlsOnly && !hologram && !keptCards.some(card => card.open) &&
           !detailDocked && !(rightRailVisible && geoFeedWide) && lane.right - lane.left >= 285 &&
           <Suspense fallback={null}><SituationLayerCards key={pins.sceneId} pins={pins} stories={situationRows}
             context={situationContext} onStory={point => onWireClick(buildNewsLocationInfo(point))}
@@ -989,7 +991,7 @@ export function OverlayPanels({
             wideFeed && "map-geo-rail-wide"
           )}
         >
-          <LiveGeoFeed focusedSocial={display?.social} pins={pins} layerPicks={pins && watched && <Suspense fallback={null}>
+          {!returnToLive && <LiveGeoFeed focusedSocial={display?.social} pins={pins} layerPicks={pins && watched && <Suspense fallback={null}>
             <SituationLayerPicks key={pins.sceneId} watch={watched.watch} rows={situationRows} active={activeLayers}
               pins={pins} onToggle={toggleLayer}/>
           </Suspense>} onStartSituation={onStartSituation} points={wireFeed} wait={storyWait} refreshing={isFlashWireRefreshing} onRefresh={() => { void onRefreshFlashWire?.(); }}
@@ -1000,10 +1002,10 @@ export function OverlayPanels({
               chooseGeoFeedWide(wide);
             }}
             onFlyMedia={flyToMedia} onOpenMedia={openMediaInGlobalFeed} onOpenFeed={() => openWindow('global-feed', 'Global Feed', {})}
-            situation={situation && { ...situation, tracking }} railVisible={rightRailVisible} showFeedRequest={situationFeedRequest} />
+            situation={situation && { ...situation, tracking }} railVisible={rightRailVisible} showFeedRequest={situationFeedRequest} />}
         </motion.div>
 
-        {keptCards.some(card => card.open) && !isMapOnly && !isControlsOnly && <Suspense fallback={null}><MapKeptCards cards={keptCards} boundsNode={detailPopupBoundsRef.current} hidden={hologram} shown={shownCards} tools={cardTools} actions={keptActions}/></Suspense>}
+        {!returnToLive && keptCards.some(card => card.open) && !isMapOnly && !isControlsOnly && <Suspense fallback={null}><MapKeptCards cards={keptCards} boundsNode={detailPopupBoundsRef.current} hidden={hologram} shown={shownCards} tools={cardTools} actions={keptActions}/></Suspense>}
 
         {searchedLocationInfo && (
           <motion.div 

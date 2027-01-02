@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { sameSituationLayers, situationLayerCounts, situationLayerCoverage, situationLayerFocus } from '../src/features/world-map/ui/situationLayers';
+import { briefingLayers, sameSituationLayers, situationLayerCounts, situationLayerCoverage, situationLayerFocus } from '../src/features/world-map/ui/situationLayers';
 
 // Synthetic provider observations, including a saved area which straddles the date line.
 const area = { south: -10, north: 10, west: 175, east: -175 };
@@ -84,3 +84,8 @@ assert.deepEqual(situationLayerFocus(cubaWatch, { ...flightCoverage, first: { la
 assert.equal(situationLayerFocus(cubaWatch, { ...flightCoverage, first: { lat: 20, lng: 0 } }), undefined, 'a stale flight from another area never moves the camera');
 assert.equal(situationLayerFocus(cubaWatch, { ...flightCoverage, count: 0 }), undefined);
 assert.deepEqual(situationLayerFocus(cubaWatch, { ...flightCoverage, id: 'cctv' }), { ...flightCoverage.first, range: 35_000, fitPlace: true });
+
+// Globally enabled camera networks outside a region should never be its headline.
+const signals = situationLayerCoverage([], {austinMobilityCams:true, milAviation:true}, {}, null);
+assert.deepEqual(briefingLayers(signals).map(row=>row.id), ['milAviation']);
+assert.ok(briefingLayers(signals.map(row=>({...row,count:1,first:east}))).some(row=>row.id==='austinMobilityCams'));

@@ -7,6 +7,7 @@ import { classifySituationReport, reportUrl } from './situationReports';
 // location, or permission to load a provider. Call only with in-area stories.
 const topics: [string, RegExp][] = [
   ['airRestrictions', /\b(no[- ]fly zones?|notams?|flight (?:bans?|restrictions?|prohibitions?)|aviation warnings?|airspace (?:closed|bans?|closures?|restrictions?)|(?:closed?|shuts?|restricts?) (?:its |the )?airspace|zona de exclusion aerea|cierre del espacio aereo|restriccion(?:es)? aereas?|zone d.exclusion aerienne)\b/],
+  ['oilPassages', /\b(strait of (?:hormuz|malacca)|bab el[- ]mandeb|oil (?:chokepoints?|transit|tankers?|shipments?|flows?))\b/],
   ['seaRestrictions', /\b((?:naval |maritime |oil |fuel |energy )?blockades?|navareas?|maritime (?:exclusion|security|restrictions?|advisories)|shipping restrictions?|navigation(?:al)? warnings?|navtex|notices? to mariners|avisos? a los navegantes|bloqueos? (?:navales?|maritimos?|petroleros?|de combustible|naval)|blocus (?:naval|maritime|petrolier))\b/],
   ['milAviation', /\b(fighter (jets?|aircraft)|military (aircraft|aviation|flights?|jets?|helicopters?|planes?)|air[- ]?strikes?|warplanes?|air bases?|aviones militares|ataques? aereos?|avions militaires)\b/],
   ['aviation', /\b(cargo (planes?|aircraft)|airspace|air traffic|flights?|airliners?|airports?|aviation|notams?|espacio aereo|aeropuertos?|vuelos?|espace aerien|aeroports?)\b/],

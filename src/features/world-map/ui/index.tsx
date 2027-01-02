@@ -1842,7 +1842,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
           onDeleteNewsLayer={removeNewsMapLayer}
           onToggleNewsMapLayer={toggleNewsMapLayer}
           onPinNewsToLocation={handlePinNewsToLocation}
-          keptCards={keptCards} onKeptCards={setKeptCards} mapTime={mapTime}
+          keptCards={keptCards} onKeptCards={setKeptCards} mapTime={mapTime} returnToLive={inArchive?()=>selectEdition(null):undefined}
         />
       </main>
       </NoticeContext.Provider>

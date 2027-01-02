@@ -41,3 +41,5 @@ for (const extra of [
   { ...two, title:'Oil', summary:'tankers' },
 ]) assert.deepEqual(automaticSituationLayers({words:[]},[tanker,extra],now),[]);
 assert.deepEqual(automaticSituationLayers({words:[]},[tanker,{...two,title:tanker.title},{...tanker,title:'Revised',timestamp:now}],now),[]);
+
+assert.ok(pickSituationLayers({words:[]},[{...story,title:'Oil shipments through the Strait of Hormuz'}],now).some(p=>p.id==='oilPassages'&&p.reports===1));
