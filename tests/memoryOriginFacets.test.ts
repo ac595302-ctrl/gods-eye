@@ -13,7 +13,10 @@ try{
  const first=add('one','z-live');add('two','z-live');add('three','z-live');
  assert.deepEqual(store.readMemoryOrigins().origins,['z-live']);assert.equal(store.readMemoryOrigins().counts['z-live'],3);
  add('one','z-live');assert.equal(store.readMemoryOrigins().counts['z-live'],3,'an update is not another receipt');
- store.deleteWorldMemorySource(first.id);assert.equal((await reader.originPage()).counts['z-live'],2,'the read service sees a withdrawal at once');
+ store.deleteWorldMemorySource(first.id);
+ // The file-backed reader should never consult the app thread's tally, even when it is complete.
+ store.memoryOriginsKept=()=>{throw Error('origin tally opened on writer');};
+ assert.equal((await reader.originPage()).counts['z-live'],2,'the read service sees a withdrawal at once');
  for(let n=0;n<62;n++)add('live-'+n,'m-live-'+String(n).padStart(3,'0'));
  const one=await reader.originPage(),two=await reader.originPage(one.next!);
  assert.equal(one.origins.length,60);assert(one.next);assert.equal(two.origins.length,3);assert.equal(two.next,null);

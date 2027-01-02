@@ -125,7 +125,10 @@ assert.equal(typeof createDiagnostics, 'function');
   stop();
   const stall = stalls.map(line => JSON.parse(line.replace('[GodsEyeDiagnostic]', ''))).find(record => record.kind === 'loop-stall');
   assert.equal(stall?.reads?.[0]?.tables, 'select cards');
-  noteDatabaseRead('SELECT 1 FROM a', 1); assert.deepEqual(takeDatabaseReads(), [], 'a short read is not kept');
+  noteDatabaseRead('SELECT 1 FROM a', 1); assert.deepEqual(takeDatabaseReads(), [], 'a short read is not reported alone');
+  for (let n = 0; n < 4; n++) noteDatabaseRead('SELECT 1 FROM cards', 2);
+  noteDatabaseRead('SELECT 1 FROM cards', 12, true);
+  assert.deepEqual(takeDatabaseReads(), [{ tables: 'prepare cards', ms: 12, calls: 1 }, { tables: 'select cards', ms: 8, calls: 4 }], 'aggregate short reads and expensive statement preparation independently');
   const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
   const profile = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gods-eye-stall-reads-')));
   try {

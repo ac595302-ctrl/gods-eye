@@ -18,6 +18,9 @@ const publication=memory.ingestCanonicalNewsObservation({provider:'rss',producer
 memory.reviewCanonicalNewsProjection(publication.projection.id,{decision:'approve',reason:'Synthetic authority qualification.'});
 memory.promoteCanonicalNewsProjection(publication.projection.id,{reason:'Synthetic authority qualification.'});
 const source=memory.readerAnalysisSources({projectionId:publication.projection.id})[0];assert.ok(source);
+assert.deepEqual(memory.readerAnalysisSources({revisionId:source.revisionId}), [source], 'the exact revision has the same authority as the projection');
+assert.deepEqual(memory.readerAnalysisSources({url:input.url}), [source], 'the exact URL has the same authority as the projection');
+assert.deepEqual(memory.readerAnalysisSources({projectionId:source.projectionId,revisionId:'missing'}), [], 'combined exact constraints must still match');
 const summary=(synopsis:string):ReaderSummary=>({analysisDepth:'full',strategicImpact:[],chronology:[],entityRadar:[],threatMatrix:{riskLevel:'UNKNOWN',primaryVector:'Unassessed',secondaryRisks:[],mitigation:'Review the source'},
  knowledge:normalizeKnowledgeExtractionPacket({synopsis,entities:[],events:[],connections:[],evidence:[]},{kind:'article',title:input.title,content:input.content,url:input.url}),
  execution:{route:'synthetic-no-model',effort:'low',createdAt:new Date().toISOString(),inputCharacters:input.content.length,outputCharacters:synopsis.length,elapsedMs:0}} as ReaderSummary);

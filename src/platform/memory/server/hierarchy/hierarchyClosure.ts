@@ -1,4 +1,6 @@
 import type Database from 'better-sqlite3';
+import {yieldToForeground} from '../../../../server/foregroundPriority';
+import {namedBackgroundWork} from '../../../process/server/backgroundWork';
 import {
   HIERARCHY_FAMILIES, HIERARCHY_MAX_DEPTH, MEMORY_HIERARCHY_CONTRACT_VERSION, hierarchySchemeSpec, intersectHierarchyWindows,
   hierarchyWindowCovers, type HierarchyFamily,
@@ -17,6 +19,8 @@ type Db = Pick<Database.Database, 'prepare' | 'transaction'>;
 export const CLOSURE_INCREMENTAL_ROW_CAP = 20_000;
 export const CLOSURE_TOTAL_ROW_BUDGET = 2_000_000;
 const BATCH = 400;
+const rebuilding = new WeakSet<object>();
+const scheduled = new WeakSet<object>();
 
 export interface HierarchyEdge { relationId: string; childId: string; parentId: string; scheme: string; family: HierarchyFamily; from: string; to: string; disputed: boolean }
 interface ClosureRow { family: HierarchyFamily; ancestorId: string; descendantId: string; depth: number; schemes: string; from: string; to: string }
@@ -140,12 +144,15 @@ function parentsFirst(nodes: Set<string>, edgesByChild: Map<string, HierarchyEdg
   for (const node of nodes) {
     const inside = [...new Set((edgesByChild.get(node) || []).map(edge => edge.parentId).filter(parent => nodes.has(parent) && parent !== node))];
     pending.set(node, inside.length);
-    for (const parent of inside) children.set(parent, [...(children.get(parent) || []), node]);
+    for (const parent of inside) {
+      const own = children.get(parent);
+      if (own) own.push(node); else children.set(parent, [node]);
+    }
   }
   const ready = [...nodes].filter(node => pending.get(node) === 0).sort();
   const order: string[] = [];
-  while (ready.length) {
-    const node = ready.shift()!;
+  for (let index = 0; index < ready.length; index++) {
+    const node = ready[index];
     order.push(node);
     for (const child of children.get(node) || []) {
       const left = (pending.get(child) || 0) - 1;
@@ -177,10 +184,10 @@ function writeRows(db: Db, order: string[], edgesByChild: Map<string, HierarchyE
   return written;
 }
 
-function writeState(db: Db, epoch: number, status: HierarchyClosureStatus, detail: Record<string, unknown>, deltas?: Map<string, number>) {
+function writeState(db: Db, epoch: number, status: HierarchyClosureStatus, detail: Record<string, unknown>, deltas?: Map<string, number>, exactCounts?: Map<string, number>) {
   const at = new Date().toISOString();
-  const exact = new Map<string, number>();
-  if (!deltas) for (const row of db.prepare(`SELECT family, count(*) n FROM intel_world_memory_hierarchy_closure GROUP BY family`).all() as any[]) exact.set(row.family, Number(row.n));
+  const exact = exactCounts ?? new Map<string, number>();
+  if (!deltas && !exactCounts) for (const row of db.prepare(`SELECT family, count(*) n FROM intel_world_memory_hierarchy_closure GROUP BY family`).all() as any[]) exact.set(row.family, Number(row.n));
   const upsert = db.prepare(`INSERT INTO intel_world_memory_hierarchy_state(family, status, row_count, built_epoch, contract_version, detail_json, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(family) DO UPDATE SET status = excluded.status,
       row_count = CASE WHEN ? THEN intel_world_memory_hierarchy_state.row_count + excluded.row_count ELSE excluded.row_count END,
@@ -213,6 +220,7 @@ export function readHierarchyClosureState(db: Db) {
 /** Recreate the whole index from the edges. Records on a cycle (possible only through writers that bypass the
  * hierarchy writer, such as a merge) get no closure rows and are listed in the state detail. */
 export function rebuildHierarchyClosure(db: Db): HierarchyClosureRefresh {
+  if (rebuilding.has(db)) throw Object.assign(new Error('Hierarchy closure is already rebuilding.'), { statusCode: 409 });
   return db.transaction(() => {
     const dirty = Number((db.prepare('SELECT count(*) n FROM intel_world_memory_hierarchy_dirty').get() as any).n);
     const removed = Number(db.prepare('DELETE FROM intel_world_memory_hierarchy_closure').run().changes);
@@ -241,20 +249,20 @@ export function rebuildHierarchyClosure(db: Db): HierarchyClosureRefresh {
  * new graph), parents first. Above CLOSURE_INCREMENTAL_ROW_CAP rows, or when the index was never built for this
  * contract version, the index is rebuilt whole instead. Runs inside the caller's transaction when there is one. */
 function hierarchyEdgeCount(db: Db) {
-  return Number((db.prepare(`SELECT count(*) n FROM intel_world_memory_relations r INDEXED BY idx_world_memory_relations_hierarchy_child
-    WHERE r.hierarchy_scheme IS NOT NULL AND ${ACCEPTED_EDGE_SQL}`).get() as any).n);
+  return Number((db.prepare(`SELECT count(*) n FROM (SELECT 1 FROM intel_world_memory_relations r INDEXED BY idx_world_memory_relations_hierarchy_child
+    WHERE r.hierarchy_scheme IS NOT NULL AND ${ACCEPTED_EDGE_SQL} LIMIT ?)`).get(CLOSURE_SYNCHRONOUS_REBUILD_EDGES + 1) as any).n);
 }
 
 /** Leave the rows in place but stop serving them; reads use the labelled walk until a background rebuild finishes.
  * The dirty queue is kept, and drained after the rebuild. */
 function markClosureStale(db: Db, reason: string): HierarchyClosureRefresh {
-  writeState(db, readEpoch(db), 'stale', { reason, markedAt: new Date().toISOString() });
+  writeState(db, readEpoch(db), 'stale', { reason, markedAt: new Date().toISOString() }, new Map());
   const dirty = Number((db.prepare('SELECT count(*) n FROM intel_world_memory_hierarchy_dirty').get() as any).n);
   return { mode: 'deferred', dirty, affected: 0, rowsWritten: 0, rowsRemoved: 0, cycleObjectIds: [], status: 'stale' };
 }
 
 export function hierarchyClosureNeedsBackgroundRebuild(db: Db) {
-  return readHierarchyClosureState(db).families.some(family => family.status === 'stale');
+  return readHierarchyClosureState(db).families.some(family => family.status === 'stale' || family.status === 'building');
 }
 
 export function refreshHierarchyClosure(db: Db, options: { incrementalRowCap?: number; allowSynchronousRebuild?: boolean } = {}): HierarchyClosureRefresh {
@@ -270,9 +278,10 @@ export function refreshHierarchyClosure(db: Db, options: { incrementalRowCap?: n
     const dirty = Number(db.prepare('DELETE FROM intel_world_memory_hierarchy_dirty').run().changes);
     return { mode: 'none', dirty, affected: 0, rowsWritten: 0, rowsRemoved: 0, cycleObjectIds: [], status: 'over_budget' };
   }
+  const cap = options.incrementalRowCap ?? CLOSURE_INCREMENTAL_ROW_CAP;
+  if (state.dirty > cap && !options.allowSynchronousRebuild) return markClosureStale(db, 'incremental_cap');
   const dirtyIds = (db.prepare('SELECT object_id FROM intel_world_memory_hierarchy_dirty').all() as any[]).map(row => String(row.object_id));
   if (!dirtyIds.length) return { mode: 'none', dirty: 0, affected: 0, rowsWritten: 0, rowsRemoved: 0, cycleObjectIds: [], status: 'ready' };
-  const cap = options.incrementalRowCap ?? CLOSURE_INCREMENTAL_ROW_CAP;
   try {
     return db.transaction(() => {
       // Below each dirty record in the old graph (closure) and the new graph (live child edges).
@@ -313,55 +322,90 @@ export function refreshHierarchyClosure(db: Db, options: { incrementalRowCap?: n
   }
 }
 
-const rebuilding = new WeakSet<object>();
-
-/** Rebuild the index in transactions of `sliceNodes` records, yielding between slices, so the server keeps
- * answering. Status is 'building' meanwhile (reads use the labelled walk; writes only queue). Changes made during the
- * build are in the dirty queue and are applied incrementally at the end. */
+/** Rebuild the derived index in bounded transactions, including clearing the previous index and reading the
+ * canonical edges. Status is 'building' meanwhile (reads use the labelled walk; writes only queue). Changes made
+ * during the build are in the dirty queue and are applied incrementally at the end. An interrupted build starts
+ * again on the next open, keeping the recursive fallback available until then. */
 export async function rebuildHierarchyClosureInSlices(db: Db, options: { sliceNodes?: number; pause?: () => Promise<void> } = {}) {
   const isOpen = () => (db as { open?: boolean }).open !== false;
   if (rebuilding.has(db) || !isOpen()) return null;
   rebuilding.add(db);
-  const pause = options.pause || (() => new Promise<void>(resolve => setImmediate(resolve)));
-  const sliceNodes = Math.max(1, options.sliceNodes ?? 1_000);
+  const pause = options.pause || (() => yieldToForeground());
+  const sliceNodes = Math.max(1, options.sliceNodes ?? 128);
   let maxSliceMs = 0, slices = 0, written = 0;
+  const timed = <T>(step: () => T): T => {
+    const started = performance.now();
+    try { return step(); }
+    finally { maxSliceMs = Math.max(maxSliceMs, performance.now() - started); }
+  };
+  const clearRows = async () => {
+    const keys = '(family, ancestor_id, descendant_id, schemes, valid_from, valid_to)';
+    const clear = db.prepare(`DELETE FROM intel_world_memory_hierarchy_closure WHERE ${keys} IN
+      (SELECT family, ancestor_id, descendant_id, schemes, valid_from, valid_to FROM intel_world_memory_hierarchy_closure LIMIT ?)`);
+    while (isOpen()) {
+      await pause();
+      if (!isOpen()) return false;
+      if (timed(() => db.transaction(() => clear.run(1024).changes)()) === 0) return true;
+    }
+    return false;
+  };
   try {
-    const plan = db.transaction(() => {
-      db.prepare('DELETE FROM intel_world_memory_hierarchy_closure').run();
+    await pause();
+    if (!isOpen()) return null;
+    timed(() => db.transaction(() => {
+      // Clear the old dirty queue once, before the plan's first read. All later changes remain queued.
       db.prepare('DELETE FROM intel_world_memory_hierarchy_dirty').run();
-      writeState(db, readEpoch(db), 'building', { startedAt: new Date().toISOString() });
-      const childIds = (db.prepare(`SELECT DISTINCT r.source_object_id id FROM intel_world_memory_relations r INDEXED BY idx_world_memory_relations_hierarchy_child
-        WHERE r.hierarchy_scheme IS NOT NULL AND ${ACCEPTED_EDGE_SQL}`).all() as any[]).map(row => String(row.id));
-      const edgesByChild = readParentEdges(db, childIds);
-      const nodes = new Set<string>();
-      for (const [child, edges] of edgesByChild) { nodes.add(child); edges.forEach(edge => nodes.add(edge.parentId)); }
-      return { edgesByChild, ...parentsFirst(nodes, edgesByChild), nodes: nodes.size };
-    })();
+      writeState(db, readEpoch(db), 'building', { startedAt: new Date().toISOString() }, undefined, new Map());
+    })());
+    if (!await clearRows()) return null;
+    const children = db.prepare(`SELECT DISTINCT r.source_object_id id FROM intel_world_memory_relations r INDEXED BY idx_world_memory_relations_hierarchy_child
+      WHERE r.source_object_id > ? AND r.hierarchy_scheme IS NOT NULL AND ${ACCEPTED_EDGE_SQL} ORDER BY r.source_object_id LIMIT ?`);
+    const edgesByChild = new Map<string, HierarchyEdge[]>();
+    const nodes = new Set<string>();
+    let after = '';
+    while (isOpen()) {
+      await pause();
+      if (!isOpen()) return null;
+      const childIds = timed(() => (children.all(after, sliceNodes) as { id: string }[]).map(row => row.id));
+      if (!childIds.length) break;
+      after = childIds[childIds.length - 1];
+      timed(() => {
+        for (const [child, edges] of readParentEdges(db, childIds)) {
+          edgesByChild.set(child, edges);
+          nodes.add(child);
+          for (const edge of edges) nodes.add(edge.parentId);
+        }
+      });
+    }
+    if (!isOpen()) return null;
+    const plan = timed(() => parentsFirst(nodes, edgesByChild));
     const counts = new Map<string, number>();
     for (let index = 0; index < plan.order.length; index += sliceNodes) {
       await pause();
       if (!isOpen()) return null;
-      const started = process.hrtime.bigint();
-      written += db.transaction(() => writeRows(db, plan.order.slice(index, index + sliceNodes), plan.edgesByChild, null, counts))();
+      written += timed(() => db.transaction(() => writeRows(db, plan.order.slice(index, index + sliceNodes), edgesByChild, null, counts))());
       slices += 1;
-      maxSliceMs = Math.max(maxSliceMs, Number(process.hrtime.bigint() - started) / 1e6);
       if (written > CLOSURE_TOTAL_ROW_BUDGET) {
-        db.transaction(() => { db.prepare('DELETE FROM intel_world_memory_hierarchy_closure').run(); writeState(db, readEpoch(db), 'over_budget', { budget: CLOSURE_TOTAL_ROW_BUDGET, mode: 'sliced_rebuild' }); })();
-        return { mode: 'rebuild' as const, status: 'over_budget' as const, nodes: plan.nodes, rowsWritten: 0, slices, maxSliceMs, cycleObjectIds: plan.cycle.slice(0, 50) };
+        if (!await clearRows()) return null;
+        db.transaction(() => writeState(db, readEpoch(db), 'over_budget', { budget: CLOSURE_TOTAL_ROW_BUDGET, mode: 'sliced_rebuild' }, undefined, new Map()))();
+        return { mode: 'rebuild' as const, status: 'over_budget' as const, nodes: nodes.size, rowsWritten: 0, slices, maxSliceMs, cycleObjectIds: plan.cycle.slice(0, 50) };
       }
     }
     if (!isOpen()) return null;
-    db.transaction(() => writeState(db, readEpoch(db), 'ready', { cycleObjectIds: plan.cycle.slice(0, 50), cycleCount: plan.cycle.length, mode: 'sliced_rebuild', slices, maxSliceMs: Math.round(maxSliceMs) }))();
+    db.transaction(() => writeState(db, readEpoch(db), 'ready', { cycleObjectIds: plan.cycle.slice(0, 50), cycleCount: plan.cycle.length, mode: 'sliced_rebuild', slices, maxSliceMs: Math.round(maxSliceMs) }, undefined, counts))();
     const drained = refreshHierarchyClosure(db, { allowSynchronousRebuild: false });
-    return { mode: 'rebuild' as const, status: drained.status, nodes: plan.nodes, rowsWritten: written, slices, maxSliceMs, cycleObjectIds: plan.cycle.slice(0, 50), drained };
+    return { mode: 'rebuild' as const, status: drained.status, nodes: nodes.size, rowsWritten: written, slices, maxSliceMs, cycleObjectIds: plan.cycle.slice(0, 50), drained };
   } finally { rebuilding.delete(db); }
 }
 
 /** Fire-and-forget background rebuild for a stale index (one at a time per connection). */
 export function scheduleHierarchyClosureRebuild(db: Db, log: (message: string) => void = message => console.error(message)) {
-  if (rebuilding.has(db)) return;
+  if (rebuilding.has(db) || scheduled.has(db)) return;
+  scheduled.add(db);
   const timer = setTimeout(() => {
-    rebuildHierarchyClosureInSlices(db).catch(error => log('[GodsEyeDiagnostic]' + JSON.stringify({ kind: 'hierarchy-closure-rebuild-failed', message: String((error as Error)?.message || error).slice(0, 200) })));
+    scheduled.delete(db);
+    if ((db as { open?: boolean }).open === false || !hierarchyClosureNeedsBackgroundRebuild(db)) return;
+    namedBackgroundWork('hierarchy-closure', () => rebuildHierarchyClosureInSlices(db)).catch(error => log('[GodsEyeDiagnostic]' + JSON.stringify({ kind: 'hierarchy-closure-rebuild-failed', message: String((error as Error)?.message || error).slice(0, 200) })));
   }, 0);
   timer.unref?.();
 }

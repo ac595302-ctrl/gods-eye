@@ -4,7 +4,7 @@
 /** 'news-collection' (17 Dec 2026): the background collector's admission of new articles, which delivers each one into
  * Memory in one commit; most of the operator's unnamed stalls fell while it ran. 'news-photos', 'article-places' and
  * 'article-records' (19 Dec 2026): a pause of 5 to 10 s each minute had no name, because the photo keeper had none. 'feed-index': the Feed's search index, written a few articles at a time. */
-export const BACKGROUND_WORK_NAMES = ['news-projection', 'news-collection', 'evidence-watch', 'market-rules', 'drive-backup', 'quiet-maintenance', 'news-photos', 'article-places', 'article-records', 'feed-index', 'sports-retention', 'sports-alerts'] as const;
+export const BACKGROUND_WORK_NAMES = ['news-projection', 'news-collection', 'evidence-watch', 'market-rules', 'drive-backup', 'quiet-maintenance', 'news-photos', 'article-places', 'article-records', 'feed-index', 'sports-retention', 'sports-alerts', 'hierarchy-closure'] as const;
 export type BackgroundWorkName = typeof BACKGROUND_WORK_NAMES[number];
 const runningWork = new Map<number, { name: BackgroundWorkName; started: number }>();
 const finishedWork: Array<{ name: BackgroundWorkName; started: number; ended: number }> = [];

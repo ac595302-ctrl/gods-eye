@@ -1,9 +1,9 @@
 /** Names the tables that held the server's thread (20 Dec 2026). The operator's log shows pauses of 1 to 3 s with almost
  * no CPU: the thread waits for the disk, and the line could not say which statement waited. Every synchronous statement on
- * this thread is timed here; those over 5 ms are kept until the next check, as table names from the statement's own text
- * (never its values, and never the text). */
+ * this thread is timed here. Accumulate sub-5 ms statements too: thousands of small steps can hold the loop for seconds.
+ * Report totals over 5 ms as table names from the statement's own text (never its values, and never the text). */
 export type DatabaseRead = { tables: string; ms: number; calls: number };
-const NOTED_MS = 5, MOST = 40;
+const NOTED_MS = 5, SAMPLE_MS = 0.25, MOST = 160;
 const noted = new Map<string, DatabaseRead>();
 const names = new Map<string, string>();
 
@@ -24,16 +24,16 @@ export function statementTables(sql: string): string {
   return name;
 }
 
-export function noteDatabaseRead(sql: string, ms: number) {
-  if (ms < NOTED_MS) return;
-  const tables = statementTables(sql), held = noted.get(tables);
+export function noteDatabaseRead(sql: string, ms: number, preparing = false) {
+  if (ms < SAMPLE_MS) return;
+  const name = statementTables(sql), tables = preparing ? name.replace(/^\w+/, 'prepare') : name, held = noted.get(tables);
   if (held) { held.ms += ms; held.calls++; } else if (noted.size < MOST) noted.set(tables, { tables, ms, calls: 1 });
 }
 
 /** The statements since the last call that took longest together, at most four. */
 export function takeDatabaseReads(): DatabaseRead[] {
   if (!noted.size) return [];
-  const reads = [...noted.values()].sort((a, b) => b.ms - a.ms).slice(0, 4).map(read => ({ ...read, ms: Math.round(read.ms) }));
+  const reads = [...noted.values()].filter(read => read.ms >= NOTED_MS).sort((a, b) => b.ms - a.ms).slice(0, 4).map(read => ({ ...read, ms: Math.round(read.ms) }));
   noted.clear();
   return reads;
 }
@@ -51,20 +51,20 @@ export function installDatabaseReadLog(sample: { prepare(sql: string): object })
         const started = performance.now();
         try { return original.apply(this, args); } finally {
           const ms = performance.now() - started;
-          if (ms >= NOTED_MS) noteDatabaseRead(String(this.source || ''), ms);
+          if (ms >= SAMPLE_MS) noteDatabaseRead(String(this.source || ''), ms);
         }
       } });
     }
     Object.defineProperty(statement, 'geTimed', { value: true });
     const database = Object.getPrototypeOf(sample) as Record<string, Method>;
-    for (const name of ['exec', 'pragma'] as const) {
+    for (const name of ['exec', 'pragma', 'prepare'] as const) {
       const original = database[name];
       if (typeof original !== 'function') continue;
       Object.defineProperty(database, name, { configurable: true, writable: true, value(this: unknown, ...args: unknown[]) {
         const started = performance.now();
         try { return original.apply(this, args); } finally {
           const ms = performance.now() - started;
-          if (ms >= NOTED_MS) noteDatabaseRead(name === 'pragma' ? 'pragma' : String(args[0] || ''), ms);
+          if (ms >= SAMPLE_MS) noteDatabaseRead(name === 'pragma' ? 'pragma' : String(args[0] || ''), ms, name === 'prepare');
         }
       } });
     }

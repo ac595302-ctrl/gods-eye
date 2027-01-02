@@ -74,6 +74,27 @@ try {
   assert.deepEqual(below(holding, { asOf: '1999' }), sorted(...units), 'and as of 1999 the chain was under it');
   assert.equal(store.readWorldMemoryHierarchyAncestors(units[7], { asOf: '1999' }).nodes.find((node: any) => node.objectId === holding).depth, 8);
 
+  // The initial plan also yields. Close the chain during a rebuild, after the old dirty queue was cleared.
+  // It must remain visible to the final incremental drain, and a persisted building state must recover after reopen.
+  db.prepare("UPDATE intel_world_memory_relations SET valid_to = NULL WHERE source_object_id = ? AND hierarchy_scheme = 'organization'").run(units[0]);
+  closure.refreshHierarchyClosure(db, { incrementalRowCap: 3 });
+  let wroteDuringBuild = false;
+  const changed = await closure.rebuildHierarchyClosureInSlices(db, { sliceNodes: 2, pause: async () => {
+    if (wroteDuringBuild || closure.readHierarchyClosureState(db).families.every(family => family.status !== 'building')) return;
+    wroteDuringBuild = true;
+    assert.throws(() => closure.rebuildHierarchyClosure(db), /already rebuilding/);
+    db.prepare("UPDATE intel_world_memory_relations SET valid_to = '2020-01-01' WHERE source_object_id = ? AND hierarchy_scheme = 'organization'").run(units[0]);
+    assert.equal(closure.refreshHierarchyClosure(db).status, 'building');
+  } });
+  assert.equal(wroteDuringBuild, true);
+  assert.equal(changed!.status, 'ready');
+  assert.deepEqual(below(holding, { asOf: '2021' }), []);
+  assert.deepEqual(below(holding, { asOf: '2019' }), sorted(...units));
+  db.prepare("UPDATE intel_world_memory_hierarchy_state SET status='building'").run();
+  assert.equal(closure.hierarchyClosureNeedsBackgroundRebuild(db), true, 'interrupted rebuilds are eligible for recovery');
+  await closure.rebuildHierarchyClosureInSlices(db, { sliceNodes: 2 });
+  assert.equal(closure.readHierarchyClosureState(db).ready, true);
+
   // ---- A cycle written by a path that bypasses the writer never loops; its records are listed.
   const left = org('left', 'Synthetic Left'), right = org('right', 'Synthetic Right'), underLeft = org('under-left', 'Synthetic Under Left');
   link(underLeft, left, 'organization');

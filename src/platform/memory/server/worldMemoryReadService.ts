@@ -277,8 +277,9 @@ export class WorldMemoryReadService {
   }
   originPage(after='',signal?:AbortSignal):Promise<ReturnType<IntelRuntimeStore['readMemoryOrigins']>> {
     if(this.closed||signal?.aborted)return Promise.reject(signal?.reason||Error('World Memory read service is closed.'));
-    // One row per app from the kept tally: less work than the way to the read worker, where it waited behind longer reads.
-    if(this.store.path===':memory:'||this.store.memoryOriginsKept())return Promise.resolve(this.store.readMemoryOrigins(after));
+    // Even the one-row tally check waited 18.4 s for cold storage during the first desktop checkpoint.
+    // The reader can wait for disk without preventing other API requests from being handled.
+    if(this.store.path===':memory:')return Promise.resolve(this.store.readMemoryOrigins(after));
     return this.submit('originPage',{query:after},signal);
   }
   /** The scan reads every evidence record, so it stays off the main thread. */

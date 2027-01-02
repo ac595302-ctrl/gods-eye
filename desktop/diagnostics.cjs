@@ -12,7 +12,7 @@ const datasetMemoryStates = new Set(['kept', 'stopped', 'withdrawn', 'waiting', 
 const datasetIntakeStates = new Set(['not_fetched', 'kept', 'in_progress', 'withdrawn', 'failed', 'waiting', 'versions-folded', 'folding-versions']);
 /** A size in MiB (finite, not negative, at most 16 TiB), rounded to 0.1; undefined otherwise. */
 const mebibytes = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.round(Math.min(value, 16 * 1024 * 1024) * 10) / 10 : undefined;
-const backgroundWork = new Set(['news-projection', 'news-collection', 'evidence-watch', 'market-rules', 'drive-backup', 'quiet-maintenance', 'news-photos', 'article-places', 'article-records', 'feed-index']);
+const backgroundWork = new Set(['news-projection', 'news-collection', 'evidence-watch', 'market-rules', 'drive-backup', 'quiet-maintenance', 'news-photos', 'article-places', 'article-records', 'feed-index', 'hierarchy-closure']);
 const bootStages = ['uptimeMs', 'pragmaMs', 'vecMs', 'schemaMs', 'migrateMs', 'seedMs', 'mirrorMs', 'reconcileMs', 'leasesMs', 'totalMs'];
 const codes = new Set(['ERR_UNHANDLED_REJECTION', 'ERR_OUT_OF_RANGE', 'ERR_INVALID_ARG_TYPE', 'ERR_HTTP_HEADERS_SENT', 'ERR_IPC_CHANNEL_CLOSED', 'ERR_STREAM_WRITE_AFTER_END', 'ERR_WORKER_OUT_OF_MEMORY', 'ERR_CRYPTO_INVALID_AUTH_TAG']);
 function cleanRecord(value) {

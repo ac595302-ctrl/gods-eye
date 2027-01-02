@@ -42,14 +42,21 @@ export function readerAnalysisCandidates(db:Database.Database,selection:import('
 /** Only current, admitted public News revisions; never mailbox/private bodies.
  * Recheck this before dispatch, commit and every cached read. */
 export function readerAnalysisSources(db: Database.Database, memory: IntelRuntimeStore, input: { projectionId?: string; revisionId?: string; url?: string; limit?: number } = {}): ReaderAnalysisSource[] {
+  // Exact references begin with their own indexed key. The planner's projected-status scan can
+  // otherwise read thousands of unrelated source policy rows, holding a Reader or another view behind it.
+  const from = input.projectionId
+    ? `intel_news_memory_projections p CROSS JOIN intel_news_article_revisions r ON r.id=p.revision_id
+      CROSS JOIN intel_news_articles a ON a.id=r.article_id CROSS JOIN intel_world_memory_sources s ON s.id=p.world_memory_source_id`
+    : input.revisionId
+    ? `intel_news_article_revisions r CROSS JOIN intel_news_memory_projections p ON p.revision_id=r.id
+      CROSS JOIN intel_news_articles a ON a.id=r.article_id CROSS JOIN intel_world_memory_sources s ON s.id=p.world_memory_source_id`
+    : input.url
+    ? `intel_news_articles a INDEXED BY idx_news_articles_url CROSS JOIN intel_news_article_revisions r ON r.id=a.current_revision_id
+      CROSS JOIN intel_news_memory_projections p ON p.revision_id=r.id CROSS JOIN intel_world_memory_sources s ON s.id=p.world_memory_source_id`
+    : `intel_news_memory_projections p JOIN intel_news_article_revisions r ON r.id=p.revision_id
+      JOIN intel_news_articles a ON a.id=r.article_id JOIN intel_world_memory_sources s ON s.id=p.world_memory_source_id`;
   const rows = db.prepare(`SELECT p.id,r.id revision_id,a.id article_id,p.world_memory_source_id source_id,p.promotion_batch_id,r.title,r.content,r.publisher,r.published_at,a.normalized_url
-    FROM ${input.url
-      // By URL, start from the article: otherwise SQLite walked every projected revision and read each source's
-      // policy columns, stored after its large metadata (15 s, even warm; a Reader opening waited 30.8 s on nov21w).
-      ? `intel_news_articles a INDEXED BY idx_news_articles_url CROSS JOIN intel_news_article_revisions r ON r.id=a.current_revision_id
-    CROSS JOIN intel_news_memory_projections p ON p.revision_id=r.id CROSS JOIN intel_world_memory_sources s ON s.id=p.world_memory_source_id`
-      : `intel_news_memory_projections p JOIN intel_news_article_revisions r ON r.id=p.revision_id
-    JOIN intel_news_articles a ON a.id=r.article_id JOIN intel_world_memory_sources s ON s.id=p.world_memory_source_id`}
+    FROM ${from}
     WHERE p.status='projected' AND p.review_status='approved' AND a.current_revision_id=r.id
       AND s.deleted_at IS NULL AND s.quarantine_status='clear' AND s.sensitivity='public'
       ${input.projectionId ? 'AND p.id=?' : ''} ${input.revisionId ? 'AND r.id=?' : ''} ${input.url ? 'AND a.normalized_url=?' : ''}
