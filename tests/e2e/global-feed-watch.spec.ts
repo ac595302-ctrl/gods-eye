@@ -282,6 +282,9 @@ test('Live Wire broadcast row fits full cards and opens later streams', async ({
       return cards.every(c=>c.left>=r.left-1 && c.right<=r.right+1 && c.y===cards[0].y && c.height===cards[0].height);
     });
     expect(fits).toBe(true);
+    expect(await nav.locator('.gf-broadcast-source strong, .gf-broadcast-title').evaluateAll(fields =>
+      fields.every(field=>field.scrollHeight<=field.clientHeight+1 && field.scrollWidth<=field.clientWidth+1)
+    )).toBe(true);
     await nav.screenshot({path:info.outputPath('on-air-'+width+'.png')});
   }
   await nav.getByRole('button',{name:'Next broadcasts'}).click();
