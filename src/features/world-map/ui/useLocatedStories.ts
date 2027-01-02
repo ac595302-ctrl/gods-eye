@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useScreenShown } from '../../../platform/sessions/screenShown';
 import type { Article } from '../../../store/useNewsStore';
 import type { WireEvent } from '../../../store/useFlashWireStore';
 import { articlePlaceResolution, isCurrentArticlePlace, type ArticlePlaceResult } from '../runtime/geographic-data/articlePlace';
@@ -61,6 +62,7 @@ export function useLocatedStories({ news, sports, flash, texts, performanceMode,
   onStatus(status: string | null): void;
 }) {
   const [projection, setProjection] = useState<Projection>(() => ({ points: kept, versions: pointVersions.get(kept) || new Map() })), [ready, setReady] = useState(false);
+  const active = useScreenShown();
   const shown = useRef(0), placed = useRef(new WeakMap<object, Placed>());
   const stories = useMemo<Story[]>(() => [
     ...news.slice(0, performanceMode ? 1250 : news.length).map((source): Story => ({ kind: 'news', source, wish: articleWish(source, texts) })),
@@ -84,6 +86,7 @@ export function useLocatedStories({ news, sports, flash, texts, performanceMode,
   shown.current = points.length;
 
   useEffect(() => {
+    if (!active) return;
     if (!stories.length) { setReady(true); return; }
     // The reader answers for this list in a moment; places of an older list would only be worked through twice.
     if (read.wishes !== wishes) return;
@@ -125,7 +128,7 @@ export function useLocatedStories({ news, sports, flash, texts, performanceMode,
     if (!shown.current && places.size) step({ didTimeout: true, timeRemaining: () => 8 }); else handle = requestGeoIdleCallback(step);
     return () => { if (handle !== null) cancelGeoIdleCallback(handle); };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `read` names its list; the list names the articles, texts and mode
-  }, [read, wishes]);
+  }, [active, read, wishes]);
 
   return { points, ready, /** Reports whose place is asked. */ waiting: read.waiting, failed: read.failed, retry };
 }

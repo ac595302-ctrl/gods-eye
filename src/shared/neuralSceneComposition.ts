@@ -57,11 +57,13 @@ export const nodePresentationOverrideSchema = z
 
 export type NodePresentationOverride = z.infer<typeof nodePresentationOverrideSchema>;
 
+export const MAX_COMPOSED_CONSTRUCTS = 24;
+
 export const composedSceneStateSchema = z
   .object({
     version: z.literal('neural-composed-scene/v1'),
     title: z.string().trim().min(1).max(160),
-    constructs: z.array(composedConstructSchema).min(1).max(24),
+    constructs: z.array(composedConstructSchema).min(1).max(MAX_COMPOSED_CONSTRUCTS),
     activeConstructId: z.string().trim().min(1).max(120).nullable(),
     nodeOverrides: z.record(z.string().min(1).max(300), nodePresentationOverrideSchema).default({}),
   })
@@ -144,7 +146,14 @@ export function createSceneHistoryFromConstruct(construct: ComposedConstruct, ti
   };
 }
 
+// Preserve access to any older over-capacity drafts so the user can remove
+// constructs, but never add another or restore a larger over-capacity scene.
+function canChangeConstructCount(current: ComposedSceneState, next: ComposedSceneState) {
+  return next.constructs.length <= Math.max(MAX_COMPOSED_CONSTRUCTS, current.constructs.length);
+}
+
 function commitEdit(history: SceneEditorHistory, next: ComposedSceneState): SceneEditorHistory {
+  if (!canChangeConstructCount(history.present, next)) return history;
   if (JSON.stringify(history.present) === JSON.stringify(next)) return history;
   return {
     past: [...history.past.slice(-(MAX_UNDO_STEPS - 1)), history.present],
@@ -154,15 +163,17 @@ function commitEdit(history: SceneEditorHistory, next: ComposedSceneState): Scen
 }
 
 export function canUndoScene(history: SceneEditorHistory): boolean {
-  return history.past.length > 0;
+  const previous = history.past.at(-1);
+  return !!previous && canChangeConstructCount(history.present, previous);
 }
 
 export function canRedoScene(history: SceneEditorHistory): boolean {
-  return history.future.length > 0;
+  const next = history.future[0];
+  return !!next && canChangeConstructCount(history.present, next);
 }
 
 export function undoSceneEdit(history: SceneEditorHistory): SceneEditorHistory {
-  if (!history.past.length) return history;
+  if (!canUndoScene(history)) return history;
   const previous = history.past[history.past.length - 1];
   return {
     past: history.past.slice(0, -1),
@@ -172,7 +183,7 @@ export function undoSceneEdit(history: SceneEditorHistory): SceneEditorHistory {
 }
 
 export function redoSceneEdit(history: SceneEditorHistory): SceneEditorHistory {
-  if (!history.future.length) return history;
+  if (!canRedoScene(history)) return history;
   const [next, ...rest] = history.future;
   return {
     past: [...history.past.slice(-(MAX_UNDO_STEPS - 1)), history.present],

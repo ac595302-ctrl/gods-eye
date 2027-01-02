@@ -61,8 +61,15 @@ function useViewAnswer<T>(url:string|null,delayMs=350){
   return()=>clearTimeout(timer);
  },[state.status,url,shown]);
  useEffect(()=>{
+  if(!shown)return;
   const moved=wasOn.current;wasOn.current=url!==null;
-  if(!url||keptViewAnswer(url)!==undefined)return;
+  if(!url)return;
+  const kept=keptViewAnswer(url) as T|undefined;
+  if(kept!==undefined){
+   // Another visible map may have answered the same view while this one rested.
+   setState(old=>old.status==='ready'&&old.value===kept?old:{status:'ready',value:kept});
+   return;
+  }
   const owner=new AbortController();
   // A moving view waits until it stands; a switch does not move the view, so its read starts at once.
   const timer=setTimeout(()=>{
@@ -70,12 +77,13 @@ function useViewAnswer<T>(url:string|null,delayMs=350){
     if(response.status===404){if(!owner.signal.aborted)setState({status:'missing'});return;}
     if(!response.ok)throw Error(`The layer answered ${response.status}.`);
     const value=await response.json() as T;
+    if(owner.signal.aborted)return;
     keepViewAnswer(url,value);
-    if(!owner.signal.aborted)setState({status:'ready',value});
+    setState({status:'ready',value});
    }).catch(reason=>{if(!owner.signal.aborted)setState({status:'failed',message:reason instanceof Error?reason.message:String(reason)});});
   },moved?delayMs:0);
   return()=>{clearTimeout(timer);owner.abort();};
- },[url,delayMs,attempt]);
+ },[url,delayMs,attempt,shown]);
  return state;
 }
 
@@ -103,5 +111,5 @@ export function useWorldOutlines(level:'country'|'region',enabled:boolean,center
  const state=useViewAnswer<WorldOutlineAnswer>(url,250);
  const answer=state.status==='ready'?state.value:state.status==='loading'?state.previous:undefined;
  const rings=useMemo(()=>answer?answer.features.flatMap(feature=>feature.rings):[],[answer]);
- return {state,answer:shown?answer:undefined,rings:shown?rings:[]};
+ return {state,answer:shown?answer:undefined,rings};
 }

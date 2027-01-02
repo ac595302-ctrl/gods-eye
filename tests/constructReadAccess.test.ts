@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {ConstructAccessDenied,sceneReadIds,verifyConstructReadAccess} from '../src/features/neural-map/ui/constructReadAccess';
 // Build's draft access check (23 Nov 2026). Dependencies are reread under the map's own read policy; only the saved
 // construct record goes through the operator handoff. Transport failures are not denials.
@@ -42,6 +43,22 @@ async function main(){
  await assert.rejects(verifyConstructReadAccess([exact.recordId],new AbortController().signal,savedRead('another-source'),exact),/original source access/);
  await assert.rejects(verifyConstructReadAccess([exact.recordId],new AbortController().signal,savedRead(exact.sourceId,409),exact),ConstructAccessDenied);
  await assert.rejects(verifyConstructReadAccess([exact.recordId],new AbortController().signal,savedRead(exact.sourceId,500),exact),(error:unknown)=>!(error instanceof ConstructAccessDenied));
+
+ // An unsaved edit to a saved procedural composition may have no external
+ // dependencies. Its retained construct still needs current authorization
+ // before the draft access gate is allowed to show any cached geometry.
+ const studio=readFileSync(new URL('../src/features/neural-map/ui/NodeStudio.tsx',import.meta.url),'utf8');
+ const beforeShowing=studio.match(/const\s+restore\s*=\s*async\s*\(\s*\)\s*=>\s*\{([\s\S]*?)setRestoreGate\(\s*['"]allowed['"]\s*\)/)?.[1];
+ assert.ok(beforeShowing);
+ assert.match(beforeShowing,/if\s*\([^)]*restored\?\.saved[^)]*\)/);
+ assert.match(beforeShowing,/await\s+verifyConstructReadAccess\(\s*records,[\s\S]*?,\s*fetch,\s*restored\?\.saved\s*\)/);
+ const beforeHandoffs=handoffs.length,beforeReads=urls.length;
+ await verifyConstructReadAccess([],new AbortController().signal,savedRead(exact.sourceId),exact);
+ assert.equal(handoffs.length,beforeHandoffs+1,'a saved standalone draft checks its exact retained source');
+ assert.equal(urls.length,beforeReads,'there are no dependency reads for this standalone draft');
+ await assert.rejects(verifyConstructReadAccess([],new AbortController().signal,savedRead(exact.sourceId,409),exact),ConstructAccessDenied);
+ await assert.rejects(verifyConstructReadAccess([],new AbortController().signal,(async()=>{throw new TypeError('offline');}) as typeof fetch,exact),/offline/);
+ await assert.rejects(verifyConstructReadAccess([],new AbortController().signal,savedRead('another-source'),exact),ConstructAccessDenied);
 
  const owner=new AbortController();owner.abort();let touched=false;
  await assert.rejects(verifyConstructReadAccess(['stale'],owner.signal,(async()=>{touched=true;return Response.json({objects:[]});}) as typeof fetch));assert.equal(touched,false);

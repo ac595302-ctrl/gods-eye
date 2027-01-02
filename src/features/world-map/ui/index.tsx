@@ -979,7 +979,13 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
       return acc;
     }, {});
   }, [articleCache]);
+  // A completed projection stays on the resting map. Resume only interrupted or changed work.
+  const projectedNewsLayers = useRef<{ layers: typeof newsMapLayers; texts: typeof articleTextByUrl; mode: boolean } | null>(null);
   useEffect(() => {
+    if (!readNews) return;
+    const done = projectedNewsLayers.current;
+    if (done && done.layers === newsMapLayers && done.texts === articleTextByUrl && done.mode === mapPerformanceMode) return;
+    projectedNewsLayers.current = null;
     const runId = customGeoRunRef.current + 1;
     customGeoRunRef.current = runId;
     if (customGeoIdleHandleRef.current !== null) {
@@ -1090,6 +1096,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
         customGeoIdleHandleRef.current = requestGeoIdleCallback(processNext);
       } else {
         customGeoIdleHandleRef.current = null;
+        if (!readFailed) projectedNewsLayers.current = { layers: newsMapLayers, texts: articleTextByUrl, mode: mapPerformanceMode };
         setLiveCustomNewsGeoPoints(mergeNewsGeoPoints([], runPoints, maxPerRegion));
         setCustomGeoPopulateStatus(`Processed ${processed} saved layer items · ${resolved} location matches.`);
         window.setTimeout(() => {
@@ -1103,10 +1110,12 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
     setCustomGeoPopulateStatus(`Populating saved news layers 0/${totalQueued}...`);
     // Places come from the server (news program pass 2): this page runs no geolocation of its own.
     let places: ReadonlyMap<string, ArticlePlaceResult> = new Map();
+    let readFailed = false;
     const placeRequest = new AbortController();
     void fetchArticlePlaces(layerJobs.flatMap(job => job.articles.map(article => newsArticlePlaceItem(article, articleTextByUrl, 'custom-layer'))), placeRequest.signal)
       .catch(error => {
         if (placeRequest.signal.aborted) return new Map<string, ArticlePlaceResult>();
+        readFailed = true;
         setLiveLayerStatus(`Article places could not be read: ${error instanceof Error ? error.message : 'unknown error'}. Saved layers show their own location; other map layers remain available.`);
         return new Map<string, ArticlePlaceResult>();
       })
@@ -1123,7 +1132,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
         customGeoIdleHandleRef.current = null;
       }
     };
-  }, [newsMapLayers, mapPerformanceMode, articleTextByUrl]);
+  }, [newsMapLayers, mapPerformanceMode, articleTextByUrl, readNews]);
 
   // Places come from the server (news program pass 2): retained revisions answer with their stored place.
   const { points: liveNewsGeoPoints, ready: initialMapEvidenceReady, ...placeReading } = useLocatedStories({ news: worldNews, sports: editions.sports, flash: flashEvents, texts: articleTextByUrl,

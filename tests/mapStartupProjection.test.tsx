@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { ARTICLE_PLACE_RESOLVER_VERSION, ARTICLE_PLACE_SCHEMA, type ArticlePlaceResult } from '../src/features/world-map/runtime/geographic-data/articlePlace';
 import { extractNewsGeoPointBatch } from '../src/features/world-map/runtime/geographic-data/newsGeoExtraction';
+import { ScreenShownContext } from '../src/platform/sessions/screenShown';
 import { useLocatedStories } from '../src/features/world-map/ui/useLocatedStories';
 import type { Article } from '../src/store/useNewsStore';
 import type { WireEvent } from '../src/store/useFlashWireStore';
@@ -51,7 +52,11 @@ const texts = {}, kept: never[] = [], sports: Article[] = [], flash = [wire], st
 const status = (value: string | null) => { statuses.push(value); };
 let current!: ReturnType<typeof useLocatedStories>, inputNews = articles, inputFlash = flash;
 const frames: string[][] = [];
+let visible = true;
 function Fixture() {
+  return <ScreenShownContext.Provider value={visible}><Projected /></ScreenShownContext.Provider>;
+}
+function Projected() {
   current = useLocatedStories({ news: inputNews, sports, flash: inputFlash, texts, performanceMode: true, kept, onStatus: status });
   frames.push(current.points.map(p => p.title));
   return <output>{current.points.length}</output>;
@@ -65,6 +70,13 @@ try {
   await act(async () => { root.render(<Fixture/>); await Promise.resolve(); });
   assert.equal(calls.length, 2, 'the bounded initial and bulk place requests start');
   assert.equal(idle.size, 1);
+  visible = false;
+  await act(async () => { root.render(<Fixture/>); });
+  assert.equal(idle.size, 0, 'leaving the map cancels queued projection work');
+  visible = true;
+  await act(async () => { root.render(<Fixture/>); });
+  assert.equal(idle.size, 1, 'returning resumes projection');
+  assert.equal(calls.length, 2, 'returning does not duplicate in-flight place requests');
   await flushIdle();
   assert.equal(idle.size, 0, 'unanswered articles do not consume repeated idle slices');
   assert.equal(current.points.length, 1);

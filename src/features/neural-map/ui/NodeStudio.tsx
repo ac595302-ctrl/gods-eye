@@ -38,6 +38,7 @@ import {verifyCaptureReadAccess} from './captureReadAccess';
 import {verifyConstructReadAccess,sceneReadIds} from './constructReadAccess';
 import {watchConstructSave} from './watchConstructSave';
 import {NodeBuildDrafts,type NodeBuildWorkspaceHandle,type NodeBuildWorkspaceDraft} from './nodeBuildDrafts';
+import {BuiltConstructScenes} from './builtConstructScenes';
 import {readBuildResponse,type BuildProgress} from './readBuildResponse';
 import {buildEndedOnScreen,buildHidden,buildInput,buildOfMap,buildShown,continueBuild,isBuildTaken,openBuildStream,removeBuild,stopBuild,takeBuild,type BuildInputView} from '../runtime/buildJobs';
 import {advanceStage,fitNote,fitReportForModel,fitStageDetail,initialStages,sdfWork,type BuildStage} from './buildStages';
@@ -67,6 +68,8 @@ import { useScreenShown } from '../../../platform/sessions/screenShown';
 import SceneComposerOutliner,{type SelectedMapNodeEditTarget} from './SceneComposerOutliner';
 import {
  addConstructToScene,
+ canRedoScene,
+ canUndoScene,
  orientCaptureInScene,
  composeBuiltConstructScenes,
  composedSceneParentRecordIds,
@@ -75,6 +78,7 @@ import {
  createSceneHistoryFromConstruct,
  groupCanonicalRecordsIntoConstruct,
  leaveConstructScene,
+ MAX_COMPOSED_CONSTRUCTS,
  moveCanonicalNodePresentation,
  redoSceneEdit,
  refineConstructInScene,
@@ -182,12 +186,22 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
  const [restoreGate,setRestoreGate]=useState(()=>{const reads=draftReads(initialDraft);return initialDraft?.construct?.saved||reads.records.length||reads.captures.length?'checking':'allowed';});
  // An unsaved draft of the very construct this tab would reopen wins over reopening its saved copy.
  const draftWins=Boolean(initialDraft?.construct?.unsavedChanges&&initialDraft.construct.saved&&nodeConstruct?.action==='open'&&nodeConstruct.sourceId===initialDraft.construct.saved.sourceId);
- const [sceneHistory,setSceneHistory]=useState<SceneEditorHistory>(()=>initialDraft?.sceneHistory||createEmptySceneHistory());
+ const [sceneHistory,setSceneHistoryState]=useState<SceneEditorHistory>(()=>initialDraft?.sceneHistory||createEmptySceneHistory());
+ const sceneHistoryRef=useRef(sceneHistory);
  const [refiningConstructId,setRefiningConstructId]=useState<string|null>(null);
  // A model build that is added beside the scene's constructs instead of replacing the scene.
  const [addingConstruct,setAddingConstruct]=useState(false);
  const confirmRef=useRef<HTMLDivElement>(null),focusAfterAccess=useRef(false);
- const builtScenesCache=useRef(new Map<string,{specKey:string;scene:NodeScene}>());
+ const builtScenesCache=useRef(new BuiltConstructScenes());
+ const setSceneHistory=(update:SceneEditorHistory|((previous:SceneEditorHistory)=>SceneEditorHistory))=>{
+  const previous=sceneHistoryRef.current;
+  const next=typeof update==='function'?update(previous):update;
+  if(next===previous)return next;
+  builtScenesCache.current.updateHistory(previous,next);
+  sceneHistoryRef.current=next;setSceneHistoryState(next);
+  return next;
+ };
+ useEffect(()=>()=>builtScenesCache.current.clear(),[]);
  // Whether the live run builds a new construct (true) or revises the one on screen: a refine, an addition, a review pass.
  const liveIsNew=useRef(false);
  // The contact check of the last finished object scene, keyed by that scene's spec: a review or refinement of the same
@@ -207,6 +221,11 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
  const [placementOpen,setPlacementOpen]=useState(false);
  const openWindow=useAppStore(state=>state.openWindow);
  const [request,setRequest]=useState(initialRefinePrompt||initialDraft?.draft||''),[scene,setScene]=useState<NodeScene|null>(null),[spec,setSpec]=useState<NodeSceneSpec|null>(null),[problem,setProblem]=useState(''),[note,setNote]=useState(''),[needsModel,setNeedsModel]=useState(false);
+ const canAddConstruct=()=>{
+  if(sceneHistoryRef.current.present.constructs.length<MAX_COMPOSED_CONSTRUCTS)return true;
+  setProblem(`A scene can hold up to ${MAX_COMPOSED_CONSTRUCTS} constructs. Remove one before adding another.`);
+  return false;
+ };
  // The count the map drew for this scene (buried overlap is not drawn), so the panel and the toolbar give one number.
  const [drawnCount,setDrawnCount]=useState<{scene:NodeScene;count:number}|null>(null);
  // The spend confirmation can open above the fold of the scrolling island: bring it into view and
@@ -422,37 +441,44 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
   }).catch(()=>{if(!reader.signal.aborted)setKeptRead('failed');});
   return()=>reader.abort();
  },[kept,keptTry]);
- const rebuildComposedHistory=async(nextHistory:SceneEditorHistory,signal?:AbortSignal)=>{
-  const procedural=nextHistory.present.constructs.filter(c=>c.spec&&c.visible);
-  if(!procedural.length){
-   if(nextHistory.present.constructs.some(c=>c.spec||c.capture)){setScene(null);onSceneActive(false);}
-   return;
-  }
-  const entries:Array<{construct:ComposedConstruct;scene:NodeScene}>=[];
-  for(const c of procedural){
-   const specKey=JSON.stringify(c.spec);
-   const cached=builtScenesCache.current.get(c.constructId);
-   if(cached?.specKey===specKey){entries.push({construct:c,scene:cached.scene});continue;}
-   const built=await buildInBackground({kind:'spec',spec:c.spec!},signal||new AbortController().signal);
-   builtScenesCache.current.set(c.constructId,{specKey,scene:built});
-   entries.push({construct:c,scene:built});
-  }
-  const composed=composeBuiltConstructScenes(entries,nextHistory.present.title);
-  if(composed){
-   setScene(composed);
-   setSpec(procedural.length===1&&nextHistory.present.constructs.length===1&&Object.keys(nextHistory.present.nodeOverrides).length===0?procedural[0].spec!:null);
-   setLocalRecipe(null);
-   setPackedSnapshot(null);
-   setSaveState('unsaved');
-   onSceneActive(true,!mapNodes.length?sceneCount(composed):0,0);
-   return composed;
-  }
+ const rebuildComposedHistory=async(nextHistory:SceneEditorHistory,external?:AbortSignal,previous?:SceneEditorHistory)=>{
+  const work=builtScenesCache.current.begin(external);
+  const {signal}=work;
+  try{
+   signal.throwIfAborted();
+   const procedural=nextHistory.present.constructs.filter(c=>c.spec&&c.visible);
+   if(!procedural.length){
+    if(nextHistory.present.constructs.some(c=>c.spec||c.capture)||previous?.present.constructs.some(c=>c.spec||c.capture)){
+     setScene(null);setSpec(null);setLocalRecipe(null);setPackedSnapshot(null);
+     onSceneActive(false);
+    }
+    return;
+   }
+   const entries:Array<{construct:ComposedConstruct;scene:NodeScene}>=[];
+   for(const c of procedural){
+    const spec=c.spec!,specKey=JSON.stringify(spec),cached=builtScenesCache.current.get(c.constructId);
+    const built=cached?.specKey===specKey?cached.scene:await builtScenesCache.current.getOrBuild(c.constructId,specKey,signal,owner=>buildInBackground({kind:'spec',spec},owner));
+    entries.push({construct:c,scene:built});
+   }
+   signal.throwIfAborted();
+   const composed=composeBuiltConstructScenes(entries,nextHistory.present.title);
+   if(composed){
+    setScene(composed);
+    setSpec(procedural.length===1&&nextHistory.present.constructs.length===1&&Object.keys(nextHistory.present.nodeOverrides).length===0?procedural[0].spec!:null);
+    setLocalRecipe(null);
+    setPackedSnapshot(null);
+    setSaveState('unsaved');
+    onSceneActive(true,!mapNodes.length?sceneCount(composed):0,0);
+    return composed;
+   }
+  }finally{work.finish();}
  };
  const applySceneEdit=(updater:(prev:SceneEditorHistory)=>SceneEditorHistory)=>{
-  setSceneHistory(prev=>{
-   const next=updater(prev);
-   if(next!==prev){setSaveState('unsaved');void rebuildComposedHistory(next);}
-   return next;
+  const previous=sceneHistoryRef.current,next=setSceneHistory(updater);
+  if(next===previous)return;
+  setSaveState('unsaved');
+  void rebuildComposedHistory(next,undefined,previous).catch(reason=>{
+   if(!(reason instanceof DOMException&&reason.name==='AbortError'))setProblem(reason instanceof Error?reason.message:'The scene edit could not be drawn.');
   });
  };
  // An explicit open frames the construct once, even over the entity graph (NeuralBuildPresentation frameOnOpen).
@@ -518,9 +544,9 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
   const restored=initialDraft.construct;if(restored?.saved&&!restored.unsavedChanges){setRestoreGate('allowed');void openKept({id:restored.saved.recordId,sourceId:restored.saved.sourceId,namespace:restored.saved.namespace},restored.refining);return;}
   const restore=async()=>{
   const {records,captures}=draftReads(initialDraft);
-  if(records.length||captures.length){
+  if(records.length||captures.length||restored?.saved){
    setRestoreGate('checking');
-   await verifyConstructReadAccess(records,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
+   await verifyConstructReadAccess(records,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]),fetch,restored?.saved);
    await verifyCaptureReadAccess(captures,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
    controller.signal.throwIfAborted();rememberReadAccess(records);
   }
@@ -533,7 +559,11 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
     const restoredHist:SceneEditorHistory={past:[],present:restored.composedScene,future:[]};
     setSceneHistory(restoredHist);
     sceneIdentity.current=restored.identity;setRequest(restored.draft);setRefining(restored.refining);setUsedRequest(restored.request);setUsedAttachment(restored.attachmentExcerpt||null);setUsedReference(restored.referencePicture?{title:restored.referencePicture.title,original:{originalId:restored.referencePicture.originalId,sha256:restored.referencePicture.sha256,bytes:restored.referencePicture.bytes}}:null);setUsedEvidence(restored.evidenceIds);setUsedMemoryIds(restored.memoryRecordIds);setLayoutRecordIds(restored.layoutRecordIds);setUsedModel(restored.model||'');setUsedEffort(restored.effort||'');
-    void Promise.resolve(rebuildComposedHistory(restoredHist,controller.signal)).then(keepSavedIdentity);
+    // Source access was confirmed above. An edit may supersede this geometry
+    // before it finishes, so the saved identity must already belong to it.
+    keepSavedIdentity();
+    try{await rebuildComposedHistory(restoredHist,controller.signal);}
+    catch(reason){if(!(reason instanceof DOMException&&reason.name==='AbortError'))throw reason;}
    }else{
     setRunning(true);progressUpdate({stage:'geometry',message:'Restoring this map’s construct'});void buildInBackground(restored.snapshot?{kind:'snapshot',snapshot:restored.snapshot}:{kind:'spec',spec:restored.spec!,evidenceIds:restored.layoutRecordIds||restored.memoryRecordIds.concat(restored.evidenceIds),model:restored.model,sourceCoordinates:Boolean(restored.coordinateSpace)},controller.signal).then(built=>{if(controller.signal.aborted)return;show(built,'',restored.spec||null,false,restored.snapshot?.recipe||null);setPackedSnapshot(restored.snapshot||null);sceneIdentity.current=restored.identity;setRequest(restored.draft);setRefining(restored.refining);setUsedRequest(restored.request);setUsedAttachment(restored.attachmentExcerpt||null);setUsedReference(restored.referencePicture?{title:restored.referencePicture.title,original:{originalId:restored.referencePicture.originalId,sha256:restored.referencePicture.sha256,bytes:restored.referencePicture.bytes}}:null);setUsedEvidence(restored.evidenceIds);setUsedMemoryIds(restored.memoryRecordIds);setLayoutRecordIds(restored.layoutRecordIds);setCoordinateSpace(restored.coordinateSpace);setUsedModel(restored.model||'');setUsedEffort(restored.effort||'');keepSavedIdentity();}).catch(reason=>{if(!controller.signal.aborted)setProblem(reason.message);}).finally(()=>{if(!controller.signal.aborted)setRunning(false);});
    }
@@ -710,7 +740,9 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
   if(!text||running)return;
   if(!validBudget){setProblem('Choose a node budget from 100 to 10,000,000.');return;}
   setProblem('');
-  if(sceneHistory.present.constructs.some(c=>c.capture)&&!refiningConstructId&&!refining)setAddingConstruct(true);
+  const addBesideCapture=sceneHistory.present.constructs.some(c=>c.capture)&&!refiningConstructId&&!refining;
+  if((addingConstruct||addBesideCapture)&&!canAddConstruct())return;
+  if(addBesideCapture)setAddingConstruct(true);
   if(!refining&&!addingConstruct){
    const sequence=readSequence(text);
    if(sequence){void heavy({kind:'rna',recipe:{version:1,translator:'rna',name:'Pasted sequence',sequence}});return;}
@@ -733,6 +765,7 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
  const buildWithModel=async(resume?:BuildRunInput)=>{
   if(!selection&&!resume){setProblem('Choose a model first.');return;}
   const run:BuildRunSettings=resume?.run??{pass:0,reviews:reviewRuns,shaping:shapeMode,refining,target:refiningConstructId,adding:addingConstruct,exclusions:approvedExclusions,maxNodes,coordinates:coordinateSpace==='map'?'map':'source',request:request.trim(),model:selection!.model,effort:selection!.effort,useMemory,picture:Boolean(reference)};
+  if(run.adding&&!sceneHistoryRef.current.present.constructs.some(c=>c.constructId===run.target)&&!canAddConstruct())return;
   // The picture of an earlier page comes back from what the run was given.
   const sentPicture=resume&&run.picture&&Array.isArray(resume.body.images)?resume.body.images.at(-1) as {label:string;mime:'image/jpeg';data:string}|undefined:undefined;
   const picture=resume?sentPicture?{...sentPicture,preview:`data:${sentPicture.mime};base64,${sentPicture.data}`}:reference&&run.picture?reference:null:reference;
@@ -877,8 +910,10 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
      setRefining(true);if(pass>=lastPass&&!checked.points.some(point=>point.evidenceId))setRequest('');
     }else if(run.adding&&currentHistory.present.constructs.length){
      targetId='construct-'+crypto.randomUUID().slice(0,12);
+     const nextHistory=addConstructToScene(currentHistory,{constructId:targetId,label:checked.title,spec:checked});
+     if(nextHistory===currentHistory)throw Error(`A scene can hold up to ${MAX_COMPOSED_CONSTRUCTS} constructs. Remove one before adding another.`);
      builtScenesCache.current.set(targetId,{specKey:JSON.stringify(checked),scene:built});
-     currentHistory=addConstructToScene(currentHistory,{constructId:targetId,label:checked.title,spec:checked});
+     currentHistory=nextHistory;
      setSceneHistory(currentHistory);completedScene=await rebuildComposedHistory(currentHistory,controller.signal)||built;
      setAddingConstruct(false);if(!checked.points.some(point=>point.evidenceId)){setRefining(true);setRefiningConstructId(targetId);}setNote(`Added “${checked.title}” to this scene. Existing constructs are unchanged.`);
     }else{
@@ -988,12 +1023,14 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
   if(!await removeBuild(offer.id)){setRemoving(false);setProblem('This Build could not be removed: the app\u2019s server did not answer. Try again.');return;}
   setProblem('');setOffer(null);dropPartial();onSceneActive(Boolean(scene),!mapNodes.length&&scene?sceneCount(scene):0,0);setNote('');composer.current?.focus();};
  const heavy=async(job:Parameters<typeof buildInBackground>[0])=>{
+  if(job.kind==='spec'&&sceneHistoryRef.current.present.constructs.some(c=>c.capture)&&!canAddConstruct())return;
   const controller=new AbortController();owner.current=controller;setLibraryOpen(false);setRunning(true);setProblem('');progressUpdate({stage:'geometry',message:'Constructing geometry'});
   try{
    const built=await buildInBackground(job,controller.signal);if(controller.signal.aborted)return;
    if(job.kind==='spec'&&sceneHistory.present.constructs.some(c=>c.capture)){
-    const cid='construct-'+crypto.randomUUID();builtScenesCache.current.set(cid,{specKey:JSON.stringify(job.spec),scene:built});
-    const next=addConstructToScene(sceneHistory,{constructId:cid,label:job.spec.title,spec:job.spec});setSceneHistory(next);
+    if(!canAddConstruct())return;
+    const cid='construct-'+crypto.randomUUID(),next=addConstructToScene(sceneHistoryRef.current,{constructId:cid,label:job.spec.title,spec:job.spec});
+    builtScenesCache.current.set(cid,{specKey:JSON.stringify(job.spec),scene:built});setSceneHistory(next);
     await rebuildComposedHistory(next,controller.signal);setAddingConstruct(false);setNote('Added beside the retained capture. Capture bytes are not sent to a model.');return;
    }
    show(built,'',job.kind==='spec'?job.spec:null,false,job.kind==='cloth'?{version:1,translator:'cloth'}:job.kind==='rna'?job.recipe:null);
@@ -1007,7 +1044,7 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
   finally{setRunning(false);owner.current=null;}
  };
  const importCapture=async(file:File)=>{
-  if(sceneHistory.present.constructs.length>=24){setProblem('A scene can hold up to 24 constructs. Remove one before importing a capture.');return;}
+  if(!canAddConstruct())return;
   const controller=new AbortController();owner.current=controller;setRunning(true);setProblem('');setLibraryOpen(false);
   progressUpdate({stage:'sources',message:'Reading capture header'});
   try{
@@ -1017,6 +1054,7 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
    const original=await retainOriginal(file,controller.signal);controller.signal.throwIfAborted();
    const capture=splatCaptureSchema.parse({originalId:original.id,sha256:original.sha256,bytes:original.bytes,name:original.name,format:header.format,splatCount:header.count,bounds:header.bounds,orient:defaultCaptureOrient(header)});
    const id='capture-'+crypto.randomUUID();
+   if(!canAddConstruct())return;
    setSceneHistory(previous=>addConstructToScene(previous,{constructId:id,label:file.name.slice(0,160),capture}));
    setSaveState('unsaved');setAddingConstruct(true);setRefining(false);setRefiningConstructId(null);setNeedsModel(false);
    setNote(`${file.name} is retained as a capture construct. Save to Unified Memory to keep this scene. Its complete file stays local and is drawn here as sampled splats. Captures are excluded from CAD and mesh exports.`);
@@ -1133,7 +1171,8 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
  },[mapRecordIds]);
  // Build rests as one line: its name, the message box, the model and Build. Touching it opens the rest (owner, 18 Dec
  // 2026); work in progress, an attachment, a question or a construct of its own keeps it open.
- const oneLine=open&&!engaged&&!running&&!libraryOpen&&!expandedPrompt&&!placementOpen&&!timelapseOpen&&!needsModel&&!problem&&!note&&!diagnostic&&!sourceBlock&&!offer&&!attached&&!reference&&!refining&&!addingConstruct&&!request.trim()&&!captures.length&&(scene?isMapRecordScene(scene)&&!canSaveComposed:!spec);
+ const canReplaySceneEdit=canUndoScene(sceneHistory)||canRedoScene(sceneHistory);
+ const oneLine=open&&!engaged&&!running&&!libraryOpen&&!expandedPrompt&&!placementOpen&&!timelapseOpen&&!needsModel&&!problem&&!note&&!diagnostic&&!sourceBlock&&!offer&&!attached&&!reference&&!refining&&!addingConstruct&&!canReplaySceneEdit&&!request.trim()&&!captures.length&&(scene?isMapRecordScene(scene)&&!canSaveComposed:!spec);
  useLayoutEffect(()=>{if(open&&visible)fitComposerRef.current();},[oneLine]);
  // A check keeps the island's last place and form; its words and buttons are seen only when it lasts (loadingSkeleton.css).
  if(accessBlocked)return <section ref={islandRef} className="node-studio" data-open data-line={accessPending&&lastIsland.line||undefined} style={{...(accessPending&&lastIsland.height?{minHeight:lastIsland.height}:{}),...(visible?{}:{display:'none'})}} aria-label="Build"><header><h2><Boxes size={16}/>Build</h2></header><p className={accessPending?'ge-late':undefined} role="status">{accessBlocked}</p>{problem&&<p role="alert">{problem}</p>}<div className={accessPending?'node-studio-access ge-late':'node-studio-access'}><button type="button" className="ge-btn" disabled={running} onClick={()=>{const saved=savedPointer.current;if(saved)void openKept({id:saved.recordId,sourceId:saved.sourceId,namespace:saved.namespace});else if(restoreGate==='blocked')setRestoreAttempt(value=>value+1);else recheckSavedAccess();}}>Retry source access</button><button type="button" className="ge-btn" onClick={clear}>Clear from this map</button></div></section>;
@@ -1207,7 +1246,7 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
     {running?<button type="button" className="node-studio-send ge-composer-send" aria-label="Stop" onClick={()=>stopRun()}><Square size={13}/></button>:<button type="button" className="node-studio-send ge-composer-send" aria-label="Build" disabled={!request.trim()} onClick={build}><ArrowUp size={15}/></button>}
    </footer>
    <div className="node-build-side">
-   {!running&&!libraryOpen&&(scene||mapNodes.length>0||sceneHistory.present.constructs.length>0)&&<SceneComposerOutliner
+   {!running&&!libraryOpen&&(scene||mapNodes.length>0||sceneHistory.present.constructs.length>0||canReplaySceneEdit)&&<SceneComposerOutliner
     history={sceneHistory}
     selectedMapNode={selectedMapNodeTarget}
     loadedRecordIds={loadedCanonicalRecordIds}
@@ -1218,10 +1257,12 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
     onRedo={()=>applySceneEdit(redoSceneEdit)}
     onTransformConstruct={(cid,patch)=>applySceneEdit(prev=>transformConstructInScene(prev,cid,patch))}
     onAddConstructPreset={(label,presetSpec)=>{
+     if(!canAddConstruct())return;
      const cid='construct-'+crypto.randomUUID().slice(0,12);
      applySceneEdit(prev=>addConstructToScene(prev,{constructId:cid,label,spec:presetSpec}));
     }}
     onGroupLoadedRecords={(label,ids)=>{
+     if(!canAddConstruct())return;
      const cid='group-'+crypto.randomUUID().slice(0,12);
      applySceneEdit(prev=>groupCanonicalRecordsIntoConstruct(prev,{constructId:cid,label,memberRecordIds:ids}));
     }}
@@ -1229,6 +1270,7 @@ function Studio({foundBuild,startWith,showNames=false,onNamedScene,onClearanceCh
     onEditConstructSpec={(cid,next)=>applySceneEdit(prev=>refineConstructInScene(prev,cid,next))}
     onRemoveConstruct={cid=>applySceneEdit(prev=>removeConstructFromScene(prev,cid))}
     onNewConstruct={()=>{
+     if(!canAddConstruct())return;
      setAddingConstruct(true);setRefining(false);setRefiningConstructId(null);setRequest('');
      setNote('Describe a new construct, then press Enter. It is added to this scene; existing constructs stay.');
      composer.current?.focus();
