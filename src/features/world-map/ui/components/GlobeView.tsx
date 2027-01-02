@@ -89,6 +89,7 @@ const hologramGraticule = (color: string): OverlayLineLayer[] => [
   { key: 'hologram-latitudes-major', color, opacity: .42, rings: [-60, -30, 0, 30, 60].map(graticuleRing), altitude: 18_000 },
   { key: 'hologram-latitudes', color, opacity: .18, rings: [-80, -70, -50, -40, -20, -10, 10, 20, 40, 50, 70, 80].map(graticuleRing), altitude: 18_000 },
 ];
+const CivilianAlerts = lazy(() => import('./CivilianAlerts'));
 const InfrastructureScene = lazy(() => import('./InfrastructureScene'));
 // Loaded with the Construct look and Ask Map's full view only (World Map route closure budget).
 const ConstructSurfaceScene = lazy(() => import('./ConstructSurfaceScene'));
@@ -994,14 +995,16 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
   const outlineFocus = useMemo(() => situationPlace && cameraRange >= 100_000
     ? [situationPlace, ...situationArea?.additionalPlaces || []].filter(place => place.kind === 'country' || place.kind === 'region')
     : [], [situationPlace, situationArea?.additionalPlaces, cameraRange >= 100_000]);
-  const outlineScene = useWorldOutlines('country', outlinesOn || outlineFocus.some(place => place.kind === 'country'), cameraView.center, cameraRange);
-  const divisions = useWorldOutlines('region', outlineFocus.some(place => place.kind === 'region'), cameraView.center, cameraRange);
+  const focusCountries = useWorldOutlines('country', !activeLayers.worldCountryBorders && (outlinesOn || outlineFocus.some(place => place.kind === 'country')), cameraView.center, cameraRange);
+  const outlineScene = activeLayers.worldCountryBorders ? worldData.countries : focusCountries;
+  const focusRegions = useWorldOutlines('region', !activeLayers.worldRegionBorders && outlineFocus.some(place => place.kind === 'region'), cameraView.center, cameraRange);
+  const divisions = activeLayers.worldRegionBorders ? worldData.regions : focusRegions;
   const placeBoundary = useMemo<OverlayLineLayer[]>(() => outlineFocus.flatMap(({kind, countryCode, label, aliases}) => {
     const features = (kind === 'country' ? outlineScene : divisions).answer?.features;
     const match = features?.find(feature => feature.level === kind &&
       (kind !== 'region' || feature.iso3166_2?.startsWith(countryCode + '-')) &&
       [label, ...aliases].some(alias => feature.name.toLowerCase() === alias.toLowerCase()));
-    return match?.objectId && match.rings.length ? [{ key: 'situation-' + match.objectId,
+    return match?.rings.length ? [{ key: 'situation-' + (match.objectId || match.id),
       color: surfaceColours.line, opacity: .86, rings: match.rings, altitude: Math.min(2400, cameraRange / 700) }] : [];
   }), [outlineFocus, outlineScene.answer, divisions.answer, surfaceColours.line, cameraRange]);
   const focusBoundary = useMemo<OverlayLineLayer[]>(() => {
@@ -1260,6 +1263,7 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
               summary: `${group.families.length ? group.families.join(', ') + '. ' : ''}Feodo Tracker listing, not an observed attack. Placed at the country's population centre; the data gives only the country.`,
               spots: group.servers.slice(0, 8) })))}
 
+        {activeLayers.civilianAlerts && <Suspense fallback={null}><CivilianAlerts replay={Boolean(mapTime)} onHealth={reportPointHealth} onPick={onMarkerClick} Line={Polyline3D}/></Suspense>}
         {/* Official NWS watch/warning area outlines. A zone-only notice has a
             source bulletin in Data layers, but no invented outline or point. */}
         {stormSnapshot&&visibleStorms.map(alert=>{

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { countryBaseline } from '../src/features/world-map/server/datasets/countryBaseline';
+const limits = { features: 600, vertices: 400_000 };
+const world = countryBaseline({west:-180,south:-90,east:180,north:90}, limits);
+assert.equal(world.baseline, true);
+assert.equal(world.features.length, 241);
+assert.equal(world.truncated, false);
+for (const name of ['France', 'Israel', 'Monaco', 'Malta', 'Singapore', 'Liechtenstein', 'Vatican', 'San Marino']) assert(world.features.some(feature => feature.name === name), name);
+assert(world.features.every(feature => feature.objectId === null && feature.rings.every(r => r.length % 2 === 0 && new Set(Array.from({length:r.length/2}, (_,i) => `${r[i*2]},${r[i*2+1]}`)).size >= 3))); 
+const pacific = countryBaseline({west:170,south:-20,east:-170,north:0}, limits);
+assert(pacific.features.length > 0 && pacific.features.length < world.features.length);
+assert.equal(countryBaseline({west:-180,south:-90,east:180,north:90},{features:1,vertices:400_000}).truncated,true);
+console.log('Country baseline coverage, dateline and limits passed');

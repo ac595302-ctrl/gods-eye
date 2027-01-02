@@ -137,6 +137,7 @@ import {registerInvestigateRoutes} from '../../features/tactical-tools/server/in
 import {registerLensRoutes} from '../../features/lens/server/lensRoutes';
 import { registerCyberIndicatorRoutes } from '../../features/world-map/server/cyberIndicators';
 import { mapLiveSources } from '../../features/world-map/server/live/mapLiveSources';
+import { CIVILIAN_ALERT_FEED_POLICIES, registerCivilianAlertRoutes } from '../../features/world-map/server/live/civilianAlerts';
 import { liveSources } from '../../platform/live-sources/server/liveSources';
 import { registerLiveSourceRoutes } from '../../platform/live-sources/server/liveSourceRoutes';
 import { blueskyLiveSource, newsLiveSource, xLiveSource } from '../../features/global-feed/server/live/feedLiveSources';
@@ -327,7 +328,7 @@ export function mountFeatureRoutes(app: express.Express,runtime:ApplicationRunti
   // Proxied public feeds read once per interval for every window, with a rolling budget where the provider sets one
   // (ADSB.lol keyless: 500 a day). World Bank revisions are kept in Unified Memory from those same answers (27 Nov 2026).
   const proxiedFeeds = installProxiedFeedCache(app, new ProxiedFeedCache({ db: worldViewUsageDb,
-    policies: [...PROXIED_FEED_POLICIES, FAA_RESTRICTIONS_POLICY, EASA_POLICY, ...SEA_RESTRICTIONS_POLICIES, BALTIC_POLICY, EUROSTAT_MARITIME_POLICY, SINGAPORE_MARITIME_POLICY],
+    policies: [...PROXIED_FEED_POLICIES, ...CIVILIAN_ALERT_FEED_POLICIES, FAA_RESTRICTIONS_POLICY, EASA_POLICY, ...SEA_RESTRICTIONS_POLICIES, BALTIC_POLICY, EUROSTAT_MARITIME_POLICY, SINGAPORE_MARITIME_POLICY],
     fetchAnswer: async (url, request, signal) => {
     // One reserved aircraft read is one upstream attempt. The cache owns 429 pauses.
     const aircraftProvider = ['api.adsb.lol', 'opensky-network.org'].includes(new URL(url).hostname);
@@ -342,6 +343,7 @@ export function mountFeatureRoutes(app: express.Express,runtime:ApplicationRunti
       ...(response.status === 429 && retryAfterSeconds > 0 ? { retryAfterSeconds } : {}) };
   } }));
   proxiedFeeds.onFreshAnswer(createWorldBankRetention(getIntelRuntimeStore, proxiedFeeds));
+  registerCivilianAlertRoutes(app, requireSensitiveRead, (url, request, signal) => proxiedFeeds.read(url, request, signal));
   // Outbound fetch for approved World Map sources (datasets, Wikidata, Wikimedia Commons): the guarded external fetch.
   const datasetFetch: FetchUrl = async (url, init, options) => (await safeExternalFetch(url, { ...init, signal: options.signal }, { timeoutMs: options.timeoutMs, maxRedirects: 3 })).response;
   // Place photos named on place records, fetched from Wikimedia Commons on first view (bounded disk cache).

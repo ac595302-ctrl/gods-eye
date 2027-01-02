@@ -1,3 +1,4 @@
+import { countryBaseline } from './countryBaseline';
 import type { Express, RequestHandler } from 'express';
 import { registryCanonicalKey } from '../../../../platform/memory/server/hierarchy/admissionLinker';
 import { canonicalObjectId } from '../../../../platform/memory/server/identity/canonicalObjectId';
@@ -81,6 +82,7 @@ export function registerWorldDatasetRoutes(app: Express, deps: { read: RequestHa
     if (!view) return void res.status(400).json({ error: 'bbox is west,south,east,north in degrees.' });
     try {
       const set = await deps.layers().drawnOutlines(level, detail, view, LIMITS.outlines);
+      if (!set && level === 'country') return void res.json(countryBaseline(view, LIMITS.outlines));
       if (!set) return void res.status(404).json({ error: 'Natural Earth outlines are not fetched yet.', state: 'not_fetched' });
       const spec = worldDataset('naturalearth-admin')!;
       // The rings are JSON text already: they go out as they lie in the file.

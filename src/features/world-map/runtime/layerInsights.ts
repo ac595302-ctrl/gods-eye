@@ -17,6 +17,7 @@ export type LayerInsight = {
   items?: InsightItem[];
   itemsTitle?: string;
   itemsPageSize?:number;
+  agencies?: { name: string; detail: string; url?: string }[];
   /** Pictures that help (camera stills, story photos); only where the records carry them. */
   media?: InsightItem[];
   note: string;

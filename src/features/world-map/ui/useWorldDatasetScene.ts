@@ -80,7 +80,7 @@ export function useWorldDatasetScene({activeLayers,center,range,performanceMode,
    if(outline.state.status==='failed')onLayerHealth(id,{state:'error',message:outline.state.message});
    else if(outline.state.status==='missing')onLayerHealth(id,{state:'unavailable',message:'Not fetched yet: the app fetches approved datasets at a quiet moment.'});
    else if(level==='region'&&range>=6_500_000)onLayerHealth(id,{state:'idle',message:'Shown from a continental zoom in.'});
-   else if(outline.answer)onLayerHealth(id,{state:'ready',count:outline.answer.features.length,updatedAt:Date.now(),message:`${outline.answer.features.length.toLocaleString()} outlines in view${outline.answer.truncated?' (first part)':''} · Made with Natural Earth`});
+   else if(outline.answer)onLayerHealth(id,{state:outline.answer.truncated?'partial':'ready',count:outline.answer.features.length,updatedAt:Date.now(),message:`${outline.answer.features.length.toLocaleString()} outlines in view${outline.answer.truncated?' (first part)':''} · ${outline.answer.attribution}`});
   }
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[airports.state,plants.state,conflict.state,population.state,shown,countries.state,regions.state,activeLayers.worldPopulation,activeLayers.worldAirports,activeLayers.worldPowerPlants,activeLayers.worldConflictEvents,activeLayers.worldCountryBorders,activeLayers.worldRegionBorders,range>=6_500_000]);
@@ -119,7 +119,7 @@ export function useWorldDatasetScene({activeLayers,center,range,performanceMode,
  // eslint-disable-next-line react-hooks/exhaustive-deps
   [shown,activeLayers.worldAirports,activeLayers.worldPowerPlants,activeLayers.worldConflictEvents]);
  const lines=useMemo<OverlayLineLayer[]>(()=>[
-  ...(countries.rings.length?[{key:'country-borders',color:'#b4c8da',opacity:.5,rings:countries.rings}]:[]),
+  ...(countries.rings.length?[{key:'country-borders',color:'#c1dcf1',opacity:.74,rings:countries.rings}]:[]),
   ...(regions.rings.length?[{key:'region-borders',color:'#8ea6ba',opacity:.32,rings:regions.rings}]:[]),
   ...(moves.length?[{key:'layer-edit-moves',color:EDIT_COLOR.updated,opacity:.8,rings:moves}]:[]),
  ],[countries.rings,regions.rings,moves]);
@@ -130,5 +130,5 @@ export function useWorldDatasetScene({activeLayers,center,range,performanceMode,
  }),
  // eslint-disable-next-line react-hooks/exhaustive-deps
  [shown,population.answer,activeLayers.worldAirports,activeLayers.worldPowerPlants,activeLayers.worldConflictEvents,activeLayers.worldPopulation]);
- return {modelRows:columns.length?[...modelRows,...columns]:modelRows,markers,lines,insightInputs};
+ return {countries,regions,modelRows:columns.length?[...modelRows,...columns]:modelRows,markers,lines,insightInputs};
 }
