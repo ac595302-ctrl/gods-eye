@@ -167,6 +167,8 @@ Follow four reports about Hurricane Beryl in Texas on July 8, 2024. Turn on stat
 
 [![Texas with country and state borders enabled, city labels, four Beryl reports and the Live Geo Feed](docs/public/gallery/world-map.jpg)](docs/public/gallery/world-map.jpg)
 
+See the [Russia–Ukraine replay](docs/public/GALLERY.md#territorial-replay-in-ukraine) or explore [all six World Map views in 4K](docs/public/GALLERY.md#world-map-in-4k).
+
 #### [A report on the map](docs/public/GALLERY.md#a-report-on-the-map)
 
 Select Matagorda to read the [landfall bulletin](docs/public/gallery/map-report.jpg) beside nearby reports. In this view of The Hague, you can keep the flight data and regional briefing open while you read.

@@ -2,11 +2,11 @@
 
 # Inside God's Eye Preview
 
-[Global Feed](#global-feed) · [Maps and alerts](#maps-and-alerts) · [Evidence and analysis](#evidence-and-analysis) · [Your workspace](#your-workspace)
+[Global Feed](#global-feed) · [Maps and alerts](#maps-and-alerts) · [World Map in 4K](#world-map-in-4k) · [Evidence and analysis](#evidence-and-analysis) · [Your workspace](#your-workspace)
 
 Start with the [twelve screen tour](TOUR.md) or jump into one of the detailed examples below. See what happened around Kīlauea on March 10–11, 2026, then trace Hurricane Beryl’s Texas landfall on July 7–8, 2024. Select any screenshot to open it at full size.
 
-I recreated these views with selected reports, original summaries and separately credited images. Relative times refer to the dates above. The social notes, graph connections and research drafts are examples I put together for the tour. Prices and operational notices are illustrative. Sports Desk shows archived World Cup results. [Sources and photo credits](#sources-and-photo-credits) · [How we choose examples](LICENSE_STATUS.md#what-can-go-in-a-screenshot)
+I recreated the tour with selected reports, original summaries and separately credited images. The social notes, graph connections and research drafts are examples I put together for the tour. Prices and operational notices are illustrative. Sports Desk shows archived World Cup results. The six [4K map captures](#world-map-in-4k) show the desktop app with dates specific to each layer. [Sources and photo credits](#sources-and-photo-credits) · [How we choose examples](LICENSE_STATUS.md#what-can-go-in-a-screenshot)
 
 ## News around the world
 
@@ -108,7 +108,7 @@ Start with **Global Home**, then narrow the board to a league or team. Read the 
 
 ## Maps and alerts
 
-[Command Center](#command-center) · [World Map](#world-map) · [Map layers](#map-layers) · [A report on the map](#a-report-on-the-map) · [Ask Map](#ask-map) · [Timeline in Ask Map](#ask-map-timeline) · [Notice Map](#notice-map) · [A notice without an outline](#a-notice-without-an-outline) · [Alerts](#alerts)
+[Command Center](#command-center) · [World Map](#world-map) · [Map layers](#map-layers) · [A report on the map](#a-report-on-the-map) · [Ask Map](#ask-map) · [Timeline in Ask Map](#ask-map-timeline) · [World Map in 4K](#world-map-in-4k) · [Notice Map](#notice-map) · [A notice without an outline](#a-notice-without-an-outline) · [Alerts](#alerts)
 
 ### Command Center
 
@@ -118,7 +118,7 @@ Use **Customize** to choose what you want beside the headlines. The Memory widge
 
 ### World Map
 
-*These app captures use archived reports and a [test map](#map-data).*
+*The Benelux and Texas examples use archived reports and a [test map](#map-data).*
 
 **Follow a region.** In Situations, save the Netherlands, Belgium and Luxembourg together as Benelux. The open briefing on the left pairs a [sample of archived flights](NEWS_CREDITS.md) with Schiphol’s account of the summit. The Live Geo Feed on the right includes six reports about The Hague and one each about Schiphol and Brussels.
 
@@ -133,6 +133,8 @@ Use **Customize** to choose what you want beside the headlines. The Memory widge
 Start with the Texas situation on July 8, 2024. Open **Data layers → World data** to turn on country and state borders. Keep **Geographic labels** on in Map display so you can follow the reports from the Gulf Coast into East Texas.
 
 [![Texas with country and state borders enabled, city labels, four Beryl reports and the Live Geo Feed](gallery/world-map.jpg)](gallery/world-map.jpg)
+
+For more layers, see [oil chokepoints](#oil-chokepoints), [satellite missions](#satellite-missions) and [GPS interference](#gps-interference).
 
 ### A report on the map
 
@@ -151,6 +153,50 @@ Open **Ask Map** and expand it. Check which reports are in view before asking wh
 Switch to **Timeline** to see when each report appeared. The four bars represent publication times. To reconstruct when a road flooded or power went out, look for an event time inside the reporting. Both questions are unsent drafts.
 
 [![Ask Map Timeline with a 24-hour histogram and four reports dated July 8 in Central daylight time](gallery/ask-map-timeline.jpg)](gallery/ask-map-timeline.jpg)
+
+### World Map in 4K
+
+[Ukraine replay](#territorial-replay-in-ukraine) · [Pinned reports](#iran-and-israel) · [Conflict history](#regional-conflict-history) · [Oil chokepoints](#oil-chokepoints) · [Satellite missions](#satellite-missions) · [GPS interference](#gps-interference)
+
+Select a view to open it at **3840 × 2160**. These screenshots come from the Preview 12 desktop build. Earlier downloads may differ. The news panels show what was on screen at capture time. Each map layer has its own date and [source](#desktop-map-sources).
+
+#### Territorial replay in Ukraine
+
+Move the timeline to **May 27, 2022**. Coral marks areas under reported Russian control and amber marks contested areas. The outlines follow approximate settlement areas. Unshaded areas have no classification in this view.
+
+[![Russia–Ukraine replay on May 27, 2022, with reported control and contested areas in the south and east, event markers and a date slider](gallery/preview/russia-ukraine-replay.jpg)](gallery/russia-ukraine-replay.jpg)
+
+#### Iran and Israel
+
+Pin two reports to compare them while the regional briefing and Live Geo Feed stay open. Here the briefing counts 16 reports mentioning military activity. The military aviation layer has no observations loaded for this area.
+
+[![Two reports pinned above Tehran and Mashhad with the Iran and Israel briefing on the left and the Live Geo Feed on the right](gallery/preview/iran-israel-situation.jpg)](gallery/iran-israel-situation.jpg)
+
+#### Regional conflict history
+
+Open **Conflict history** for the same situation. The sample includes 213 events in the watched area from January through June 2025. Dots mark approximate locations. This view makes no claim about territorial control.
+
+[![Iran and Israel conflict history paused in June 2025 with dated event markers across the watched region](gallery/preview/regional-conflict-history.jpg)](gallery/regional-conflict-history.jpg)
+
+#### Oil chokepoints
+
+Compare eight oil transit routes in **Data layers**. The chart shows average daily volume for January–June 2025. The Strait of Hormuz estimate was 20.9 million barrels per day.
+
+[![Oil transit chart beside a map showing the Strait of Hormuz, Bab el-Mandeb and the Suez Canal and SUMED pipeline](gallery/preview/oil-chokepoints.jpg)](gallery/oil-chokepoints.jpg)
+
+#### Satellite missions
+
+Zoom out to see the satellites around the globe. The colors show the published purpose of each program. Of the 96 satellites in this view, 93 have a documented match. Current assignments remain unknown.
+
+[![Globe with satellite markers colored by documented mission, a catalog breakdown and the regional news feed](gallery/preview/satellite-missions.jpg)](gallery/satellite-missions.jpg)
+
+#### GPS interference
+
+The daily layer for December 30, 2026 UTC outlines 2,241 cells where aircraft reported reduced GPS accuracy. Yellow, red and purple indicate increasing levels on the provider’s scale. The cause is unknown. Blank areas may lack coverage.
+
+[![Yellow, red and purple GPS accuracy cells around the Black Sea with a daily breakdown and coverage limitations](gallery/preview/gps-interference.jpg)](gallery/gps-interference.jpg)
+
+[Back to the 4K views](#world-map-in-4k) · [Map sources](#desktop-map-sources) · [Back to the gallery](#inside-gods-eye-preview)
 
 ### Notice Map
 
@@ -278,7 +324,7 @@ Global Feed saves the articles you load to Unified Memory by default. In **Sessi
 
 [European reporting, NASA imagery, map sources and station icons](NEWS_CREDITS.md)
 
-I wrote the headlines and summaries for these screenshots. Each link below opens the original reporting. The one direct excerpt is the wind estimate in Live Wire from [National Hurricane Center advisory 39](https://www.nhc.noaa.gov/archive/2024/al02/al022024.public.039.shtml). The bulletin and the wind data in Analytics are [public-domain National Weather Service material](https://www.weather.gov/disclaimer). These historical examples are for exploring the app. For current conditions, check the issuing agency.
+I wrote the headlines and summaries for the Kīlauea and Beryl examples. Each link below opens the original reporting. The one direct excerpt is the wind estimate in Live Wire from [National Hurricane Center advisory 39](https://www.nhc.noaa.gov/archive/2024/al02/al022024.public.039.shtml). The bulletin and the wind data in Analytics are [public-domain National Weather Service material](https://www.weather.gov/disclaimer). These historical examples are for exploring the app. For current conditions, check the issuing agency.
 
 ### Kīlauea · March 10–11, 2026
 
@@ -314,7 +360,19 @@ Watch pairs [afarTV’s summit camera](https://www.youtube.com/watch?v=m-AnnJOa1
 
 ### Map data
 
-These examples use the app’s map controls and a test renderer. The desktop app uses Google Maps when configured. For the screenshots, I projected the satellite mosaic onto the map and adjusted the contrast for the app’s Night view. Ask Map switches to its own view. The imagery predates the events. [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016 & 2017). The [2016 mosaic](https://cloudless.eox.at/license-non-commercial) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) supplies the borders. Place names and positions are selected from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dashed outline marks the watched area. The pins show places mentioned in the reporting. For Beryl’s track, consult the original advisories.
+The Benelux and Texas examples use the app’s map controls and a test renderer. For those screenshots, I projected the satellite mosaic onto the map and adjusted the contrast for the app’s Night view. Ask Map switches to its own view. The imagery predates the events. [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016 & 2017). The [2016 mosaic](https://cloudless.eox.at/license-non-commercial) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) supplies the borders. Place names and positions are selected from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dashed outline marks the watched area. The pins show places mentioned in the reporting. For Beryl’s track, consult the original advisories.
+
+### Desktop map sources
+
+The [six 4K views](#world-map-in-4k) use Google Maps imagery with attribution visible in the app. The news cards show publisher headlines and thumbnails as displayed, including the two pinned reports from CBS News and CNA. Their dates are separate from the dates in the historical layers.
+
+| Layer | Source and scope |
+| --- | --- |
+| Territorial replay | [VIINA 2.0, Wikipedia series](../../public/assets/world-map/frontline-archive.PROVENANCE.txt) · Selected dates and grouped settlement areas. [Archive](../../public/assets/world-map/frontline-archive.json) · [ODbL 1.0](../../public/assets/world-map/frontline-archive.LICENSE.txt) |
+| Conflict events | [Uppsala Conflict Data Program, Georeferenced Event Dataset 26.1](https://ucdp.uu.se/downloads/) · Filtered by date and watched area. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Oil transit | [U.S. Energy Information Administration, World Oil Transit Chokepoints](https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/) · First half of 2025 |
+| Satellites | [CelesTrak](https://celestrak.org/NORAD/elements/) · Orbital elements and [public mission references](../../src/features/world-map/runtime/satelliteMissions.ts) |
+| GPS accuracy | [GPSInterference.com](https://gpsinterference.com/) · Contains data from [adsb.lol](https://www.adsb.lol/) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The display omits green cells. The provider masks some regions. |
 
 ### Images
 
