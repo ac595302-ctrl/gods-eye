@@ -5,13 +5,14 @@ import path from 'node:path';
 import { rotateMigrationBackups } from '../src/platform/memory/server/storage/migrationBackups';
 import { IntelRuntimeStore } from '../src/platform/memory/server/intelRuntimeStore';
 import { FeedRetention } from '../src/platform/memory/server/storage/feedRetention';
-import { automaticallyProjectUnifiedNewsArticles } from '../src/features/global-feed/server/canonical/canonicalNewsBridge';
+import { admitUnifiedNewsArticle, admitUnifiedNewsArticles, automaticallyProjectUnifiedNewsArticles } from '../src/features/global-feed/server/canonical/canonicalNewsBridge';
 
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'eye-retention-'));
 process.env.GODS_EYE_WORLD_MEMORY_DIR=path.join(dir,'memory');
 const store=new IntelRuntimeStore(path.join(dir,'workspace.sqlite'));
 const db=(store as any).db;
 const policy=new FeedRetention(db,store,()=>30e9);
+store.feedRetention.pressure = policy.pressure.bind(policy);
 const item=(i:number)=>({id:'story-'+i,title:'Regional research update '+i,link:'https://example.org/news/'+i,
   source:'Example News',sourceId:'example',category:'WORLD',provider:'rss',contentSnippet:'A new report from the regional research team.',pubDate:new Date().toISOString()} as any);
 try {
@@ -53,6 +54,20 @@ try {
   const blocked=automaticallyProjectUnifiedNewsArticles([item(8)],{topic:'WORLD',writer:store});
   assert.equal(blocked.diagnostics.admissionCreated,0);
   assert.equal(blocked.articles[0].link,item(8).link);
+  assert.throws(() => admitUnifiedNewsArticle(item(8), {topic:'WORLD',writer:store,automatic:true}), /Automatic saving paused/);
+  const batch = admitUnifiedNewsArticles([item(8),item(10)], {topic:'WORLD',writer:store,automatic:true});
+  assert.equal(batch.diagnostics.created,0);
+  assert.equal(batch.diagnostics.skipped,2);
+  assert.equal(batch.diagnostics.failed,0);
+  assert.equal(batch.articles[0].canonicalArticleId,undefined);
+  assert.ok(policy.summary().wal >= 0);
+  let checks = 0;
+  store.feedRetention.pressure = () => ++checks === 1 ? normal : over();
+  const crossing = admitUnifiedNewsArticles([item(11),item(12)], {topic:'WORLD',writer:store,automatic:true});
+  assert.equal(crossing.diagnostics.created,1);
+  assert.equal(crossing.diagnostics.skipped,1);
+  assert.equal(crossing.articles[1].canonicalArticleId,undefined);
+  store.feedRetention.pressure=over;
   const keep=automaticallyProjectUnifiedNewsArticles([item(9)],{topic:'WORLD',writer:store,protect:true});
   assert.equal(keep.diagnostics.promoted,1);
   assert.equal(db.prepare('SELECT 1 FROM feed_retention WHERE article=?').get(keep.articles[0].canonicalArticleId),undefined);

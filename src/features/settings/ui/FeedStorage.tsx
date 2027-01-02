@@ -6,7 +6,7 @@ import './feedStorage.css';
 const base='/api/world-memory/storage/';
 type Summary={
   settings:{backupGB:number;databaseGB:number;unreadDays:number};
-  used:number; allocated:number; limit:number; free:number|null; low:boolean; paused:boolean;
+  used:number; allocated:number; wal?:number; limit:number; free:number|null; low:boolean; paused:boolean;
   trash:{article:string;title:string}[];
 };
 type AppSize={app:string;bytes:number;records:number};
@@ -61,12 +61,13 @@ export default function FeedStorage({bin=false,onTrash}:{bin?:boolean;onTrash?:(
       <div className="feed-space-row"><strong>{size(info.used)} of {settings.databaseGB} GB</strong>
         <span>{info.free===null?'Free space unknown':size(info.free)+' free on disk'}</span></div>
       <progress aria-label="Workspace database use" max={info.limit} value={Math.min(info.limit,info.used)}/>
+      <p>{size(info.allocated)} allocated to the database, {size(info.wal ?? 0)} in the write-ahead log.</p>
       {info.paused && <strong role="status">Automatic feed saving paused. {info.low?'Check disk space. Saving needs at least 3 GB free.':'The database reached its limit.'} You can still browse Global Feed.</strong>}
       <label>Automatic saving limit<select disabled={busy} value={settings.databaseGB} onChange={e=>void change('settings',{databaseGB:Number(e.target.value)})}>
         {choices([1,2,4,8,16,32,64,128],settings.databaseGB).map(n=><option value={n} key={n}>{n} GB</option>)}</select></label>
       <label>Move unread articles to Trash<select disabled={busy} value={settings.unreadDays} onChange={e=>void change('settings',{unreadDays:Number(e.target.value)})}>
         {choices([0,7,14,30,60,90,180,365],settings.unreadDays).map(n=><option value={n} key={n}>{n?'After '+n+' days or at limit':'Only at limit'}</option>)}</select></label>
-      <p>At the limit, Memory moves a batch of the oldest unread automatic imports to Trash during idle time. Read, saved and unclassified articles stay. Trash still uses space. Manual saves can exceed the limit.</p>
+      <p>At the limit, automatic feed saving pauses. Memory moves a small batch of eligible unread automatic imports to recoverable Trash during idle time. Read, saved and unclassified articles stay. Trash still uses database space, and allocated space can be reused. Manual saves can exceed the limit.</p>
       <details>
         <summary>Upgrade backups</summary>
         <label>Backup budget<select disabled={busy} value={settings.backupGB} onChange={e=>void change('settings',{backupGB:Number(e.target.value)})}>

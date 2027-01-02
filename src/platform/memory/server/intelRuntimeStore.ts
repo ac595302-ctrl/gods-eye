@@ -10034,7 +10034,10 @@ export class IntelRuntimeStore {
     const limit = Math.max(1, Math.min(60, Math.floor(Number(input.limit || 20))));
     const { ids } = this.readCanonicalNewsReconcilePlan(limit);
     const result: CanonicalNewsAutomaticReconciliationResult = { attempted: ids.length, projected: 0, promoted: 0, reused: 0, failed: 0, remaining: 0, errors: [] };
-    for (const projectionId of ids) this.reconcileOneCanonicalNewsProjection(projectionId, result);
+    for (const [index, projectionId] of ids.entries()) {
+      if (this.feedRetention.pressure().paused) { result.attempted = index; break; }
+      this.reconcileOneCanonicalNewsProjection(projectionId, result);
+    }
     result.remaining = this.readCanonicalNewsReconcilePlan(1).remaining;
     return result;
   }
@@ -10070,7 +10073,7 @@ export class IntelRuntimeStore {
         result.errors.push(...part.errors);
       }
       // What the plan counted less what this run admitted; a failed article still waits.
-      result.remaining = Math.max(0, remaining - (ids.length - result.failed));
+      result.remaining = Math.max(0, remaining - (result.attempted - result.failed));
       this.newsWaiting = { left: result.remaining, at: plan.counted ? Date.now() : known.at, ...(ids.length ? {} : { empty: mark }) };
       return result;
     });

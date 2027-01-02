@@ -5,9 +5,13 @@ import os from 'node:os';
 import type { ResearchEngine, ResearchEngineRun } from '../src/shared/externalResearch';
 const root=await mkdtemp(path.join(os.tmpdir(),'gods-eye-background-reader-'));
 Object.assign(process.env,{GODS_EYE_DATA_DIR:root,GODS_EYE_WORLD_MEMORY_DIR:path.join(root,'world'),GODS_EYE_WORKSPACE_DB:path.join(root,'workspace.sqlite')});
-const [{IntelRuntimeStore},{ResearchService},{ResearchMemoryRetention},{ReaderAnalysisStore,readerAnalysisKey},{BackgroundReaderAnalysis},{sourceJobQuotaAvailable}]=await Promise.all([
-  import('../src/platform/memory/server/intelRuntimeStore'),import('../src/features/ask-ai/server/research/researchService'),import('../src/features/ask-ai/server/research/researchMemory'),import('../src/features/article-reader/server/analysisStore'),import('../src/features/article-reader/server/backgroundAnalysis'),import('../src/features/ask-ai/server/research/sourceJobQuota')]);
+const [{IntelRuntimeStore},{ResearchService},{ResearchMemoryRetention},{ReaderAnalysisStore,readerAnalysisKey},{BackgroundReaderAnalysis},{sourceJobQuotaAvailable},{FeedRetention}]=await Promise.all([
+  import('../src/platform/memory/server/intelRuntimeStore'),import('../src/features/ask-ai/server/research/researchService'),import('../src/features/ask-ai/server/research/researchMemory'),import('../src/features/article-reader/server/analysisStore'),import('../src/features/article-reader/server/backgroundAnalysis'),import('../src/features/ask-ai/server/research/sourceJobQuota'),import('../src/platform/memory/server/storage/feedRetention')]);
 const memory=new IntelRuntimeStore(path.join(root,'fixture.sqlite'));
+// Exercise real database pressure accounting with a deterministic free-space reading.
+// This source-to-response fixture must also run on hosts below the production disk reserve.
+const retention = new FeedRetention((memory as any).db, memory, () => 30e9);
+memory.feedRetention.pressure = retention.pressure.bind(retention);
 const text='Mira Solano chairs the Harbor Council. The council reopened the eastern pier on October 1, 2026. '+ 'The public inspection report describes repaired beams and a phased reopening. '.repeat(12);
 let calls=0,fetches=0,held=false,cancelled=false,quota:boolean|undefined;let release:(()=>void)|undefined;
 const engine={id:'codex',status:async()=>({id:'codex',installed:true,authenticated:true,models:[{id:'gpt-6-luna',name:'Luna',efforts:['low','medium']}]}),dispose:async()=>{},run:async(input:ResearchEngineRun)=>{

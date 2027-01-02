@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { statfsSync } from 'node:fs';
+import { statfsSync, statSync } from 'node:fs';
 import type Database from 'better-sqlite3';
 import { normalizeCanonicalNewsUrl } from '../../../../features/global-feed/runtime/canonical-news/canonicalNewsIdentity';
 import { readStorageSettings, readCursor, saveCursor } from './storageSettings';
@@ -150,6 +150,13 @@ export class FeedRetention {
     const trash = this.db.prepare(`SELECT f.article,s.title FROM feed_retention f JOIN intel_news_memory_projections p ON p.id=f.projection
       JOIN intel_world_memory_sources s ON s.id=p.world_memory_source_id
       WHERE f.state='trash' AND s.deleted_at=f.moved AND s.deleted_reason=? ORDER BY f.admitted LIMIT 50`).all(reason);
-    return {...this.pressure(),trash};
+    // WAL can reserve disk even when its pages have already been checkpointed.
+    // Measure it for status only, without adding filesystem calls to admission.
+    let wal = 0;
+    if (!this.db.memory) {
+      try { wal = statSync(`${this.db.name}-wal`).size; }
+      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+    }
+    return {...this.pressure(),wal,trash};
   }
 }

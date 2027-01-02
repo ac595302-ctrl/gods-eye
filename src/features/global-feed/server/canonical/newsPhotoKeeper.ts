@@ -133,6 +133,7 @@ export function createNewsPhotoKeeper(deps: NewsPhotoKeeperDeps) {
         if (!sameShape(better)) return null;
       }
       if (!better || better.width <= photo.width) return null;
+      if (deps.savingPaused?.()) return deps.store.photo(revisionId);
       if (!deps.store.replace(photo.sha256, { tier: photo.tier, bytes: photo.bytes }, { tier: want, data: better.data, mime: better.mime, width: better.width, height: better.height, encoder: better.encoder })) return deps.store.photo(revisionId);
       status.upgraded = (status.upgraded || 0) + 1;
       return deps.store.photo(revisionId);
@@ -151,6 +152,7 @@ export function createNewsPhotoKeeper(deps: NewsPhotoKeeperDeps) {
     if (deps.store.has(revision.id)) return;
     let url = '';
     try { url = await deps.feedPhoto(revision, signal); } catch (error) { if (signal.aborted) throw error; }
+    if (deps.savingPaused?.()) throw Object.assign(new Error('Automatic saving paused.'), { full: true });
     if (!url) { deps.store.fail(revision.id, 'The feed item has no photo.', null); return; }
     const same = deps.store.sameSource(revision.articleId, url);
     if (same) { deps.store.reuse(revision.id, same, { sourceUrl: url, sourceMime: null, sourceBytes: null, sourceWidth: null, sourceHeight: null }); status.reused++; return; }
@@ -159,6 +161,7 @@ export function createNewsPhotoKeeper(deps: NewsPhotoKeeperDeps) {
       signal.throwIfAborted();
       // A new photo is kept at card size: nobody has opened its article yet (owner, 20 Dec 2026).
       const photo = await compress(source.bytes, 'card');
+      if (deps.savingPaused?.()) throw Object.assign(new Error('Automatic saving paused.'), { full: true });
       deps.store.save({ revisionId: revision.id, sourceUrl: url, sourceMime: photo.sourceMime, sourceBytes: source.bytes.length, sourceWidth: photo.sourceWidth, sourceHeight: photo.sourceHeight,
         mime: photo.mime, width: photo.width, height: photo.height, data: photo.data, encoder: photo.encoder, tier: 'card' });
       status.kept++;
@@ -190,12 +193,12 @@ export function createNewsPhotoKeeper(deps: NewsPhotoKeeperDeps) {
       status.state = full ? 'full' : 'working';
       try {
         for (const revision of full ? [] : deps.store.pending(limit)) {
-          if (signal.aborted || !deps.allowed()) break;
+          if (signal.aborted || !deps.allowed() || deps.savingPaused?.()) break;
           await keep(revision, signal);
           deps.store.advance(revision.rowid); seen++;
         }
         for (const revision of full ? [] : deps.store.due(2)) {
-          if (signal.aborted || !deps.allowed()) break;
+          if (signal.aborted || !deps.allowed() || deps.savingPaused?.()) break;
           await keep(revision, signal); seen++;
         }
         if (seen) deps.store.removeUnused();

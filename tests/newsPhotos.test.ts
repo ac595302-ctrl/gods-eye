@@ -93,13 +93,14 @@ try {
   assert.notEqual(a.revision.id, a2.revision.id); assert.equal(a.article.id, a2.article.id);
 
   const fetched: string[] = [];
-  let allowed = true;
+  let allowed = true, savingPaused = false, pauseOnFetch = false;
   const keeper = createNewsPhotoKeeper({
-    store: photos, allowed: () => allowed,
+    store: photos, allowed: () => allowed, savingPaused: () => savingPaused,
     // The feed's rule stands in here: the revision's own image, else the article page's hero image.
     feedPhoto: async (revision) => revision.imageUrl || (revision.articleUrl?.endsWith('/b') ? 'https://example.org/b-hero.jpg' : ''),
     fetchImage: async (url) => {
       fetched.push(url);
+      if (pauseOnFetch) savingPaused = true;
       if (url.endsWith('/d.jpg')) throw Error('Image source is unavailable or too large.');
       if (url.endsWith('/e.gif')) throw Error('Animated images are not supported inline.');
       return { bytes: large, mime: 'image/jpeg' };
@@ -109,6 +110,14 @@ try {
   assert.equal(await keeper.runOnce(10), 0);
   assert.equal(keeper.status().state, 'waiting', 'No photo is fetched while background work is not allowed');
   allowed = true;
+  pauseOnFetch = true;
+  assert.equal(await keeper.runOnce(10), 0, 'A pause during the photo fetch prevents a durable write');
+  assert.equal(keeper.status().state, 'full');
+  assert.equal(photos.photo(a.revision.id), null);
+  assert.equal(photos.pending(10)[0].id, a.revision.id, 'The interrupted revision remains retryable');
+  pauseOnFetch = false;
+  savingPaused = false;
+  fetched.length = 0;
   assert.equal(await keeper.runOnce(10), 6);
   assert.deepEqual(fetched, ['https://example.org/a.jpg', 'https://example.org/b-hero.jpg', 'https://example.org/d.jpg', 'https://example.org/e.gif'], 'The same article and source URL are fetched once');
   const photoA = photos.photo(a.revision.id)!;

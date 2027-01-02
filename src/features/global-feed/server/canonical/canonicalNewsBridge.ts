@@ -110,6 +110,10 @@ export function unifiedArticleToCanonicalObservation(
   };
 }
 
+class AutomaticNewsSavingPaused extends Error {
+  constructor() { super('Automatic saving paused. Check Settings → Memory.'); }
+}
+
 export function admitUnifiedNewsArticle(
   article: UnifiedNewsArticle,
   options: {
@@ -119,6 +123,7 @@ export function admitUnifiedNewsArticle(
   },
 ): CanonicalNewsAdmissionResult {
   const writer = options.writer || getIntelRuntimeStore();
+  if (options.automatic && writer.feedRetention?.pressure().paused) throw new AutomaticNewsSavingPaused();
   const result = writer.ingestCanonicalNewsObservation(
     unifiedArticleToCanonicalObservation(article, options.topic),
   );
@@ -174,6 +179,10 @@ export function admitUnifiedNewsArticles(
         canonicalProjectionStatus: result.projection.status,
       };
     } catch (error) {
+      if (error instanceof AutomaticNewsSavingPaused) {
+        diagnostics.skipped += 1;
+        return article;
+      }
       diagnostics.failed += 1;
       diagnostics.errors.push({
         articleId: cleanText(article.id || article.link || article.title, 240) || `article-${index + 1}`,
@@ -245,12 +254,6 @@ export function automaticallyProjectUnifiedNewsArticles(
       return;
     }
 
-    if (!options.protect && writer.feedRetention?.pressure().paused) {
-      diagnostics.excluded++;
-      projectedArticles.push(article);
-      outcomes.push({articleId,status:'excluded',message:'Automatic saving paused. Check Settings → Memory.'});
-      return;
-    }
     let admission: CanonicalNewsAdmissionResult;
     try {
       admission = admitUnifiedNewsArticle(article, {
@@ -261,6 +264,12 @@ export function automaticallyProjectUnifiedNewsArticles(
       if (admission.reused) diagnostics.admissionReused += 1;
       else diagnostics.admissionCreated += 1;
     } catch (error) {
+      if (error instanceof AutomaticNewsSavingPaused) {
+        diagnostics.excluded++;
+        projectedArticles.push(article);
+        outcomes.push({ articleId, status: 'excluded', message: error.message });
+        return;
+      }
       const message = cleanText(error instanceof Error ? error.message : error, 500) || 'Canonical news admission failed.';
       diagnostics.failed += 1;
       diagnostics.errors.push({ articleId, stage: 'admission', message });
