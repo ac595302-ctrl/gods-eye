@@ -147,5 +147,44 @@ try {
   assert.deepEqual(seedGeoNamesHierarchy(store, parsed, { sourceId: registry }), { countries: 0, regions: 0, districts: 0, cities: 0, unchanged: 9, withdrawn: 0, notAdmitted: 0, linked: 0, disputed: 0, unresolved: 0, refused: 0 },
     'a second import of the same files writes nothing');
   assert.equal(db.prepare("SELECT count(*) n FROM intel_world_memory_relations WHERE hierarchy_scheme IS NOT NULL AND relation_key LIKE 'hierarchy:%:' || ? || ':%'").get(key('9900101')).n, 1);
+  // Interrupt a sliced rebuild after clearing the old index. Reopen the physical
+  // database through the real startup path, with no explicit rebuild call.
+  const interrupted = await closure.rebuildHierarchyClosureInSlices(db, { pause: async () => {
+    if (closure.readHierarchyClosureState(db).families[0].status !== 'building') return;
+    if (db.prepare('SELECT 1 FROM intel_world_memory_hierarchy_closure LIMIT 1').get()) return;
+    store.close();
+  } });
+  assert.equal(interrupted, null);
+  assert.equal(db.open, false);
+  const reopened = new IntelRuntimeStore(dbPath) as any;
+  try {
+    const during = reopened.readWorldMemoryHierarchyDescendants(holding);
+    assert.equal(during.closure, 'recursive_fallback');
+    assert.deepEqual(during.nodes.map((node: any) => node.objectId).sort(), sorted(...units));
+    // Simulate one oversized dirty queue at the first index insert. Only the scheduler
+    // can trigger the second pass. No hierarchy reads or writes drive the retry.
+    reopened.db.exec(`
+      CREATE TEMP TABLE bursts(n INTEGER);
+      CREATE TEMP TRIGGER enqueue_burst AFTER INSERT ON intel_world_memory_hierarchy_closure
+      WHEN NOT EXISTS (SELECT 1 FROM bursts)
+      BEGIN
+        INSERT INTO bursts VALUES (1);
+        INSERT INTO intel_world_memory_hierarchy_dirty(object_id, enqueued_at)
+          SELECT 'fixture-' || n, '2026-01-01' FROM (
+            WITH RECURSIVE ids(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM ids WHERE n <= ${closure.CLOSURE_INCREMENTAL_ROW_CAP})
+            SELECT n FROM ids
+          );
+      END;
+    `);
+    const deadline = Date.now() + 5_000;
+    while (!closure.readHierarchyClosureState(reopened.db).ready && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 15));
+    }
+    assert.equal(reopened.db.prepare('SELECT count(*) n FROM bursts').get().n, 1);
+    assert.equal(closure.readHierarchyClosureState(reopened.db).ready, true);
+    const recovered = reopened.readWorldMemoryHierarchyDescendants(holding);
+    assert.equal(recovered.closure, 'index');
+    assert.deepEqual(recovered.nodes.map((node: any) => node.objectId).sort(), sorted(...units));
+  } finally { reopened.close(); }
   console.log('Hierarchy closure: merges, cascades, cap rebuilds, foreign cycles, read-only fallback and the GeoNames importer behave as contracted.');
-} finally { store.close(); fs.rmSync(root, { recursive: true, force: true }); }
+} finally { if (db.open) store.close(); fs.rmSync(root, { recursive: true, force: true }); }

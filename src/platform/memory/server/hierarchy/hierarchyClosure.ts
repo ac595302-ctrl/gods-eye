@@ -85,16 +85,21 @@ export function readParentEdges(db: Db, childIds: string[], options: { includeDi
   return out;
 }
 
-export function readChildEdges(db: Db, parentIds: string[], options: { includeDisputed?: boolean } = {}) {
+export function readChildEdges(db: Db, parentIds: string[], options: { includeDisputed?: boolean; budget?: { remaining: number } } = {}) {
   const out: HierarchyEdge[] = [];
   const edgeSql = options.includeDisputed ? REVIEWABLE_EDGE_SQL : ACCEPTED_EDGE_SQL;
+  const budget = options.budget;
   for (const ids of chunks([...new Set(parentIds)])) {
     const rows = cachedStatement(db, `SELECT ${EDGE_COLUMNS}
       FROM intel_world_memory_relations r INDEXED BY idx_world_memory_relations_hierarchy_parent
       JOIN intel_world_memory_objects c ON c.id = r.source_object_id
       JOIN intel_world_memory_objects p ON p.id = r.target_object_id
       WHERE r.target_object_id IN (${marks(ids.length)}) AND r.hierarchy_scheme IS NOT NULL AND ${edgeSql}
-        AND ${LIVE_ENDPOINT_SQL('c')} AND ${LIVE_ENDPOINT_SQL('p')}`).all(...ids) as any[];
+        AND ${LIVE_ENDPOINT_SQL('c')} AND ${LIVE_ENDPOINT_SQL('p')} LIMIT ?`).all(...ids, budget ? budget.remaining + 1 : -1) as any[];
+    if (budget) {
+      budget.remaining -= rows.length;
+      if (budget.remaining < 0) throw new CapExceeded();
+    }
     for (const row of rows) { const edge = edgeFromRow(row); if (edge) out.push(edge); }
   }
   return out;
@@ -106,11 +111,15 @@ function readAncestorRows(db: Db, descendantId: string): ClosureRow[] {
     .map(row => ({ family: row.family, ancestorId: row.ancestor_id, descendantId: row.descendant_id, depth: Number(row.depth), schemes: row.schemes, from: row.valid_from, to: row.valid_to }));
 }
 
-function closureDescendants(db: Db, ancestorIds: string[]) {
+function closureDescendants(db: Db, ancestorIds: string[], remaining: number) {
   const out = new Set<string>();
   for (const ids of chunks(ancestorIds)) {
-    for (const row of db.prepare(`SELECT DISTINCT descendant_id id FROM intel_world_memory_hierarchy_closure
-      WHERE family IN (${familyMarks}) AND ancestor_id IN (${marks(ids.length)})`).all(...HIERARCHY_FAMILIES, ...ids) as any[]) out.add(String(row.id));
+    // Bound raw matches before deduplication. One ancestor can cover the entire graph.
+    const rows = db.prepare(`SELECT descendant_id id FROM intel_world_memory_hierarchy_closure
+      WHERE family IN (${familyMarks}) AND ancestor_id IN (${marks(ids.length)}) LIMIT ?`).all(...HIERARCHY_FAMILIES, ...ids, remaining + 1) as any[];
+    remaining -= rows.length;
+    if (remaining < 0) throw new CapExceeded();
+    for (const row of rows) out.add(String(row.id));
   }
   return out;
 }
@@ -138,30 +147,47 @@ function computeRows(db: Db, childId: string, edges: HierarchyEdge[]): ClosureRo
 }
 
 /** Kahn order: a record comes after every parent it has inside `nodes`. Records on a cycle are returned apart. */
-function parentsFirst(nodes: Set<string>, edgesByChild: Map<string, HierarchyEdge[]>) {
+function* parentOrderSteps(nodes: Set<string>, edgesByChild: Map<string, HierarchyEdge[]>) {
+  let work = 0;
+  const ready: string[] = [];
   const pending = new Map<string, number>();
   const children = new Map<string, string[]>();
   for (const node of nodes) {
     const inside = [...new Set((edgesByChild.get(node) || []).map(edge => edge.parentId).filter(parent => nodes.has(parent) && parent !== node))];
+    if (++work % BATCH === 0) yield;
     pending.set(node, inside.length);
+    if (!inside.length) ready.push(node);
     for (const parent of inside) {
       const own = children.get(parent);
       if (own) own.push(node); else children.set(parent, [node]);
     }
   }
-  const ready = [...nodes].filter(node => pending.get(node) === 0).sort();
+  // Insertion order is sufficient for independent roots.
   const order: string[] = [];
   for (let index = 0; index < ready.length; index++) {
     const node = ready[index];
     order.push(node);
+    if (++work % BATCH === 0) yield;
     for (const child of children.get(node) || []) {
+      if (++work % BATCH === 0) yield;
       const left = (pending.get(child) || 0) - 1;
       pending.set(child, left);
       if (left === 0) ready.push(child);
     }
   }
-  const cycle = [...nodes].filter(node => (pending.get(node) || 0) > 0).sort();
+  const cycle: string[] = [];
+  for (const [node, count] of pending) {
+    if (++work % BATCH === 0) yield;
+    if (count > 0) cycle.push(node);
+  }
   return { order, cycle };
+}
+
+function parentsFirst(nodes: Set<string>, edgesByChild: Map<string, HierarchyEdge[]>) {
+  const steps = parentOrderSteps(nodes, edgesByChild);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }
 
 const insertSql = `INSERT OR REPLACE INTO intel_world_memory_hierarchy_closure
@@ -286,11 +312,13 @@ export function refreshHierarchyClosure(db: Db, options: { incrementalRowCap?: n
     return db.transaction(() => {
       // Below each dirty record in the old graph (closure) and the new graph (live child edges).
       const affected = new Set<string>(dirtyIds);
-      for (const id of closureDescendants(db, dirtyIds)) affected.add(id);
+      for (const id of closureDescendants(db, dirtyIds, cap)) affected.add(id);
+      if (affected.size > cap) throw new CapExceeded();
+      const budget = { remaining: cap };
       let frontier = [...affected];
       while (frontier.length) {
         const next: string[] = [];
-        for (const edge of readChildEdges(db, frontier)) if (!affected.has(edge.childId)) { affected.add(edge.childId); next.push(edge.childId); }
+        for (const edge of readChildEdges(db, frontier, { budget })) if (!affected.has(edge.childId)) { affected.add(edge.childId); next.push(edge.childId); }
         if (affected.size > cap) throw new CapExceeded();
         frontier = next;
       }
@@ -378,7 +406,14 @@ export async function rebuildHierarchyClosureInSlices(db: Db, options: { sliceNo
       });
     }
     if (!isOpen()) return null;
-    const plan = timed(() => parentsFirst(nodes, edgesByChild));
+    const steps = parentOrderSteps(nodes, edgesByChild);
+    let step = timed(() => steps.next());
+    while (!step.done) {
+      await pause();
+      if (!isOpen()) return null;
+      step = timed(() => steps.next());
+    }
+    const plan = step.value;
     const counts = new Map<string, number>();
     for (let index = 0; index < plan.order.length; index += sliceNodes) {
       await pause();
@@ -400,13 +435,22 @@ export async function rebuildHierarchyClosureInSlices(db: Db, options: { sliceNo
 
 /** Fire-and-forget background rebuild for a stale index (one at a time per connection). */
 export function scheduleHierarchyClosureRebuild(db: Db, log: (message: string) => void = message => console.error(message)) {
+  queueRebuild(db, log, 0);
+}
+
+function queueRebuild(db: Db, log: (message: string) => void, attempt: number) {
   if (rebuilding.has(db) || scheduled.has(db)) return;
   scheduled.add(db);
   const timer = setTimeout(() => {
     scheduled.delete(db);
-    if ((db as { open?: boolean }).open === false || !hierarchyClosureNeedsBackgroundRebuild(db)) return;
-    namedBackgroundWork('hierarchy-closure', () => rebuildHierarchyClosureInSlices(db)).catch(error => log('[GodsEyeDiagnostic]' + JSON.stringify({ kind: 'hierarchy-closure-rebuild-failed', message: String((error as Error)?.message || error).slice(0, 200) })));
-  }, 0);
+    void namedBackgroundWork('hierarchy-closure', async () => {
+      if ((db as { open?: boolean }).open === false || !hierarchyClosureNeedsBackgroundRebuild(db)) return;
+      const result = await rebuildHierarchyClosureInSlices(db);
+      // A burst during planning can itself exceed the incremental cap. Give it two quiet
+      // retries without turning sustained churn into an endless rebuild loop.
+      if (result?.status === 'stale' && attempt < 2) queueRebuild(db, log, attempt + 1);
+    }).catch(error => log('[GodsEyeDiagnostic]' + JSON.stringify({ kind: 'hierarchy-closure-rebuild-failed', message: String((error as Error)?.message || error).slice(0, 200) })));
+  }, [0, 250, 1000][attempt]);
   timer.unref?.();
 }
 
