@@ -16,7 +16,7 @@ const engine = query.get('engine') === 'opencode' ? 'opencode' : 'codex';
 const state = query.get('state') || 'ready';
 const { client: agentClient, handle } = createAgentMockClient({ unavailable: state === 'unavailable', offline: state === 'offline', failSend: state === 'fail', approvals: state !== 'no-approvals', frameDelayMs: Number(query.get('delay') || 35) });
 window.agentFixture = handle;
-if (query.get('example')) handle.example(engine);
+if (query.get('example')) handle.example(engine, query.get('exampleTitle') ?? undefined);
 if (query.get('seed')) {
   handle.seed(engine, 'Morning digest automation', Number(query.get('seed')));
   handle.seed(engine, 'Cyber watch schedule', 6);

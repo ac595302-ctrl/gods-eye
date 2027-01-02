@@ -147,3 +147,22 @@ export function diffRows(file: Pick<AgentFileChange, 'diff'>): DiffRow[] {
 }
 /** A note on a line, as one message for the engine. */
 export const noteMessage = (path: string, row: DiffRow, note: string) => `In ${path}, ${row.kind === 'del' ? 'the removed line' : 'line'} ${row.number}${row.text.trim() ? ` (${row.text.trim()})` : ''}: ${note.trim()}`;
+/** A word-boundary preview of the stored title. The conversation still exposes the complete title. */
+export function chatTitlePreview(title: string, limit: number): string {
+  const normalized = title.trim().replace(/\s+/g, ' ');
+  if (normalized.length <= limit) return normalized;
+  // Prefer a complete leading phrase when the saved prompt includes one.
+  const parenthetical = normalized.indexOf(' (');
+  if (parenthetical >= 20 && parenthetical < limit) return normalized.slice(0, parenthetical);
+  const clause = [...normalized.slice(0, limit + 1).matchAll(/[.:;!?](?=\s)|\s[—–]\s/g)].find(match => (match.index ?? 0) >= 20);
+  if (clause?.index !== undefined) return normalized.slice(0, clause.index).trim();
+  const words = normalized.split(' ');
+  const preview: string[] = [];
+  let length = 0;
+  for (const word of words) {
+    if (length + word.length + (preview.length ? 1 : 0) > limit) break;
+    preview.push(word);
+    length += word.length + (preview.length > 1 ? 1 : 0);
+  }
+  return preview.join(' ') || 'Chat title';
+}

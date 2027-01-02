@@ -8,7 +8,7 @@ import AgentTranscript, { Request, Stats, type ChatActions } from './AgentTransc
 import { count, diffRows, fileName, noteMessage, type DiffRow } from './agentWords';
 import { useAgentChat, words } from './useAgentChat';
 
-type Props = { client: AgentClient; engine: AgentEngineId; name: string; chat: AgentSessionSummary; caps: AgentCapabilities | null; active: boolean; actions: ChatActions; requests: Array<Extract<AgentItem, { kind: 'approval' }>>; /** Changes when the files may have changed. */ revision: string; model: { model: string; effort?: string } | null; error: string; onBack(): void; onSend(text: string): void; onError(text: string): void; onSession(session: AgentSessionSummary): void };
+type Props = { client: AgentClient; engine: AgentEngineId; name: string; chat: AgentSessionSummary; caps: AgentCapabilities | null; active: boolean; actions: ChatActions; requests: Array<Extract<AgentItem, { kind: 'approval' }>>; /** Changes when the files may have changed. */ revision: string; model: { model: string; effort?: string } | null; error: string; listControl: React.ReactNode; onBack(): void; onSend(text: string): void; onError(text: string): void; onSession(session: AgentSessionSummary): void };
 const LIMIT = 500;
 
 /** A review of every changed file (a2), with the terminal, a preview, the files and a side chat below it. */
@@ -21,7 +21,7 @@ export default function AgentReview(props: Props) {
   const where = review?.place === 'copy' ? `in a copy of ${review.project?.name ?? 'the project'}` : review?.project ? `in ${review.project.name}` : '', off = busy || actions.busy;
   const removeCopy = async () => { try { props.onSession(await client.removeCopy(engine, chat.id, true)); setReview(await client.review(engine, chat.id)); } catch (error) { onError(words(error, 'The copy was not removed.')); } };
   return <section className="agent-review" aria-label="Review changes">
-    <header className="agent-review-head"><button type="button" className="agent-icon" aria-label="Back to the chat" title="Back to the chat" onClick={props.onBack}><ArrowLeft size={18} strokeWidth={1.5} /></button><h2>Review changes</h2>
+    <header className="agent-review-head">{props.listControl}<button type="button" className="agent-icon" aria-label="Back to the chat" title="Back to the chat" onClick={props.onBack}><ArrowLeft size={18} strokeWidth={1.5} /></button><h2>Review changes</h2>
       {files.length > 0 && <><button type="button" className="ge-btn ge-btn-small" disabled={off} onClick={() => void decide('undo', files)}>Undo all</button><button type="button" className="ge-btn ge-btn-small ge-btn-primary" disabled={off} onClick={() => void decide('keep', files)}>Keep all</button></>}</header>
     {props.error && <p className="agent-error agent-review-error" role="alert">{props.error}</p>}
     <div className="ge-card agent-review-card">

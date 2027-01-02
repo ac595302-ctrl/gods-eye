@@ -1,6 +1,7 @@
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PanelLeft, RefreshCw, X } from 'lucide-react';
+import React, { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, PanelLeft, RefreshCw, X } from 'lucide-react';
 import { lazy } from '../../../../platform/lazyView';
+import { detailsMenu } from '../../../../shared/ui/closeOnOutside';
 import type { ResearchAttachment, ResearchEngineStatus } from '../../../../shared/externalResearch';
 import type { AgentAccessMode, AgentCapabilities, AgentEngineId, AgentEvent, AgentFileChange, AgentItem, AgentProject, AgentSessionSummary } from '../../../../shared/agentSessions';
 import { httpAgentClient, type AgentClient, type AgentSend } from './agentClient';
@@ -8,13 +9,15 @@ import AgentComposer, { ACCESS_WORDS, ProjectMenu, UsageLine } from './AgentComp
 import AgentList, { ChatMenu, type ChatMenuActions } from './AgentList';
 import AgentProjectForm from './AgentProjectForm';
 import AgentTranscript, { type ChatActions } from './AgentTranscript';
-import { count, ENGINE_NAMES } from './agentWords';
+import { chatTitlePreview, count, ENGINE_NAMES } from './agentWords';
 import { useAgentChat, words } from './useAgentChat';
 import './agents.css';
 const AgentOpening = lazy(() => import('./AgentOpening'));
 const AgentReview = lazy(() => import('./AgentReview'));
 
 const preferenceKey = (engine: AgentEngineId) => `godseye.agents.${engine}.selection`;
+const listPreferenceKey = (engine: AgentEngineId) => `godseye.agents.${engine}.listOpen`;
+const COMPACT_WIDTH = 920;
 const none = () => undefined;
 type Props = { engine: AgentEngineId; active: boolean; client?: AgentClient; onManageEngine?(): void; onAvailability?(state: 'connected' | 'unavailable'): void;
   /** A message prepared elsewhere (Report Studio's agent hand-off). It opens a new chat draft; the person reads it and presses Send. */
@@ -25,7 +28,25 @@ export default function AgentWorkspace({ engine, active, client = httpAgentClien
   const name = ENGINE_NAMES[engine];
   const [caps, setCaps] = useState<AgentCapabilities | null>(null), [status, setStatus] = useState<ResearchEngineStatus | null>(null), [modelsError, setModelsError] = useState(''), [revision, setRevision] = useState(0);
   const [chats, setChats] = useState<AgentSessionSummary[]>([]), [projects, setProjects] = useState<AgentProject[]>([]), [cursor, setCursor] = useState<string>(), [listState, setListState] = useState<'loading' | 'ready' | 'failed'>('loading'), [listError, setListError] = useState('');
-  const [search, setSearch] = useState(''), [archived, setArchived] = useState(false), [editing, setEditing] = useState<string | null>(null), [listOpen, setListOpen] = useState(false), [adding, setAdding] = useState(false);
+  const [search, setSearch] = useState(''), [archived, setArchived] = useState(false), [editing, setEditing] = useState<string | null>(null), [adding, setAdding] = useState(false);
+  const [compact, setCompact] = useState(true), [drawerOpen, setDrawerOpen] = useState(false);
+  const [wideListOpen, setWideListOpen] = useState(() => { try { return localStorage.getItem(listPreferenceKey(engine)) !== 'false'; } catch { return true; } });
+  const workspace = useRef<HTMLDivElement>(null), listId = useId();
+  // A narrow drawer is temporary navigation. It must not override the saved wide-layout choice.
+  const listOpen = compact ? drawerOpen : wideListOpen;
+  const setListOpen = (open: boolean) => {
+    if (compact) setDrawerOpen(open);
+    else { setWideListOpen(open); try { localStorage.setItem(listPreferenceKey(engine), String(open)); } catch { /* this view only */ } }
+  };
+  const focusListToggle = () => requestAnimationFrame(() => [...(workspace.current?.querySelectorAll<HTMLButtonElement>('.agent-list-toggle') ?? [])].find(button => button.getClientRects().length)?.focus());
+  const closeList = () => { setListOpen(false); focusListToggle(); };
+  useLayoutEffect(() => {
+    const node = workspace.current; if (!node) return;
+    const read = () => { if (node.clientWidth) setCompact(node.clientWidth <= COMPACT_WIDTH); };
+    read();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(read) : null; observer?.observe(node);
+    return () => observer?.disconnect();
+  }, [active, caps?.available]);
   const [selected, setSelected] = useState<string | null>(null), [draft, setDraft] = useState(''), drafts = useRef(new Map<string, string>());
   const [fresh, setFresh] = useState<{ projectId?: string; access: AgentAccessMode }>({ access: 'read' }), [plan, setPlan] = useState(false);
   const [selection, setSelection] = useState<{ model: string; effort?: string }>(() => { try { return { model: '', ...JSON.parse(localStorage.getItem(preferenceKey(engine)) || '{}') }; } catch { return { model: '' }; } });
@@ -71,8 +92,8 @@ export default function AgentWorkspace({ engine, active, client = httpAgentClien
   const waiting = current?.changed ?? 0;
   useEffect(() => { if (active && engine === 'opencode' && transcript.run.state === 'failed') client.engine(engine).then(value => { if (value) setStatus(value); }, none); }, [active, engine, transcript.run.state, client]);
 
-  const place = (id: string | null, text = '') => { if (selected) drafts.current.set(selected, draft); setSelected(id); setDraft(id ? drafts.current.get(id) ?? '' : text); setError(''); setListOpen(false); setReviewing(false); setAdding(false); setFiles([]); };
-  const open = (id: string) => { if (id === selected) { setListOpen(false); return; } place(id); const row = chats.find(entry => entry.id === id); if (row?.model) setSelection({ model: row.model, ...(row.effort ? { effort: row.effort } : {}) }); };
+  const place = (id: string | null, text = '') => { if (selected) drafts.current.set(selected, draft); setSelected(id); setDraft(id ? drafts.current.get(id) ?? '' : text); setError(''); setDrawerOpen(false); setReviewing(false); setAdding(false); setFiles([]); };
+  const open = (id: string) => { if (id === selected) { if (compact) closeList(); return; } place(id); if (compact) focusListToggle(); const row = chats.find(entry => entry.id === id); if (row?.model) setSelection({ model: row.model, ...(row.effort ? { effort: row.effort } : {}) }); };
   const start = (project?: string, text = '') => { place(null, text); setFresh({ projectId: project, access: 'read' }); setPlan(false); requestAnimationFrame(() => field.current?.focus()); };
   const applied = useRef(0);
   useEffect(() => {
@@ -132,15 +153,16 @@ export default function AgentWorkspace({ engine, active, client = httpAgentClien
     access={access} accessOff={accessOff} onAccess={setAccess} projectMenu={selected ? undefined : projectMenu} status={status} model={model} effort={effort} modelsLoading={!status && !modelsError} modelsError={modelsError} openModels={openModels}
     onModel={id => choose({ model: id })} onEffort={value => choose({ model: model?.id || '', effort: value })} onRetry={() => setRevision(value => value + 1)} onManage={onManageEngine} />;
   const form = adding && <AgentProjectForm client={client} engine={engine} onClose={() => setAdding(false)} onAdded={added => { setProjects(value => [...value.filter(entry => entry.id !== added.id), added]); setAdding(false); start(added.id, draft); }} />;
-  const toggle = <button type="button" className="agent-icon agent-list-toggle" aria-label="Show the chats" aria-expanded={listOpen} onClick={() => setListOpen(true)}><PanelLeft size={18} strokeWidth={1.5} /></button>;
-  return <div className="agents" data-engine={engine} data-review={reviewing && Boolean(current) || undefined}><div className="agents-grid">
-    <nav className="agent-list" aria-label={`${name} chats`} data-open={listOpen || undefined} onKeyDown={event => { if (event.key === 'Escape') setListOpen(false); }}>
-      <button type="button" className="agent-icon agent-list-close" aria-label="Close the chats" onClick={() => setListOpen(false)}><X size={17} strokeWidth={1.5} /></button>
+  const toggle = <button type="button" className="agent-icon agent-list-toggle" aria-label={listOpen ? 'Hide the chats' : 'Show the chats'} title={listOpen ? 'Hide chats' : 'Show chats'} aria-expanded={listOpen} aria-controls={listId} onClick={() => { if (listOpen) closeList(); else { setListOpen(true); if (compact) requestAnimationFrame(() => workspace.current?.querySelector<HTMLButtonElement>('.agent-list-close')?.focus()); } }}><PanelLeft size={18} strokeWidth={1.5} aria-hidden="true" /></button>;
+  const title = current?.title ?? 'Chat', preview = chatTitlePreview(title, 52);
+  return <div ref={workspace} className="agents" data-engine={engine} data-compact={compact || undefined} data-list-open={listOpen || undefined} data-review={reviewing && Boolean(current) || undefined}><div className="agents-grid">
+    <nav id={listId} className="agent-list" aria-label={`${name} chats`} hidden={!listOpen} onKeyDown={event => { if (event.key === 'Escape') closeList(); }}>
+      <button type="button" className="agent-icon agent-list-close" aria-label="Close the chats" title="Close chats" onClick={closeList}><X size={17} strokeWidth={1.5} aria-hidden="true" /></button>
       <AgentList name={name} chats={chats} projects={projects} selected={selected} search={search} archived={archived} state={listState} error={listError} more={Boolean(cursor)} active={active} editing={editing} actions={menu} onSearch={setSearch} onArchived={value => { setArchived(value); setChats([]); setListState('loading'); }} onOpen={open} onNew={project => start(project)}
-        onMore={() => void attempt(async () => { const page = await client.list(engine, { search: search.trim(), archived, cursor }); setChats(value => [...value, ...page.sessions.filter(row => !value.some(entry => entry.id === row.id))]); setCursor(page.cursor); }, 'The older chats are not available.')} onTitle={rename} onAddProject={selected ? () => { setListOpen(false); place(selected); setAdding(true); } : undefined} onRemoveProject={id => void attempt(async () => { await client.removeProject(engine, id); setProjects(value => value.filter(entry => entry.id !== id)); }, 'The project stayed in the list.')} onRetry={() => setRevision(value => value + 1)} />
+        onMore={() => void attempt(async () => { const page = await client.list(engine, { search: search.trim(), archived, cursor }); setChats(value => [...value, ...page.sessions.filter(row => !value.some(entry => entry.id === row.id))]); setCursor(page.cursor); }, 'The older chats are not available.')} onTitle={rename} onAddProject={selected ? () => { place(selected); setAdding(true); } : undefined} onRemoveProject={id => void attempt(async () => { await client.removeProject(engine, id); setProjects(value => value.filter(entry => entry.id !== id)); }, 'The project stayed in the list.')} onRetry={() => setRevision(value => value + 1)} />
     </nav>
     {selected ? <section className="agent-main" aria-label={`${name} chat`}>
-      <header className="agent-head"><div>{toggle}<h2>{current?.title ?? 'Chat'}</h2>{current && <ChatMenu chat={current} actions={menu} end />}</div>
+      <header className="agent-head"><div>{toggle}{title.trim() === preview ? <h2>{title}</h2> : <details key={`${selected}:${title}`} className="agent-title" onToggle={detailsMenu}><summary title="View full chat title" aria-label={`View full chat title: ${title}`}><h2>{preview}</h2><span>Full title <ChevronDown size={13} aria-hidden="true" /></span></summary><p className="agent-title-full">{title}</p></details>}{current && <ChatMenu chat={current} actions={menu} end />}</div>
         <p><span>{access === 'copy' ? current?.copy ? 'Works in its own copy of the project' : 'Gets its own copy with the next message' : project ? access === 'ask' ? 'Works in your project and asks first' : `Reads ${project.name}` : ACCESS_WORDS.read.text}</span>{project && <button type="button" className="ge-btn ge-btn-small" onClick={() => setReviewing(true)}>{waiting ? `Review ${count(waiting, 'file')}` : 'Files and tools'}</button>}</p></header>
       {stream === 'offline' && <div className="agent-banner" role="alert"><span>The connection to {name} was interrupted. What you see stays.</span><button type="button" className="ge-btn ge-btn-small" onClick={reconnect}>Connect again</button></div>}
       {form}
@@ -148,6 +170,6 @@ export default function AgentWorkspace({ engine, active, client = httpAgentClien
       <div className="agent-foot"><UsageLine usage={transcript.usage ?? current?.usage} />{composer}</div>
     </section> : <section className="agent-main agent-start" aria-label={`New ${name} chat`}>{toggle}
       <Suspense fallback={null}><AgentOpening engine={engine} status={status} model={model} onModel={id => choose({ model: id })} onAllModels={() => setOpenModels(value => value + 1)} onCheck={() => setRevision(value => value + 1)} projects={projects} projectId={fresh.projectId} adding={adding} onProject={setProject} onAddProject={() => setAdding(true)}>{form}{composer}</AgentOpening></Suspense></section>}
-    {reviewing && current && <Suspense fallback={null}><AgentReview client={client} engine={engine} name={name} chat={current} caps={caps} active={active} actions={actions} requests={requests} revision={`${transcript.run.turnId}:${transcript.run.state}:${waiting}`} model={model ? { model: model.id, ...(effort ? { effort } : {}) } : null} error={error} onBack={() => setReviewing(false)} onSend={text => { setReviewing(false); void send({ text }, true); }} onError={setError} onSession={row => put([row])} /></Suspense>}
+    {reviewing && current && <Suspense fallback={null}><AgentReview client={client} engine={engine} name={name} chat={current} caps={caps} active={active} actions={actions} requests={requests} revision={`${transcript.run.turnId}:${transcript.run.state}:${waiting}`} model={model ? { model: model.id, ...(effort ? { effort } : {}) } : null} error={error} listControl={toggle} onBack={() => setReviewing(false)} onSend={text => { setReviewing(false); void send({ text }, true); }} onError={setError} onSession={row => put([row])} /></Suspense>}
   </div></div>;
 }

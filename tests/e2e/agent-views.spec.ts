@@ -16,6 +16,72 @@ async function isolate(page: Page) {
 }
 const calls = (page: Page) => page.evaluate(() => window.agentFixture.calls.slice());
 
+test('Long Codex chat titles stay reachable and the floating chat list can close and reopen at any width', async ({ page }, info) => {
+  const errors = await isolate(page);
+  const title = 'Harbor notice, score 72 of 100 (based on local review rules). Explain the port closures and check the available reports.';
+  const prompt = `${title}\n\nCheck the source details and explain what the alert means before proposing any action.`;
+  await page.setViewportSize({ width: 700, height: 625 });
+  await page.goto(`/tests/e2e/fixtures/agent-views.html?engine=codex&sidebar=off&example=1&exampleTitle=${encodeURIComponent(title)}`);
+  const list = page.getByRole('navigation', { name: 'Codex chats' });
+  const show = page.getByRole('button', { name: 'Show the chats' });
+  const hide = page.getByRole('button', { name: 'Hide the chats' });
+  await expect(list).toBeHidden();
+  await show.click();
+  await expect(list).toBeVisible();
+  const row = list.getByRole('button', { name: new RegExp(`^${title.slice(0, 15)}`) });
+  await expect(row).toHaveAttribute('title', title);
+  await expect(row).not.toContainText(title);
+  await page.screenshot({ path: out(info, 'codex-long-title-drawer-700.png') });
+  await row.click();
+  await expect(list).toBeHidden();
+  await expect(show).toBeVisible();
+
+  const thread = page.getByRole('log', { name: 'Codex conversation' });
+  const fullTitle = page.locator('.agent-title');
+  await expect(fullTitle).toBeVisible();
+  await expect(fullTitle.locator('h2')).toHaveText('Harbor notice, score 72 of 100');
+  await fullTitle.locator('summary').click();
+  await expect(fullTitle.locator('.agent-title-full')).toHaveText(title);
+  await expect(fullTitle.locator('.agent-title-full')).toBeVisible();
+  await page.screenshot({ path: out(info, 'codex-long-title-full-700.png') });
+  await page.keyboard.press('Escape');
+  await expect(fullTitle).not.toHaveAttribute('open', '');
+  await thread.evaluate(element => { element.scrollTop = 0; });
+  await expect(thread.getByText(prompt, { exact: true })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Message Codex' })).toBeVisible();
+  expect(await thread.evaluate(element => ({ scroll: element.scrollWidth <= element.clientWidth + 1, height: element.clientHeight }))).toEqual({ scroll: true, height: expect.any(Number) });
+  expect((await thread.boundingBox())!.height).toBeGreaterThan(100);
+  await page.screenshot({ path: out(info, 'codex-long-title-thread-700.png') });
+  await thread.getByRole('button', { name: /^Worked for/ }).click();
+  await thread.getByRole('button', { name: /^Ran the tests/ }).click();
+  await expect(thread.getByText('14 tests, 14 passed in 3.1 s', { exact: false })).toBeVisible();
+  await page.screenshot({ path: out(info, 'codex-long-title-tools-700.png') });
+  await show.click();
+  await list.getByRole('button', { name: 'Close the chats' }).click();
+  await expect(show).toBeFocused();
+
+  // Wide collapse is an independent preference. Temporary narrow navigation does not change it.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(list).toBeVisible();
+  await hide.click();
+  await expect(list).toBeHidden();
+  await page.screenshot({ path: out(info, 'codex-long-title-collapsed-1440.png') });
+  await page.setViewportSize({ width: 700, height: 625 });
+  await show.click();
+  await list.getByRole('button', { name: 'Close the chats' }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(list).toBeHidden();
+  await page.reload();
+  await expect(list).toBeHidden();
+  await show.click();
+  await expect(list).toBeVisible();
+  await row.click();
+  await expect(thread).toBeVisible();
+  await page.screenshot({ path: out(info, 'codex-long-title-reopened-1440.png') });
+  expect((await calls(page)).filter(call => /^(send|create|compact|interrupt)/.test(call))).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test('Codex view: reachable from External Apps, streams one turn, pauses for an approval and a question, reviews the diff', async ({ page }, info) => {
   const errors = await isolate(page);
   await page.setViewportSize({ width: 1440, height: 950 });

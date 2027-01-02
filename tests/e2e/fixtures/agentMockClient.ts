@@ -18,7 +18,7 @@ export type AgentFixtureHandle = {
   stream(engine: AgentEngineId, sessionId: string, turns: number): Promise<void>;
   setOffline(value: boolean): void;
   /** The drawn example (a1): two projects, chats in each state, and one chat with changes that wait. Returns its id. */
-  example(engine: AgentEngineId): string;
+  example(engine: AgentEngineId, firstTitle?: string): string;
 };
 const changed = (path: string, diff: string): AgentFileChange => ({ path, change: 'update', diff, ...diffStats(diff), version: `v-${path}` });
 const EXAMPLE = [changed('colors.css', '@@ -1,3 +1,6 @@\n :root {\n-  --page: white;\n+  --page: light-dark(white, #0b1220);\n+  --text: light-dark(#111, #e8f0fb);\n+  --line: light-dark(#ddd, #22314a);\n+  color-scheme: light dark;\n }'),
@@ -157,13 +157,13 @@ export function createAgentMockClient(options: Options = {}): { client: AgentCli
       }
     },
     setOffline(value) { offline = value; },
-    example(engine) {
+    example(engine, firstTitle) {
       const now = Date.now(), hour = 3_600_000;
       projects.push({ id: 'weather', name: 'Weather page', path: '~/weather-page' }, { id: 'eye', name: 'God\'s Eye', path: '~/gods-eye' });
       const row = (title: string, ago: number, rest: Partial<Session> = {}) => { const id = `${engine}-example-${++sequence}`; sessions[engine].push({ id, engine, title, updatedAt: now - ago, state: 'completed', access: 'read', items: [], turns: 0, ...rest }); return id; };
       const turnId = 'example-turn', done = { turnId, state: 'completed' as const };
-      const id = row('Add a night mode', 1000, { projectId: 'weather', access: 'copy', waiting: 'approval', changed: 2, changes: EXAMPLE, copy: { path: '/copies/weather-page', branch: 'gods-eye/add-a-night-mode', createdAt: now }, usage: { used: 36_000, window: 200_000, ...(engine === 'opencode' ? { cost: 0 } : { allowance: [{ usedPercent: 34, minutes: 300 }] }) }, items: [
-        { id: 'user:example-turn', turnId, tookMs: 130_000, kind: 'user', text: 'Add a night mode that follows the Mac setting' },
+      const id = row(firstTitle ?? 'Add a night mode', 1000, { projectId: 'weather', access: 'copy', waiting: 'approval', changed: 2, changes: EXAMPLE, copy: { path: '/copies/weather-page', branch: 'gods-eye/add-a-night-mode', createdAt: now }, usage: { used: 36_000, window: 200_000, ...(engine === 'opencode' ? { cost: 0 } : { allowance: [{ usedPercent: 34, minutes: 300 }] }) }, items: [
+        { id: 'user:example-turn', turnId, tookMs: 130_000, kind: 'user', text: firstTitle ? `${firstTitle}\n\nCheck the source details and explain what the alert means before proposing any action.` : 'Add a night mode that follows the Mac setting' },
         { id: 'e-read', ...done, kind: 'command', command: 'cat', output: '', looks: ['index.html', 'colors.css', 'page.js', 'draw.js', 'data.js', 'notes.md'].map(name => ({ what: 'read' as const, name })) },
         { id: 'e-change', ...done, kind: 'fileChange', files: EXAMPLE }, { id: 'e-test', ...done, kind: 'command', command: "/bin/zsh -lc 'npm test'", output: '14 tests, 14 passed in 3.1 s\n', exitCode: 0 },
         { id: 'e-answer', ...done, kind: 'assistant', text: 'The page now follows the Mac. I kept your day colors and added one set for the night.' },

@@ -134,8 +134,9 @@ function User({ item, actions }: { item: Extract<AgentItem, { kind: 'user' }>; a
     <p className="agent-quiet">The chat goes back to this message. Changed files stay as they are.</p>
     <footer><button type="submit" className="ge-btn ge-btn-small ge-btn-primary" disabled={!draft.trim()}>Send again</button><button type="button" className="ge-btn ge-btn-small" onClick={() => setDraft(null)}>Cancel</button></footer>
   </form>;
-  return <div className="agent-user"><p>{item.text}</p>{item.files?.length ? <small>{item.files.join(', ')}</small> : null}
-    {actions.onEdit && !actions.busy && <button type="button" className="agent-row-act" aria-label="Change and send again" title="Change and send again" onClick={() => setDraft(item.text)}><Pencil size={14} strokeWidth={1.5} /></button>}</div>;
+  return <div className="agent-user"><div className="agent-user-message">
+    {actions.onEdit && !actions.busy && <button type="button" className="agent-row-act" aria-label="Change and send again" title="Change and send again" onClick={() => setDraft(item.text)}><Pencil size={14} strokeWidth={1.5} /></button>}
+    <p>{item.text}</p></div>{item.files?.length ? <small>{item.files.join(', ')}</small> : null}</div>;
 }
 function Answer({ text, truncated, done }: { text: string; truncated?: boolean; done: boolean }) {
   const [copied, setCopied] = useState(false), root = useRef<HTMLDivElement>(null);

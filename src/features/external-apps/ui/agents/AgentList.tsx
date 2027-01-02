@@ -3,7 +3,7 @@ import { Archive, ArchiveRestore, Ellipsis, GitFork, Pencil, Plus, Search, Trash
 import type { AgentProject, AgentSessionSummary } from '../../../../shared/agentSessions';
 import AgentMenu from './AgentMenu';
 import { useClock } from './AgentTranscript';
-import { chatLine, count } from './agentWords';
+import { chatLine, chatTitlePreview, count } from './agentWords';
 
 export interface ChatMenuActions { rename(chat: AgentSessionSummary): void; fork?(chat: AgentSessionSummary): void; archive(chat: AgentSessionSummary, archived: boolean): void; remove(chat: AgentSessionSummary, withCopy: boolean): void }
 /** The same menu in the list and beside the title. Delete states what goes with the chat before it is pressed. */
@@ -36,7 +36,7 @@ export default function AgentList({ name, chats, projects, selected, search, arc
         {project?.problem && <p className="agent-quiet agent-list-note">{project.problem}</p>}
         <ul>{rows.map(chat => { const line = chatLine(chat, time);
           return <li key={chat.id} data-selected={chat.id === selected || undefined}>{editing === chat.id ? <Rename title={chat.title} onDone={title => onTitle(chat.id, title)} />
-            : <button type="button" className="agent-chat" aria-current={chat.id === selected ? 'page' : undefined} onClick={() => onOpen(chat.id)}>{chat.title}<small data-waits={line.waits}>{line.text}</small></button>}
+            : <button type="button" className="agent-chat" title={chat.title} aria-label={`${chat.title} ${line.text}`} aria-current={chat.id === selected ? 'page' : undefined} onClick={() => onOpen(chat.id)}><span>{chatTitlePreview(chat.title, 44)}</span><small data-waits={line.waits}>{line.text}</small></button>}
             {editing !== chat.id && <ChatMenu chat={chat} actions={actions} end />}</li>; })}</ul>
       </section>)}
       {state === 'loading' && !chats.length && <p className="agent-quiet agent-list-note" role="status">Opens the chats</p>}

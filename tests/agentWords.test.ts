@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyAgentEvents, emptyTranscript, type AgentItem } from '../src/shared/agentSessions';
-import { blocksOf, chatLine, dayWord, diffRows, duration, noteMessage, stepOf, testResult, workLines } from '../src/features/external-apps/ui/agents/agentWords';
+import { blocksOf, chatLine, chatTitlePreview, dayWord, diffRows, duration, noteMessage, stepOf, testResult, workLines } from '../src/features/external-apps/ui/agents/agentWords';
 import { codexThreadItem } from '../src/features/ask-ai/runtime/agentProtocol/codexProtocol';
 
 test('times and states are plain words', () => {
@@ -10,6 +10,14 @@ test('times and states are plain words', () => {
   assert.equal(dayWord(new Date(2026, 11, 19, 23).getTime(), now), 'Yesterday'); assert.equal(dayWord(new Date(2026, 11, 17, 9).getTime(), now), 'Thursday'); assert.equal(dayWord(new Date(2026, 10, 2, 9).getTime(), now), '2 November');
   assert.deepEqual(chatLine({ ...chat, state: 'running', waiting: 'approval', startedAt: now }, now), { text: 'Waits for your yes', waits: true });
   assert.equal(chatLine({ ...chat, state: 'running', startedAt: now - 250_000 }, now).text, 'Working, 4 min'); assert.equal(chatLine({ ...chat, state: 'completed', changed: 2 }, now).text, 'Done, 2 files');
+});
+test('chat title previews keep complete leading phrases and never split a word', () => {
+  const alert = 'Harbor notice, score 72 of 100 (based on local review rules). Explain the port closures and check the available reports.';
+  assert.equal(chatTitlePreview(alert, 44), 'Harbor notice, score 72 of 100');
+  assert.equal(chatTitlePreview(alert, 52), 'Harbor notice, score 72 of 100');
+  assert.equal(chatTitlePreview('Read the morning digest. Explain every source and identify the duplicate reports', 44), 'Read the morning digest');
+  assert.equal(chatTitlePreview('Compare the current monthly changes between markets', 31), 'Compare the current monthly');
+  assert.equal(chatTitlePreview('Short title', 44), 'Short title');
 });
 test('a test result is stated only when the output of a test command states it', () => {
   assert.deepEqual(testResult('npm test', '14 tests, 14 passed in 3.1 s'), { passed: 14, failed: 0 });
