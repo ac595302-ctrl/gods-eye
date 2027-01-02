@@ -31,4 +31,3 @@ export function useXPosts(active: boolean, people: XPerson[], only: string | nul
   };
   return { posts, silent, state, error, hasMore: Boolean(cursor), loadingMore: more, next, again: () => { fresh.current = true; setTurn((value) => value + 1); } };
 }
-
