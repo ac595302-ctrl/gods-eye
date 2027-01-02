@@ -177,6 +177,7 @@
 .cw-memory-days>.cw-quiet{margin-top:auto;padding-top:18px}
 
 /* --- Videos: equal ones at rest; the one that plays is large, with the next ones beside it --- */
+.command-feature-widget[data-widget-id="videos"]{align-self:start;width:100%}
 .cw-videos{container:videos/inline-size}
 .cw-video-pending{min-height:244px}
 @container videos (width > 560px){
@@ -211,14 +212,16 @@
 .cw-video-tiles .cw-video-next{flex:1;grid-template-columns:var(--cw-video-columns,repeat(3,minmax(0,1fr)));grid-auto-rows:1fr;align-content:stretch;gap:20px}
 .cw-video-tiles .cw-video-next li{min-width:0;display:flex}
 .cw-video-tiles .cw-video-next button{display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;gap:10px;height:100%}
-.cw-video-tiles .cw-video-thumb{width:100%;min-height:clamp(190px,25cqw,340px);aspect-ratio:auto;border-radius:12px}
+.cw-video-tiles .cw-video-thumb{width:100%;aspect-ratio:16/9;align-self:center;border-radius:12px}
+.cw-video-tiles .cw-video-thumb:not([data-portrait]) img{object-fit:cover}
+@container videos (width > 560px){.cw-video-tiles .cw-video-thumb[data-portrait]{aspect-ratio:auto;align-self:stretch;min-height:clamp(150px,17cqw,300px)}}
 .cw-video-tiles .cw-video-next button>span:last-child{align-self:start}
 .cw-video-tiles .cw-video-next strong{font-size:13.5px}
 .cw-video-tiles .cw-video-thumb::after{content:"";position:absolute;inset:0;background:rgba(4,9,18,.28);opacity:0;transition:opacity .16s}
 .cw-video-tiles button:hover .cw-video-thumb::after{opacity:1}
 /* Share the media and caption tracks so multi-line titles keep the next byline aligned. */
 @container videos (width > 560px){
- .cw-video-tiles .cw-video-next{grid-auto-rows:minmax(clamp(190px,25cqw,340px),1fr) auto;row-gap:10px}
+ .cw-video-tiles .cw-video-next{grid-auto-rows:auto auto;align-content:start;row-gap:10px}
  .cw-video-tiles .cw-video-next li,.cw-video-tiles .cw-video-next button{display:grid;grid-row:span 2;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:10px}
  .cw-video-tiles .cw-video-next button>span:last-child{align-self:stretch;align-content:space-between}
 }

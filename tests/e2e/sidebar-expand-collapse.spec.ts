@@ -227,7 +227,7 @@ test('the unread total stays clear of the bell and the next action at either sid
         if (!contains(footer.getBoundingClientRect(),badge)) return 'count clipped';
         if (Math.abs(box.x + box.width / 2 - icon.x - icon.width / 2) > 0.75 ||
             Math.abs(box.y + box.height / 2 - icon.y - icon.height / 2) > 0.75) return 'bell moved off center';
-        if (icon.width > 16.5 || icon.height > 16.5) return 'oversized footer glyph';
+        if (icon.width > (compact ? 20.5 : 16.5) || icon.height > (compact ? 20.5 : 16.5)) return 'oversized footer glyph';
         if (badge.bottom > icon.top && badge.left < icon.right) return 'count overlaps the bell';
         if (!compact && (badge.right > box.right || badge.left < box.left)) return 'count spills into the gap';
         for(const sibling of footer.querySelectorAll('[data-sidebar-foot-item]')){
@@ -271,4 +271,22 @@ test('compact sidebar expands over the page and preserves the desktop choice on 
   await expect(trigger).toHaveAttribute('aria-expanded','false');
   await page.setViewportSize({ width: 1200, height: 755 });
   await expect(trigger).toHaveAttribute('aria-expanded','true');
+});
+
+test('folded rail keeps destination and utility icons equally readable', async ({page}, info) => {
+  await isolate(page);
+  await page.goto('/dashboard/global-feed');
+  await page.getByRole('button',{name:'Collapse Sidebar',exact:true}).click();
+  const rail = page.locator('.sidebar-panel[data-folded]');
+  await expect(rail).toBeVisible();
+  await expect(page.locator('aside.sidebar-glass')).not.toHaveAttribute('data-moving');
+  for (const height of [1000, 905, 800, 720]) {
+    await page.setViewportSize({width:1440, height});
+    const icons = await rail.locator('.sidebar-nav-icon, .sidebar-action-button svg:not([data-shown=false])').evaluateAll(nodes =>
+      nodes.map(node => [node.clientWidth,node.clientHeight,getComputedStyle(node).opacity]));
+    expect(icons.length).toBeGreaterThanOrEqual(23);
+    expect(icons.every(([w,h,a])=> w===20 && h===20 && a==='1')).toBe(true);
+    expect(await rail.locator('.sidebar-navigation').evaluate(n=>n.scrollHeight-n.clientHeight)).toBeLessThanOrEqual(1);
+    await rail.screenshot({path:info.outputPath('rail-'+height+'.png')});
+  }
 });

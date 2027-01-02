@@ -45,7 +45,7 @@
   .sidebar-panel [data-sidebar-foot-body].flex {
     display:grid;
     grid-template-columns:repeat(2,32px);
-    gap:5px 2px;
+    gap:7px 2px;
     justify-content:center;
     padding:5px 4px 8px;
   }
@@ -54,6 +54,28 @@
 
 .sidebar-investigation-active{position:absolute;right:5px;top:5px;width:5px;height:5px;border-radius:50%;background:#96cee8;pointer-events:none}
 
+
+/* Keep the folded rail on one icon scale, even when the footer wraps. */
+.sidebar-panel[data-folded] .sidebar-nav-icon,
+.sidebar-panel[data-folded] .sidebar-action-button svg {
+  width:20px; height:20px;
+}
+.sidebar-panel[data-folded] .sidebar-nav-icon { opacity:1; }
+.sidebar-panel[data-folded] .sidebar-bell[data-rail] .sidebar-unread { top:-6px; right:0; }
+@container sidebar-panel (height >= 864px) {
+  .sidebar-panel[data-folded] .sidebar-bell[data-rail] .sidebar-unread { top:0; right:-7px; }
+}
+.sidebar-panel[data-folded] .sidebar-nav-item:not(.liquid-active):not(:hover):not(:focus-visible) {
+  color:var(--ge-ink-3, #94a3b8);
+}
+@container sidebar-panel (height >= 864px) {
+  /* Reserve the header and insets, then share the height across 16 routes and 8 tools. */
+  .sidebar-panel [data-sidebar-foot-body].flex { gap:3px; }
+  .sidebar-panel [data-sidebar-foot-body].flex .sidebar-action-button {
+    height:clamp(28px, calc((100cqh - 150px) / 24), 56px);
+    width:100%;
+  }
+}
 
 /* Expanding and collapsing (sidebarMotion.ts). At rest the panel draws its own border and shadow. While it moves, the
    glass is laid out at the open width and clipped to the moving edge; these pieces draw what the clip removes.
