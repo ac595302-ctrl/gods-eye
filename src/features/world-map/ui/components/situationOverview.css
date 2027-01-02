@@ -61,12 +61,20 @@
 /* Size the cards as a single rail. Keep both headers reachable on shorter screens. */
 .map-sitrep:not([data-compact], [data-bottom-card]) {
   display: grid;
-  grid-template-rows: minmax(0, min(68%, 530px)) minmax(144px, 1fr);
+  grid-template-rows: fit-content(min(62%, 475px)) minmax(144px, 1fr);
   grid-template-columns: minmax(0, 1fr);
 }
 .map-sitrep:not([data-bottom-card]) > :is(.map-sitrep-top, .map-sitrep-news) {
   min-height: 0; min-width: 0; overflow-y: auto; scrollbar-width: thin; scroll-padding-block: 10px;
 }
+.map-sitrep:not([data-compact]) .map-sitrep-toggle {
+  font-size: 16px; font-weight: 650; text-transform: none; letter-spacing: -.02em;
+  color: var(--ge-ink); line-height: 1.25;
+}
+.map-sitrep:not([data-compact]) .map-sitrep-toggle > svg:first-child { color: var(--ge-accent); }
+.map-sitrep[data-latest] .map-sitrep-top { padding-block: 4px; }
+.map-sitrep[data-latest] .map-sitrep-news { flex: 1; min-height: 144px; }
+.map-sitrep-news h3 button { gap: 3px; font-size: 12.5px; line-height: 1.15; font-weight: 620; }
 .map-sitrep-news small { overflow-wrap: anywhere; }
 .map-sitrep .map-situation-reports {
   gap: 5px;

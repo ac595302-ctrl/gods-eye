@@ -220,7 +220,7 @@ test('keeps an unavailable article check historical in the map and widget', asyn
   await expect(brief).toBeVisible({ timeout: 20_000 });
   await feed.getByRole('button', { name: 'Mark verified: ' + title }).click();
   await expect(feed.getByText('Verified by you', { exact: true })).toBeVisible({ timeout: 20_000 });
-  await brief.getByRole('button', { name: /What we know/ }).click();
+  await brief.getByRole('button', { name: /My checks/ }).click();
   await expect(brief.getByText(title, { exact: true })).toBeVisible();
 
   // The public origin now rejects the checked edition; keep the decision but
@@ -497,7 +497,7 @@ test('one watched view leads the feed, persists the operator’s checks and open
   await verify.click();
   await expect(feed.getByText('Verified by you', { exact: true })).toBeVisible();
   await inspect(page, '03-verified');
-  const known = brief.getByRole('button', { name: /What we know/ });
+  const known = brief.getByRole('button', { name: /My checks/ });
   await known.click();
   await expect(brief).toContainText(title);
   await inspect(page, '04-evidence');
@@ -590,6 +590,7 @@ test('one watched view leads the feed, persists the operator’s checks and open
   const report = page.getByRole('region', { name: 'Report document' });
   await expect(report).toContainText(question, { timeout: 20_000 });
   await expect(report).toContainText(title);
+  await expect(page.getByRole('alert').filter({ hasText: 'Saved only on this device. The selected map sources' })).toBeVisible();
   await inspect(page, '10-report');
   const figure = report.getByRole('figure', { name: 'Map of ' + name });
   await figure.scrollIntoViewIfNeeded();
@@ -650,7 +651,7 @@ test('a located story starts one editable watch and opens a local Alerts review 
   await expect(brief).toBeVisible();
   await brief.getByRole('radio', { name: 'Not clear' }).click();
   await expect(brief.getByRole('time')).toHaveCount(1);
-  const tracked = brief.getByRole('button', { name: /Data layers/ });
+  const tracked = brief.getByRole('button', { name: /Readings/ });
   await tracked.click();
   await inspect(page, '14-observations');
   await tracked.click();
@@ -893,7 +894,7 @@ test('a watched situation survives a Command Center round trip and fits desktop 
   await expect(brief.getByRole('radio', { name: 'No', exact: true })).toBeChecked();
   await expect(page.getByRole('navigation', { name: 'Geo Feed media' })).toBeInViewport({ ratio: 0.99 });
   await expect(brief.getByRole('button', { name: /Stop watching/ })).toBeInViewport({ ratio: 0.99 });
-  await expect(brief.getByRole('button', { name: /What we know/ })).toBeInViewport({ ratio: 0.99 });
+  await expect(brief.getByRole('button', { name: /My checks/ })).toBeInViewport({ ratio: 0.99 });
   await inspect(page, '19-return');
 });
 

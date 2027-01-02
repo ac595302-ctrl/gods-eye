@@ -272,8 +272,6 @@ html body :is(.map-layer-scopes, .map-geo-tabs) .ge-tab { height: 32px; padding:
 @container geo-feed (max-width: 360px) {
   .map-geo-panel .map-panel-heading { gap: 5px; padding-left: 14px; }
   .map-geo-panel .map-panel-header-actions { gap: 2px; }
-  html body .map-geo-panel .map-geo-tabs .ge-tab { padding-inline: 10px; }
-  .map-geo-panel .map-geo-tabs { padding-inline: 12px; }
   .map-geo-panel[data-wide] .map-geo-media { width: 64px; height: 64px; }
 }
 @container geo-feed (max-width: 265px) {
@@ -329,9 +327,29 @@ html body :is(.map-layer-scopes, .map-geo-tabs) .ge-tab { height: 32px; padding:
 /* Narrow news inspection reserves the top for the open rail and the lower sheet for the story. */
 .world-map-rails[data-news-stacked] > :is(.map-layer-rail, .map-geo-rail, .map-sitrep) { height: max(100px, calc(43% - 72px)); }
 
-/* Five feed tabs stay available in the rail, including narrow windows. */
-html body .map-geo-panel .map-geo-tabs .ge-tab { padding-inline: 9px; }
+/* The shared tabs allow wrapping. This rail reserves one row for all five
+   sections. Extra-large text can scroll horizontally without clipping labels. */
+.map-geo-scope { grid-template-columns: minmax(0, 1fr); }
+.map-geo-panel .map-geo-tabs {
+  display: grid; grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  gap: 1px; min-width: 0; padding: 3px 8px; overflow-x: auto; scrollbar-width: none;
+}
+html body .map-geo-panel .map-geo-tabs .ge-tab {
+  justify-content: center; padding-inline: 3px; height: 32px;
+  font-size: clamp(11px, 3.85cqi, 13px);
+}
+html body .map-geo-panel .map-geo-tabs .ge-tab:focus-visible { outline-offset: -2px; }
 .map-geo-card[data-event-report] .map-geo-actions { opacity: 1; }
+.map-geo-card[data-event-report] .map-geo-story { gap: 10px; }
+.map-geo-card[data-event-report] .map-geo-media { width: clamp(62px, 22cqi, 90px); height: auto; aspect-ratio: 1; }
+.map-geo-card[data-event-report][data-priority=breaking] .map-geo-priority { color: var(--ge-red, #fb9396); }
+.map-geo-card[data-event-report]:first-of-type .map-geo-story { flex-direction: column; align-items: stretch; }
+.map-geo-card[data-event-report]:first-of-type .map-geo-media { width: 100%; height: auto; aspect-ratio: 2.25; max-height: 158px; }
+.map-geo-card[data-event-report]:first-of-type .map-geo-title { font-size: 15px; line-height: 1.3; }
+.map-geo-card[data-event-report]:first-of-type .map-geo-actions { align-self: flex-end; }
+@container geo-feed (min-width: 440px) {
+  .map-geo-panel .map-geo-tabs { max-width: 460px; padding-inline: 14px; }
+}
 @container geo-feed (min-width: 620px) {
   .map-geo-panel[data-wide] .map-geo-scope[data-media=events] { align-items: center; }
   .map-geo-panel[data-wide] .map-geo-scope[data-media=events] .map-geo-tabs { grid-column: 1; }

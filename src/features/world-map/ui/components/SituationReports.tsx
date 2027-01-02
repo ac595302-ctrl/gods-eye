@@ -64,7 +64,7 @@ export default function SituationReports({ selection, onStory, onLocate, loading
   const chooseHour = (hour: number | null) => { setSelected(group.kind); setSelectedHour(hour); setPage(0); };
   return <section className={embedded ? 'map-situation-reports' : 'map-situation-reports ge-side-surface'} aria-label="Situation reports" data-compact={compact || undefined}>
     {!compact && <header className="map-reports-header">
-      <h3><Newspaper size={15} aria-hidden="true"/>Reports</h3>
+      <h3><Newspaper size={15} aria-hidden="true"/>News reports</h3>
       <span>{partial || limited ? 'Partial coverage · ' : ''}Past {SITUATION_REPORT_WINDOW_HOURS}h</span>
     </header>}
     <div className="map-reports-tabs" role="group" aria-label="Report categories">
@@ -80,7 +80,7 @@ export default function SituationReports({ selection, onStory, onLocate, loading
     </div>
     <div className="map-reports-meta">
       <strong>{group.label}</strong>
-      <span>{group.sourceCount.toLocaleString()} {group.sourceCount === 1 ? 'source' : 'sources'}</span>
+      {group.sourceCount > 0 && <span>{group.sourceCount.toLocaleString()} {group.sourceCount === 1 ? 'source' : 'sources'}</span>}
       {reports.length > 1 && <div className="map-report-pager">
         <button type="button" aria-label="Previous report" disabled={index === 0} onClick={() => setPage(index - 1)}><ChevronLeft size={15}/></button>
         <span>{index+1} / {reports.length}{count > reports.length ? ' latest' : ''}</span>
@@ -106,7 +106,7 @@ export default function SituationReports({ selection, onStory, onLocate, loading
           : <small>No mapped place</small>}
         </div>
       </article>)}
-      {!reports.length && <p>{loading ? 'Checking reports…' : selectedHour !== null ? 'No matching reports in this publication hour.' : 'No matching dated reports in the past 24 hours.'}</p>}
+      {!reports.length && <p>{loading ? 'Checking reports…' : selectedHour !== null ? 'No matching reports in this publication hour.' : 'No matching news in the past 24 hours.'}</p>}
     </div>
   </section>;
 }

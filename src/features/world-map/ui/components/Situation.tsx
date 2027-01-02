@@ -89,7 +89,7 @@ function SituationEvidence({ watch, checks, onClearVerified, onReviewAccess, bus
   return <div className="map-situation-known">
     <button ref={toggle} type="button" className="map-situation-disclosure" aria-expanded={open}
       aria-controls={evidence} onClick={() => setOpen(value => !value)}>
-      <ShieldCheck size={14} aria-hidden="true"/><strong>What we know</strong><span>{checks.state === 'ready' ? available : verified.length}<span className="map-situation-unit"> {checks.state === 'ready' ? 'verified' : 'saved checks'}</span></span><ChevronDown size={14} aria-hidden="true"/>
+      <ShieldCheck size={14} aria-hidden="true"/><strong>My checks</strong><span>{checks.state === 'ready' ? available : verified.length}<span className="map-situation-unit"> {checks.state === 'ready' ? 'verified' : 'saved checks'}</span></span><ChevronDown size={14} aria-hidden="true"/>
     </button>
     <div id={evidence} hidden={!open} className="map-situation-evidence">
       {open && <>
@@ -139,12 +139,12 @@ function SituationObservations({ tracking }: {
     <div className="map-situation-tools">
       <button ref={list} type="button" className="map-situation-disclosure" aria-expanded={open} aria-controls={region}
         onClick={() => setOpen(value => !value)}>
-        <Layers size={14} aria-hidden="true"/><strong>Data layers</strong><span>{layers.length}<span className="map-situation-unit"> {layers.length === 1 ? 'layer' : 'layers'}</span></span><ChevronDown size={14} aria-hidden="true"/>
+        <Layers size={14} aria-hidden="true"/><strong>Readings</strong><span>{layers.filter(row => row.count > 0).length}<span className="map-situation-unit"> with results</span></span><ChevronDown size={14} aria-hidden="true"/>
       </button>
     </div>
     <div id={region} hidden={!open} className="map-situation-tracked">
       {open && (layers.length ? <>
-        <small>Tracked in the saved area. Counts cover only loaded records, separate from your checks.</small>
+        <small>{layers.filter(row => row.count > 0).length} of {layers.length} layers returned records in this area. Counts reflect loaded data only.</small>
         {[...layers].sort((a, b) => Number(!a.count) - Number(!b.count)).map(row => {
           const available = row.first && row.count > 0;
           const label = <><strong>{row.count || row.state === 'ready' ? row.count.toLocaleString() : '—'} {row.label}</strong>
@@ -232,11 +232,11 @@ export function SituationBrief({ scene, review, accessing, onReviewAccess, onRet
         <FileText size={14} aria-hidden="true"/>{reporting ? 'Opening…' : 'Report Studio'}
       </button>
     </div>
-    <div className="map-situation-checks">
+    <div className="map-situation-checks" data-widgets={Boolean(widgets) || undefined}>
       <SituationObservations key={scene.id + ':layers'} tracking={tracking}/>
       <SituationEvidence key={scene.id} watch={watch} checks={checks} onReviewAccess={onReviewAccess} busy={busy || !!reporting || !!unavailable || !!review} onClearVerified={onClearVerified}/>
+      {widgets}
     </div>
-    {widgets}
     {(busy || notice || review) && <p ref={message} className="map-situation-notice" role="status">
       {creatingAlert ? 'Opening Alerts…' : accessing ? 'Checking access…' : busy ? 'Saving changes…' : review
         ? review.allowed ? 'Report Studio can use this saved situation. Removing access leaves Alerts unchanged.'

@@ -95,6 +95,12 @@ test('find Cuba, confirm the Memory revision, distinguish related Miami and rest
   await expect(places.getByRole('button', { name:/Inspect local report .* Havana .* Ferry services/ })).toHaveCount(1);
   await expect(places.getByRole('list')).toHaveAccessibleName('Local reports by publication time');
   await expect(places.locator('time')).toHaveCount(1);
+  const originalHeight = (await places.boundingBox())!.height;
+  await places.getByRole('button', { name:'Expand latest reports' }).click();
+  await expect.poll(async () => (await places.boundingBox())!.height).toBeGreaterThan(originalHeight);
+  await expect(overview.getByRole('region', { name: 'Situation reports' })).toHaveCount(0);
+  await places.getByRole('button', { name:'Restore briefing above latest reports' }).click();
+  await expect(overview.getByRole('region', { name: 'Situation reports' })).toBeVisible();
   await expect(places.getByRole('button', {name:/Show reported place on map .* Havana/})).toHaveCount(1);
   await expect(places).toContainText('Ferry services return to Havana');
   await expect(places).not.toContainText('%');

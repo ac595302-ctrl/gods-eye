@@ -99,7 +99,7 @@ type CardActions = { pins?: CardControls; onSelect(point: NewsGeoPoint): void; o
  * row itself opens the story's card on the map (its summary, evidence and links). */
 const GeoStoryCard = memo(function GeoStoryCard({ point, front, full, actions }: { point: NewsGeoPoint; front?: boolean; /** With its summary and tags: the wide feed has room for them. */ full?: boolean; actions: CardActions }) {
   const summary = full ? sentencesWithin(point.summary, 220) : '';
-  const recorded = newsPointRecordedDate(point), date = recorded ? newsMapDate(Date.parse(recorded)) : null;
+  const recorded = newsPointRecordedDate(point), date = recorded?.includes('T') ? newsMapDate(Date.parse(recorded)) : null;
   const key = String(point.id || point.url || point.title).trim();
   const opening = actions.openingKey === key;
   const hashtags = newsMapHashtags(point.tags);
@@ -116,7 +116,7 @@ const GeoStoryCard = memo(function GeoStoryCard({ point, front, full, actions }:
         <strong className="map-geo-title">{point.title}</strong>
         {summary && summary !== point.title && <span className="map-geo-summary">{summary}</span>}
         <span className="map-geo-meta"><span className="map-geo-location" title={(point.geoEvidence || []).join(' · ') || undefined}>{point.locationName}{point.pinned ? ' (pinned)' : newsMapIsApproximate(point) ? ' (approximate)' : ''}</span>
-          {date ? <time dateTime={date.toISOString()} title={date.toLocaleString()}>{storyTime(date)}</time> : <span>Date not recorded</span>}
+          {recorded ? <time dateTime={recorded} title={date?.toLocaleString() || recorded}>{date ? storyTime(date) : recorded}</time> : <span>Date not recorded</span>}
           {date && Date.now() - date.getTime() > 24 * HOUR ? <span>Earlier reporting</span> :
             date && point.priority !== 'normal' && <span className="map-geo-priority">{point.priority === 'breaking' ? 'Breaking' : 'Developing'}</span>}
           <span>{shownPublisher({ source: point.source, url: point.url })}</span>{(point.sourceCount || 0) > 1 && <span>{point.sourceCount} linked sources</span>}
@@ -139,14 +139,19 @@ const GeoStoryCard = memo(function GeoStoryCard({ point, front, full, actions }:
 });
 const ReportedEventCard = memo(function ReportedEventCard({ point, actions }: { point: NewsGeoPoint; actions: CardActions }) {
   const recorded = newsPointRecordedDate(point);
-  const date = recorded ? new Date(recorded) : null;
+  const date = recorded?.includes('T') ? new Date(recorded) : null;
   return <article className="map-geo-card" data-event-report data-priority={point.priority}>
     <button type="button" className="map-geo-story" aria-label={`Show report details: ${point.title}`} onClick={() => actions.onSelect(point)}>
+      <StoryMedia point={point}/>
       <span className="map-geo-story-copy">
-        <span className="map-geo-meta"><span className="map-geo-priority">{point.priority === 'breaking' ? 'Breaking report' : 'Developing report'}</span></span>
+        <span className="map-geo-meta">
+          <span className="map-geo-priority">{point.priority === 'breaking' ? 'Breaking' : 'Developing'}</span>
+          {recorded ? <time dateTime={recorded} title={date?.toLocaleString() || recorded}>{date ? storyTime(date) : recorded}</time> : <span>Date not recorded</span>}
+        </span>
         <strong className="map-geo-title">{point.title}</strong>
-        <span className="map-geo-meta"><span className="map-geo-location">Named place · {point.locationName}</span><span>{shownPublisher({ source: point.source, url: point.url })}</span>
-          {date ? <time dateTime={recorded!} title={recorded!}>{recorded!.includes('T') ? date.toLocaleString() : recorded}</time> : <span>Date not recorded</span>}
+        <span className="map-geo-meta">
+          <span>{shownPublisher({ source: point.source, url: point.url })}</span>
+          <span className="map-geo-location" title="Place named in the report">{point.locationName}</span>
         </span>
       </span>
     </button>
@@ -360,6 +365,7 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
   useEffect(() => { scroll.current?.scrollTo({ top: 0 }); }, [chosen, scope.scoped, scope.feed.key, tab]);
   // A first page bounds image decoding; every loaded record remains reachable.
   const visible = ordered.slice(0, Math.max(visibleCount, front));
+  const leadCount = situation?.focus && !chosen && railVisible ? Math.min(2, visible.length) : 0;
   const isWide = wide && Boolean(onWideChange);
   // Topics and search open from the header; they stay while they narrow the list, and always where there is room for them.
   const narrowed = (!eventsOpen && scope.scoped) || Boolean(mediaFilter), searchOpen = searchAsked || narrowed || isWide;
@@ -431,7 +437,7 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
           media={mediaKind ? mediaShown : situation?.focus && focusedSocial?.kind === 'social' ? focusedSocial.items : noPosts}
           onStory={actions.onReader} onLocate={actions.onFly} onPost={item=>onOpenMedia?.(item)} onLocatePost={item=>onFlyMedia?.(item)}/>}
       {waiting ? null : eventsOpen ? <>
-        <p className="map-geo-division">Priority reports from the loaded map feed, newest first. Places are named in reports and event locations may differ.</p>
+        <p className="map-geo-division">Priority reports, newest first. Named places may differ from event locations.</p>
         {!eventRows.length && (points.length ? <p className="map-geo-division" role="status">{mediaFilter ? 'No priority reports match your search.' : 'No priority reports are loaded.'}</p> : <NoStories wait={wait} situation={situation}/>)}
         {eventVisible.map(point => <ReportedEventCard key={point.id} point={point} actions={actions}/>)}
         {eventVisible.length < eventRows.length && <button className="map-geo-more" onClick={() => setVisibleCount(value => value + 60)}>Show more · {eventRows.length - eventVisible.length} remaining</button>}
@@ -465,11 +471,12 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
         {scopedRows.map(({ article, point, sourceArea }) => point ? <GeoStoryCard key={article.id} point={point} full={isWide} actions={actions}/> : <UnplacedStoryCard key={article.id} article={article} sourceArea={sourceArea} onFly={onFlyMedia} onOpen={story => openInReader(story, readingFrom)}/>)}
       </> : <>
         {!situation && !chosen && onStartSituation && <SituationSuggestions points={points} onStart={onStartSituation}/>}
+        {visible.slice(0, leadCount).map(point => <GeoStoryCard key={point.id} point={point} full={isWide} actions={actions}/>)}
         {situation?.focus && !chosen && railVisible && layerPicks}
         {situation?.context && <SituationSources key={situation.scene.id} context={situation.context}
           inArea={situation.inArea} onRead={article => openInReader(article, readingFrom)}/>}
         {chosen && <p className="map-geo-division" role="status">{front ? `${front.toLocaleString()} ${front === 1 ? 'story' : 'stories'} in these hours` : 'No located stories in these hours'}</p>}
-        {visible.map((point, index) => <Fragment key={point.id}>{chosen && index === front && <p className="map-geo-division">Other stories</p>}<GeoStoryCard point={point} full={isWide} front={Boolean(chosen && index < front)} actions={actions}/></Fragment>)}
+        {visible.slice(leadCount).map((point, index) => <Fragment key={point.id}>{chosen && index === front && <p className="map-geo-division">Other stories</p>}<GeoStoryCard point={point} full={isWide} front={Boolean(chosen && index < front)} actions={actions}/></Fragment>)}
         {!points.length && <NoStories wait={wait} situation={situation}/>}
         {visible.length < points.length && <button className="map-geo-more" onClick={() => setVisibleCount(value => value + 60)}>Show more · {points.length - visible.length} remaining</button>}
       </>}

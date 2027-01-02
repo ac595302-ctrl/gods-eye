@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Layers, LocateFixed, Minus, Radar } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Layers, LocateFixed, Minus, Radar } from 'lucide-react';
 import { selectSituationReports, type SituationReport, type SituationReportKind } from '../situationReports';
 import type { NewsGeoPoint } from '../../runtime/geographic-data/newsGeoExtraction';
 import { useMapObstruction } from '../mapLane';
@@ -35,6 +35,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'nu
 export default function SituationOverview({ pinsBeside, scene, rows, context, display, tracking, onStory, onLocate, onLayers }: Props) {
   const notices = useNotices();
   const [compact, setCompact] = useState(false);
+  const [latest, setLatest] = useState(false);
   const [topic, setTopic] = useState<SituationReportKind>();
   const ref = useRef<HTMLElement>(null);
   useMapObstruction(ref, 'left', !compact);
@@ -57,28 +58,28 @@ export default function SituationOverview({ pinsBeside, scene, rows, context, di
     </div>
   </aside>;
   const pins = scene.watch.cards || [];
-  const place = context?.name || scene.name;
   const headline = scene.watch.question || scene.name;
-  const caption = place.toLowerCase() === headline.toLowerCase() ? 'Situation' : 'Situation · ' + place;
+  const expandLatest = latest && !compact;
   return <aside ref={ref} className="map-sitrep" aria-label="Situation overview" data-map-obstruction="left"
-    data-visible={!compact} data-compact={compact || undefined} data-bottom-card={!pinsBeside && pins.some(card => card.at === 'sw') || undefined}>
+    data-visible={!compact} data-latest={expandLatest || undefined} data-compact={compact || undefined} data-bottom-card={!pinsBeside && pins.some(card => card.at === 'sw') || undefined}>
     <div className="map-sitrep-top ge-side-surface">
-      <button type="button" className="map-sitrep-toggle" aria-expanded={!compact} onClick={() => setCompact(value => !value)}
-        aria-label={compact ? 'Expand situation overview' : 'Minimize situation overview'}>
-        <Radar size={15}/><span>{compact ? 'Briefing' : caption}</span>{compact ? <ChevronRight size={15}/> : <Minus size={15}/>}
+      <button type="button" className="map-sitrep-toggle" aria-expanded={!compact && !latest}
+        onClick={() => latest ? setLatest(false) : setCompact(value => !value)}
+        aria-label={compact || latest ? 'Expand situation overview' : 'Minimize situation overview'}>
+        <Radar size={15}/><span title={headline}>{compact ? 'Briefing' : headline}</span>{compact || latest ? <ChevronRight size={15}/> : <Minus size={15}/>}
       </button>
-      {!compact && <>
-        <h2 title={headline}>{headline}</h2>
+      {!compact && !latest && <>
         <LayerSignal tracking={tracking} onLayers={onLayers}/>
         {notices?.live && noticeLayers.map(id=>{
           const layer = notices[id];
           if (!layer.enabled) return null;
           const { view, record } = layer;
-          const first = view.local.find(row=>view.mapped.has(row.id));
+          const first = view.local.find(row=>view.mapped.has(row.id)) || view.local[0];
           const title = first?.title || (id==='airRestrictions' ? 'Airspace restrictions' : 'Maritime restrictions');
           const state = !record ? layer.pending ? 'Checking…' : 'Source unavailable'
             : !view.fresh ? 'Saved reading · outlines paused'
-            : view.mapped.size ? view.mapped.size+' mapped · limited coverage' : 'No matching outline · partial coverage';
+            : view.mapped.size ? view.mapped.size+' mapped · limited coverage'
+            : view.local.length ? view.local.length+' local · text only' : 'No matching outline · partial coverage';
           return <div className="wm-situation-notice" key={id}>
             <i style={{background:first ? noticeKey[first.kind].color : undefined}}/>
             <span><b>{title}</b><small>{state}</small></span>
@@ -98,7 +99,7 @@ export default function SituationOverview({ pinsBeside, scene, rows, context, di
         <SituationReports embedded initialKind={topic} onKindChange={setTopic} onLocate={onLocate} selection={selection} onStory={onStory} loading={context?.loading} partial={context?.partial}/>
       </>}
     </div>
-    {!compact && <AreaTimeline timeline={timeline} loading={context?.loading} onStory={onStory} onLocate={onLocate}/>}
+    {!compact && <AreaTimeline expanded={latest} onExpand={() => setLatest(value => !value)} timeline={timeline} loading={context?.loading} onStory={onStory} onLocate={onLocate}/>}
   </aside>;
 }
 
@@ -107,8 +108,8 @@ export default function SituationOverview({ pinsBeside, scene, rows, context, di
 function LayerSignal({tracking, onLayers}: Pick<Props, 'tracking' | 'onLayers'>) {
   const [chosen, setChosen] = useState('');
   const layers = tracking?.layers || [];
-  const row = layers.find(item => item.id === chosen) || layers.find(item => item.id === 'aviation')
-    || layers.find(item => item.count > 0) || layers.find(item => item.id === 'milAviation');
+  const row = layers.find(item => item.id === chosen) || layers.find(item => item.first && item.count && item.state === 'ready')
+    || layers.find(item => item.count > 0) || layers.find(item => item.state === 'ready') || layers[0];
   const layer = row && layerById.get(row.id);
   const available = row?.first && row.count > 0 && !['credentials', 'unavailable'].includes(row.state);
   return <div className="map-sitrep-signal">
@@ -131,8 +132,8 @@ function LayerSignal({tracking, onLayers}: Pick<Props, 'tracking' | 'onLayers'>)
   </div>;
 }
 
-function AreaTimeline({ timeline, loading, onStory, onLocate }: Pick<Props, 'onStory' | 'onLocate'> & {
-  timeline: SituationReport[]; loading?: boolean;
+function AreaTimeline({ timeline, loading, onStory, onLocate, expanded, onExpand }: Pick<Props, 'onStory' | 'onLocate'> & {
+  timeline: SituationReport[]; loading?: boolean; expanded: boolean; onExpand(): void;
 }) {
   const body = useRef<HTMLOListElement>(null);
   const [size, setSize] = useState(1);
@@ -169,7 +170,11 @@ function AreaTimeline({ timeline, loading, onStory, onLocate }: Pick<Props, 'onS
   };
   return <section className="map-sitrep-news ge-side-surface" aria-label="Latest in this area">
     <header>
-      <h3>Latest in this area</h3>
+      <h3><button type="button" onClick={onExpand} aria-expanded={expanded}
+        aria-label={expanded ? 'Restore briefing above latest reports' : 'Expand latest reports'}
+        title={expanded ? 'Restore briefing' : 'Expand latest reports'}>
+        {expanded ? <ChevronDown size={14}/> : <ChevronUp size={14}/>}Latest in this area
+      </button></h3>
       <div className="map-time-pager">
         {timeline.length > 0 && <small>{start + 1}{size > 1 && timeline.length > start + 1 ? '–' + Math.min(timeline.length, start + size) : ''} / {timeline.length}</small>}
         <button type="button" aria-label="Newer local reports" disabled={!start} onClick={newer}><ChevronLeft size={14}/></button>

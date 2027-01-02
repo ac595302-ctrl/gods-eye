@@ -100,3 +100,26 @@ test('refresh retries the current search and keeps the results readable without 
   await expect(feed.getByText('Harbor ferry 4')).toBeVisible();
   await expect(feed.getByText(/Locations unavailable/)).toHaveCount(0);
 });
+
+test('Geo Feed keeps all five media sections on one line at native rail widths', async ({ page }, info) => {
+  test.setTimeout(100_000);
+  await openMap(page);
+  await news(page);
+  await page.setViewportSize({width:1440, height:900});
+  await page.goto('/dashboard/world-map');
+  const rail = panel(page);
+  const nav = rail.getByRole('navigation', {name:'Geo Feed media'});
+  await expect(nav).toBeVisible({ timeout:60_000 });
+  await nav.getByRole('button', { name:'Events', exact:true }).click();
+  await expect(nav.getByRole('button')).toHaveText(['Stories', 'Events', 'Watch', 'Radio', 'Social']);
+  for (const width of [320, 280, 360, 420, 760]) {
+    await rail.evaluate((el, w) => { el.style.width = w+'px'; el.style.maxWidth = 'none'; }, width);
+    const metrics = await nav.evaluate(el => {
+      const rects = Array.from(el.querySelectorAll('button'), b => b.getBoundingClientRect());
+      return {rows: new Set(rects.map(r=>Math.round(r.y))).size, overflow: el.scrollWidth-el.clientWidth,
+        clipped: Array.from(el.querySelectorAll('button')).some(b=>b.clientWidth < b.scrollWidth)};
+    });
+    expect(metrics, 'rail width '+width).toEqual({rows:1, overflow:0, clipped:false});
+    if (width===320) await nav.screenshot({path:info.outputPath('geo-tabs.png')});
+  }
+});
