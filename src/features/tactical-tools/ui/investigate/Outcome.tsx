@@ -36,6 +36,7 @@ function Trouble({run}:{run:ToolRun}){
  const page=SOURCE_PAGE[run.tool],offline=run.trouble==='offline';
  return <section className="inv-trouble" aria-label="No answer">
   <p role="alert">{run.error}</p>
+  {run.fromMemory&&<div className="inv-actions"><button type="button" className="ge-btn" onClick={()=>retryRun(run)}><RotateCw/>Retry saved record</button></div>}
   {!run.fromMemory&&run.trouble!=='asked'&&<div className="inv-actions"><button type="button" className="ge-btn" onClick={()=>retryRun(run)}><RotateCw/>Try again</button>
    {page&&!offline&&run.trouble!=='stopped'&&<a className="ge-btn" href={page(run.subject)} target="_blank" rel="noopener noreferrer">Open it at the source<ArrowUpRight/></a>}</div>}
  </section>;

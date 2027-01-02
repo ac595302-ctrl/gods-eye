@@ -9,6 +9,7 @@ import {useOwnerWindow} from '../../../platform/windows/ownerWindow';
 import PublisherMark from '../../global-feed/ui/PublisherMark';
 import {shownPublisher} from '../../global-feed/runtime/sources-review/newsPublisher';
 import {predictionsClient,type AddedRecord} from './client';
+import {useEvidenceSearch} from './useEvidenceSearch';
 
 /** How many current reports are chosen at first, how many are listed, and how many one question can take. */
 const CHOSEN_FIRST=12,LISTED_FIRST=12,LISTED=24;
@@ -111,28 +112,29 @@ export function ReadingList({query,fallback='',atOnce,known,extra=[],chosen,onCh
 }
 
 /** One field that finds what the person wants to add: records of Memory (reports, tables, notes, files) and reports in the news. */
-function AddToList({chosen,added,full,onReport,onRecord}:{chosen:Article[];added:AddedRecord[];full:boolean;onReport(article:Article):void;onRecord(record:AddedRecord):void}){
- const [query,setQuery]=useState(''),[open,setOpen]=useState(false),[found,setFound]=useState<{records:AddedRecord[]|null;reports:Article[]|null}>({records:null,reports:null}),root=useRef<HTMLDivElement>(null),ownerWindow=useOwnerWindow(),words=query.trim(),shown=open&&words.length>1;
+const searchRecords=(query:string,signal:AbortSignal)=>predictionsClient.evidence(query,signal);
+const searchReports=(query:string,signal:AbortSignal)=>predictionsClient.newReports(query,signal);
+export function AddToList({chosen,added,full,onReport,onRecord}:{chosen:Article[];added:AddedRecord[];full:boolean;onReport(article:Article):void;onRecord(record:AddedRecord):void}){
+ const [query,setQuery]=useState(''),[open,setOpen]=useState(false),root=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null),ownerWindow=useOwnerWindow(),words=query.trim(),shown=open&&words.length>1;
+ const records=useEvidenceSearch(words,searchRecords,260,ownerWindow),news=useEvidenceSearch(words,searchReports,900,ownerWindow);
  useCloseOnOutside(root,shown,()=>{setOpen(false);setQuery('');});
- useEffect(()=>{setFound({records:null,reports:null});if(words.length<2)return;const owner=new AbortController();
-  const say=(part:Partial<typeof found>)=>{if(!owner.signal.aborted)setFound(value=>({...value,...part}));};
-  const near=ownerWindow.setTimeout(()=>void predictionsClient.evidence(words,owner.signal).then(records=>say({records}),()=>say({records:[]})),260);
-  // The news index is a site: it is asked when the person has stopped typing.
-  const far=ownerWindow.setTimeout(()=>void predictionsClient.newReports(words,owner.signal).then(reports=>say({reports}),()=>say({reports:[]})),900);
-  return()=>{owner.abort();ownerWindow.clearTimeout(near);ownerWindow.clearTimeout(far);};},[words,ownerWindow]);
- const reports=found.reports?.filter(item=>!found.records?.some(record=>titleKey(record.label)===titleKey(item.title))).slice(0,10);
- const row=(key:string,inList:boolean,icon:React.ReactNode,by:string,at:string|undefined,title:string,add:()=>void)=><li key={key}><button type="button" disabled={inList||full} aria-label={inList?`${title}, in the list`:`Add ${title}`} onClick={add}>
+ const reports=news.state.items.filter(item=>!records.state.items.some(record=>titleKey(record.label)===titleKey(item.title))).slice(0,10);
+ const row=(key:string,inList:boolean,icon:React.ReactNode,by:string,at:string|undefined,title:string,add:()=>void)=><li key={key}><button data-search-result type="button" disabled={inList||full} aria-label={inList?`${title}, in the list`:`Add ${title}`} onClick={add}>
   <span className="predictions-add-text"><span className="predictions-story-meta">{icon}<span>{by}</span>{at&&<em>{dateLabel(at)}</em>}</span><span className="predictions-story-title">{title}</span></span>{inList?<Check size={16} strokeWidth={1.8} aria-hidden="true"/>:<Plus size={16} strokeWidth={1.6} aria-hidden="true"/>}</button></li>;
  const looking=(where:string)=><p className="predictions-muted" role="status"><Loader2 className="predictions-spin" size={14} aria-hidden="true"/>{where}</p>;
- return <div className="predictions-add" ref={root}>
+ const failed=(where:string,retry:()=>void)=><p className="predictions-error" role="alert">{where} could not be searched. <button type="button" className="predictions-link" onClick={retry}>Try again</button></p>;
+ const navigate=(event:React.KeyboardEvent)=>{if(event.key==='Escape'&&shown){event.preventDefault();event.stopPropagation();setOpen(false);input.current?.focus();return;}if(!shown||!['ArrowDown','ArrowUp'].includes(event.key))return;
+  const buttons=Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button[data-search-result]:not(:disabled)')||[]);if(!buttons.length)return;
+  event.preventDefault();const index=buttons.indexOf(event.target as HTMLButtonElement),next=event.key==='ArrowDown'?(index+1)%buttons.length:(index<=0?buttons.length-1:index-1);buttons[next].focus();};
+ return <div className="predictions-add" ref={root} onKeyDown={navigate}>
   <Search size={15} strokeWidth={1.6} aria-hidden="true"/>
-  <input type="search" className="predictions-add-field" role="combobox" aria-label="Add reports or data" aria-expanded={shown} aria-controls="predictions-add-results" placeholder="Add reports, tables, notes or files" value={query} onClick={()=>setOpen(true)} onKeyDown={event=>{if(event.key==='ArrowDown')setOpen(true);}} onChange={event=>{setQuery(event.target.value);setOpen(true);}}/>
+  <input ref={input} type="search" className="predictions-add-field" aria-label="Add reports or data" aria-controls={shown?"predictions-add-results":undefined} placeholder="Add reports, tables, notes or files" value={query} onClick={()=>setOpen(true)} onKeyDown={event=>{if(event.key==='ArrowDown')setOpen(true);}} onChange={event=>{setQuery(event.target.value);setOpen(true);}}/>
   {shown&&<div id="predictions-add-results" className="predictions-add-results" role="region" aria-label="What you can add">
    {full&&<p className="predictions-note">A question can take {MOST_READ} reports and records. Take one out to add another.</p>}
    <h4>In your Memory</h4>
-   {found.records?found.records.length?<ul>{found.records.map(record=>row(record.id,added.some(item=>item.id===record.id),recordMark(record),recordBy(record),record.at,record.label,()=>onRecord(record)))}</ul>:<p className="predictions-note">Memory holds no report, table, note or file with these words.</p>:looking('Looking in your Memory…')}
+   {records.state.status==='failed'?failed('Memory',records.retry):records.state.status==='loading'?looking('Looking in your Memory…'):records.state.items.length?<ul>{records.state.items.map(record=>row(record.id,added.some(item=>item.id===record.id),recordMark(record),recordBy(record),record.at,record.label,()=>onRecord(record)))}</ul>:<p className="predictions-note">Memory holds no report, table, note or file with these words.</p>}
    <h4>In the news now</h4>
-   {reports?reports.length?<ul>{reports.map(article=>row(article.id,chosen.some(item=>titleKey(item.title)===titleKey(article.title)),<PublisherMark article={article} missing="none"/>,shownPublisher(article),article.pubDate||undefined,article.title,()=>onReport(article)))}</ul>:<p className="predictions-note">No other current report has these words.</p>:looking('Looking in the news…')}
+   {news.state.status==='failed'?failed('News',news.retry):news.state.status==='loading'?looking('Looking in the news…'):reports.length?<ul>{reports.map(article=>row(article.id,chosen.some(item=>titleKey(item.title)===titleKey(article.title)),<PublisherMark article={article} missing="none"/>,shownPublisher(article),article.pubDate||undefined,article.title,()=>onReport(article)))}</ul>:<p className="predictions-note">No other current report has these words.</p>}
   </div>}
  </div>;
 }

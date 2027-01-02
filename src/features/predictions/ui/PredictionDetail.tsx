@@ -18,6 +18,7 @@ import {actionLabel,bandLabel,countedForecasts,dateLabel,dateTimeLabel,percent,s
 import {modelLabel} from '../../../shared/modelName';
 import PublisherMark from '../../global-feed/ui/PublisherMark';
 import {predictionsClient,type Detail,type Job,type Member,type Outcome} from './client';
+import {Resolve} from './Resolve';
 
 /** Labels for the combined-forecast briefs (contracts/prediction.ts FORECAST_FRAMES). */
 const FRAME_LABELS:Record<string,string>={outside_view:'Outside view',inside_view:'Evidence view',red_team:'Red team'};
@@ -210,28 +211,4 @@ function Recommendations({items,title,number,onChanged}:{items:Detail['recommend
    </div>)}
   {items.some(item=>item.status==='open')&&<p className="predictions-note">Accept or Reject only records your decision. Nothing is sent, scheduled or bought.</p>}
  </section>;
-}
-
-function Resolve({predictionId,outcomes,members,open=false,onChanged}:{predictionId:string;outcomes:Outcome[];members:Member[];open?:boolean;onChanged():void}){
- const [outcome,setOutcome]=useState(''),[source,setSource]=useState<{sourceId:string;title:string}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const [query,setQuery]=useState(''),[found,setFound]=useState<Array<{sourceId:string;title:string;createdAt:string}>>([]),[focused,setFocused]=useState(false);
- useEffect(()=>{if(source||query.trim().length<2){setFound([]);return;}const owner=new AbortController();
-  const timer=window.setTimeout(()=>predictionsClient.sources(query,owner.signal).then(value=>setFound(value.sources)).catch(()=>{}),220);
-  return()=>{owner.abort();window.clearTimeout(timer);};},[query,source]);
- const save=async()=>{if(!source)return;setBusy(true);setError('');try{await predictionsClient.resolve(predictionId,outcome,source.sourceId);onChanged();}catch(cause){setError((cause as Error).message);}finally{setBusy(false);}};
- return <details className="predictions-card ge-card" open={open||undefined}><summary>Record the outcome<ChevronDown size={15} strokeWidth={1.5} aria-hidden="true"/></summary>
-  <p className="predictions-note">When the day comes, choose what happened and the source that shows it. Every version of this forecast is scored with it.</p>
-  <div className="predictions-row">
-   <label className="predictions-field"><span>What happened</span><select value={outcome} onChange={event=>setOutcome(event.target.value)}><option value="">Choose…</option>{outcomes.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-   <div className="predictions-field"><span>Source that settles it</span>
-    {source?<div className="predictions-subject-chip"><span><strong>{source.title}</strong></span><button type="button" className="predictions-icon-button" aria-label="Change source" onClick={()=>setSource(null)}><X size={14} aria-hidden="true"/></button></div>
-     :<div className="predictions-subject-search"><input aria-label="Find the settling source" placeholder="Search Memory for the report that settles it…" value={query} onFocus={()=>setFocused(true)} onBlur={()=>window.setTimeout(()=>setFocused(false),150)} onChange={event=>setQuery(event.target.value)}/>
-      {(found.length>0||(focused&&!query&&members.length>0))&&<div className="predictions-subject-results" role="listbox" aria-label="Sources">{(found.length?found:members.map(item=>({sourceId:item.sourceId,title:item.title,createdAt:item.knownAt}))).map(item=>
-       <button key={item.sourceId} type="button" role="option" aria-selected="false" onClick={()=>{setSource({sourceId:item.sourceId,title:item.title});setQuery('');}}><strong>{item.title}</strong><span>{dateLabel(item.createdAt)}</span></button>)}</div>}
-     </div>}
-   </div>
-  </div>
-  {error&&<p className="predictions-error" role="alert">{error}</p>}
-  <div className="predictions-actions"><button type="button" className="ge-btn ge-btn-primary" disabled={!outcome||!source||busy} onClick={()=>void save()}>Save outcome</button></div>
- </details>;
 }

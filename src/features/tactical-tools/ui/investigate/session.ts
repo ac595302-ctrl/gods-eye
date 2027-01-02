@@ -110,15 +110,13 @@ export async function runTool(tool:Runnable,subject:string,options:Record<string
  }catch(error){if(!signal.aborted)patch(id,{state:'failed',...troubleOf(error,'This look-up did not finish. Try it again.')});}
  finally{owners.delete(id);}
 }
-export const retryRun=(run:ToolRun)=>void runTool(run.tool as Runnable,run.subject,run.options,run.askedIn);
+export const retryRun=(run:ToolRun)=>run.fromMemory?void openRecent({key:run.id,tool:run.tool,label:run.subject,subject:run.subject,at:run.startedAt,savedId:run.fromMemory.recordId}):void runTool(run.tool as Runnable,run.subject,run.options,run.askedIn);
 /** A finding saved to Unified Memory, opened again as it was saved (18 Dec 2026). No look-up runs and nothing is
  * saved again; a finding already open is shown, not read twice. */
 export async function openSavedFinding(ref:SavedFindingRef){
- const known=state.runs.find(run=>run.fromMemory?.recordId===ref.recordId&&run.fromMemory.version===ref.namespace&&run.state!=='failed');
- if(known)return openRun(known.tool,known.id);
- const id=`${ref.tool}-saved-${Date.now()}`,owner=new AbortController();
+ const id=`${ref.tool}-saved-${crypto.randomUUID()}`,owner=new AbortController();
  owners.set(id,owner);
- set({runs:[{id,tool:ref.tool,subject:ref.subject,state:'running' as const,fromMemory:{recordId:ref.recordId,version:ref.namespace},found:[],startedAt:Date.now()},...state.runs].slice(0,MOST),open:{...state.open,[ref.tool]:id}});
+ set({runs:[{id,tool:ref.tool,subject:ref.subject,state:'running' as const,fromMemory:{recordId:ref.recordId,version:ref.namespace},found:[],startedAt:Date.now()},...state.runs].slice(0,MOST),open:{...state.open,[ref.tool]:id},drafts:{...state.drafts,[ref.tool]:undefined},note:undefined});
  try{
   const result=await readSavedFinding(ref,owner.signal);
   if(result.tool!==ref.tool)throw Error('The saved finding is from another tool.');
@@ -169,15 +167,28 @@ export function recentLookups(runs:readonly ToolRun[],entries:readonly SearchHis
  }
  return [...found.values()].sort((a,b)=>b.at-a.at);
 }
-/** Opens a recent look-up: its result of this visit, else what was saved from it, else it is looked up again. */
+/** Saved recents are re-read by exact ID; selecting one never starts an external lookup. */
 export async function openRecent(item:RecentLookup){
- if(item.runId)return openRun(item.tool,item.runId);
- if(item.savedId){
-  const found=await fetch(`/api/world-memory/objects/by-ids?ids=${encodeURIComponent(item.savedId)}`,{credentials:'same-origin'}).then(response=>response.ok?response.json():null).catch(()=>null);
-  const object=found?.objects?.[0],metadata=object?.metadata||{};
-  const ref=parseSavedFindingLaunch({finding:{recordId:object?.id,sourceId:metadata.originSourceId,namespace:metadata.result,tool:metadata.tool,subject:metadata.subject}});
-  if(ref)return openSavedFinding(ref);
+ const run=item.runId&&state.runs.find(value=>value.id===item.runId);
+ const savedId=item.savedId||run?.fromMemory?.recordId||run?.saved?.recordId;
+ if(savedId){
+  const id=`${item.tool}-saved-${crypto.randomUUID()}`,owner=new AbortController();
+  owners.set(id,owner);
+  set({runs:[{id,tool:item.tool,subject:item.subject,state:'running' as const,fromMemory:{recordId:savedId,version:''},found:[],startedAt:Date.now()},...state.runs].slice(0,MOST),open:{...state.open,[item.tool]:id},drafts:{...state.drafts,[item.tool]:undefined},note:undefined});
+  try{
+   const response=await fetch(`/api/world-memory/objects/by-ids?ids=${encodeURIComponent(savedId)}`,{credentials:'same-origin',signal:owner.signal});
+   if(!response.ok)throw Error('The saved finding is unavailable. Try reading it again.');
+   const found=await response.json(),object=Array.isArray(found?.objects)?found.objects.find((value:{id?:unknown})=>value?.id===savedId):undefined,metadata=object?.metadata||{};
+   const ref=parseSavedFindingLaunch({finding:{recordId:object?.id,sourceId:metadata.originSourceId,namespace:metadata.result,tool:metadata.tool,subject:metadata.subject}});
+   if(!ref||ref.tool!==item.tool)throw Error('The saved finding is unavailable or cannot be read. Try reading it again.');
+   const result=await readSavedFinding(ref,owner.signal);
+   if(result.tool!==ref.tool)throw Error('The saved finding is from another tool.');
+   if(!owner.signal.aborted)patch(id,{fromMemory:{recordId:ref.recordId,version:ref.namespace},result,subject:result.subject,state:'done',saved:{recordId:ref.recordId},startedAt:Date.parse(result.retrievedAt)||Date.now()});
+  }catch{if(!owner.signal.aborted)patch(id,{state:'failed',trouble:'source',error:'The saved finding could not be read from Memory. Try reading this saved record again.'});}
+  finally{owners.delete(id);}
+  return;
  }
+ if(item.runId)return openRun(item.tool,item.runId);
  if(item.tool!=='mail'&&item.tool!=='shadow')lookUp(item.tool,item.subject,item.tool==='domain'?{visit:false}:{});
 }
 export function forgetRecent(item:RecentLookup){
