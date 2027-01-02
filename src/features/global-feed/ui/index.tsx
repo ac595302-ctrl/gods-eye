@@ -90,6 +90,10 @@ import {
 } from '../runtime/sources-review/newsCoverageLens';
 import {canonicalNewsCacheUpdate as canonicalUpdateFromArticle} from '../runtime/canonical-news/canonicalNewsCacheUpdate';
 import {mergeDiscoveryArticlePool} from '../runtime/for-you/discoveryArticlePool';
+import {
+  type GlobalFeedFeedRules, DEFAULT_FEED_RULES, GLOBAL_FEED_RULES_STORAGE, GLOBAL_FEED_PAGE_SIZE, feedPageParams, globalFeedCacheKey,
+  articleMatchesKeywordRules, articleMatchesSourceRules, articleSourceKeys, normalizeFeedRuleKey, readFeedRules, scoreArticleFeedRules,
+} from '../runtime/feedRules';
 import {forYouStories} from '../runtime/for-you/useForYouEdition';
 import { resolveGlobalFeedSurface, type GlobalFeedSurface } from '../runtime/for-you/globalFeedSurface';
 import { articleTopicDisplayAssignments, cleanArticleCaption, formatArticleTopicTag, isCurrentArticleTopicResult, normalizeArticleTopicResult } from '../runtime/canonical-news/canonicalArticleTopics';
@@ -133,7 +137,6 @@ const StockDesk = lazy(() => import('../../stock-desk/ui'));
 const EMPTY_ARTICLES: Article[] = [];
 const EMPTY_SAVED_ARTICLE_ITEMS: NonNullable<ReturnType<typeof useAppStore.getState>['storage']['articles']> = [];
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=900&auto=format&fit=crop';
-const GLOBAL_FEED_PAGE_SIZE = 36;
 const VISIBLE_FEED_TTL_MS = 3 * 60_000;
 const isFeedPageState: Accept<{ cacheKey: string; page: number }> = (value): value is { cacheKey: string; page: number } => !!value && typeof value === 'object' && typeof (value as { cacheKey?: unknown }).cacheKey === 'string' && Number.isInteger((value as { page?: unknown }).page) && (value as { page: number }).page >= 0;
 const HIGH_FIDELITY_IMAGE_LIMIT = 6;
@@ -288,41 +291,6 @@ type GlobalFeedSourceRegistryItem = {
     bias?: string;
   };
 };
-type GlobalFeedFeedRules = {
-  allowedSourceIds: string[];
-  blockedSourceIds: string[];
-  boostedSourceIds: string[];
-  requiredKeywords: string[];
-  blockedKeywords: string[];
-};
-
-const GLOBAL_FEED_RULES_STORAGE = 'global-feed-feed-rules-v2';
-const DEFAULT_FEED_RULES: GlobalFeedFeedRules = {
-  allowedSourceIds: [],
-  blockedSourceIds: [],
-  boostedSourceIds: [],
-  requiredKeywords: [],
-  blockedKeywords: [],
-};
-
-const globalFeedCacheKey = (
-  topic: string,
-  region: string,
-  language: string,
-  rules: GlobalFeedFeedRules,
-  definition = '',
-) => JSON.stringify({
-  sourceRevision: "direct-publishers-v1",
-  topic: topic.trim().toUpperCase(),
-  definition,
-  region,
-  language,
-  allowedSourceIds: [...rules.allowedSourceIds].sort(),
-  blockedSourceIds: [...rules.blockedSourceIds].sort(),
-  requiredKeywords: [...rules.requiredKeywords].map((value) => value.toLowerCase()).sort(),
-  blockedKeywords: [...rules.blockedKeywords].map((value) => value.toLowerCase()).sort(),
-});
-
 /** Timeline groups records by the built-in categories. */
 const TOPIC_VALUES = TOPICS.map((topic) => topic.value);
 const REGION_TOPIC_VALUES = REGIONS.map((region) => region.value).filter(Boolean);
@@ -1008,71 +976,6 @@ const toggleStringValue = (values: string[], value: string) => (
   values.includes(value) ? values.filter((item) => item !== value) : [...values, value]
 );
 
-const normalizeFeedRuleKey = (value: unknown) =>
-  String(value || '')
-    .toLowerCase()
-    .replace(/^the\s+/, '')
-    .replace(/&/g, 'and')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-
-const readFeedRules = (): GlobalFeedFeedRules => {
-  if (typeof window === 'undefined') return DEFAULT_FEED_RULES;
-  try {
-    const parsed = JSON.parse(window.localStorage.getItem(GLOBAL_FEED_RULES_STORAGE) || '{}') as Partial<GlobalFeedFeedRules>;
-    return {
-      allowedSourceIds: Array.isArray(parsed.allowedSourceIds) ? parsed.allowedSourceIds.slice(0, 80) : [],
-      blockedSourceIds: Array.isArray(parsed.blockedSourceIds) ? parsed.blockedSourceIds.slice(0, 120) : [],
-      boostedSourceIds: Array.isArray(parsed.boostedSourceIds) ? parsed.boostedSourceIds.slice(0, 120) : [],
-      requiredKeywords: Array.isArray(parsed.requiredKeywords) ? parsed.requiredKeywords.slice(0, 24) : [],
-      blockedKeywords: Array.isArray(parsed.blockedKeywords) ? parsed.blockedKeywords.slice(0, 48) : [],
-    };
-  } catch {
-    return DEFAULT_FEED_RULES;
-  }
-};
-
-const articleSourceKeys = (article: Article) => new Set([
-  article.sourceId,
-  article.source,
-  normalizeFeedRuleKey(article.sourceId),
-  normalizeFeedRuleKey(article.source),
-].filter(Boolean) as string[]);
-
-const sourceRuleMatchesArticle = (article: Article, sourceIds: string[]) => {
-  if (!sourceIds.length) return false;
-  const keys = articleSourceKeys(article);
-  return sourceIds.some((sourceId) => keys.has(sourceId) || keys.has(normalizeFeedRuleKey(sourceId)));
-};
-
-const articleTextForRules = (article: Article) =>
-  `${article.title} ${article.contentSnippet} ${article.source} ${(article.tags || []).join(' ')} ${article.owner || ''}`.toLowerCase();
-
-const articleMatchesKeywordRules = (article: Article, rules: GlobalFeedFeedRules) => {
-  const text = articleTextForRules(article);
-  const required = rules.requiredKeywords.map((keyword) => keyword.trim().toLowerCase()).filter(Boolean);
-  const blocked = rules.blockedKeywords.map((keyword) => keyword.trim().toLowerCase()).filter(Boolean);
-  if (blocked.some((keyword) => text.includes(keyword))) return false;
-  if (required.length && !required.some((keyword) => text.includes(keyword))) return false;
-  return true;
-};
-
-const articleMatchesSourceRules = (article: Article, rules: GlobalFeedFeedRules) => {
-  if (sourceRuleMatchesArticle(article, rules.blockedSourceIds)) return false;
-  if (rules.allowedSourceIds.length && !sourceRuleMatchesArticle(article, rules.allowedSourceIds)) return false;
-  return true;
-};
-
-const scoreArticleFeedRules = (article: Article, rules: GlobalFeedFeedRules) => {
-  let score = 0;
-  if (sourceRuleMatchesArticle(article, rules.boostedSourceIds)) score += 36;
-  const text = articleTextForRules(article);
-  rules.requiredKeywords.forEach((keyword) => {
-    if (keyword && text.includes(keyword.toLowerCase())) score += 22;
-  });
-  return score;
-};
-
 const languageNames = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' });
 /** "Europe · Lithuanian": where a source is and what it writes in, in words. */
 const languageWord = (code: string) => { try { return languageNames.of(code) || code.toUpperCase(); } catch { return code.toUpperCase(); } };
@@ -1139,6 +1042,7 @@ export function GlobalNewsFeed({
   const investigationLens=useInvestigationLens();
   const scopedNews=useInvestigationNews(investigationLens);
   const updateArticlesCanonical = useNewsStore((state) => state.updateArticlesCanonical);
+  const commandCenterNews = useNewsStore(state => state.commandCenterNews);
   const cachedArticlesByTopic = useNewsStore(useShallow((state) => state.globalNews));
   const allCachedTopicArticles = useMemo(() => Object.values(cachedArticlesByTopic), [cachedArticlesByTopic]);
   const place = useRef(initialPlace ?? null);
@@ -1810,7 +1714,7 @@ export function GlobalNewsFeed({
   const chooseHideRead = useCallback((next: boolean) => { setHideRead(next); try { window.localStorage.setItem('global-feed-hide-read', next ? '1' : '0'); } catch { /* applies to this view */ } }, []);
   // The stories that For You shows stay in its pool (forYouStories); a filter below still takes one away.
   const personalizedArticlePool = useMemo(
-    () => mergeDiscoveryArticlePool([...currentArticles, ...scopedNews.articles, ...cachedPersonalizedArticles, ...forYouStories()])
+    () => mergeDiscoveryArticlePool([...currentArticles, ...scopedNews.articles, ...cachedPersonalizedArticles, ...commandCenterNews, ...forYouStories()])
       .map((article) => autoTranslate
         ? applyArticleTranslation(article, translations[articleTranslationKey(article)])
         : article)
@@ -1821,7 +1725,7 @@ export function GlobalNewsFeed({
         && articleMatchesSourceRules(article, feedRules)
         && articleMatchesKeywordRules(article, feedRules)
       )),
-    [autoTranslate, biasFilter, cachedPersonalizedArticles, currentArticles, feedRules, languagePriority, qualityFilter, regionPriority, sourceFilter, topic, translations,investigationLens.focus,investigationLens.matches,scopedNews.articles]
+    [autoTranslate, biasFilter, cachedPersonalizedArticles, commandCenterNews, currentArticles, feedRules, languagePriority, qualityFilter, regionPriority, sourceFilter, topic, translations,investigationLens.focus,investigationLens.matches,scopedNews.articles]
   );
   useInvestigationSurface({surface:viewMode==='timeline'?'Timeline':'Feed',query:localSearchQuery,loaded:cachedRawPersonalizedArticles.length+scopedNews.articles.length,matched:viewMode==='timeline'?timelineRecords.filter(record=>investigationLens.matches({text:[record.article.title,record.article.contentSnippet].join(' '),date:record.article.pubDate,url:record.article.link||record.article.url})).length:activeFeedArticles.length,detail:scopedNews.loading?'Reading retained Feed…':scopedNews.failed?'Retained index unavailable · loaded reporting only':scopedNews.truncated?'Bounded retained results · local filters still apply':localSearchQuery?'Local search also applies':'Retained + loaded reporting'});
   const askFeedStoryChoices = useMemo(() => askFeedOpen ? [...new Map([...personalizedArticlePool, ...activeFeedArticles, ...indexedSearchArticles, ...allCachedTopicArticles.flat()].map(article => [article.id, article])).values()] : EMPTY_ARTICLES, [askFeedOpen, personalizedArticlePool, activeFeedArticles, indexedSearchArticles, allCachedTopicArticles]);
@@ -1850,11 +1754,7 @@ export function GlobalNewsFeed({
   const followUpTimer = useRef<number | undefined>(undefined);
   const fetchNewsRef = useRef<((query: string, forceRefresh?: boolean, requestedPage?: number, revalidateImages?: boolean) => Promise<void>) | null>(null);
   const feedParams = useCallback((query: string, page: number) => {
-    const params = new URLSearchParams({ topic: query, page: String(page), pageSize: String(GLOBAL_FEED_PAGE_SIZE), region: requestRegion, language: requestLanguage });
-    if (feedRules.allowedSourceIds.length) params.set('includeSources', feedRules.allowedSourceIds.join(','));
-    if (feedRules.blockedSourceIds.length) params.set('excludeSources', feedRules.blockedSourceIds.join(','));
-    if (feedRules.requiredKeywords.length) params.set('includeKeywords', feedRules.requiredKeywords.join(','));
-    if (feedRules.blockedKeywords.length) params.set('excludeKeywords', feedRules.blockedKeywords.join(','));
+    const params = feedPageParams(query, page, requestRegion, requestLanguage, feedRules);
     if (activeNicheId) params.set('niche', activeNicheId);
     // An edited topic is a new request, so the browser's short cache never answers with the old keywords.
     if (topicSet.topics.some((item) => item.id === query)) params.set('topics', String(topicSet.revision));

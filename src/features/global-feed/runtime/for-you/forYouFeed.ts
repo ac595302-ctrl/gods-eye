@@ -1,5 +1,5 @@
 import { isPromotionalNews } from '../../../../shared/newsPromotion';
-import { publicationBand, publicationTime } from '../../shared/publicationFreshness';
+import { publicationTime } from '../../shared/publicationFreshness';
 import { globalFeedWireArticleKey } from './globalFeedWire';
 import type { SportsNewsItem } from '../sports/sportsApi';
 import type { Article } from '../../../../store/useNewsStore';
@@ -170,8 +170,7 @@ export const scoreGlobalArticle = (article: Article, preferences: GlobalForYouPr
 };
 
 
-/** Score interests and balance publishers within comparable publication
- * times. Missing dates never qualify as breaking news. Both the immediate
+/** Use interests and publisher diversity only to break exact timestamp ties. Missing dates never qualify as breaking news. Both the immediate
  * edition and the scheduled ranking use the same selection. */
 export const assembleGlobalForYouFeedFromScores = (
   entries: Array<{ article: Article; score: number }>,
@@ -181,16 +180,16 @@ export const assembleGlobalForYouFeedFromScores = (
   const ranked = entries.flatMap(({ article, score }) => {
     if (score < 0 || articleTime(article) > now) return [];
     const time = publicationTime(article, now);
-    return [{ article, score, time, band: publicationBand(time, now), promotion: isPromotionalNews(article) }];
+    return [{ article, score, time, promotion: isPromotionalNews(article) }];
   }).sort((left, right) => Number(left.promotion) - Number(right.promotion)
-    || left.band - right.band || right.score - left.score || right.time - left.time);
+    || right.time - left.time || right.score - left.score);
   const selected: Article[] = [];
   const seen = new Set<string>();
   for (let index = 0; index < ranked.length && selected.length < limit;) {
     const first = ranked[index];
     const counts = new Map<string, number>();
     const overflow: Article[] = [];
-    while (index < ranked.length && ranked[index].band === first.band
+    while (index < ranked.length && ranked[index].time === first.time
       && ranked[index].promotion === first.promotion && selected.length < limit) {
       const { article } = ranked[index++];
       const key = globalFeedWireArticleKey(article);

@@ -56,7 +56,8 @@ assert.match(service, /generatedAt: string;/);
 // a second identical upstream request from Command Center.
 const commandCenter = fs.readFileSync('src/features/global-feed/widgets/ForYouSignalsWidget.tsx', 'utf8');
 assert.match(commandCenter, /import \{ fetchNewsFeed \} from '\.\.\/\.\.\/\.\.\/utils\/newsFeedClient';/);
-assert.match(commandCenter, /fetchNewsFeed\('\/api\/news\/feed\?topic=WORLD/);
+assert.match(commandCenter, /feedPageParams\('ALL', 0, 'default', 'any', rules\)/);
+assert.match(commandCenter, /fetchNewsFeed\('\/api\/news\/feed\?' \+ params/);
 assert.doesNotMatch(commandCenter, /fetch\('\/api\/news\/feed/);
 
 // Nested AUTO/ALL searches must pass one owned signal through every topic

@@ -6,13 +6,14 @@ import {getArticlePublisherDisplayName} from '../runtime/sources-review/newsPubl
 import type {Article} from '../../../store/useNewsStore';
 import { useAppStore } from '../../../store/useAppStore';
 import { useNewsStore } from '../../../store/useNewsStore';
-import { useForYouStore } from '../../../store/useForYouStore';
+import { useWidgetInView } from '../../../platform/widgets/inView';
+import { useOwnerWindow } from '../../../platform/windows/ownerWindow';
+import { articleMatchesKeywordRules, articleMatchesSourceRules, feedPageParams, globalFeedCacheKey, readFeedRules } from '../runtime/feedRules';
 import { fetchNewsFeed } from '../../../utils/newsFeedClient';
-import {forYouStories,useForYouEdition} from '../runtime/for-you/useForYouEdition';
+import {forYouLeadTime,forYouStories,useForYouEdition} from '../runtime/for-you/useForYouEdition';
 import {mergeDiscoveryArticlePool} from '../runtime/for-you/discoveryArticlePool';
 import { newStoriesLabel } from '../runtime/heldFeed';
 import { startReadingList } from '../../../platform/readingList';
-import type { SportsLeagueBundle } from '../runtime/sports/sportsApi';
 import type { FeatureWidgetProps } from '../../../platform/widgets/types';
 import {usePublisherPhoto} from '../runtime/usePublisherPhoto';
 import { brokenPhoto, drawnPhoto } from '../../../components/media/photoHints';
@@ -136,73 +137,126 @@ export default React.memo(function ForYouSignalsWidget({ refreshKey = 0, headerA
   const commandCenterNews = useNewsStore((state) => state.commandCenterNews);
   const globalNews=useNewsStore(state=>state.globalNews);
   const pages=useNewsStore(state=>state.globalFeedPages);
-  const lastFetchedCommandCenter=useNewsStore(state=>state.lastFetchedCommandCenter);
-  const setCommandCenterNews=useNewsStore(state=>state.setCommandCenterNews);
-  const pool=React.useMemo(()=>mergeDiscoveryArticlePool([...Object.values(pages).flatMap(entry=>Object.values(entry.pages).flat()),...Object.values(globalNews).flat(),...commandCenterNews,...forYouStories()]),[pages,globalNews,commandCenterNews]);
+  const visible = useWidgetInView();
+  const ownerWindow = useOwnerWindow();
+  const [manual, setManual] = useState(0);
+  const feedRefreshVersion = refreshKey + manual;
   const [checked, setChecked] = useState(0);
-  const edition=useForYouEdition(pool, false, checked);
-  const commandCenterForYou=edition.stories.slice(0,24);
-  const [loading,setLoading]=useState(pool.length===0);
-  const [feedRefreshVersion, setFeedRefreshVersion] = useState(0);
-  const [followUp, setFollowUp] = useState(0);
-  const followUps = useRef(0);
+  const pool = React.useMemo(() => {
+    if (!visible) return [];
+    const rules = readFeedRules();
+    return mergeDiscoveryArticlePool([
+      ...Object.values(pages).flatMap(entry => Object.values(entry.pages).flat()),
+      ...Object.values(globalNews).flat(), ...commandCenterNews, ...forYouStories(),
+    ]).filter(article => articleMatchesSourceRules(article, rules) && articleMatchesKeywordRules(article, rules));
+  }, [pages, globalNews, commandCenterNews, visible, feedRefreshVersion]);
+  const edition = useForYouEdition(visible ? pool : undefined, false, checked);
+  const commandCenterForYou = edition.stories.slice(0, 24);
+  const [loading, setLoading] = useState(pool.length === 0);
   const [feedRefreshing, setFeedRefreshing] = useState(false);
   const [feedRefreshStatus, setFeedRefreshStatus] = useState('');
+  const lastForced = useRef(0);
+  const needsRecheck = useRef(false);
 
-  useEffect(() => { if (refreshKey) { setFeedRefreshStatus('Refreshing');setFeedRefreshing(true); setFeedRefreshVersion(value => value + 1); } }, [refreshKey]);
   useEffect(() => {
-    const controller = new AbortController();
-    let followUpTimer: number | undefined;
-    const cacheWindow = 3 * 60 * 1000;
-    const now = Date.now();
-    const forced = feedRefreshVersion > 0;
-    if(forced)onRefreshStateChange?.(true);
-    const needsGlobal = forced || followUp > 0 || !commandCenterNews.length || !lastFetchedCommandCenter || now - lastFetchedCommandCenter >= cacheWindow;
-
-    if (!needsGlobal) {
+    if (!visible) {
+      onRefreshStateChange?.(false);
+      return;
+    }
+    const doc = ownerWindow.document;
+    const rules = readFeedRules();
+    const key = globalFeedCacheKey('ALL', 'default', 'any', rules);
+    const existing = useNewsStore.getState().globalFeedPages[key];
+    const forced = feedRefreshVersion !== lastForced.current;
+    const provisional = existing?.pageMeta?.['0']?.refreshing === true || needsRecheck.current;
+    if (!forced && !provisional && existing?.pages['0']?.length && Date.now() - existing.pageFetchedAt['0'] < 180_000) {
       setLoading(false);
-      return () => controller.abort();
+      return;
     }
-
-    setLoading(pool.length === 0);
-    const jobs: Promise<void>[] = [];
-
-    if (needsGlobal) {
-      jobs.push(
-        // Shared client so an identical feed request already in flight for Global
-        // Feed or World Map is reused instead of started a second time.
-        fetchNewsFeed('/api/news/feed?topic=WORLD&page=0&pageSize=60&region=global&language=any' + (forced ? '&refresh=1' : ''), { signal: controller.signal })
-          .then((data) => {
-            if (controller.signal.aborted) return;
-            const articles = (data.articles || []).slice(0, 80);
-            setCommandCenterNews(articles);
-            if (forced) setChecked(value => value + 1);
-            // The server answered with its last page and is reading the sources again: ask once more.
-            if ((data.diagnostics as { refreshing?: unknown } | undefined)?.refreshing === true && followUps.current < 3) {
-              followUps.current += 1;
-              followUpTimer = window.setTimeout(() => { if (!controller.signal.aborted && !document.hidden) setFollowUp(value => value + 1); }, 4_000);
-            } else followUps.current = 0;
-          })
-          .catch((error) => {
-            if (!controller.signal.aborted && forced) setFeedRefreshStatus('Refresh failed · previous signals kept');
-            if (error?.name !== 'AbortError') console.error('Failed to fetch Global Feed for Command Center:', error);
-          })
-      );
+    lastForced.current = feedRefreshVersion;
+    needsRecheck.current = true;
+    const owner = new AbortController();
+    const { signal } = owner;
+    let timer: number | undefined;
+    let attempts = 0;
+    const initiallyEmpty = !forYouStories().length;
+    setLoading(initiallyEmpty);
+    if (forced) {
+      // Adopt a waiting edition immediately, even if the next publisher check fails.
+      setChecked(value => value + 1);
+      setFeedRefreshStatus('Refreshing');
+      setFeedRefreshing(true);
+      onRefreshStateChange?.(true);
     }
-
-    Promise.allSettled(jobs).finally(() => {
-      if (!controller.signal.aborted) {
-        setLoading(false);
-        setFeedRefreshing(false);onRefreshStateChange?.(false);
-        if (forced) setFeedRefreshStatus(value => value.startsWith('Refresh failed') ? value : 'Refreshed');
+    const finish = (message: string) => {
+      setLoading(false);
+      setFeedRefreshing(false);
+      setFeedRefreshStatus(message);
+      if (forced) onRefreshStateChange?.(false);
+    };
+    const resume = () => {
+      if (signal.aborted || doc.hidden) return;
+      doc.removeEventListener('visibilitychange', resume);
+      void read(false);
+    };
+    const read = async (force: boolean) => {
+      // The full For You opens All. A repeated force retires the very session
+      // whose slower publishers we are waiting for, so only force the first read.
+      const params = feedPageParams('ALL', 0, 'default', 'any', rules);
+      if (force) params.set('refresh', '1');
+      try {
+        const data = await fetchNewsFeed('/api/news/feed?' + params, { signal, cache: force ? 'no-store' : 'no-cache' });
+        if (signal.aborted) return;
+        if (!Array.isArray(data.articles)) throw Error('Missing feed articles');
+        const diagnostics = data.diagnostics as Record<string, unknown> | undefined;
+        const pagination = data.pagination as { hasMore?: boolean; nextPage?: number; imagesEnriched?: boolean } | undefined;
+        const pending = diagnostics?.refreshing === true;
+        const store = useNewsStore.getState(), previous = store.globalFeedPages[key];
+        const now = Date.now();
+        const latest = (rows: Article[]) => forYouLeadTime(rows.filter(article =>
+          articleMatchesSourceRules(article, rules) && articleMatchesKeywordRules(article, rules)), now);
+        const incoming = latest(data.articles);
+        const older = incoming < latest(previous?.pages['0'] || []) ||
+          Date.parse(data.generatedAt || '') < Date.parse(previous?.pageMeta?.['0']?.generatedAt || '');
+        const behind = older || incoming < latest(forYouStories());
+        if (!older) {
+          store.setGlobalFeedPage(key, 'ALL', 0, data.articles, {
+            hasMore: !!pagination?.hasMore, nextPage: pagination?.nextPage ?? null,
+            imagesEnriched: !!pagination?.imagesEnriched, generatedAt: data.generatedAt,
+            diagnostics, background: true,
+          });
+        }
+        // These are foreground checks on open, resume or an explicit refresh.
+        // A cold start can already have older stories from another topic.
+        setChecked(value => value + 1);
+        needsRecheck.current = pending;
+        if (pending && attempts++ < 4) {
+          if (data.articles.length || !initiallyEmpty) setLoading(false);
+          setFeedRefreshStatus('Checking sources');
+          timer = ownerWindow.setTimeout(() => {
+            if (doc.hidden) doc.addEventListener('visibilitychange', resume);
+            else resume();
+          }, 3_000);
+          return;
+        }
+        const report = diagnostics?.refresh as { sourcesRead?: number; readsReused?: number; sourcesFailed?: number } | undefined;
+        const partial = report?.sourcesFailed || (Array.isArray(diagnostics?.errors) && diagnostics.errors.length > 0);
+        const reused = report?.sourcesRead === 0 && report.readsReused;
+        finish(pending ? 'Sources still updating' : behind ? 'Kept newer stories' :
+          partial ? 'Some sources unavailable' : reused ? 'Recent results reused' :
+          forced ? (report?.sourcesRead ? 'Sources checked' : 'Feed received') : '');
+      } catch {
+        if (!signal.aborted) finish(forYouStories().length ? 'Check failed · stories kept' : 'Sources unavailable');
       }
-    });
-
-    return () => {window.clearTimeout(followUpTimer);controller.abort();if(forced)onRefreshStateChange?.(false);};
-  }, [
-    feedRefreshVersion,followUp,onRefreshStateChange,
-    setCommandCenterNews,
-  ]);
+    };
+    void read(forced);
+    return () => {
+      owner.abort();
+      ownerWindow.clearTimeout(timer);
+      doc.removeEventListener('visibilitychange', resume);
+      if (forced) { setFeedRefreshing(false); onRefreshStateChange?.(false); }
+    };
+  }, [feedRefreshVersion, visible, ownerWindow, onRefreshStateChange]);
 
   useEffect(()=>{if(!feedRefreshStatus||feedRefreshing)return;const timer=setTimeout(()=>setFeedRefreshStatus(''),3500);return()=>clearTimeout(timer);},[feedRefreshStatus,feedRefreshing]);
   const read = (item: Article) => openWindow('reader', 'SECURE READER PROTOCOL', { ...item, readingList: startReadingList('For You', commandCenterForYou, item) }, { width: 1000, height: 700 });
@@ -212,7 +266,7 @@ export default React.memo(function ForYouSignalsWidget({ refreshKey = 0, headerA
       <div className="for-you-signal-controls cw-bar-tools">
         {feedRefreshStatus && <span role="status" className="cw-note">{feedRefreshStatus}</span>}
         {edition.waiting > 0 && <button type="button" onClick={edition.showUpdates} className="cw-link is-new"><ArrowUp />{newStoriesLabel(edition.waiting)}</button>}
-        {!headerActions && <button type="button" aria-label="Refresh For You" aria-busy={feedRefreshing} disabled={feedRefreshing} onClick={() => { setFeedRefreshing(true); setFeedRefreshStatus('Refreshing'); setFeedRefreshVersion(version => version + 1); }} className="cw-link">
+        {!headerActions && <button type="button" aria-label="Refresh For You" aria-busy={feedRefreshing} disabled={feedRefreshing} onClick={() => setManual(value => value + 1)} className="cw-link">
           <RefreshCw className={feedRefreshing ? 'animate-spin' : undefined} /><span>Refresh</span>
         </button>}
         {headerActions}
@@ -224,7 +278,7 @@ export default React.memo(function ForYouSignalsWidget({ refreshKey = 0, headerA
         <div className="cw-side" />
       </> : lead ? <>
         <SignalStory item={lead} lead attempt={feedRefreshVersion} onRead={read} />
-        {rest.length > 0 && <SideStories itemCount={rest.length}>{rest.map(item => <SignalStory key={item.link || item.id} item={item} attempt={feedRefreshVersion} onRead={read} />)}</SideStories>}
+        {rest.length > 0 && <SideStories key={lead.link || lead.id} itemCount={rest.length}>{rest.map(item => <SignalStory key={item.link || item.id} item={item} attempt={feedRefreshVersion} onRead={read} />)}</SideStories>}
       </> : <p className="cw-quiet cw-stories-empty">No story matches your topics now. Refresh, or change your topics in Global Feed.</p>}
     </div>
   </section>;
