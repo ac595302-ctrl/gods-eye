@@ -142,3 +142,36 @@ const regional = [
 const selectedRegion=selectSituationReports(regional.filter(item=>matchesSituationStory(item,watch)),now);
 assert.deepEqual(selectedRegion.places.map(place=>place.name), ['Iran','Israel']);
 assert.deepEqual(selectedRegion.groups.map(group=>group.count), [1,0,1,1,1]);
+
+// A focus searches all eligible reports, independently of the five tabs' display limits.
+const carrier = story('carrier', 'Regional bulletin', {summary:'The carrier strike group returned.',timestamp:now-hour});
+const crowdedSea = Array.from({length:40}, (_,i)=>story('cargo'+i,'Cargo ships in port', {timestamp:now-5000-i}));
+const focused = selectSituationReports([...crowdedSea,carrier, {...carrier,id:'mirror',url:carrier.url+'?utm_source=other'},
+  story('troops','Ground troops in the region'),story('land','Fighting along the front line'),
+  story('gnss','GNSS interference reported'),story('gps','GPS signal spoofing'),
+  story('space','New reconnaissance satellite'),story('intel','Military intelligence assessment released'),
+  story('navy','Navy frigate in port'),story('notam','Coastal warning issued'),
+  story('aircraft','Military transport aircraft'),story('old','Ground forces move',{timestamp:now-hour*25}),
+  story('secret','Ground forces move',{privateSourceType:'email'}),
+  story('fake','GNSS interference',{synthetic:true}),story('model','Spy satellite',{modelGenerated:true}),
+],now);
+const search = (label:string)=>focused.focuses.find(item=>item.label===label)!;
+assert.equal(focused.groups.length,5);
+assert.equal(focused.groups.find(group=>group.kind==='shipping')!.reports.some(row=>row.point.id==='carrier'),false);
+assert.equal(search('Aircraft carriers').count,1);
+assert.equal(search('Aircraft carriers').reports[0].point,carrier);
+assert.deepEqual(search('Aircraft carriers').reports[0].match,{field:'summary',phrase:'carrier strike group'});
+assert.equal(search('Aircraft carriers').hourly[22],1);
+assert.equal(search('Land & front lines').count,2);
+assert.equal(search('GNSS interference').count,2);
+assert.equal(search('Military space').count,1);
+assert.equal(search('Intelligence reporting').count,1);
+assert.equal(search('Naval vessels').count,1);
+assert.equal(search('Merchant shipping').count,40);
+assert.equal(search('Maritime notices').count,1);
+assert.equal(search('Military aircraft').count,1);
+const unrelated = ['Carrier offers free shipping', 'Frontline healthcare workers', 'Artificial intelligence services',
+  'GPS running watches', 'A satellite office opens', 'Military charity event', 'Front line', 'Tanks for water'];
+const noMatch=selectSituationReports(unrelated.map((title,i)=>story('none'+i,title)),now);
+assert.ok(noMatch.focuses.every(topic=>!topic.count));
+assert.ok(selectSituationReports([story('split','Front line',{summary:'troops'})],now).focuses.every(topic=>!topic.count));

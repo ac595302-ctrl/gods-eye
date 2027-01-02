@@ -1,7 +1,11 @@
 import { LayerMiniature } from './layerMiniatures';
-import {Newspaper,Camera,CloudSun,Route,Activity,TriangleAlert,Flame,Ship,Plane,Radar,Satellite,Mail,Network,SlidersHorizontal,Cable,RadioTower,Mountain,WifiOff,MountainSnow} from 'lucide-react';
+import {Droplet,Newspaper,Camera,CloudSun,Route,Activity,TriangleAlert,Flame,Ship,Plane,Radar,Satellite,Mail,Network,SlidersHorizontal,Cable,RadioTower,Mountain,WifiOff,MountainSnow,Map,MapPinned,Zap,Users,Building2,ShieldAlert,Siren,CloudLightning,Construction,PlaneTakeoff,Anchor,Locate,Cloud,Orbit,Gauge,Type,Layers,PanelsTopLeft} from 'lucide-react';
 import type {MapLayerSymbol} from '../mapLayerSymbol';
-export const MAP_SYMBOL_ICONS={news:Newspaper,camera:Camera,weather:CloudSun,traffic:Route,quake:Activity,event:TriangleAlert,fire:Flame,ship:Ship,aircraft:Plane,military:Radar,satellite:Satellite,mail:Mail,records:Network,settings:SlidersHorizontal,cable:Cable,landing:RadioTower,plates:Mountain,outage:WifiOff,elevation:MountainSnow};
+export const MAP_SYMBOL_ICONS={news:Newspaper,camera:Camera,weather:CloudSun,traffic:Route,quake:Activity,event:TriangleAlert,fire:Flame,ship:Ship,aircraft:Plane,military:Radar,satellite:Satellite,mail:Mail,records:Network,settings:SlidersHorizontal,cable:Cable,landing:RadioTower,plates:Mountain,outage:WifiOff,elevation:MountainSnow,
+ border:Map, division:MapPinned, power:Zap, people:Users, city:Building2, cyber:ShieldAlert, siren:Siren, storm:CloudLightning,
+ incident:Construction, airNotice:PlaneTakeoff, seaNotice:Anchor, gps:Locate, orbitWeather:Cloud, constellation:Orbit,
+ oil:Droplet, mission:Satellite, interference:WifiOff, speed:Gauge, labels:Type, hybrid:Layers, cards:PanelsTopLeft,
+} satisfies Record<MapLayerSymbol,typeof Newspaper>;
 /** Shared legend and marker vocabulary; colour communicates category, shape communicates data type. */
 export default function MapLayerGlyph({kind,color='#82c6db',label,count,heading=0,quiet=false,light=false}:{kind:MapLayerSymbol;color?:string;label:string;count?:number;heading?:number;quiet?:boolean;light?:boolean}){
 

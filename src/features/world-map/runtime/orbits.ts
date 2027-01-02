@@ -1,25 +1,28 @@
 import {degreesLat,degreesLong,eciToGeodetic,gstime,json2satrec,propagate,type SatRec} from 'satellite.js';
 import type {OrbitalElements} from '../server/providers';
+import {publicSatelliteMission,type SatelliteMission} from './satelliteMissions';
+import {SATELLITE_MAP_CAPACITY} from '../contracts/satelliteDisplay';
 
 /** Satellites on the globe: SGP4 positions computed in the app from CelesTrak element sets, for the
  * live time or any time on the map timeline. Element sets age: accuracy falls days from the epoch,
  * so every position carries its epoch age. Nothing here is retained; positions are rebuildable. */
-export interface Satellite{noradId:number;name:string;objectId:string;epoch:string;inclination:number;periodMinutes:number;satrec:SatRec}
+export interface Satellite{noradId:number;name:string;objectId:string;epoch:string;inclination:number;periodMinutes:number;satrec:SatRec;mission?:SatelliteMission}
 /** headingDeg: direction of travel over the ground, degrees clockwise from true north (Earth-fixed). */
 export interface SatellitePosition{noradId:number;name:string;lat:number;lng:number;altitudeKm:number;speedKmS:number;epochAgeHours:number;headingDeg?:number}
 export interface SatelliteReadout extends SatellitePosition {
- objectId:string;epoch:string;inclination:number;periodMinutes:number;calculatedAt:string;
+ objectId:string;epoch:string;inclination:number;periodMinutes:number;calculatedAt:string;mission?:SatelliteMission;
 }
 /** Small display snapshot; never copy the propagator or imply a live satellite camera. */
 export function satelliteReadout(satellite:Satellite,position:SatellitePosition,at:Date):SatelliteReadout{
- return {...position,objectId:satellite.objectId,epoch:satellite.epoch,inclination:satellite.inclination,periodMinutes:satellite.periodMinutes,calculatedAt:at.toISOString()};
+ return {...position,objectId:satellite.objectId,epoch:satellite.epoch,inclination:satellite.inclination,periodMinutes:satellite.periodMinutes,calculatedAt:at.toISOString(),...(satellite.mission?{mission:satellite.mission}:{})};
 }
 
-export function satellitesFromElements(elements:readonly OrbitalElements[]):Satellite[]{
+export function satellitesFromElements(elements:readonly OrbitalElements[],military=false):Satellite[]{
  const rows:Satellite[]=[];
  for(const item of elements){
   try{const satrec=json2satrec(item as any);if(satrec.error)continue;
-   rows.push({noradId:Number(item.NORAD_CAT_ID),name:String(item.OBJECT_NAME),objectId:String(item.OBJECT_ID||''),epoch:String(item.EPOCH),inclination:Number(item.INCLINATION),periodMinutes:1440/Number(item.MEAN_MOTION),satrec});}
+   const noradId=Number(item.NORAD_CAT_ID),objectId=String(item.OBJECT_ID||'');
+   rows.push({noradId,name:String(item.OBJECT_NAME),objectId,epoch:String(item.EPOCH),inclination:Number(item.INCLINATION),periodMinutes:1440/Number(item.MEAN_MOTION),satrec,...(military?{mission:publicSatelliteMission(noradId,objectId)}:{})});}
   catch{/* a malformed element set is skipped, never guessed */}
  }
  return rows;
@@ -54,6 +57,21 @@ export function sampleSatellites<T extends {noradId:number}>(rows:readonly T[],l
  if(sorted.length<=limit)return {shown:sorted,total:sorted.length,sampled:false};
  const step=sorted.length/limit;
  return {shown:Array.from({length:limit},(_,index)=>sorted[Math.floor(index*step)]),total:sorted.length,sampled:true};
+}
+
+/** Give earlier catalogues priority for shared objects and preserve a single
+ * model and click target per NORAD identity. Allocate only the capacity each
+ * group actually needs. */
+export function sampleOrbitGroups<T extends {noradId:number}>(groups:readonly {rows:readonly T[];limit:number}[]){
+ let remaining=SATELLITE_MAP_CAPACITY;
+ const seen=new Set<number>();
+ return groups.map(({rows,limit})=>{
+  const eligible=rows.filter(row=>!seen.has(row.noradId));
+  const sample=sampleSatellites(eligible,Math.min(remaining,limit));
+  for(const row of sample.shown)seen.add(row.noradId);
+  remaining-=sample.shown.length;
+  return {...sample,total:rows.length,sharedExcluded:rows.length-eligible.length};
+ });
 }
 
 /** The ground track for one orbit around a time, as altitude-aware points (metres) for a 3D polyline.

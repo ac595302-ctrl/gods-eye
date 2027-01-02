@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { compactMapPoints } from './compactMapPoints';
 import { mapOverlay, OVERLAY_ORDER, type MapOverlay } from './mapOverlay';
 import { orbitalPoint, syncCameraToMap } from './orbitalModelRenderer';
 import { GLYPH_DOT_RANGE, glyphDotSize, glyphSymbolSize, groundUnder } from '../../runtime/layerGlyphs';
@@ -56,7 +57,7 @@ void main() {
 
 export function createLayerGlyphScene(overlay: MapOverlay) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 10, 150_000_000);
-  const sheet = document.createElement('canvas'); sheet.width = sheet.height = ATLAS;
+  const sheet = document.createElement('canvas'); sheet.width = sheet.height = 1;
   const paint = sheet.getContext('2d');
   if (!paint) throw Error('The symbol sheet could not be made.');
   const atlas = new THREE.CanvasTexture(sheet);
@@ -71,11 +72,14 @@ export function createLayerGlyphScene(overlay: MapOverlay) {
   // Derived from the current rows only. When an SVG finishes, update its cell indices in the
   // existing geometry instead of rebuilding every record for every symbol image.
   let pendingCells = new Map<string, number[]>();
-  const colour = new THREE.Color();
+  const colour = new THREE.Color(), compact = compactMapPoints();
   const build = () => {
-    const n = rows.length, position = new Float32Array(n * 3), tint = new Float32Array(n * 3), cell = new Float32Array(n * 2), style = new Float32Array(n * 3);
+    const symbols = rows.filter(row => row.symbol !== undefined);
+    compact.update(symbols, (row, target) => orbitalPoint(row.lat, row.lng, row.altitude, target), row => row.color, row => row.symbol!);
+    const regular = symbols.length ? rows.filter(row => row.symbol === undefined) : rows;
+    const n = regular.length, position = new Float32Array(n * 3), tint = new Float32Array(n * 3), cell = new Float32Array(n * 2), style = new Float32Array(n * 3);
     const pending = new Map<string, number[]>();
-    rows.forEach((row, index) => {
+    regular.forEach((row, index) => {
       const at = orbitalPoint(row.lat, row.lng, row.altitude), held = cells.get(row.key);
       position.set([at.x, at.y, at.z], index * 3);
       colour.set(row.color).convertLinearToSRGB(); tint.set([colour.r, colour.g, colour.b], index * 3);
@@ -95,7 +99,8 @@ export function createLayerGlyphScene(overlay: MapOverlay) {
     const range = view.range || 20_000_000, uniforms = material.uniforms, far = range > GLYPH_DOT_RANGE;
     uniforms.uDots.value = far ? 1 : 0; uniforms.uDot.value = far && !dotsShown ? 0 : glyphDotSize(range); uniforms.uSymbol.value = glyphSymbolSize(range);
     uniforms.uRatio.value = renderer.getPixelRatio(); uniforms.uGround.value = groundUnder(view);
-    renderer.render(scene, camera);
+    if (dotsShown) compact.draw(renderer, camera);
+    if (geometry.getAttribute('position')?.count) renderer.render(scene, camera);
   } });
   return {
     update(next: readonly LayerGlyphRow[]) { if (disposed || rows === next) return; rows = next; build(); },
@@ -104,6 +109,8 @@ export function createLayerGlyphScene(overlay: MapOverlay) {
     /** Draws symbols not yet on the sheet; a record whose symbol has no room stays a dot. */
     symbols(list: ReadonlyArray<{ key: string; svg: SVGSVGElement }>) {
       if (disposed) return;
+      // Point-only layers never need a full-size icon atlas.
+      if (list.length && sheet.width !== ATLAS) sheet.width = sheet.height = ATLAS;
       for (const { key, svg } of list) {
         if (cells.has(key) || cells.size >= COLUMNS * COLUMNS) continue;
         const held = { x: cells.size % COLUMNS, y: Math.floor(cells.size / COLUMNS), ready: false }; cells.set(key, held);
@@ -125,6 +132,6 @@ export function createLayerGlyphScene(overlay: MapOverlay) {
         picture.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
       }
     },
-    dispose() { if (disposed) return; disposed = true; rows = []; pendingCells.clear(); cells.clear(); removePass(); geometry.dispose(); material.dispose(); atlas.dispose(); overlay.schedule(); },
+    dispose() { if (disposed) return; disposed = true; rows = []; pendingCells.clear(); cells.clear(); removePass(); compact.dispose(); geometry.dispose(); material.dispose(); atlas.dispose(); overlay.schedule(); },
   };
 }

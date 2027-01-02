@@ -70,6 +70,7 @@ export const SATELLITE_GROUPS={
  gps:{celestrak:['gps-ops'],label:'GPS'},
  weather:{celestrak:['weather'],label:'Weather satellites'},
  starlink:{celestrak:['starlink'],label:'Starlink'},
+ military:{celestrak:['military'],label:'Public military catalogue'},
 } as const;
 export type SatelliteGroup=keyof typeof SATELLITE_GROUPS;
 /** How long a request with saved elements waits for CelesTrak before it answers with them. */

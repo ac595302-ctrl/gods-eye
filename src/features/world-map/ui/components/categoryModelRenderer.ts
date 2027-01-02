@@ -147,6 +147,58 @@ export function ringAlong(rings:readonly ArrayLike<number>[],limit=OVERLAY_LINE_
   for(let i=0;i<count;i++){if(at+2>along.length)break outer;along[at++]=i/count;along[at++]=(i+1)/count;}}
  return along.subarray(0,at);
 }
+/** Static outlines retain a normalized reveal coordinate, but need no per-point
+ * cable distance. Index only if doing so saves space. A closing endpoint uses
+ * its own reveal value (1), so it cannot reuse the ring's first vertex (0). */
+export function staticLineGeometry(paths: readonly ArrayLike<number>[], open: boolean,
+ altitude = OVERLAY_LINE_LIMITS.altitudeMetres, limit = OVERLAY_LINE_LIMITS.verticesPerLayer) {
+ const maxPairs = Math.floor(limit / 2);
+ let pairs = 0, vertices = 0;
+ for (const path of paths) {
+  const n = Math.floor(path.length / 2);
+  if (n < 2) continue;
+  const steps = Math.min(maxPairs - pairs, open ? n - 1 : n);
+  pairs += steps;
+  vertices += steps + 1;
+  if (pairs === maxPairs) break;
+ }
+ const Index = vertices >= 65535 ? Uint32Array : Uint16Array;
+ const refs = pairs * 2;
+ const indexed = vertices * 14 + refs * Index.BYTES_PER_ELEMENT < refs * 14;
+ const count = indexed ? vertices : refs;
+ const index = indexed ? new Index(refs) : null;
+ const positions = new Float32Array(count * 3), along = new Uint16Array(count);
+ const point = new THREE.Vector3();
+ let at = 0, pair = 0;
+ for (const path of paths) {
+  if (pair >= pairs) break;
+  const n = Math.floor(path.length / 2);
+  if (n < 2) continue;
+  const steps = open ? n - 1 : n;
+  const end = Math.min(steps, pairs - pair);
+  for (let i = 0; i <= end; i++) {
+   if (!index && i > 1) {
+    positions.copyWithin(at * 3, (at - 1) * 3, at * 3);
+    along[at] = along[at - 1];
+    at++;
+   }
+   const j = i === n ? 0 : i * 2;
+   orbitalPoint(path[j + 1], path[j], altitude, point).toArray(positions, at * 3);
+   along[at] = Math.round(i / steps * 65535);
+   if (i) {
+    if (index) { index[pair * 2] = at - 1; index[pair * 2 + 1] = at; }
+    pair++;
+   }
+   at++;
+  }
+ }
+ const geometry = new THREE.BufferGeometry();
+ geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+ geometry.setAttribute('along', new THREE.BufferAttribute(along, 1, true));
+ if (index) geometry.setIndex(new THREE.BufferAttribute(index, 1));
+ return geometry;
+}
+
 /** Construct reveal timing (ms): models grow in after the reveal's pixels converge, staggered; outlines trace in. */
 export const MODEL_REVEAL={delayMs:380,staggerMs:520,growMs:520,traceMs:1100};
 const easeOutBack=(t:number)=>{const c=1.4;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
@@ -170,7 +222,7 @@ export function createCategoryModelScene(overlay:MapOverlay,status:HTMLElement,s
  scene.add(new THREE.HemisphereLight(0xe6eef7,0x2a3440,2.2));const sun=new THREE.DirectionalLight(0xffffff,2.2);scene.add(sun);
  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.08});
  const categories=new Map<MapModelCategory,Category>();
- const lines=new Map<string,{mesh:THREE.LineSegments;rings:readonly ArrayLike<number>[];revealAt:number;progress:{value:number};flow:{value:number}}>();
+ const lines=new Map<string,{mesh:THREE.LineSegments;layer:OverlayLineLayer;revealAt:number;progress:{value:number};flow:{value:number}}>();
  const flowTime={value:0};let flowClock:{stop():void}|null=null;
  let disposed=false;
  const category=(id:MapModelCategory,count:number)=>{
@@ -209,7 +261,7 @@ export function createCategoryModelScene(overlay:MapOverlay,status:HTMLElement,s
   // The shared clock: it stops in a hidden window and with nobody at the computer, and slows while another app is used.
   if(flowing&&!flowClock)flowClock=startVisibilityOwnedInterval(()=>{if(overlay.resting()){flowClock?.stop();flowClock=null;}else schedule();},33);
   else if(!flowing&&flowClock){flowClock.stop();flowClock=null;}
-  status.dataset.lineVertices=String([...lines.values()].reduce((sum,entry)=>sum+entry.mesh.geometry.getAttribute('position').count,0));
+  status.dataset.lineVertices=String([...lines.values()].reduce((sum,entry)=>sum+(entry.mesh.geometry.index?.count??entry.mesh.geometry.getAttribute('position').count),0));
   status.dataset.modelCount=String(drawn);status.dataset.drawCalls=String([...categories.values()].filter(entry=>entry.mesh.count>0).length);
   return revealing||tracing;
  };
@@ -249,22 +301,39 @@ export function createCategoryModelScene(overlay:MapOverlay,status:HTMLElement,s
    for(const [key,entry] of lines)if(!keep.has(key)){scene.remove(entry.mesh);entry.mesh.geometry.dispose();(entry.mesh.material as THREE.Material).dispose();lines.delete(key);}
    for(const layer of next){
     const held=lines.get(layer.key),material=held?.mesh.material as THREE.LineBasicMaterial|undefined;
-    if(held&&held.rings===layer.rings){material!.color.set(layer.color);material!.opacity=layer.opacity;held.flow.value=layer.flow||0;continue;}
-    const geometry=new THREE.BufferGeometry(),rings=withShortSteps(layer.rings,!layer.open,(layer.altitude??0)>=5_000?1.5:.25);// lower lines need shorter chords
-    if(layer.open){const built=polylineSegments(rings,layer.altitude);geometry.setAttribute('position',new THREE.BufferAttribute(built.positions,3));geometry.setAttribute('along',new THREE.BufferAttribute(built.along,1));geometry.setAttribute('lineKm',new THREE.BufferAttribute(built.distance,1));}
-    else{geometry.setAttribute('position',new THREE.BufferAttribute(ringSegments(rings,layer.altitude),3));geometry.setAttribute('along',new THREE.BufferAttribute(ringAlong(rings),1));const zero=new Float32Array(geometry.getAttribute('along').count);geometry.setAttribute('lineKm',new THREE.BufferAttribute(zero,1));}
-    if(held){held.mesh.geometry.dispose();held.mesh.geometry=geometry;held.rings=layer.rings;material!.color.set(layer.color);material!.opacity=layer.opacity;held.flow.value=layer.flow||0;continue;}
+    const cable=Boolean(layer.open && layer.flow);
+    const previous=held?.layer;
+    const sameFormat=previous && Boolean(previous.open && previous.flow)===cable;
+    if(held && sameFormat && previous.rings===layer.rings && previous.altitude===layer.altitude && previous.open===layer.open){
+     material!.color.set(layer.color);material!.opacity=layer.opacity;held.flow.value=layer.flow||0;continue;
+    }
+    const rings=withShortSteps(layer.rings,!layer.open,(layer.altitude??0)>=5_000?1.5:.25);
+    let geometry:THREE.BufferGeometry;
+    if(cable){
+     const built=polylineSegments(rings,layer.altitude);
+     geometry=new THREE.BufferGeometry();
+     geometry.setAttribute('position',new THREE.BufferAttribute(built.positions,3));
+     geometry.setAttribute('along',new THREE.BufferAttribute(built.along,1));
+     geometry.setAttribute('lineKm',new THREE.BufferAttribute(built.distance,1));
+    }else geometry=staticLineGeometry(rings,!!layer.open,layer.altitude);
+    if(held){
+     held.mesh.geometry.dispose();
+     if(sameFormat){held.mesh.geometry=geometry;held.layer=layer;material!.color.set(layer.color);material!.opacity=layer.opacity;held.flow.value=layer.flow||0;continue;}
+     scene.remove(held.mesh);material!.dispose();
+    }
     const progress={value:reducedMotion()?1:0},flow={value:layer.flow||0},lineMaterial=new THREE.LineBasicMaterial({color:layer.color,transparent:true,opacity:layer.opacity,depthWrite:false});
     // Trace-in: a vertex past the reveal's progress along its ring is not drawn yet; the leading edge is brighter.
+    lineMaterial.customProgramCacheKey=()=>cable?'overlay-cable':'overlay-static';
     lineMaterial.onBeforeCompile=shader=>{
      shader.uniforms.revealProgress=progress;shader.uniforms.flowStrength=flow;shader.uniforms.flowTime=flowTime;
      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float along;\nattribute float lineKm;\nvarying float vAlong;\nvarying float vDistance;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAlong=along;vDistance=lineKm;');
+     if(!cable)shader.vertexShader=shader.vertexShader.replace('attribute float lineKm;','const float lineKm = 0.0;');
      // Flow: a short bright dash every 900 km, moving at 600 km a second along the line's own direction.
      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float revealProgress;\nuniform float flowStrength;\nuniform float flowTime;\nvarying float vAlong;\nvarying float vDistance;')
       .replace('#include <opaque_fragment>','if(vAlong>revealProgress)discard;\nfloat edge=revealProgress<1.0?smoothstep(revealProgress-0.06,revealProgress,vAlong):0.0;\nfloat phase=fract(vDistance/900.0-flowTime*0.6667);\nfloat dash=flowStrength*smoothstep(0.0,0.05,phase)*(1.0-smoothstep(0.05,0.2,phase));\noutgoingLight=mix(outgoingLight,vec3(1.0),max(edge*0.7,dash*0.85));\ndiffuseColor.a=min(1.0,diffuseColor.a+edge*0.6+dash*0.7);\n#include <opaque_fragment>');
     };
     const mesh=new THREE.LineSegments(geometry,lineMaterial);
-    mesh.name='lines:'+layer.key;mesh.frustumCulled=false;mesh.renderOrder=-1;scene.add(mesh);lines.set(layer.key,{mesh,rings:layer.rings,revealAt:performance.now(),progress,flow});
+    mesh.name='lines:'+layer.key;mesh.frustumCulled=false;mesh.renderOrder=-1;scene.add(mesh);lines.set(layer.key,{mesh,layer,revealAt:performance.now(),progress,flow});
    }
    schedule();
   },

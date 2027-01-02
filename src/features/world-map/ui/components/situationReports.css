@@ -145,3 +145,26 @@
 }
 .map-report-pager button:disabled { opacity: .45; cursor: default; }
 .map-sitrep .map-report-pager button > svg:last-child { margin: 0; }
+.map-reports-meta select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 144px;
+  padding: 4px 6px;
+  min-height: 28px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 620;
+  color: var(--ge-ink);
+  background: var(--ge-sidebar-control);
+  border: 1px solid var(--ge-sidebar-control-border);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.map-reports-meta select:focus-visible { outline: 2px solid var(--ge-sel-ink); }
+.map-report-scope, .map-report-notices small { font-size: 11px; color: var(--ge-ink-2); }
+.map-report-notices { max-height: 168px; overflow: auto; scrollbar-width: thin; }
+.map-report-notices summary { padding: 5px 0; color: var(--ge-accent); cursor: pointer; }
+.map-report-notices a { display: grid; gap: 3px; color: var(--ge-ink); padding: 6px 0; border-bottom: 1px solid var(--ge-sidebar-control-border); }
+.map-report-reference { display: grid; gap: 2px; padding: 6px 3px; color: var(--ge-accent); border-top: 1px solid var(--ge-sidebar-control-border); }
+.map-report-reference small { font-size: 11px; color: var(--ge-ink-2); }
+.map-report-reference:hover strong { text-decoration: underline; }

@@ -17,6 +17,7 @@ import type {DatasetSummary} from '../../../../platform/datasets/shared/datasetC
 import {COUNTRY_INDICATORS,readCountryIndicator} from '../../runtime/countryIndicators';
 import {datasetPeriod,type LayerDataset} from '../../runtime/layerDataset';
 import WorldPlaceMemory from './WorldPlaceMemory';
+import { CountryComparison } from './CountryComparison';
 import './computedLayer.css';
 
 const NodeEngineCanvas=lazy(()=>import('../../../../components/nodeEngine/NodeEngineCanvas'));
@@ -82,7 +83,9 @@ export default function ComputedLayerPanel({onBuildings,onClose,onChange,onFocus
  useEffect(()=>{if(picked)setOpened(picked);},[picked]);
  const result=useMemo(()=>table&&columns&&rule?applyLayerRule(table,columns,rule):null,[table,columns,rule]);
  const scene=useMemo(()=>asNodes&&table&&columns&&result&&result.points.length?computedLayerScene(table,columns,result):null,[asNodes,table,columns,result]);
- const bins=useMemo(()=>result?layerHistogram(result.values):[],[result]);
+ const [countrySearch,setCountrySearch]=useState('');
+ const countries=table?.dataset?.datasetId.startsWith('worldbank:');
+ const bins=useMemo(()=>result&&!countries?layerHistogram(result.values):[],[result,countries]);
  const publish=(nextTable:LayerTable,nextColumns:LayerColumns,nextRule:LayerRule)=>{
   const next=applyLayerRule(nextTable,nextColumns,nextRule);
   onChange({name:nextTable.name,sample:nextTable.sample,points:next.points.slice(0,MAX_DRAWN_LAYER_POINTS),shownOf:next.matched,unit:next.unit,measureName:next.measureName});
@@ -95,7 +98,7 @@ export default function ComputedLayerPanel({onBuildings,onClose,onChange,onFocus
   const start:LayerRule=detected.numeric.includes(measureColumn)?{measure:measureColumn,mode:'value',filters:[],order:'desc'}:next.liveDataset?liveLayerDefaultRule(detected):defaultLayerRule(detected);
   if(!next.liveDataset)releaseBinding();
   setRetrieved('');setLiveNote('');source.current=next.liveDataset?liveDatasetLayerSource({...next,liveDataset:next.liveDataset}):next.analyticsSourceId?analyticsLayerSource({...next,analyticsSourceId:next.analyticsSourceId}):newLayerSource(next);
-  setProblem('');setTable(next);setColumns(detected);setRule(start);setOpened(null);setKept('');setReply('');publish(next,detected,start);
+  setCountrySearch('');setProblem('');setTable(next);setColumns(detected);setRule(start);setOpened(null);setKept('');setReply('');publish(next,detected,start);
   const view=layerView(applyLayerRule(next,detected,start).points);if(view)onFit?.(view);
  };
  const readPublic=async()=>{
@@ -270,8 +273,8 @@ export default function ComputedLayerPanel({onBuildings,onClose,onChange,onFocus
  };
  const leave=()=>{releaseBinding();setLiveNote('');setAsNodes(false);setTable(null);setColumns(null);setRule(null);setOpened(null);onChange(null);};
 
- return <section className="world-map-glass computed-layer" data-wide={scene?true:undefined} aria-label="Your data on the map">
-  <header><h3>{table?table.name:shown?shown.title:'Put your data on the map'}</h3><button type="button" aria-label="Close" onClick={onClose}><X size={15}/></button></header>
+ return <section className="world-map-glass computed-layer" data-country={countries&&!scene||undefined} data-wide={scene?true:undefined} aria-label="Your data on the map">
+  <header><h3>{countries?table?.dataset?.measure:table?table.name:shown?shown.title:'Put your data on the map'}</h3><button type="button" aria-label="Close" onClick={onClose}><X size={15}/></button></header>
   {shown&&!table&&<div className="computed-layer-body">
    <button type="button" className="computed-layer-back" onClick={()=>{setShown(null);onChange(null);}}><ChevronLeft size={14}/>Take it off the map</button>
    <p className="computed-layer-answer"><strong>{shown.points.length.toLocaleString()}</strong> kept {shown.points.length===1?'place':'places'}</p>
@@ -301,13 +304,19 @@ export default function ComputedLayerPanel({onBuildings,onClose,onChange,onFocus
   </div>}
   {table&&result&&rule&&columns&&!opened&&!scene&&<div className="computed-layer-body">
    {table.sample&&<p className="computed-layer-sample">Made-up data for trying this out. These places aren't real, so this can't be kept.</p>}
-   {table.dataset&&<DatasetSource dataset={table.dataset}/>}
+   {table.dataset&&(countries?<details className="country-source">
+    <summary>{table.dataset.publisher} · {datasetPeriod(table.dataset)} · {table.dataset.unit}</summary>
+    <DatasetSource dataset={table.dataset}/>
+   </details>:<DatasetSource dataset={table.dataset}/>)}
    {live&&<p className="computed-layer-note">{live.pinned?`Pinned to version ${live.revision}${live.latestRevision>live.revision?` · version ${live.latestRevision} is newer`:''}`:`Live dataset · version ${live.revision}${live.acceptedAt?` · accepted ${relativeTime(live.acceptedAt)}`:''} · follows new versions`}. <button type="button" className="computed-layer-inline" disabled={fetching} onClick={()=>void openLive({datasetId:live.datasetId},live.pinned?{}:{pin:live.revision})}>{live.pinned?'Follow new versions':'Keep this version'}</button></p>}
    {live?.placed&&<p className="computed-layer-note">{placedWords(live.placed)}</p>}
    {liveNote&&<p className="computed-layer-note" role="status">{liveNote}</p>}
    {retrieved&&<p className="computed-layer-note">{PUBLIC_TABLE.provider} public feed, read at {retrieved}. <button type="button" className="computed-layer-inline" disabled={fetching} onClick={()=>void readPublic()}>{fetching?'Reading…':'Refresh'}</button></p>}
    {problem&&<p role="alert" className="computed-layer-problem">{problem}</p>}
-   <p className="computed-layer-answer"><strong>{result.matched.toLocaleString()}</strong> of {result.total.toLocaleString()} rows match</p>
+   <p className="computed-layer-answer"><strong>{result.matched.toLocaleString()}</strong> of {result.total.toLocaleString()} {countries?'countries mapped':'rows match'}</p>
+   {countries&&<p className="computed-layer-rule">National figures at capital cities. {table.dataset?.observed.from!==table.dataset?.observed.to?'Years vary by country.':''}</p>}
+   <details className="computed-filter" open={countries?undefined:true}>
+   <summary hidden={!countries}>Filter map and list</summary>
    <p className="computed-layer-rule">{words(rule,table,result)}{rule.limit?`, top ${rule.limit}`:''}</p>
    <form onSubmit={event=>{event.preventDefault();ask();}}>
     <input value={request} onChange={event=>setRequest(event.target.value)} aria-label="Change the rule in plain words" placeholder={rule.mode==='age'?'Older than 15 years, only one area, top 50…':'At least 5, only one group, top 50…'}/>
@@ -322,12 +331,15 @@ export default function ComputedLayerPanel({onBuildings,onClose,onChange,onFocus
     <label>At most<input inputMode="decimal" value={rule.max??''} onChange={event=>change({...rule,max:event.target.value===''||!Number.isFinite(Number(event.target.value))?undefined:Number(event.target.value)})}/></label>
    </div>
    {rule.filters.length>0&&<div className="computed-layer-filters">{rule.filters.map(filter=><button type="button" key={filter.column} aria-label={`Remove ${filter.value}`} onClick={()=>change({...rule,filters:rule.filters.filter(item=>item!==filter)})}>{filter.value}<X size={11}/></button>)}</div>}
+   </details>
    {bins.length>1&&<DistributionBars bins={bins} tone={result.toneOf} format={value=>format(value,result.unit)} ariaLabel={`How ${result.measureName} is spread across the matches`}/>}
    {result.matched>MAX_DRAWN_LAYER_POINTS&&<p className="computed-layer-note">The map draws the first {MAX_DRAWN_LAYER_POINTS.toLocaleString()} in this order. The download and kept Memory record include all matches; the kept record also includes the full input table text.</p>}
    {(result.unplaced>0||result.unmeasured>0)&&<p className="computed-layer-note">Left out: {[result.unplaced?`${result.unplaced.toLocaleString()} without usable coordinates`:'',result.unmeasured?`${result.unmeasured.toLocaleString()} without a value to measure`:''].filter(Boolean).join(', ')}. Nothing was filled in.</p>}
    {table.truncated&&<p className="computed-layer-note">{live?`This version has ${live.total.toLocaleString()} rows; the map reads the first ${table.rows.length.toLocaleString()}.`:`This file is longer than the first ${table.rows.length.toLocaleString()} rows read here.`}</p>}
-   <ol className="computed-layer-list">{result.points.slice(0,LIST_ROWS).map(point=><li key={point.id}><button type="button" onClick={()=>{setOpened(point);onFocus(point,layerRowRange(layerView(result.points.slice(0,MAX_DRAWN_LAYER_POINTS))?.range??3000));}}><i style={{background:outcomeColor(point.tone)}}/><span>{point.label}</span><b>{format(point.value,result.unit)}</b></button></li>)}</ol>
-   {result.matched>LIST_ROWS&&<p className="computed-layer-note">Showing the first {LIST_ROWS}. The download has all {result.matched.toLocaleString()}.</p>}
+   {countries?<CountryComparison table={table} points={result.points} query={countrySearch} onSearch={setCountrySearch}
+    onPick={point=>{setOpened(point);onFocus(point,layerRowRange(layerView(result.points)?.range??3000));}}/>:
+   <ol className="computed-layer-list">{result.points.slice(0,LIST_ROWS).map(point=><li key={point.id}><button type="button" onClick={()=>{setOpened(point);onFocus(point,layerRowRange(layerView(result.points.slice(0,MAX_DRAWN_LAYER_POINTS))?.range??3000));}}><i style={{background:outcomeColor(point.tone)}}/><span>{point.label}</span><b>{format(point.value,result.unit)}</b></button></li>)}</ol>}
+   {!countries&&result.matched>LIST_ROWS&&<p className="computed-layer-note">Showing the first {LIST_ROWS}. The download has all {result.matched.toLocaleString()}.</p>}
    <footer>
     {!table.sample&&<button type="button" className="computed-layer-primary" disabled={!result.matched} onClick={keep}>Keep this list</button>}
     <button type="button" disabled={!result.matched} onClick={()=>setAsNodes(true)}>See as nodes</button>

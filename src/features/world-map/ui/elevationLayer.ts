@@ -3,11 +3,10 @@ import { contourLevels, depthLevels, type ContourLevel } from '../runtime/contou
 import { decodeTerrain, type TerrainAnswer } from '../../../components/nodeEngine/located/terrainGrid';
 import type { OverlayLineLayer } from './components/categoryModelRenderer';
 
-/** Elevation contours on World Map (native 29 Nov 2026: pale lines at 30 % were invisible on real terrain, so each look
- * has its own saturated contour colour and the lines are drawn at 50 %, every fifth at 88 %): from a regional zoom in (the 3D map already shows relief from orbit), the settled
- * view's terrain (the same tiles as place relief) becomes contour lines, each at its own height so it sits on the
- * relief. One read per rounded view box, kept for the session; nothing is fetched while the layer is off. */
+/** Read terrain only for the settled regional view. Keep land at its measured altitude.
+ * Depth contours share the sea surface and batch by emphasis. */
 export const ELEVATION_MAX_RANGE = 1_800_000;
+const noLevels: ContourLevel[] = [];
 const cache = new Map<string, Promise<ContourLevel[]>>();
 
 function viewBox(center: { lat: number; lng: number }, range: number) {
@@ -19,14 +18,17 @@ function viewBox(center: { lat: number; lng: number }, range: number) {
 }
 
 export function useElevationLines({ on, center, range, color, depthColor = color }: { on: boolean; center: { lat: number; lng: number }; range: number; color: string; depthColor?: string }) {
-  const [levels, setLevels] = useState<ContourLevel[]>([]);
+  const [loaded, setLoaded] = useState<{ key: string; levels: ContourLevel[] } | null>(null);
   const [state, setState] = useState<{ state: 'idle' | 'loading' | 'ready' | 'empty' | 'error'; message?: string }>({ state: 'idle' });
   const box = on && range > 0 && range <= ELEVATION_MAX_RANGE ? viewBox(center, range) : null;
   const key = box ? `${box.west},${box.south},${box.east},${box.north}` : '';
+  // A slow or failed camera update must never leave the last view's terrain in the new legend.
+  const levels = loaded?.key === key ? loaded.levels : noLevels;
   useEffect(() => {
-    if (!on) { setLevels([]); setState({ state: 'idle' }); return; }
-    if (!box) { setLevels([]); setState({ state: 'empty', message: 'Zoom in to a region to draw contours; from orbit the 3D map shows the relief.' }); return; }
+    if (!on) { setLoaded(null); setState({ state: 'idle' }); return; }
+    if (!box) { setLoaded(null); setState({ state: 'empty', message: 'Zoom in to a region to draw contours; from orbit the 3D map shows the relief.' }); return; }
     let cancelled = false;
+    setLoaded(null);
     setState({ state: 'loading' });
     let pending = cache.get(key);
     if (!pending) {
@@ -37,14 +39,28 @@ export function useElevationLines({ on, center, range, color, depthColor = color
       pending.catch(() => cache.delete(key));
       if (cache.size > 24) cache.delete(cache.keys().next().value!);
     }
-    pending.then(found => { if (cancelled) return; setLevels(found); setState(found.length ? { state: 'ready' } : { state: 'empty', message: 'This view is flat: no contours to draw.' }); })
+    pending.then(found => { if (cancelled) return; setLoaded({ key, levels: found }); setState(found.length ? { state: 'ready' } : { state: 'empty', message: 'This view is flat: no contours to draw.' }); })
       .catch(error => { if (!cancelled) setState({ state: 'error', message: error instanceof Error ? error.message : 'Elevation could not be read.' }); });
     return () => { cancelled = true; };
   }, [on, key]);
-  // Depth lines (negative levels) lie on the sea surface, in the look's depth colour; land lines at their own height.
-  const lines = useMemo<OverlayLineLayer[]>(() => levels.map(level => level.metres < 0
-    ? { key: `depth:${level.metres}:${key}`, color: depthColor, opacity: level.major ? .8 : .42, rings: level.segments, open: true, altitude: 6 }
-    : { key: `contour:${level.metres}:${key}`, color, opacity: level.major ? .88 : .5, rings: level.segments, open: true, altitude: Math.max(5, level.metres + 8) }), [levels, color, depthColor, key]);
+  const lines = useMemo(() => contourBatches(levels, color, depthColor, key), [levels, color, depthColor, key]);
   const segments = levels.reduce((sum, level) => sum + level.segments.length, 0);
   return { lines, levels, health: on ? { ...state, count: segments || undefined } : null };
+}
+
+export function contourBatches(levels: readonly ContourLevel[], color: string, depthColor: string, key: string) {
+  const lines: OverlayLineLayer[] = [];
+  for (const level of levels) if (level.metres >= 0) {
+    lines.push({ key: `contour:${level.metres}:${key}`, color, opacity: level.major ? 1 : .68,
+      rings: level.segments, open: true, altitude: Math.max(5, level.metres + 8) });
+  }
+  for (const major of [false, true]) {
+    const rings: number[][] = [];
+    for (const level of levels) if (level.metres < 0 && level.major === major) {
+      for (const segment of level.segments) rings.push(segment);
+    }
+    if (rings.length) lines.push({ key: `depth:${major ? 'index' : 'minor'}:${key}`, color: depthColor,
+      opacity: major ? 1 : .66, rings, open: true, altitude: 6 });
+  }
+  return lines;
 }

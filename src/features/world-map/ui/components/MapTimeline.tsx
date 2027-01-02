@@ -1,3 +1,4 @@
+import { FrontlineTimeline, type ArchiveControls } from "./FrontlineTimeline";
 import React,{useEffect,useId,useRef,useState} from 'react';
 import { useScreenShown } from '../../../../platform/sessions/screenShown';
 import {ChevronDown,ChevronUp,Clock,Pause,Play,Radio,X} from 'lucide-react';
@@ -11,8 +12,24 @@ const relative=(ms:number)=>{const minutes=Math.round(ms/60000);if(Math.abs(minu
  * news and quakes reported by then, natural events at their reported position by then (with their reported track),
  * and aircraft positions from loaded tracks.
  * Play moves time forward at the chosen speed. Nothing is fetched for a past or future time. */
-export default function MapTimeline({value,onChange,recordedSince,open,onOpenChange}:{value:Date|null;onChange(value:Date|null):void;recordedSince:number|null;open:boolean;onOpenChange(open:boolean):void}){
+export default function MapTimeline({value,onChange,recordedSince,open,onOpenChange,archive}:{archive?:ArchiveControls;value:Date|null;onChange(value:Date|null):void;recordedSince:number|null;open:boolean;onOpenChange(open:boolean):void}){
  const timelineId=useId();
+ const [opening,setOpening]=useState(false),[failure,setFailure]=useState(false);
+ const generation=useRef(0);
+ useEffect(()=>()=>{generation.current++;},[open]);
+ useEffect(()=>{if(!open)setOpening(false);},[open]);
+ const enterArchive=async()=>{
+  const attempt=++generation.current;
+  setPlaying(false);setOpening(true);setFailure(false);
+  try{
+   const {loadFrontlineArchive}=await import('../../runtime/frontlineArchive');
+   const editions=await loadFrontlineArchive();
+   if(!editions.length)throw Error();
+   if(attempt===generation.current)archive?.select({editions,index:editions.length-1});
+  }catch{if(attempt===generation.current)setFailure(true);}
+  finally{if(attempt===generation.current)setOpening(false);}
+ };
+ const selected=archive?.selection;
  const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState<number>(600);
  const latest=useRef(value);latest.current=value;
  const seen=useScreenShown();
@@ -22,8 +39,9 @@ export default function MapTimeline({value,onChange,recordedSince,open,onOpenCha
  useEffect(()=>{if(!open)setPlaying(false);},[open]);
  const now=Date.now(),current=value?value.getTime():now;
  return <div className="world-timeline-segment">
-  <button type="button" className="world-timeline-toggle" onClick={()=>onOpenChange(!open)} aria-label="Open the map timeline" aria-expanded={open} aria-controls={timelineId} data-set={value?true:undefined}><Clock size={15} aria-hidden="true"/><span>{value?relative(value.getTime()-now):'Live'}</span>{open?<ChevronDown size={14}/>:<ChevronUp size={14}/>}</button>
+  <button type="button" className="world-timeline-toggle" onClick={()=>onOpenChange(!open)} aria-label="Open the map timeline" aria-expanded={open} aria-controls={timelineId} data-set={value?true:undefined}><Clock size={15} aria-hidden="true"/><span>{selected?selected.editions[selected.index].date:value?relative(value.getTime()-now):'Live'}</span>{open?<ChevronDown size={14}/>:<ChevronUp size={14}/>}</button>
   {open&&<section id={timelineId} className="world-timeline world-map-glass" aria-label="Map timeline" onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();onOpenChange(false);}}}>
+  {selected && archive ? <FrontlineTimeline select={archive.select} events={archive.events} selection={selected} close={()=>onOpenChange(false)}/> : <>
   <div className="world-timeline-row">
    <button type="button" className="world-timeline-live" data-active={!value||undefined} onClick={()=>{setPlaying(false);onChange(null);}}><Radio size={13} aria-hidden="true"/>Live</button>
    <button type="button" className="world-timeline-icon" aria-label={playing?'Pause':'Play'} onClick={()=>{if(!value)onChange(new Date(now-3*3600_000));setPlaying(state=>!state);}}>{playing?<Pause size={14}/>:<Play size={14}/>}</button>
@@ -33,6 +51,8 @@ export default function MapTimeline({value,onChange,recordedSince,open,onOpenCha
    <button type="button" className="world-timeline-icon" aria-label="Collapse the timeline" onClick={()=>{setPlaying(false);onOpenChange(false);}}><X size={15}/></button>
   </div>
   <p className="world-timeline-note">News and quakes: the {TIMELINE_PAST_HOURS} hours before this time. Natural events, fires and outages: as reported by then. Satellites: where they are then. Cameras: the picture from then, where there is one. Aircraft: loaded positions{recordedSince?` since ${new Date(recordedSince).toLocaleString(undefined,new Date(recordedSince).toDateString()===new Date().toDateString()?{hour:'2-digit',minute:'2-digit'}:{weekday:'short',hour:'2-digit',minute:'2-digit'})}`:', where available'}.</p>
+  {archive && <button className="frontline-enter" type="button" onClick={enterArchive} disabled={opening}>{opening?'Loading dated maps…':failure?'Unable to read the archive. Try again':'Ukraine · Replay territorial control'}<ChevronDown size={14}/></button>}
+  </>}
  </section>}
  </div>;
 }

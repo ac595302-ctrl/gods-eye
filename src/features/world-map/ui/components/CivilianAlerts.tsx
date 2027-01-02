@@ -13,7 +13,7 @@ type Props = {
   replay: boolean;
   onHealth?(id: string, value: MapLayerHealth): void;
   onPick(value: Record<string, unknown>): void;
-  Line: ComponentType<{ coordinates: {lat: number; lng: number; altitude: number}[]; color: string; strokeWidth: number }>;
+  Line: ComponentType<{ coordinates: {lat: number; lng: number; altitude: number}[]; color: string; strokeWidth: number; strokeOpacity?: number }>;
 };
 async function load(signal: AbortSignal): Promise<CivilianAlertSnapshot> {
   const value = await fetchLayerJson(CIVILIAN_ALERT_PATH, signal);
@@ -78,7 +78,7 @@ export default function CivilianAlerts({ replay, onHealth, onPick, Line }: Props
     return () => window.clearTimeout(timer);
   }, [scene, snapshot, replay, failed, onHealth, scope]);
   return <>{scene?.drawings.map(row => <Fragment key={row.id}>
-    {row.paths.map((path, i) => <Line key={i} coordinates={path} color={row.model ? HAZARD_MODEL : ALERT_OUTLINE} strokeWidth={4}/>)}
+    {row.paths.map((path, i) => <Line key={i} coordinates={path} color={row.model ? HAZARD_MODEL : ALERT_OUTLINE} strokeWidth={3} strokeOpacity={1}/>)}
     <Marker3D position={row.anchor} altitudeMode="RELATIVE_TO_GROUND" label={row.label} onClick={() => onPick(row.info)}>
       <MapLayerGlyph kind={row.model ? 'records' : 'event'} color={row.model ? HAZARD_MODEL : row.paths.length ? ALERT_OUTLINE : ALERT_POINT} label={row.label}/>
     </Marker3D>

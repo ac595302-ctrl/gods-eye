@@ -1,0 +1,14 @@
+.frontline-time {display:grid; gap:9px; min-width:0; color:var(--ge-ink-2); font-size:12px; line-height:1.45}
+.frontline-time :is(header,.frontline-buttons,.frontline-dates,.frontline-keys) {display:flex; flex-wrap:wrap; gap:7px; align-items:center}
+.frontline-time strong {flex:1 1 auto; font-size:14px; font-weight:600; letter-spacing:-.015em; color:var(--ge-ink)}
+.frontline-time input[type=range] {width:100%; min-width:0; margin:0; accent-color:var(--ge-accent); cursor:pointer}
+.frontline-time input[type=date] {min-width:0; max-width:100%; flex:1; height:32px; padding:0 8px; border:1px solid var(--ge-sidebar-control-border); border-radius:9px; background:var(--ge-sidebar-control); color:var(--ge-ink); font:inherit; font-variant-numeric:tabular-nums}
+.frontline-time button:disabled {opacity:.45;cursor:default}
+.frontline-time .frontline-dates {justify-content:space-between; font-size:11px; font-variant-numeric:tabular-nums}
+.frontline-time .frontline-keys {gap:6px 16px; border-block:1px solid var(--ge-hair); padding-block:10px}
+.frontline-keys span:nth-child(-n+2)::before {content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#ff897c}
+.frontline-keys span:nth-child(2)::before {background:#ffcf72}
+.frontline-time p {margin:0;color:var(--ge-ink-2)}
+.frontline-time a,.frontline-enter {color:var(--ge-accent); font-weight:550; overflow-wrap:anywhere}
+.frontline-enter {display:flex;align-items:center;gap:5px;min-height:32px;cursor:pointer;font-size:12px; margin-top:4px}
+.world-timeline:has(.frontline-time) {max-height:min(440px,calc(100dvh - 170px)); overflow:auto;overscroll-behavior:contain}

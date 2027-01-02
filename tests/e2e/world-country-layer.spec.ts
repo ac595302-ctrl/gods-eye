@@ -25,10 +25,17 @@ test('a country figure is mapped with its source, kept once per revision and rea
  await expect(page.getByTestId('computed-drawn')).toHaveText('2');
  await expect(panel.getByText(/1 without usable coordinates, 1 without a value to measure/)).toBeVisible();
  await expect(panel.locator('.computed-layer-list button').first()).toContainText('Alpha');
+ await expect(panel.locator('.country-value-key b')).toHaveText(['1','1']);
+ const search=panel.getByRole('searchbox',{name:'Find a country or code'});
+ await search.fill('bet');
+ await expect(panel.locator('.country-list button')).toHaveCount(1);
+ await expect(panel.locator('.country-list button')).toContainText('Beta, Republic of · 2022');
+ await expect(page.getByTestId('computed-drawn')).toHaveText('2');
+ await search.clear();
  await page.screenshot({path:`${shots}/2-mapped.png`});
 
  const keep=async()=>{
-  const committed=page.waitForResponse(response=>response.url().includes('/world-memory/ingest-v2')&&response.request().method()==='POST');
+  const committed=page.waitForResponse(response=>response.url().includes('/world-memory/ingest-v2')&&response.request().method()==='POST'&&!!response.request().postData()?.includes('computed-layer:'));
   await panel.getByRole('button',{name:'Keep this list'}).click();
   expect((await committed).status()).toBeLessThan(300);
   await expect(panel.getByText(/on its way to Unified Memory/)).toBeVisible({timeout:15000});

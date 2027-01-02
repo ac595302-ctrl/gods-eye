@@ -10,7 +10,7 @@ export default function LayerGlyphScene({ map, rows, dots, onFailed }: { map: an
   const owner = useRef<Scene | null>(null), drawings = useRef<HTMLDivElement>(null), latest = useRef({ rows, dots }), failed = useRef(onFailed);
   latest.current = { rows, dots }; failed.current = onFailed;
   const enabled = rows.length > 0;
-  const symbols = useMemo(() => [...new Map(rows.map(row => [row.key, row])).values()].slice(0, 256), [rows]);
+  const symbols = useMemo(() => [...new Map(rows.filter(row => row.symbol === undefined).map(row => [row.key, row])).values()].slice(0, 256), [rows]);
   const give = () => { const scene = owner.current; if (!scene) return; scene.showDots(latest.current.dots); scene.update(latest.current.rows);
     scene.symbols([...(drawings.current?.children || [])].flatMap(item => { const svg = item.firstElementChild, key = (item as HTMLElement).dataset.symbol; return svg && key ? [{ key, svg: svg as SVGSVGElement }] : []; })); };
   useEffect(() => {

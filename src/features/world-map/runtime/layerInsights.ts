@@ -6,13 +6,16 @@
 import {stormAlertColor,stormAlertMarkerInfo,NWS_STORM_ALERT_MAX_AGE_MS,type StormAlert,type StormAlertSnapshot} from './stormAlerts';
 import { naturalEventMarkerInfo } from './naturalEventProjection';
 import { fireConfidence, fireFacts } from '../../../shared/fireFacts';
+import { newsPointRecordedDate } from './recordedNewsDate';
 
-export type InsightBar = { label: string; value: number; tone?: string };
+export type InsightBar = { label: string; value: number; tone?: string; aggregate?: boolean };
 export type InsightItem = { id: string; title: string; detail?: string; image?: string; sourceUrl?:string; info: Record<string, unknown> };
 export type LayerInsight = {
   figures: Array<{ label: string; value: string }>;
+  facts?: Array<{ label: string; value: string }>;
+  presentation?: 'news' | 'camera';
   bars?: { title: string; rows: InsightBar[]; unit?: string };
-  legend?: Array<{ color: string; label: string }>;
+  legend?: Array<{ color: string; label: string; shape?: 'dashed' | 'point' }>;
   cities?: import('./cityModels').ModelCity[];
   items?: InsightItem[];
   itemsTitle?: string;
@@ -36,7 +39,7 @@ export function countBy<T>(rows: readonly T[], key: (row: T) => string | null | 
   const sorted = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const top = sorted.slice(0, limit).map(([label, value]) => ({ label, value }));
   const rest = sorted.slice(limit).reduce((sum, [, value]) => sum + value, 0);
-  return rest ? [...top, { label: 'Other', value: rest }] : top;
+  return rest ? [...top, { label: 'Other', value: rest, aggregate: true }] : top;
 }
 /** Counts in ordered bins: `edges` are the lower bounds; a value below the first edge is not counted. */
 export function binBy(values: readonly number[], edges: readonly number[], labels: readonly string[]): InsightBar[] {
@@ -134,10 +137,24 @@ export function aircraftInsight(rows: readonly any[], military: boolean): LayerI
 /** Cameras: their latest stills are the media; nothing else is inferred from a camera. */
 export function cameraInsight(rows: readonly { id: string; name: string; lat: number; lng: number; image?: string | null; info: Record<string, unknown> }[], provider: string): LayerInsight {
   const withImage = rows.filter(row => typeof row.image === 'string' && /^(https?:\/\/|\/api\/)/.test(row.image));
+  const cameraFields = (row: typeof rows[number]) => {
+    const camera = (row.info?.publicTrafficCamera || row.info?.txdotCamera) as { providerLabel?: string; status?: string; statusDescription?: string } | undefined;
+    return { source: camera?.providerLabel || provider, status: camera?.status || camera?.statusDescription };
+  };
+  const stillIds = new Set(withImage.map(row => row.id));
+  const location = (row: typeof rows[number], preview = false): InsightItem => {
+    const {source, status} = cameraFields(row);
+    return { id: row.id, title: row.name, detail: [source, status, !stillIds.has(row.id) && 'No still link'].filter(Boolean).join(' · '), ...(preview ? { image: row.image! } : {}), info: row.info };
+  };
+  const previews = withImage.filter(row => !/^(offline|inactive|disabled|out of service|unavailable|not available)$/i.test(cameraFields(row).status?.trim() || '')).slice(0, 2);
+  const previewIds = new Set(previews.map(row => row.id));
   return {
-    figures: [{ label: 'Cameras', value: fmt(rows.length) }, { label: 'With a still', value: fmt(withImage.length) }],
-    media: withImage.slice(0, 6).map(row => ({ id: row.id, title: row.name, image: row.image!, info: row.info })),
-    note: `${provider}; stills are the provider's latest image, not live video.` };
+    presentation: 'camera',
+    figures: [{ label: 'Cameras loaded', value: fmt(rows.length) }, { label: 'Still links', value: fmt(withImage.length) }],
+    media: previews.map(row => location(row, true)),
+    itemsTitle: previews.length ? 'More camera locations' : 'Camera locations',
+    items: rows.filter(row => !previewIds.has(row.id)).slice(0, 8).map(row => location(row)),
+    note: `${provider}. Still links are advertised by the provider. Images may be unavailable or supplied as maintenance notices.` };
 }
 
 /** World datasets (airports, power plants, conflict events): the points in view with the publisher's values. */
@@ -145,28 +162,53 @@ export function datasetInsight(layer: 'airports' | 'power-plants' | 'conflict-ev
   const sized = points.filter(point => typeof point.size === 'number' && Number.isFinite(point.size));
   const total = sized.reduce((sum, point) => sum + (point.size || 0), 0);
   const kindLabel = (kind: string) => kind.replace(/_/g, ' ').replace(/\b\w/, letter => letter.toUpperCase());
-  const figures = layer === 'power-plants' ? [{ label: 'Plants in view', value: fmt(inBox) }, { label: 'Capacity shown', value: `${fmt(total)} ${sizeUnit || 'MW'}` }, { label: 'Fuels', value: fmt(new Set(points.map(point => point.kind)).size) }]
-    : layer === 'conflict-events' ? [{ label: 'Events in view', value: fmt(inBox) }, { label: 'Deaths (best estimate)', value: fmt(total) }, { label: 'Countries', value: fmt(new Set(points.map(point => point.country).filter(Boolean)).size) }]
-    : [{ label: 'Airports in view', value: fmt(inBox) }, { label: 'Shown', value: fmt(points.length) }, { label: 'Countries', value: fmt(new Set(points.map(point => point.country).filter(Boolean)).size) }];
+  const figures = layer === 'power-plants' ? [{ label: 'Plants in view', value: fmt(inBox) }, { label: 'Shown', value: fmt(points.length) }, { label: 'Fuels shown', value: fmt(new Set(points.map(point => point.kind)).size) }]
+    : [{ label: layer === 'conflict-events' ? 'Events in view' : 'Airports in view', value: fmt(inBox) }, { label: 'Shown', value: fmt(points.length) }, { label: 'Countries shown', value: fmt(new Set(points.map(point => point.country).filter(Boolean)).size) }];
+  const facts = layer === 'power-plants' ? [{ label: 'Reported capacity of shown plants', value: sized.length ? `${fmt(total)} ${sizeUnit || 'MW'}` : 'Not reported' }]
+    : layer === 'conflict-events' ? [{ label: 'Deaths in shown events (best estimate)', value: sized.length ? fmt(total) : 'Not reported' }] : undefined;
   return {
     figures,
+    facts,
     bars: { title: layer === 'power-plants' ? 'Shown plants by fuel' : layer === 'conflict-events' ? 'Shown events by type' : 'Shown airports by type', rows: countBy(points, point => kindLabel(point.kind)) },
     itemsTitle: layer === 'airports' ? 'Largest shown' : layer === 'power-plants' ? 'Largest shown' : 'Deadliest shown',
-    items: [...sized].sort((a, b) => (b.size || 0) - (a.size || 0)).slice(0, 4).map(point => ({ id: point.id, title: point.label, detail: [point.size !== null ? `${fmt(point.size)} ${sizeUnit}`.trim() : '', point.year ? String(point.year) : '', point.country || ''].filter(Boolean).join(' · '),
+    items: [...sized].sort((a, b) => (b.size || 0) - (a.size || 0)).slice(0, 4).map(point => ({ id: point.id, title: point.label, detail: [layer === 'airports' ? kindLabel(point.kind) : point.size !== null ? `${fmt(point.size)} ${sizeUnit}`.trim() : '', point.year ? String(point.year) : '', point.country || ''].filter(Boolean).join(' · '),
       info: { name: point.label, lat: point.lat, lng: point.lng, summary: `${kindLabel(point.kind)}${point.size !== null ? `; ${fmt(point.size)} ${sizeUnit}`.trimEnd() : ''}${point.country ? `; ${point.country}` : ''}.`, spots: [kindLabel(point.kind)], source: publisher } })),
     note: `${publisher}; the points the map shows in this view (${fmt(points.length)} of ${fmt(inBox)}).` };
 }
 
 /** News layers: the located stories in this layer; their photos are the media. */
-export function newsInsight(points: readonly { id: string; title: string; source: string; locationName: string; lat: number; lng: number; timestamp: number; priority: string; image?: string | null }[], imageOf: (image: string | null | undefined) => string | null, now = Date.now()): LayerInsight {
-  const recent = points.filter(point => now - point.timestamp <= 86_400_000);
-  const withImage = points.map(point => ({ point, image: imageOf(point.image) })).filter(row => row.image);
-  const story = (point: typeof points[number], image?: string | null): InsightItem => ({ id: point.id, title: point.title, detail: `${point.source} · ${point.locationName}`, image: image || undefined, info: { newsPointId: point.id } });
+export function newsInsight(points: readonly { id: string; title: string; source: string; locationName: string; lat: number; lng: number; timestamp: number; priority: string; image?: string | null; recordDate?: string | null; articleTimestamp?: number; canonicalArticleId?: string }[], imageOf: (image: string | null | undefined) => string | null, now = Date.now()): LayerInsight {
+  const dated = points.map(point => {
+    const date = newsPointRecordedDate(point, now);
+    return { point, date, at: date ? Date.parse(date) : NaN };
+  });
+  const recent = dated.filter(row => row.date && row.date.length > 10 && row.at <= now && now - row.at <= 86_400_000);
+  const sorted = [...dated].sort((a, b) => (Number.isFinite(b.at) ? b.at : -Infinity) - (Number.isFinite(a.at) ? a.at : -Infinity));
+  const seen = new Set<string>();
+  const distinct = sorted.filter(({point}) => {
+    const key = point.canonicalArticleId ? `article:${point.canonicalArticleId}` : `point:${point.id}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const latest = distinct.slice(0, 3);
+  const withImage: InsightItem[] = [];
+  const story = ({point,date,at}: typeof dated[number], image?: string | null): InsightItem => ({
+    id: point.id, title: point.title,
+    detail: [point.source, point.locationName, !date ? 'Date not recorded' : date.length > 10 && at <= now ? ago(at, now) : date].filter(Boolean).join(' · '),
+    image: image || undefined, info: { newsPointId: point.id },
+  });
+  for (const row of distinct.slice(3)) {
+    const image = imageOf(row.point.image);
+    if (image) withImage.push(story(row, image));
+    if (withImage.length === 3) break;
+  }
   return {
+    presentation: 'news',
     figures: [{ label: 'Located stories', value: fmt(points.length) }, { label: 'Last 24 h', value: fmt(recent.length) }, { label: 'Breaking', value: fmt(points.filter(point => point.priority === 'breaking').length) }],
-    bars: { title: 'Top places', rows: countBy(points, point => point.locationName, 5) },
-    media: withImage.slice(0, 6).map(row => story(row.point, row.image)),
-    itemsTitle: 'Latest', items: [...points].sort((a, b) => b.timestamp - a.timestamp).slice(0, 3).map(point => story(point)),
+    bars: { title: 'Place mentions', rows: countBy(points, point => point.locationName, 5) },
+    media: withImage,
+    itemsTitle: latest.some(row => row.date) ? 'Latest reports' : 'Reports', items: latest.map(row => story(row, imageOf(row.point.image))),
     note: 'Stories with location evidence in this layer; a place named in an article, not proof of where an event happened.' };
 }
 
@@ -176,7 +218,8 @@ export function populationInsight(rows: readonly { id: string; lat: number; lng:
   const total = people.reduce((sum, value) => sum + value, 0);
   const densest = [...rows].filter(row => Number.isFinite(num(row.size))).sort((a, b) => num(b.size) - num(a.size)).slice(0, 3);
   return {
-    figures: [{ label: 'People in shown hexagons', value: total >= 1e6 ? `${fmt(total / 1e6)} M` : fmt(total) }, { label: 'Hexagons shown', value: fmt(rows.length) }, { label: 'In view', value: fmt(inBox) }],
+    figures: [{ label: 'Hexagons shown', value: fmt(rows.length) }, { label: 'In view', value: fmt(inBox) }],
+    facts: [{ label: 'People in shown hexagons', value: people.length ? fmt(total) : 'Not reported' }],
     bars: { title: 'Hexagons by people', rows: binBy(people, [1, 1_000, 10_000, 100_000, 1_000_000], ['under 1k', '1k–10k', '10k–100k', '100k–1M', '1M+']) },
     itemsTitle: 'Most populated hexagons', items: densest.map(row => ({ id: row.id, title: `${fmt(num(row.size))} people`, detail: `${row.lat.toFixed(2)}, ${row.lng.toFixed(2)}`,
       info: { name: `${fmt(num(row.size))} people in this hexagon`, lat: row.lat, lng: row.lng, summary: 'Kontur Population 2023 hexagon (about 1,770 km²).', spots: ['Population'] } })),
@@ -215,7 +258,7 @@ export function contourInsight(levels: readonly { metres: number; major: boolean
   const step = (list: number[]) => list.length > 1 ? Math.abs(list[1] - list[0]) : null, landStep = step(land), seaStep = step(sea);
   return {
     figures: [{ label: 'Height interval', value: landStep ? `${fmt(landStep)} m` : '—' }, { label: 'Highest line', value: land.length ? `${fmt(Math.max(...land))} m` : '—' }, { label: 'Deepest line', value: sea.length ? `${fmt(-Math.min(...sea))} m` : '—' }],
-    legend: [{ color: colour, label: 'Height (every fifth brighter)' }, ...(sea.length ? [{ color: depthColour, label: `Depth${seaStep ? `, every ${fmt(seaStep)} m` : ''}` }] : [])],
+    legend: [{ color: colour, label: 'Height (every fifth brighter)' }, ...(sea.length ? [{ color: depthColour, shape: 'dashed' as const, label: `Depth${seaStep ? `, every ${fmt(seaStep)} m` : ''}` }] : [])],
     note: 'From the terrain tiles under this view (AWS Open Data; ocean depth from the same tiles); each land line at its own height, depth lines on the sea surface. Nothing is kept.' };
 }
 

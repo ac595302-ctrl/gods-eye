@@ -12,6 +12,8 @@ export const noticeKey = {
   'sea-warning': { color: '#60c9f6', title: 'Sea warning' },
 } as const;
 
+export const dashedNotice = (kind: RestrictionNotice['kind']) => kind==='air-advisory' || kind==='sea-warning';
+
 // Test real segments as well as contained vertices. An FIR may enclose the
 // whole saved area, or its edge may cross the area without a vertex inside.
 export function intersects(ring: number[], box: SituationArea): boolean {
@@ -78,7 +80,8 @@ export function projectNotices(record: MapActivityReceipt | null | undefined, wa
   let nextChange = fresh ? Math.min(Date.parse(record!.readAt) + NOTICE_FRESH_MS,
     record!.expiresAt ? Date.parse(record!.expiresAt) : Infinity) : Infinity;
   const mapped = new Set<string>();
-  const batch = new Map<string,OverlayLineLayer>();
+  const batch = new Map<string, OverlayLineLayer & { rings: ArrayLike<number>[] }>();
+  const mandatory = new Set(local.filter(row=>row.kind==='air-restriction' && row.wholeFir && mayOutline(row,now)).map(row=>row.wholeFir));
   for (const row of scoped) {
     if(row.bulletin) nextChange=Math.min(nextChange, Math.floor(now/86400000)*86400000+86400000);
     for (const value of [row.starts,row.ends]) {
@@ -90,13 +93,16 @@ export function projectNotices(record: MapActivityReceipt | null | undefined, wa
     const scheduled=noticePeriod(row,now)!=='In effect';
     // A mandatory restriction takes precedence over a coincident advisory.
     // Both original notices remain available in the inspector and the atlas.
-    if(row.kind==='air-advisory' && row.wholeFir && local.some(other=>
-      other.kind==='air-restriction' && other.wholeFir===row.wholeFir && mayOutline(other,now))) continue;
+    if(row.kind==='air-advisory' && row.wholeFir && mandatory.has(row.wholeFir)) continue;
     const key='notice-'+row.kind+(scheduled ? '-listed':'');
-    const layer = batch.get(key);
-    if (layer) batch.set(key,{ ...layer, rings: [...layer.rings,...row.rings] });
-    else batch.set(key, {key, color:noticeKey[row.kind].color, opacity:scheduled ? .62 : .97,
-      altitude: 2800, rings: row.rings, open:true});
+    let layer = batch.get(key);
+    if (!layer) {
+      layer = {key, color:noticeKey[row.kind].color, opacity:scheduled ? .78 : 1,
+        altitude: 2800, rings: [], open:true};
+      batch.set(key, layer);
+    }
+    // Only the local batch mutates. Keep the source rings and their closing points intact.
+    for (const ring of row.rings) layer.rings.push(ring);
   }
   return { rows, local, fresh, nextChange, mapped, lines:[...batch.values()], now };
 }

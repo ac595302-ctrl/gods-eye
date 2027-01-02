@@ -68,3 +68,43 @@
 .computed-layer-row dt small{margin-left:6px;font-size:11px;color:var(--ge-ink-3);white-space:nowrap}
 .computed-layer-figures .computed-layer-row dt{max-width:68%}
 .computed-layer-more{align-self:flex-start;font-size:11.5px}
+
+/* Use the open edge of the map, accounting for either navigation width and an open feed. */
+.world-map-root .computed-layer[data-country] {
+  left:calc(var(--map-lane-left, 0px) + 12px); right:auto; transform:none;
+  width:min(384px, calc(var(--map-lane-width, 100%) - 24px));
+  top:var(--map-panel-top, 72px); max-height:calc(100% - 158px);
+}
+.computed-layer-body > * {flex-shrink:0}
+.computed-layer-body {overscroll-behavior:contain}
+.computed-layer[data-country] > header {padding-bottom:10px; border-bottom:1px solid var(--ge-hair); margin-bottom:8px}
+.computed-layer[data-country] h3 {font-size:16px; line-height:1.3; letter-spacing:-.02em}
+.computed-layer[data-country] summary {cursor:pointer; font-size:12px; padding-block:4px; color:var(--ge-ink-2); overflow-wrap:anywhere}
+.computed-layer .computed-filter > * + * {margin-top:8px}
+.computed-layer .computed-filter > summary[hidden] {display:none}
+.computed-layer[data-country] .computed-filter {border-block:1px solid var(--ge-hair);padding-block:5px}
+.computed-layer[data-country] .computed-filter[open] {padding-bottom:12px}
+.computed-layer[data-country] .computed-layer-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+.computed-layer[data-country] .computed-layer-controls label:first-child {grid-column:1/-1}
+.computed-layer[data-country] :is(select,input) {background:var(--ge-sidebar-control)}
+.computed-layer[data-country] footer {background:var(--ge-sidebar-solid, #091526); border-top:1px solid var(--ge-hair);bottom:-14px}
+.computed-layer[data-country] footer button {flex:1 1 auto; padding-inline:8px}
+.country-source[open] summary {margin-bottom:4px}
+.country-value-key {font-variant-numeric:tabular-nums}
+.country-value-key h4 {margin:0 0 5px; display:flex; flex-wrap:wrap; justify-content:space-between; color:var(--ge-ink); font-weight:600; font-size:12px}
+.country-value-key h4 span {color:var(--ge-ink-2); font-weight:500}
+.country-value-key div {min-height:25px; display:grid; align-items:center; grid-template-columns:14px minmax(0,1.35fr) minmax(32px,1fr) 4ch; gap:8px; font-size:12px; overflow-wrap:anywhere}
+.country-value-key i {display:block; border-radius:50%; justify-self:center}
+.country-value-key b {text-align:right;color:var(--ge-ink);font-weight:550}
+.country-bar,.country-bar i {height:5px; border-radius:4px}
+.country-bar {background:var(--ge-sidebar-divider)}
+.country-bar i {min-width:1px}
+.country-find {display:flex; align-items:center; gap:8px; padding:0 10px; border:1px solid var(--ge-sidebar-control-border); background:var(--ge-sidebar-control); border-radius:10px}
+.country-find:focus-within {border-color:var(--ge-accent)}
+.country-find input[type=search] {flex:1; min-width:0; height:35px; color:var(--ge-ink); background:transparent; border:none; outline:none}
+.country-list li {border-top:1px solid var(--ge-hair); content-visibility:auto; contain-intrinsic-size:auto 38px}
+.country-list li:first-child {border-top:0}
+.country-list li button {padding-block:10px; line-height:1.4}
+.country-list li b {max-width:48%; overflow-wrap:anywhere}
+.country-list li small {color:var(--ge-ink-3); font-size:11.5px}
+.country-list button:focus-visible {outline:2px solid var(--ge-accent);outline-offset:-2px}

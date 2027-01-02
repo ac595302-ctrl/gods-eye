@@ -1,7 +1,7 @@
 /** Which layer records the overlay draws as symbols, how large, and where they stand: the same rules for the drawing,
  * the click and the hover label, without three.js. */
 export type LayerGlyphRow = { id: string; lat: number; lng: number; altitude: number; /** Its altitude is above the ground, not above the sea. */ ground: boolean;
-  /** Its symbol on the sheet: kind, colour and count. */ key: string; color: string; count?: number; heading?: number };
+  /** Its symbol on the sheet: kind, colour and count. */ key: string; color: string; symbol?: number; count?: number; heading?: number };
 export type GlyphView = { range: number; center: { lat: number; lng: number } };
 
 /** Farther than this, a record is a dot; nearer, its layer's symbol. */
@@ -28,5 +28,5 @@ export function groundUnder(map: { center?: { altitude?: number } | null; range?
 }
 /** The same list object when nothing in it changed, so a render of the globe does not build the drawing again. */
 export function sameGlyphRows(before: readonly LayerGlyphRow[], after: readonly LayerGlyphRow[]) {
-  return before.length === after.length && before.every((row, index) => { const other = after[index]; return row.id === other.id && row.lat === other.lat && row.lng === other.lng && row.altitude === other.altitude && row.key === other.key && row.heading === other.heading && row.ground === other.ground; });
+  return before.length === after.length && before.every((row, index) => { const other = after[index]; return row.id === other.id && row.lat === other.lat && row.lng === other.lng && row.altitude === other.altitude && row.key === other.key && row.symbol === other.symbol && row.heading === other.heading && row.ground === other.ground; });
 }

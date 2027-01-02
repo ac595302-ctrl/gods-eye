@@ -3,7 +3,7 @@ import { Maximize, Minus, Plus } from 'lucide-react';
 import cities from '../../runtime/geographic-data/gazetteer/cityCatalog';
 import type { NoticeContextFrame } from './noticeContext';
 import type { RestrictionNotice } from '../../contracts/restrictions';
-import { noticeBounds, noticeKey } from './noticeMap';
+import { dashedNotice, noticeBounds, noticeKey } from './noticeMap';
 
 type City = [number,string[],number,number,string,string,number];
 const places = [...cities as unknown as City[]].sort((a,b)=>b[6]-a[6]);
@@ -76,14 +76,16 @@ function draw(canvas:HTMLCanvasElement,coast:number[][],row:RestrictionNotice|un
       for(let i=2;i<ring.length;i+=2) path.lineTo(X(ring[i]),Y(ring[i+1]));
       path.closePath();
       c.save();
-      c.fillStyle=color+'12';c.fill(path);c.clip(path);
+      c.fillStyle=color+'20';c.fill(path);c.clip(path);
       c.strokeStyle=color+'17';c.beginPath();
       for(let i=-h;i<w;i+=13){c.moveTo(i,h);c.lineTo(i+h,0);}
       c.stroke();c.restore();
       c.save();
-      c.lineWidth=2;c.lineJoin='round';c.strokeStyle=color;
+      c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#041124c9';c.stroke(path);
+      c.lineWidth=2.2;c.strokeStyle=color;
+      if(dashedNotice(row.kind)) c.setLineDash([8,4]);
       c.shadowBlur=8*dpr;c.shadowColor=color+'92';c.stroke(path);
-      c.shadowBlur=0;
+      c.shadowBlur=0;c.setLineDash([]);
       if(ring.length<=82) for(let i=2;i<ring.length;i+=2) {
         c.beginPath();c.arc(X(ring[i]),Y(ring[i+1]),3.6,0,Math.PI*2);
         c.fillStyle='#101722';c.fill();c.stroke();

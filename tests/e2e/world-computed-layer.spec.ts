@@ -62,7 +62,7 @@ test('a real table can be kept in Unified Memory, and problems in it are counted
  await panel.getByLabel('Choose a table').setInputFiles({name:'permits.csv',mimeType:'text/csv',buffer:Buffer.from('address,county,lat,lng,last_roof\n1 Oak St,Pinellas,27.9,-82.8,2008\n2 Elm St,Pinellas,bad,-82.81,2020\n3 Ash St,Hillsborough,28.0,-82.4,\n')});
  await expect(panel.locator('.computed-layer-answer strong')).toHaveText('1');
  await expect(panel.getByText(/1 without usable coordinates, 1 without a value to measure/)).toBeVisible();
- const committed=page.waitForResponse(response=>response.url().includes('/world-memory/ingest-v2')&&response.request().method()==='POST');
+ const committed=page.waitForResponse(response=>response.url().includes('/world-memory/ingest-v2')&&response.request().method()==='POST'&&!!response.request().postData()?.includes('computed-layer:'));
  await panel.getByRole('button',{name:'Keep this list'}).click();
  expect((await committed).status()).toBe(201);
  await expect(panel.getByText(/on its way to Unified Memory/)).toBeVisible({timeout:15000});
@@ -125,7 +125,7 @@ test('retaining and reopening more matches than the map draws keeps the full lis
  await panel.getByLabel('Choose a table').setInputFiles({name:'full-retained-sites.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
  await expect(panel.locator('.computed-layer-answer strong')).toHaveText('10,050');
  await expect(page.getByTestId('computed-drawn')).toHaveText('10000');
- const saved=page.waitForResponse(response=>response.url().includes('/world-memory/ingest-v2')&&response.request().method()==='POST');
+ const saved=page.waitForResponse(response=>response.url().includes('/world-memory/ingest-v2')&&response.request().method()==='POST'&&!!response.request().postData()?.includes('computed-layer:'));
  await panel.getByRole('button',{name:'Keep this list'}).click();
  expect((await saved).status()).toBe(201);
  // Over the app's 1 MiB local item bound: kept straight in Unified Memory, the complete body in parts (F-163).
@@ -153,7 +153,7 @@ test('an Analytics table opens on World Map from its retained original and is ke
  const panel=page.getByRole('region',{name:'Your data on the map'});
  await expect(panel.locator('.computed-layer-answer strong')).toHaveText('40',{timeout:20000});
  await expect(page.getByTestId('computed-drawn')).toHaveText('40');
- const saved=page.waitForRequest(request=>request.url().includes('/world-memory/ingest-v2')&&request.method()==='POST');
+ const saved=page.waitForRequest(request=>request.url().includes('/world-memory/ingest-v2')&&request.method()==='POST'&&!!request.postData()?.includes('computed-layer:'));
  await panel.getByRole('button',{name:'Keep this list'}).click();
  const body=(await saved).postData()||'';
  expect(body).toContain(`computed-layer:analytics-${source.id}`);

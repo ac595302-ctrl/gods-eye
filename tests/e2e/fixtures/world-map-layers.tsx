@@ -13,6 +13,8 @@ import {reconcilePublicCameraSnapshot} from '../../../src/features/world-map/ui/
 import {fetchPublicTrafficCameras} from '../../../src/features/world-map/runtime/geographic-data/publicTrafficCameraApi';
 import type {NewsGeoPoint} from '../../../src/features/world-map/runtime/geographic-data/newsGeoExtraction';
 import type {MemoryMapLayer} from '../../../src/shared/memoryMapLayer';
+import {cameraInsight} from '../../../src/features/world-map/runtime/layerInsights';
+import {publishLayerInsights} from '../../../src/features/world-map/ui/layerInsightStore';
 import './appStyles';
 
 // Synthetic layers in the shape Neural Map's To World Map saves to Unified Memory.
@@ -84,6 +86,32 @@ function CameraRetryFixture() {
   useMapLayerRequest({id:'retry-cameras',enabled,refreshMs:60_000,retryBaseMs:1000,load:signal=>fetchPublicTrafficCameras({providers:['r'],signal}),incomplete:value=>value.providers.some(provider=>provider.status==='error'),count:value=>value.cameras.length,onHealth:(_id,next)=>setHealth(next)});
   return <section><button onClick={()=>setEnabled(value=>!value)}>Toggle retrying camera request</button><output data-testid="retry-health">{JSON.stringify(health)}</output></section>;
 }
+function InspectorFixture() {
+  const [active,setActive] = useState({...MAP_LAYER_DEFAULTS,txdot:false,firms:false,worldPowerPlants:false});
+  const [action,setAction] = useState('');
+  React.useEffect(()=>{
+    const now=Date.now(), txdotRows=['a','b','c'].map((id,index)=>{
+      const name=index===0?'Northbound State Highway at the Long Memorial Boulevard interchange, northeast approach':index===1?'Westbound highway at Oak Street':'East ramp camera';
+      const image=`/api/txdot/DistrictIts/GetCctvSnapshotByIcdId?icdId=${id}&districtCode=AUS`;
+      return {id,name,lat:30,lng:-97,image,info:{name,lat:30,lng:-97,image,txdotCamera:{icd_Id:id,districtCode:'AUS',statusDescription:index===2?'Offline':'Active'}}};
+    });
+    publishLayerInsights({
+      txdot:{kind:'built',insight:cameraInsight(txdotRows,'TxDOT')},
+      newsBreaking:{kind:'news',points:[
+        {id:'latest',title:'An unusually long report headline about negotiations in Austin following the closure of the local rail corridor and the response by regional authorities',source:'North American Regional Reporting Service',locationName:'Austin, Texas',lat:30,lng:-97,timestamp:now-1000,priority:'breaking',image:'https://example.test/photo.jpg'},
+        {id:'second',title:'Officials released a subsequent advisory',source:'Fixture News',locationName:'Austin, Texas',lat:30,lng:-97,timestamp:now-2000,priority:'normal',image:'https://example.test/broken.jpg'},
+      ],imageOf:image=>image||null},
+      worldPowerPlants:{kind:'dataset',layer:'power-plants',rows:[{id:'one',label:'Fixture power installation',lat:1,lng:2,kind:'hydro',size:2105000,year:2021,country:'US'}],inBox:381,sizeUnit:'MW',publisher:'Fixture power data'},
+    });
+  },[]);
+  return <main style={{width:300,height:680,padding:10,display:'flex',flexDirection:'column'}}>
+    <DataLayersPanel active={active} onToggle={id=>setActive(current=>({...current,[id]:!current[id]}))}
+      counts={{newsBreaking:2,txdot:3,worldPowerPlants:1,firms:0}}
+      health={{newsBreaking:{state:'ready',count:2},txdot:{state:'partial',count:3,message:'One provider still is unavailable',updatedAt:Date.now()},firms:{state:'credentials',message:'Requires a server-side FIRMS MAP_KEY'},worldPowerPlants:{state:'ready',count:1}}}
+      onInsightItem={(id,item)=>setAction(`${id}:${item.id}`)}/>
+    <output data-testid="action">{action}</output>
+  </main>;
+}
 function Fixture() {
   const [active,setActive]=useState(MAP_LAYER_DEFAULTS),[shownLayers,setShownLayers]=useState<Set<string>>(()=>new Set()),[action,setAction]=useState(''),[attentionOnly,setAttentionOnly]=useState(false),[mounted,setMounted]=useState(true),[length,setLength]=useState(125);
   const [loadedLayers, setLoadedLayers] = useState(!location.search.includes('pending-layers'));
@@ -94,4 +122,4 @@ function Fixture() {
   const health:Record<string,MapLayerHealth>={firms:{state:'credentials'},trafficCaliforniaCams:{state:'partial',message:'1 provider unavailable',count:10},earthquakes:{state:'ready',count:12}};
   return <main style={{padding:20,background:'#030c18',minHeight:'100vh',color:'#a8bacb'}}><div style={{display:'flex',gap:20}}><div style={{width:320}}><MapLayerBar open onToggle={()=>{}} layersOn={Object.values(active).filter(Boolean).length} attentionCount={layersNeedingAttention(active,health).length} attentionActive={attentionOnly} onAttention={()=>setAttentionOnly(true)}/><DataLayersPanel active={active} onToggle={id=>setActive(value=>({...value,[id]:!value[id]}))} health={health} attentionOnly={attentionOnly} onShowAll={()=>setAttentionOnly(false)} yourLayers={{layers:loadedLayers ? yourLayerFixtures : [],loading:!loadedLayers,shown:shownLayers,status:retryLayers?'Saved layers are unavailable.':'',canRetry:retryLayers,onRetry:()=>setAction('retry-layers'),onToggle:id=>setShownLayers(current=>{const next=new Set(current);if(next.has(id))next.delete(id);else next.add(id);return next;}),onFocus:layer=>setAction(`goto:${layer.id}`)}}><button onClick={()=>setAction('saved-search')}>Existing saved-search editor</button></DataLayersPanel></div><div style={{width:360}}><LiveGeoFeed points={points} refreshing={false} readerBlocked={false} onRefresh={()=>setAction('refresh')} onSelect={point=>setAction(`detail:${point.id}`)} onFly={point=>setAction(`fly:${point.id}`)} onReader={point=>setAction(`reader:${point.id}`)}/></div></div><output data-testid="action">{action}</output><button onClick={()=>setLength(value=>value+1)}>Append news</button><button onClick={()=>setMounted(value=>!value)}>Mount request</button>{mounted&&<RequestFixture/>}</main>;
 }
-createRoot(document.getElementById('root')!).render(location.search === '?translation' ? <TranslationFixture/> : location.search === '?air' ? <AviationFixture/> : <><Fixture/><CameraRequestFixture/><CameraRetryFixture/></>);
+createRoot(document.getElementById('root')!).render(location.search === '?translation' ? <TranslationFixture/> : location.search === '?air' ? <AviationFixture/> : location.search === '?inspector' ? <InspectorFixture/> : <><Fixture/><CameraRequestFixture/><CameraRetryFixture/></>);

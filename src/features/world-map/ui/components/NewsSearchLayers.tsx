@@ -23,15 +23,15 @@ export function NewsSearchLayers({ layers, points, shown, status, refreshing = f
   return <div className="map-news-searches">
     <div className="map-layer-entry" data-active={shown}>
       <button type="button" role="switch" aria-checked={shown} aria-label="Show saved searches on the map" className="map-layer-toggle" onClick={onShown}>
-        <Pin className="map-layer-type-icon" size={15} aria-hidden="true"/><span className="map-layer-copy"><strong>Show saved searches on the map</strong></span>
-        <span className="map-layer-count" title="Stories placed on the map">{points.toLocaleString()}</span><span className="map-layer-switch" aria-hidden="true"/>
+        <Pin className="map-layer-type-icon" size={15} aria-hidden="true"/><span className="map-layer-copy"><strong>Show saved searches on the map</strong><span>{points.toLocaleString()} located stories</span></span>
+        <span className="map-layer-switch" aria-hidden="true"/>
       </button>
     </div>
     {layers.map(layer => <div key={layer.id} className="map-layer-entry" data-active={layer.enabled}>
       <button type="button" role="switch" aria-checked={layer.enabled} aria-label={layer.name} className="map-layer-toggle" onClick={() => onToggle(layer.id)}>
         <i className="map-your-layer-color" style={{ background: layer.color }} aria-hidden="true"/>
-        <span className="map-layer-copy"><strong>{layer.name}</strong><span>{[layer.name === layer.query ? '' : layer.query, layer.locationName].filter(Boolean).join(' · ')}</span></span>
-        <span className="map-layer-count" title="Stories in this search">{layer.articles.length.toLocaleString()}</span><span className="map-layer-switch" aria-hidden="true"/>
+        <span className="map-layer-copy"><strong>{layer.name}</strong><span>{[layer.name === layer.query ? '' : layer.query, layer.locationName, `${layer.articles.length.toLocaleString()} reports`].filter(Boolean).join(' · ')}</span></span>
+        <span className="map-layer-switch" aria-hidden="true"/>
       </button>
       <div className="map-news-search-actions">
         <button type="button" className="ge-btn ge-btn-small" onClick={() => edit(layer)} aria-label={`Edit ${layer.name}`}><Pencil size={13} aria-hidden="true"/>Edit</button>

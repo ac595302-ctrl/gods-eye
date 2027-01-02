@@ -3,6 +3,8 @@ import { ArrowUpRight, MapPin, Newspaper, ChevronLeft, ChevronRight } from 'luci
 import type { NewsGeoPoint } from '../../runtime/geographic-data/newsGeoExtraction';
 import type { MapLayerSymbol } from '../mapLayerSymbol';
 import { reportHasMappedPlace, SITUATION_REPORT_WINDOW_HOURS, type SituationReportKind, type SituationReportSelection, type SituationReportGroup } from '../situationReports';
+import { useNotices } from '../activity/useNoticeLayers';
+import { noticePeriod } from '../../contracts/restrictions';
 import MapLayerGlyph from './MapLayerGlyph';
 import './situationReports.css';
 
@@ -14,6 +16,7 @@ type Props = {
   partial?: boolean;
   initialKind?: SituationReportKind;
   onKindChange?(kind: SituationReportKind): void;
+  ukraine?: boolean;
   compact?: boolean;
   embedded?: boolean;
 };
@@ -24,7 +27,7 @@ const tabs: Record<SituationReportKind, { name: string; glyph: MapLayerSymbol }>
   shipping: { name: 'Marine', glyph: 'ship' },
   notices: { name: 'Notices', glyph: 'news' },
 };
-const formatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const formatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 const displayDate = (date: string) => date.length === 10 ? `${date} · date only` : formatter.format(new Date(date));
 const hourLabel = (hour: number) => hour === 23 ? 'Last hour' : `${24-hour}–${23-hour} hours ago`;
 
@@ -52,12 +55,31 @@ function TopicTrend({ group, selectedHour, onHour }: { group: SituationReportGro
   </div>;
 }
 
-export default function SituationReports({ selection, onStory, onLocate, loading, partial, initialKind, onKindChange, compact, embedded }: Props) {
-  const { groups, limited } = selection;
+/** Reuse only the enabled, geographically scoped feed. Issuer notices are separate
+ * from publication counts and must never survive a stale or replay snapshot. */
+function MaritimeNotices() {
+  const context = useNotices();
+  const feed = context?.seaRestrictions;
+  if (!context?.live || !context.scoped || !feed?.enabled || !feed.record || !feed.view.fresh || !feed.view.local.length || !Number.isFinite(Date.parse(feed.record.readAt))) return null;
+  const { local, now } = feed.view;
+  return <details className="map-report-notices">
+    <summary>Maritime notices · {local.length} in scope</summary>
+    <small>Partial coverage · Checked <time dateTime={feed.record.readAt}>{displayDate(feed.record.readAt)}</time></small>
+    {local.map(row => <a key={row.id} href={row.url} target="_blank" rel="noreferrer">
+      <strong>{row.title} ↗</strong>
+      <small>{row.issuer} · {noticePeriod(row, now)}</small>
+      {(row.starts || row.ends) && <small>{row.starts && 'From ' + displayDate(row.starts)}{row.ends && ' Until ' + displayDate(row.ends)}</small>}
+    </a>)}
+  </details>;
+}
+
+export default function SituationReports({ selection, onStory, onLocate, loading, partial, initialKind, onKindChange, ukraine, compact, embedded }: Props) {
+  const { groups, focuses, limited } = selection;
+  const [focus, setFocus] = useState('');
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<SituationReportKind | undefined>(initialKind);
   const [selectedHour, setSelectedHour] = useState<number | null>(null);
-  const group = groups.find(item => item.kind === selected) || groups.find(item => item.count > 0) || groups[0];
+  const group = focuses.find(item => item.label === focus) || groups.find(item => item.kind === selected) || groups.find(item => item.count > 0) || groups[0];
   const reports = selectedHour === null ? group.reports : group.hourlyReports[selectedHour];
   const count = selectedHour === null ? group.count : group.hourly[selectedHour];
   const index = Math.max(0, Math.min(reports.length - 1, page));
@@ -72,15 +94,23 @@ export default function SituationReports({ selection, onStory, onLocate, loading
         const tab = tabs[item.kind];
         return <button type="button" key={item.kind} aria-pressed={item.kind === group.kind}
           aria-label={`${item.label}, ${item.count} ${item.count === 1 ? 'report' : 'reports'}`}
-          onClick={() => { setPage(0); setSelected(item.kind); onKindChange?.(item.kind); setSelectedHour(null); }} title={item.label}>
+          onClick={() => { setFocus(''); setPage(0); setSelected(item.kind); onKindChange?.(item.kind); setSelectedHour(null); }} title={item.label}>
           <span className="map-report-metric" data-wide={item.count >= 100 || undefined}><span aria-hidden="true"><MapLayerGlyph kind={tab.glyph} color="currentColor" label={item.label}/></span><b>{item.count.toLocaleString()}</b></span>
           <span>{tab.name}</span>
         </button>;
       })}
     </div>
     <div className="map-reports-meta">
-      <strong>{group.label}</strong>
-      {group.sourceCount > 0 && <span>{group.sourceCount.toLocaleString()} {group.sourceCount === 1 ? 'source' : 'sources'}</span>}
+      <select aria-label="Filter news by topic" value={focus} onChange={event => {
+        const value = event.target.value;
+        const kind = focuses.find(item => item.label === value)?.kind || group.kind;
+        setSelected(kind); onKindChange?.(kind); setFocus(value); setPage(0); setSelectedHour(null);
+      }}>
+        <option value="">{groups.find(item => item.kind === group.kind)?.label}</option>
+        <optgroup label="Focused reports">
+          {focuses.map(item => <option key={item.label} value={item.label}>{item.label} · {item.count}</option>)}
+        </optgroup>
+      </select>
       {reports.length > 1 && <div className="map-report-pager">
         <button type="button" aria-label="Previous report" disabled={index === 0} onClick={() => setPage(index - 1)}><ChevronLeft size={15}/></button>
         <span>{index+1} / {reports.length}{count > reports.length ? ' latest' : ''}</span>
@@ -97,7 +127,7 @@ export default function SituationReports({ selection, onStory, onLocate, loading
         <button type="button" className="map-report-title" onClick={() => onStory(point)} aria-label={'Open report · ' + point.title}>
           <strong>{point.title}</strong><ArrowUpRight size={13} aria-hidden="true"/>
         </button>
-        <div className="map-report-byline"><span>{source}</span><time dateTime={publishedAt}>{displayDate(publishedAt)}</time></div>
+        <div className="map-report-byline"><span>{source}</span><time dateTime={publishedAt} title="Publication date">{displayDate(publishedAt)}</time></div>
         <div className="map-report-context">
           <div className="map-report-match"><span>In {match.field}</span><strong>“{match.phrase}”</strong></div>
           {reportHasMappedPlace(point) ? onLocate ? <button type="button" className="map-report-place" title="Locate this report’s mapped place" aria-label={'Locate report · ' + point.locationName} onClick={() => onLocate(point)}>
@@ -108,5 +138,20 @@ export default function SituationReports({ selection, onStory, onLocate, loading
       </article>)}
       {!reports.length && <p>{loading ? 'Checking reports…' : selectedHour !== null ? 'No matching reports in this publication hour.' : 'No matching news in the past 24 hours.'}</p>}
     </div>
+    <small className="map-report-scope">
+      {group.sourceCount > 0 && selectedHour === null && <span>{group.sourceCount.toLocaleString()} {group.sourceCount === 1 ? 'source' : 'sources'} · </span>}
+      News mentions only · No live tracking
+    </small>
+    {ukraine && group.kind === 'military' && (!focus || focus === 'Land & front lines') &&
+      <a className="map-report-reference" href="https://atlas.geospatial.wfp.org/arcgis/home/item.html?id=d07ba3851d0f4a3d9e507235c4a38c08" target="_blank" rel="noreferrer">
+        <strong>Ukraine · WFP/OCHA map ↗</strong>
+        <small>Historical areas of influence · ISW, AEI and OCHA. WFP describes several updates a week. Check the map date.</small>
+      </a>}
+    {group.kind === 'shipping' && (!focus || focus === 'Aircraft carriers' || focus === 'Naval vessels') &&
+      <a className="map-report-reference" href="https://news.usni.org/category/fleet-tracker" target="_blank" rel="noreferrer">
+        <strong>USNI fleet reports ↗</strong>
+        <small>USNI reporting on the U.S. Navy · Dated estimates</small>
+      </a>}
+    {(group.kind === 'shipping' || group.kind === 'notices') && <MaritimeNotices/>}
   </section>;
 }

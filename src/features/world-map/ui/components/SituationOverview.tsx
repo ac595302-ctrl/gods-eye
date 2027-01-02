@@ -11,6 +11,7 @@ import MapLayerGlyph from './MapLayerGlyph';
 import { geoFeedImage } from '../newsPresentation';
 import type { SituationDisplay } from '../useSituationDisplay';
 import './situationOverview.css';
+import { watchPlaces } from '../../contracts/situationPlace';
 import { noticeLayers } from '../../contracts/restrictions';
 import { noticeKey } from '../activity/noticeMap';
 import { useNotices } from '../activity/useNoticeLayers';
@@ -96,7 +97,8 @@ export default function SituationOverview({ pinsBeside, scene, rows, context, di
           <span>Data layers</span><ChevronRight size={14}/>
         </button>
         </div>
-        <SituationReports embedded initialKind={topic} onKindChange={setTopic} onLocate={onLocate} selection={selection} onStory={onStory} loading={context?.loading} partial={context?.partial}/>
+        <SituationReports embedded ukraine={watchPlaces(scene.watch).some(place => place.countryCode === 'UA')}
+          initialKind={topic} onKindChange={setTopic} onLocate={onLocate} selection={selection} onStory={onStory} loading={context?.loading} partial={context?.partial}/>
       </>}
     </div>
     {!compact && <AreaTimeline expanded={latest} onExpand={() => setLatest(value => !value)} timeline={timeline} loading={context?.loading} onStory={onStory} onLocate={onLocate}/>}

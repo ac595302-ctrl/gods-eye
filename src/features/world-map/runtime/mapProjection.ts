@@ -25,9 +25,7 @@ export type MapViewCamera = {
 };
 export type ScreenPoint = { x: number; y: number; depth: number };
 
-/** A projector for this camera and view size (CSS px): a place's screen point, or null when it is behind the camera,
- * over the horizon, or more than `margin` px outside the view. */
-export function mapProjector(camera: MapViewCamera, width: number, height: number, margin = 240) {
+function projectionFrame(camera: MapViewCamera, width: number, height: number) {
   const center = camera.center;
   if (!center || !Number.isFinite(center.lat) || !Number.isFinite(center.lng) || !(width > 0) || !(height > 0)) return null;
   const range = Number.isFinite(camera.range) && camera.range! > 0 ? camera.range! : 20_000_000;
@@ -39,6 +37,40 @@ export function mapProjector(camera: MapViewCamera, width: number, height: numbe
   // three.js lookAt with camera.up = north: z points from the target to the eye, x = up × z, y = z × x.
   const z = unit(sub(eye, target)), x = unit(cross(north, z)), y = cross(z, x);
   const scale = 1 / Math.tan((camera.fov || 35) * RAD / 2), aspect = width / height;
+  return {eye, x, y, z, scale, aspect};
+}
+
+/** Inverse of the overlay camera. The SDK's ordinary contextmenu has no
+ * terrain hit. Intersect the ray with WGS84, using the local centre height
+ * only at close range. A ray into space is never replaced by the centre. */
+export function groundAtScreen(camera: MapViewCamera, width: number, height: number, left: number, top: number) {
+  if (!Number.isFinite(camera.range) || !(camera.range! > 0) || left < 0 || left > width || top < 0 || top > height) return null;
+  const frame = projectionFrame(camera, width, height);
+  if (!frame) return null;
+  const {eye,x,y,z,scale,aspect} = frame;
+  const across = (left * 2 / width - 1) * aspect / scale, up = (1 - top * 2 / height) / scale;
+  const dir = z.map((v,i) => x[i]*across + y[i]*up - v);
+  const heightAtCentre = camera.center?.altitude || 0;
+  const h = camera.range! < 600_000 && heightAtCentre >= -500 && heightAtCentre <= 9_000 ? heightAtCentre : 0;
+  const equator = A + h, pole = A * Math.sqrt(1 - E2) + h;
+  const squash = (equator / pole) ** 2;
+  const product = (a: number[], b: number[]) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2]*squash;
+  const aa = product(dir,dir), b = product(eye,dir), c = product(eye,eye)-equator*equator;
+  const disc = b*b - aa*c;
+  if (!(disc >= 0) || b >= 0 || c <= 0) return null;
+  const t = c / (Math.sqrt(disc) - b);
+  const [px,py,pz] = eye.map((v,i) => v + dir[i]*t);
+  const lat = Math.atan2(pz*squash, Math.hypot(px,py)) / RAD;
+  const lng = Math.atan2(py,px) / RAD;
+  return Number.isFinite(lat) && Number.isFinite(lng) ? {lat,lng} : null;
+}
+
+/** A projector for this camera and view size (CSS px): a place's screen point, or null when it is behind the camera,
+ * over the horizon, or more than `margin` px outside the view. */
+export function mapProjector(camera: MapViewCamera, width: number, height: number, margin = 240) {
+  const frame = projectionFrame(camera, width, height);
+  if (!frame) return null;
+  const {eye,x,y,z,scale,aspect} = frame;
   return (lat: number, lng: number, altitude = 0): ScreenPoint | null => {
     // This runs for every visible card and hover target on each moving frame. Reuse the same
     // trigonometry for the WGS84 point and its surface normal, without allocating vectors.

@@ -102,6 +102,7 @@ import { registerOpenSecretsRoutes } from "../../features/stock-desk/server/open
 import { registerDocumentRoutes } from '../../features/unified-files/server/documentRoutes';
 import { createTrafficCameraRuntime } from "../../features/world-map/server/cameras/runtime";
 import { createFixedProxy } from '../../features/world-map/server/fixedProxy';
+import { registerGpsInterference } from '../../features/world-map/server/gpsInterference';
 import { registerPublicMapLookupRoutes } from "../../features/world-map/server/lookupRoutes";
 import { registerMapPictureRequestRoutes } from "../../features/world-map/server/mapPictureRequests";
 import { parseCsvRecords,sanitizeProxyPath } from "../../features/world-map/server/proxyInput";
@@ -604,6 +605,7 @@ export function mountFeatureRoutes(app: express.Express,runtime:ApplicationRunti
     translateNewsTextBatch, searchGlobalFeedAcrossTopics,
   });
 
+  registerGpsInterference(app, expensiveApiLimiter, requireSensitiveRead, safeExternalFetch);
   registerPublicMapLookupRoutes(app, { expensiveApiLimiter, requireSensitiveRead, safeExternalFetch, readLimitedText });
   // Map pictures an outside agent asked for, after the operator's approval; the operator takes or declines each in World Map.
   registerMapPictureRequestRoutes(app, { read: requireSensitiveRead, mutate: requireLocalMutation });

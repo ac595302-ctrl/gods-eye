@@ -3,6 +3,8 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {attachModelPicking,orbitalBasis,orbitalPoint,pickModel,syncCameraToMap} from './orbitalModelRenderer';
 import {OVERLAY_ORDER,type MapOverlay,type OverlayFrame} from './mapOverlay';
 import {placedInstances} from './placedInstances';
+import {compactMapPoints} from './compactMapPoints';
+import {flightPointSymbol, POINT_DETAIL_RANGE} from '../../runtime/mapPointStyles';
 export {mapOverlay} from './mapOverlay';
 
 /** One reported aircraft position. Heading is degrees clockwise from true north, as reported. */
@@ -74,10 +76,9 @@ export function aircraftMatrix(row:AircraftMapPosition,length:number,target=new 
  return target.setPosition(orbitalPoint(row.lat,row.lng,Math.max(0,row.altitude)));
 }
 
-/** Aircraft as one pass of the map's overlay; no animation loop or provider calls. `status` carries what is drawn. */
-export function createAircraftScene(overlay:MapOverlay,status:HTMLElement,signal:AbortSignal,onPick?:(row:AircraftMapPosition)=>void){
- signal.throwIfAborted();
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,10,150_000_000);
+// Build heavy close-up geometry only when the camera first needs it.
+function detailedAircraftScene(){
+ const scene=new THREE.Scene();
  // The Earth hides aircraft behind it without drawing anything itself.
  const earth=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.MeshBasicMaterial({colorWrite:false}));earth.scale.set(A,A,A*Math.sqrt(1-E2));scene.add(earth);
  scene.add(new THREE.HemisphereLight(0xdfe9f5,0x26313d,2.2));const sun=new THREE.DirectionalLight(0xffffff,2.2);scene.add(sun);
@@ -87,24 +88,51 @@ export function createAircraftScene(overlay:MapOverlay,status:HTMLElement,signal
  const liveries=['civil','military'] as const,placed={civil:placedInstances(meshes.civil),military:placedInstances(meshes.military)};
  // Each livery has one tint: it is written once, not with every frame.
  for(const livery of liveries){const mesh=meshes[livery];mesh.count=0;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let index=0;index<CAPACITY;index++)mesh.setColorAt(index,livery==='military'?MILITARY:CIVIL);scene.add(mesh);}
+ const dispose=()=>{
+  earth.geometry.dispose();(earth.material as THREE.Material).dispose();for(const mesh of Object.values(meshes)){mesh.geometry.dispose();mesh.dispose();}material.dispose();};
+ return {scene,sun,placed,dispose,meshes,liveries};
+}
+
+/** Aircraft as one pass of the map's overlay; no animation loop or provider calls. `status` carries what is drawn. */
+export function createAircraftScene(overlay:MapOverlay,status:HTMLElement,signal:AbortSignal,onPick?:(row:AircraftMapPosition)=>void){
+ signal.throwIfAborted();
+ const camera=new THREE.PerspectiveCamera(35,1,10,150_000_000);
+ let detail:ReturnType<typeof detailedAircraftScene>|undefined;
  let rows:AircraftMapPosition[]=[],disposed=false;
- const at=new THREE.Vector3();
+ const at=new THREE.Vector3(), symbols=compactMapPoints();
+ let military:AircraftMapPosition[]=[], civil:AircraftMapPosition[]=[], compact:boolean|undefined;
  const draw=({renderer,width,height,view}:OverlayFrame)=>{if(disposed||signal.aborted)return;
-  if(!syncCameraToMap(camera,view,width,height))return;sun.position.copy(camera.position);
-  const viewHeightPerMetre=2*Math.tan(camera.fov*Math.PI/360);
-  for(const livery of liveries)placed[livery].fit(camera.position,viewHeightPerMetre,distance=>aircraftDrawnLength(distance,viewHeightPerMetre));
-  const count=placed.civil.count+placed.military.count;
-  renderer.render(scene,camera);status.dataset.modelCount=String(count);status.dataset.drawCalls=String(renderer.info.render.calls);
+  if(!syncCameraToMap(camera,view,width,height))return;
+  const far=view.range>=POINT_DETAIL_RANGE;
+  if(civil.length||!far){
+   const {scene,sun,placed,meshes,liveries}=detail??=detailedAircraftScene();
+   if(compact!==far){
+    meshes.military.visible=!far;
+    placed.civil.set(civil.length,(index,target)=>aircraftMatrix(civil[index],1,target));
+    if(!far)placed.military.set(military.length,(index,target)=>aircraftMatrix(military[index],1,target));
+   }
+   sun.position.copy(camera.position);
+   const viewHeightPerMetre=2*Math.tan(camera.fov*Math.PI/360);
+   for(const livery of liveries)if(meshes[livery].visible)placed[livery].fit(camera.position,viewHeightPerMetre,distance=>aircraftDrawnLength(distance,viewHeightPerMetre));
+   renderer.render(scene,camera);
+  }
+  if(far){
+   if(compact!==far)symbols.update(military,(row,target)=>orbitalPoint(row.lat,row.lng,Math.max(0,row.altitude),target),()=>'#e2cbff',row=>flightPointSymbol(row.heading));
+   symbols.draw(renderer,camera);
+  }
+  compact=far;
+  status.dataset.modelCount=String(civil.length+military.length);status.dataset.drawCalls=String(renderer.info.render.calls);
   // Where the first model is on screen (CSS px in this canvas), so checks can click the model itself.
   if(rows.length){at.copy(orbitalPoint(rows[0].lat,rows[0].lng,Math.max(0,rows[0].altitude))).project(camera);status.dataset.firstModelPoint=`${Math.round((at.x+1)/2*width)},${Math.round((1-at.y)/2*height)}`;}else delete status.dataset.firstModelPoint;
  };
  const schedule=()=>overlay.schedule(),removePass=overlay.add({order:OVERLAY_ORDER.aircraft,draw});
  // Clicking a drawn aircraft opens the same card as its marker (no ring is drawn over the model).
  const detachPicking=onPick?attachModelPicking(overlay,camera,(x,y,width,height)=>pickModel(rows,camera,width,height,x,y,row=>orbitalPoint(row.lat,row.lng,Math.max(0,row.altitude)),(_row,distance,perMetre)=>aircraftDrawnLength(distance,perMetre)),onPick):()=>{};
- const release=()=>{if(disposed)return;disposed=true;removePass();detachPicking();
-  earth.geometry.dispose();(earth.material as THREE.Material).dispose();for(const mesh of Object.values(meshes)){mesh.geometry.dispose();mesh.dispose();}material.dispose();};
+ const release=()=>{if(disposed)return;disposed=true;removePass();detachPicking();symbols.dispose();
+  detail?.dispose();detail=undefined;};
  signal.addEventListener('abort',release,{once:true});
  return {update(next:AircraftMapPosition[]){rows=next.filter(row=>Number.isFinite(row.lat)&&Number.isFinite(row.lng));
-  for(const livery of liveries){const own=rows.filter(row=>Boolean(row.military)===(livery==='military'));placed[livery].set(own.length,(index,target)=>aircraftMatrix(own[index],1,target));}
+  civil=rows.filter(row=>!row.military).slice(0,CAPACITY);
+  military=rows.filter(row=>row.military).slice(0,CAPACITY);compact=undefined;
   schedule();},dispose:release};
 }

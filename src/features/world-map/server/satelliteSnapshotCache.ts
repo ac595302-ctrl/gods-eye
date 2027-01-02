@@ -5,7 +5,7 @@ export const SATELLITE_REFRESH_MS = 2 * 3600_000;
 const MAX_AGE_MS = 7 * 24 * 3600_000;
 const MAX_BYTES = 9_000_000;
 export interface SatellitePacket {group:SatelliteGroup;label:string;fetchedAt:string;elements:OrbitalElements[];attribution:string;cacheState?:'fresh'|'cached'|'stale'|'refreshing';notice?:string;nextRefreshAt?:string}
-/** Rebuildable public provider snapshot, not retained research. Four group keys,
+/** Rebuildable public provider snapshot, not retained research. Five group keys,
  * <=9 MB each, seven-day read horizon. Original epochs/timestamps never change
  * on cache hits. The refresh reservation survives process crashes/restarts. */
 export class SatelliteSnapshotCache {

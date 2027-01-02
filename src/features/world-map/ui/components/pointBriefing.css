@@ -1,0 +1,15 @@
+.wm-brief-pin{position:absolute;z-index:71;pointer-events:none;transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid #f3faff;border-radius:100%;background:#0e2233;box-shadow:0 0 0 2px #071522ba}
+.world-map-glass.wm-point-brief{display:block;position:absolute;z-index:72;overflow:auto;overscroll-behavior:contain;min-width:0;padding:13px 15px;border-radius:16px;color:var(--ge-ink);font-size:13px;line-height:1.35;overflow-wrap:anywhere;outline:none;box-shadow:0 14px 44px #0005}
+.wm-point-brief header,.wm-brief-actions,.wm-brief-scope{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.wm-point-brief header{font-size:15px;margin-bottom:8px}
+.wm-point-brief p,.wm-brief-row span{margin:3px 0;color:var(--ge-ink-3);font-size:12px}
+.wm-point-brief button,.wm-brief-scope select{color:inherit;border-radius:8px;cursor:pointer;padding:6px;background:none}
+.wm-point-brief button:hover,.wm-point-brief button:focus-visible,.wm-brief-scope select{background:var(--ge-field)}
+.wm-point-brief :is(button,select):focus-visible{outline:2px solid var(--ge-sidebar-focus);outline-offset:1px}
+.wm-brief-actions{justify-content:start;flex-wrap:wrap;margin:5px 0 10px}
+.wm-brief-actions button{font-size:12px;font-weight:600;color:var(--ge-accent-text,var(--ge-ink));border:1px solid var(--ge-hair);padding:6px 10px}
+.wm-brief-scope{border-top:1px solid var(--ge-hair);padding-top:10px;flex-wrap:wrap}
+.wm-brief-scope select{font-size:12px}
+.wm-point-brief .wm-brief-row{display:grid;position:relative;text-align:left;width:100%;border-top:1px solid var(--ge-hair);border-radius:0;margin-top:7px;padding:6px 18px 5px 2px}
+.wm-brief-row b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wm-brief-row svg{position:absolute;right:0;top:calc(50% - 7px);color:var(--ge-ink-3)}

@@ -18,6 +18,7 @@ export function retentionFor(layer: MapLayerDescriptor): string {
   if (layer.id === 'weatherTimeline') return 'Weather model values for the selected area. Location is rounded and kept internal.';
   if (layer.id === 'austinPublicSafetyAlerts') return 'Historical layer only. Expired areas do not generate observations.';
   if (layer.id === 'aviation' || layer.id === 'milAviation') return 'Hourly ADSB.lol reception counts. OpenSky stays in the viewer.';
+  if (layer.id === 'gpsInterference') return 'Daily yellow, red and purple cell outlines, aircraft counts, publication time and masked regions.';
   if (layer.id === 'worldElevation') return 'Directory only. Contour tiles render on demand.';
   if (layer.group === 'world') return 'World dataset references and indexed places. Rendering does not create new observations.';
   if (layer.kind === 'setting') return 'Display setting only.';

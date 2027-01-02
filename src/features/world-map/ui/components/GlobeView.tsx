@@ -1,6 +1,9 @@
+import { FrontlinePolygons } from './FrontlinePolygons';
 import { fireFacts } from '../../../../shared/fireFacts';
 import type { ActivityLayer } from '../activity/activityPins';
+import { OilPassageMarkers } from './OilPassageMarkers';
 import MapLayerGlyph from './MapLayerGlyph';
+import {measuredPointSymbol, newsPointSymbol, POINT_DETAIL_RANGE} from '../../runtime/mapPointStyles';
 import {outcomeColor} from '../../../../components/visual/dataVisuals';
 import type {LayerPoint} from '../../runtime/computedLayer';
 import type {ComputedLayerView} from './ComputedLayerPanel';
@@ -11,6 +14,8 @@ import { mapObstructions, observeMapObstructions } from './mapObstructions';
 import type { Camera } from '../../runtime/geographic-data/txdotApi';
 import { fetchPublicTrafficCameras, PublicTrafficCamera, type PublicTrafficCameraResponse } from '../../runtime/geographic-data/publicTrafficCameraApi';
 import { NEWS_CATEGORY_LAYER_IDS, NEWS_CATEGORY_META, NEWS_REGION_LAYER_IDS, clusterNewsGeoMarkersForGlobe, newsPointLayerIds, type NewsGeoPoint } from '../../runtime/geographic-data/newsGeoExtraction';
+import { useGpsInterference } from '../useGpsInterference';
+import { GpsCredit } from './GpsCredit';
 import {useStormAlerts} from '../useStormAlerts';
 import {stormAlertColor,stormAlertMarkerInfo} from '../../runtime/stormAlerts';
 import { createNaturalEventProjection, naturalEventColor, naturalEventMarkerInfo } from '../../runtime/naturalEventProjection';
@@ -67,7 +72,7 @@ import { readLayersAhead } from '../mapLayerReadAhead';
 import {reportTiming} from '../../../../platform/navigation/featureOpenTimer';
 import type {SearchConnectionView} from '../searchConnections';
 import { MAP_RENDER_ERROR_MESSAGE, useMapRendererLifecycle } from '../useMapRendererLifecycle';
-import { useWorldDatasetScene } from '../useWorldDatasetScene';
+import { MODEL_RANGE_METRES, useWorldDatasetScene } from '../useWorldDatasetScene';
 import { isConstructSurface, SURFACE_FADE, surfacePalette, useAskMapFocus, useMapHologram, useMapHologramEpoch, useMapTheme } from '../mapThemes';
 import type { InfrastructureOutput } from './InfrastructureScene';
 import type { OverlayLineLayer } from './categoryModelRenderer';
@@ -370,7 +375,7 @@ interface GlobeViewProps {
   trafficFeatures?: TrafficFeature[];
   onCameraSettled?: (location: WorldViewCoordinate | null, untouched: boolean) => void;
   onLayerHealth?: (id: string, health: MapLayerHealth) => void;
-  onResearchContext?: (read: () => Pick<MapResearchSnapshot, 'camera' | 'points'>) => void;
+  onResearchContext?: (read: (near?: (lat: number, lng: number) => boolean) => Pick<MapResearchSnapshot, 'camera' | 'points'>) => void;
   activeLayers: Record<string, boolean>;
   searchedLocation: { lat: number; lng: number } | null;
   onFitPlace?: () => void;
@@ -379,6 +384,7 @@ interface GlobeViewProps {
   newsGeoPoints?: NewsGeoPoint[];
   hideSituationPosts?(): void;
   situationPosts?: import('./useGeoFeedMedia').GeoMediaItem[];
+  frontlineEdition?: import('../../runtime/frontlineArchive').FrontlineEdition;
   noticeLines?: readonly OverlayLineLayer[];
   watchZone?: boolean;
   /** Where the camera controls stand, beside Ask Map; null until the row is drawn. */
@@ -402,7 +408,7 @@ const militaryFlightDetail=(flight:any, time?: Date | null)=>({
   detailDock: 'side', aircraft: { ...flightSource(flight, time), icao24: flight.icao24, callsign: flight.callsign, military: true, type: flight.type, description: flight.desc, registration: flight.registration, operator: flight.operator, built: flight.built,
     altitudeM: flight.alt, speedKt: flight.velocity, heading: flight.heading, lat: flight.lat, lng: flight.lng },
 });
-export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situationPosts, hideSituationPosts, capturePoseRef, activityLayer, situationArea, situationPlace, onSituationLayers, cameraSlot, activeLayers, searchedLocation, onFitPlace, cameraTargetLocation = null, onMarkerClick, newsGeoPoints = [], onResearchContext, onLayerHealth, trafficFeatures = [], onCameraSettled, gmailPins = [], onGmailSelect,searchConnections={points:[],edges:[]},computedLayer=null,onComputedPoint,mapTime=null,onRecordedSince,graphScene,onGraphSurface,buildingOutline,onBuildingSurface,memoryLayers=EMPTY_LAYER_ROWS as any,onMarkerClickMemory,selectedSatellite=null,satelliteStore=null }: GlobeViewProps) {
+export const GlobeView = memo(function GlobeView({ frontlineEdition, noticeLines, watchZone, situationPosts, hideSituationPosts, capturePoseRef, activityLayer, situationArea, situationPlace, onSituationLayers, cameraSlot, activeLayers, searchedLocation, onFitPlace, cameraTargetLocation = null, onMarkerClick, newsGeoPoints = [], onResearchContext, onLayerHealth, trafficFeatures = [], onCameraSettled, gmailPins = [], onGmailSelect,searchConnections={points:[],edges:[]},computedLayer=null,onComputedPoint,mapTime=null,onRecordedSince,graphScene,onGraphSurface,buildingOutline,onBuildingSurface,memoryLayers=EMPTY_LAYER_ROWS as any,onMarkerClickMemory,selectedSatellite=null,satelliteStore=null }: GlobeViewProps) {
   const baseTheme = useMapTheme();
   // Ask Map's expanded view turns this same map into the hologram construct surface: one cyan palette for overlays,
   // and every layer re-forms (the reveal keys carry the mode's epoch).
@@ -679,6 +685,7 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
         metadata: { provider: 'NASA EONET', endpoint: '/api/nasa/events?status=open&limit=100', layer: 'threats', coverage: 'open events, provider request limit 100' } });
     },
   });
+  const gps = useGpsInterference(Boolean(activeLayers.gpsInterference && !mapIssue),mapTime || null,reportPointHealth,opening);
   const {snapshot:stormSnapshot,active:activeStorms,mapped:mappedStorms,visible:visibleStorms}=useStormAlerts(Boolean(activeLayers.stormAlerts),reportPointHealth,mapTime||null);
   const fireData = useMapLayerRequest({ id: 'firms', enabled: Boolean(activeLayers.firms), load: signal => loadPointLayer('firms', signal), count: value => value.rows.length, onHealth: reportPointHealth,
     onData: value => {
@@ -912,7 +919,9 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
   }, [threats]);
   const threatsAtTime = useMemo(() => mapTime ? naturalEvents.project(mapTime) : naturalEvents.live, [naturalEvents, mapTime]);
   // World datasets (airports, power plants, conflict events, borders) for the settled view: models, click markers, outlines.
-  const worldData = useWorldDatasetScene({ activeLayers, center: cameraView.center, range: cameraRange, performanceMode, mapTime, onLayerHealth });
+  const [glyphsFailed, setGlyphsFailed] = useState(false);
+  const compactPoints = !glyphsFailed && !constructSurface && cameraRange >= POINT_DETAIL_RANGE;
+  const worldData = useWorldDatasetScene({ compactPoints, activeLayers, center: cameraView.center, range: cameraRange, performanceMode, mapTime, onLayerHealth });
   // Each layer's own view in Data layers (layerInsights.ts), from the records loaded here; a layer that is off has none.
   // Publish each family only when its inputs change. In particular, a pan, new story or aircraft update must
   // not rebuild the thousands of camera details and image URLs or invalidate the camera card's search.
@@ -1014,16 +1023,16 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
   const outlineLabels = useMemo(() => hologram && outlinesOn && outlineScene.answer ? countryLabels(outlineScene.answer.features) : NO_COUNTRY_LABELS, [hologram, outlinesOn, outlineScene.answer]);
   const overlayLines = useMemo(() => {
     const lines = infra.lines.length ? [...worldData.lines, ...infra.lines] : worldData.lines;
-    const scoped = noticeLines?.length && !mapTime ? [...focusBoundary, ...noticeLines] : focusBoundary;
+    const boundaries = noticeLines?.length && !mapTime ? [...focusBoundary, ...noticeLines] : focusBoundary;
+    const scoped = gps.lines.length ? [...boundaries, ...gps.lines] : boundaries;
     if (!constructSurface) return scoped.length ? [...lines, ...scoped] : lines;
     // In the Construct surface every outline takes the construct colour (cuts keep the outage colour).
     const recoloured = lines.map(line => line.key.startsWith('cables-cut') ? line : { ...line, color: line.key.startsWith('cable') ? line.color : surfaceColours.line });
     const outlines: OverlayLineLayer[] = outlinesOn && outlineScene.rings.length && !activeLayers.worldCountryBorders ? [{ key: 'construct-outlines', color: lookColour('#7cc6ee', 'ink', appLook), opacity: hologram ? .62 : .5, rings: outlineScene.rings, altitude: 12_000 }] : [];
     const graticule = hologramGraticule(surfaceColours.line);
     return [...(hologram ? graticule.slice(1) : graticule), ...outlines, ...recoloured, ...scoped];
-  }, [worldData.lines, infra.lines, constructSurface, hologram, outlinesOn, outlineScene.rings, activeLayers.worldCountryBorders, surfaceColours, appLook, focusBoundary, noticeLines, mapTime]);
+  }, [worldData.lines, infra.lines, constructSurface, hologram, outlinesOn, outlineScene.rings, activeLayers.worldCountryBorders, surfaceColours, appLook, focusBoundary, noticeLines, gps.lines, mapTime]);
   // A click near a cable opens its card (the overlay draws lines; it is not a click target itself).
-  const [glyphsFailed, setGlyphsFailed] = useState(false);
   const glyphView = useMemo(() => ({ range: cameraRange, center: cameraView.center }), [cameraRange, cameraView.center]);
   const { marker, drawnRows, pickAt, labelAt } = useLayerMarkers(glyphView, !glyphsFailed, constructSurface), pressedAt = useRef<{ x: number; y: number; at: number; handled?: boolean } | null>(null);
   const failGlyphs = useCallback(() => setGlyphsFailed(true), []);
@@ -1094,9 +1103,9 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
   // Install the committed view before a capture. Reading it builds the snapshot, never a pan or a timer.
   useLayoutEffect(() => {
     if (!onResearchContext) return;
-    onResearchContext(() => {
+    onResearchContext((near) => {
       const map = mapRef.current?.map3d, camera = map?.center;
-      const points = mapSensorPoints({ active: activeLayers, publicScope, replay: !!mapTime }, {
+      const points = mapSensorPoints({ active: activeLayers, publicScope, replay: !!mapTime, near }, {
         earthquakes: earthquakesAtTime, cyberC2, worldOutages: outagesAtTime, threats: threatsAtTime,
         stormAlerts:mapTime?[]:activeStorms.flatMap(alert=>alert.location?[{...alert,...alert.location,fetchedAt:stormSnapshot?.fetchedAt}]:[]),
         firms: firesAtTime, cctv: cctvCams, txdot: txdotCams, publicTrafficCams, austinMobilityCams,
@@ -1106,7 +1115,7 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
       // The world datasets expose the same click targets, publisher values and edits as the globe.
       for (const marker of worldData.markers) {
         const layerId = WORLD_DATA_LAYER_IDS[marker.layer];
-        if (!layerId || !activeLayers[layerId]) continue;
+        if (!layerId || !activeLayers[layerId] || (near && !near(marker.lat, marker.lng))) continue;
         points.push({ id: `worldData:${marker.key}`.slice(0, 256), title: String(marker.label).slice(0, 400),
           summary: String(marker.info?.summary || '').slice(0, 1200), lat: marker.lat, lng: marker.lng, layerId,
           source: String(marker.info?.source || 'World Map data layer').slice(0, 200) });
@@ -1203,7 +1212,7 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
   return (
     <div className="world-globe-host absolute inset-0 z-0">
       {!mapIssue && !hologram && <MapCameraControls map={mapElement} slot={cameraSlot} homeRange={WORLD_MAP_INITIAL_RANGE} onFit={onFitPlace}/>}
-      <div ref={frameRef} onPointerDownCapture={event => { pressedAt.current = { x: event.clientX, y: event.clientY, at: event.timeStamp }; nameRecord(event); }} onPointerUp={pickRecord} onPointerMove={nameRecord} onPointerLeave={nameRecord} onPointerCancel={nameRecord} onWheelCapture={nameRecord} data-map-theme={theme.id} data-hologram={hologram ? true : undefined} className="world-globe-frame relative isolate h-full w-full overflow-hidden">
+      <div ref={frameRef} tabIndex={hologram || mapIssue ? undefined : 0} aria-keyshortcuts="Shift+F10" aria-label="World map. Right-click a point or press Shift+F10 for a briefing at the center." onPointerDownCapture={event => { pressedAt.current = { x: event.clientX, y: event.clientY, at: event.timeStamp }; nameRecord(event); }} onPointerUp={pickRecord} onPointerMove={nameRecord} onPointerLeave={nameRecord} onPointerCancel={nameRecord} onWheelCapture={nameRecord} data-map-theme={theme.id} data-hologram={hologram ? true : undefined} className="world-globe-frame relative isolate h-full w-full overflow-hidden">
         {!mapIssue && <Map3D
           key={mapAttempt}
           ref={attachMap}
@@ -1229,10 +1238,11 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
         {temporary?.sites.map(site => marker('temporary-records-' + site.index, site.point,
           { kind: 'records', color: temporaryColor, label: 'Neural Map · place ' + (site.index + 1), count: site.count },
           () => temporary.pick(site.index), 'RELATIVE_TO_GROUND'))}
+        {activeLayers.oilPassages && !mapTime && <OilPassageMarkers detail={cameraRange < 7400000} onHealth={onLayerHealth} onSelect={onMarkerClick}/>}
         <GmailMapMarkers pins={gmailPins} onSelect={pin=>onGmailSelect?.(pin)}/>
         {/* Your data's matches go through the shared overlay (one instanced symbol per colour, picked by position), like the
             other layers: one map marker per match cost CPU on every camera frame and capped the map at 800 (F-155). */}
-        {computedLayer?.points.map(point=>marker('computed-'+point.id,{lat:point.lat,lng:point.lng,altitude:12},{kind:'records',color:outcomeColor(point.tone),label:point.label},()=>onComputedPoint?.(point)))}
+        {computedLayer?.points.map(point=>marker('computed-'+point.id,{lat:point.lat,lng:point.lng,altitude:12},{kind:'records',symbol:compactPoints?measuredPointSymbol(point.tone):undefined,color:outcomeColor(point.tone),label:point.label},()=>onComputedPoint?.(point)))}
         {searchConnections.points.map(point=><Marker3D key={'search-'+point.id} position={{lat:point.lat,lng:point.lng,altitude:10}} label={point.label} onClick={()=>onMarkerClick({name:point.label,lat:point.lat,lng:point.lng,objectId:point.id,summary:`${point.basis||'Selected recorded endpoint'} · revision ${searchConnections.graphRevision??'unknown'}. Location does not establish present whereabouts.`})}><MapLayerGlyph kind="records" color="#8ba8d5" label={point.label}/></Marker3D>)}
         {searchConnections.edges.map((edge,index)=>{const source=searchConnections.points.find(point=>point.id===edge.source),target=searchConnections.points.find(point=>point.id===edge.target);return source&&target&&(source.lat!==target.lat||source.lng!==target.lng)?<Polyline3D key={'search-relation-'+index} coordinates={[{lat:source.lat,lng:source.lng,altitude:10},{lat:target.lat,lng:target.lng,altitude:10}]} color="#8aa9cc" strokeWidth={3}/>:null;})}
         {trafficFeatures.map(feature => feature.path.length > 1 ? <Polyline3D key={feature.id} coordinates={feature.path.map(point=>({...point,altitude:4}))} color={trafficColor(feature)} strokeWidth={5}/> : <Marker3D key={feature.id} position={{...feature.path[0],altitude:4}} label={feature.title} onClick={()=>onMarkerClick({name:feature.title,...feature.path[0],summary:'TomTom live traffic incident',trafficFeature:feature})}><MapLayerGlyph kind="traffic" color={trafficColor(feature)} label={feature.title}/></Marker3D>)}
@@ -1243,7 +1253,7 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
           () => onMarkerClick({ name: quake.title, lat: quake.lat, lng: quake.lng, summary: `Magnitude: ${quake.mag??'not reported'}`, spots: ['Earthquake'] })))}
 
         {/* World datasets: the largest points in view are the click targets; their models are drawn by the overlay. */}
-        {worldData.markers.map(row => marker(row.key, row, { kind: row.glyph, color: row.color, label: row.label, quiet: categoryModelsReady }, () => onMarkerClick(row.info)))}
+        {worldData.markers.map(row => marker(row.key, row, { kind: row.glyph, symbol: row.symbol, color: row.color, label: row.label, quiet: row.symbol === undefined && categoryModelsReady && cameraRange < MODEL_RANGE_METRES }, () => onMarkerClick(row.info)))}
 
         {/* Cable landing stations: click targets for the station card (the routes are drawn by the overlay). */}
         {infra.landings.map(landing => marker(`landing-${landing.id}`, landing, { kind: 'landing', color: theme.palette.landing, label: landing.name, count: landing.cableIds.length > 1 ? landing.cableIds.length : undefined },
@@ -1297,7 +1307,7 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
 
         {/* Flash Wire + Unified News + Sports Geo Intelligence */}
         {!(closeCameraMode && closeNews) && visibleNewsGeoPoints.map(point => (closeLevel && !newsHasSpot(point)) || cardIds.has(point.id) || placeKeys.has(newsPlaceKey(point)) ? null // A named place is drawn by NewsCardLayer, not as a marker here.
-          : marker(`news-geo-${point.id}`, { lat: point.lat, lng: point.lng, altitude: 6 }, { kind: 'news', color: newsMarkerColor(point), label: point.title, count: point.clusterCount }, () => onMarkerClick(newsMarkerInfo(point)), 'RELATIVE_TO_GROUND'))}
+          : marker(`news-geo-${point.id}`, { lat: point.lat, lng: point.lng, altitude: 6 }, { kind: 'news', symbol: compactPoints ? newsPointSymbol(point.clusterCount) : undefined, color: newsMarkerColor(point), label: point.title, count: point.clusterCount }, () => onMarkerClick(newsMarkerInfo(point)), 'RELATIVE_TO_GROUND'))}
 
         {/* Austin Civil Danger / Public Safety Alert Boundary */}
         {activeLayers.austinPublicSafetyAlerts && activeAustinPublicSafetyAlerts().map((alert) => (
@@ -1367,6 +1377,9 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
       <div className="world-theme-light" aria-hidden="true"/>
       {/* Camera readout (29 Nov 2026, from the owner's GIS reference): where the settled view is centred and how far it
           looks, for citing a view; read from the map's own camera. */}
+      {!mapIssue && gps.day && <div data-map-obstruction="" className="world-gps-credit">
+        GPS accuracy · {gps.day.date} UTC · Masked regions {gps.day.masked_regions.join(', ') || 'none listed'}<br/><GpsCredit/>
+      </div>}
       {!mapIssue && <div className="world-camera-readout" aria-label="Map view centre and range">{formatCentre(preciseCentre)} · range {formatRange(cameraRange)}</div>}
       {!mapIssue && <ConstructRevealScene map={mapElement} sources={revealSources}/>}
       {!mapIssue && constructSurface && <Suspense fallback={null}><ConstructSurfaceScene map={mapElement}
@@ -1377,6 +1390,7 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
       {!mapIssue && !situationPlace && newsPlaces.length > 0 && <p className="world-place-note">{shownNewsPoints.length.toLocaleString()} located {shownNewsPoints.length === 1 ? 'story' : 'stories'}<span>{newsPlaces.length === 1 ? '1 place named' : `${newsPlaces.length} places named, busiest first`}</span></p>}
       {infrastructureOn && <Suspense fallback={null}><InfrastructureScene cablesOn={Boolean(activeLayers.worldCables)} platesOn={Boolean(activeLayers.worldTectonicPlates)} elevationOn={Boolean(activeLayers.worldElevation)} theme={theme} center={cameraView.center} range={cameraRange}
         landingLimit={performanceMode ? 80 : 160} onScene={setInfraScene} onHealth={onLayerHealth}/></Suspense>}
+      {!mapIssue && frontlineEdition && <FrontlinePolygons map={mapElement} edition={frontlineEdition}/>}
       {!mapIssue && <LayerGlyphScene map={mapElement} rows={hologram ? NO_GLYPHS : drawnRows()} dots={!constructSurface} onFailed={failGlyphs}/>}
       {!mapIssue&&<>{hasPlacedConstructs&&<Suspense fallback={null}><ConstructScene map={mapElement} layers={memoryLayers}/></Suspense>}<CategoryModelScene map={mapElement} revealEpoch={revealEpoch} rows={categoryModelRows} lines={overlayLines} onReady={setCategoryModelsReady}/><SatelliteScene map={mapElement} store={satelliteTrack} onStatus={setSatelliteModelStatus} onReady={setSatelliteModelsReady} onPick={pickSatellite}/><AircraftScene map={mapElement} rows={aircraftModels} onReady={setAircraftModelsReady} onPick={pickAircraft}/></>}
       {mapIssue&&<aside role="status" className="world-map-glass world-map-availability-notice"><p>{mapIssue}</p><button type="button" onClick={retryMap} style={{border:'1px solid var(--ge-sidebar-control-border)',borderRadius:10,padding:'7px 12px',marginTop:9}}>Retry 3D map</button></aside>}

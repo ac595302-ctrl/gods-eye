@@ -140,3 +140,10 @@
   line-height: 18px;
   white-space: nowrap;
 }
+
+.world-gps-credit {
+  position: absolute; left: 22px; bottom: 64px; z-index: 2; max-width: calc(100% - 44px);
+  font-size: 11px; line-height: 1.45; color: #f3f7fc; background: rgba(7, 18, 32, .86);
+  padding: 4px 7px; border-radius: 6px;
+}
+@container (max-width: 1240px) { .world-gps-credit { bottom: 100px; } }

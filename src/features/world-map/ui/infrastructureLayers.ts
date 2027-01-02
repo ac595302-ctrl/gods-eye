@@ -110,8 +110,8 @@ export function useInfrastructureScene({ cablesOn, platesOn, theme, center, rang
     const ridge: number[][] = [], subduction: number[][] = [];
     for (const line of store.plates.boundaries) (line.subduction ? subduction : ridge).push(line.points);
     return [
-      { key: 'plates-boundaries', color: theme.palette.plate, opacity: .55, rings: ridge, open: true, altitude: 50 },
-      { key: 'plates-subduction', color: theme.palette.subduction, opacity: .8, rings: subduction, open: true, altitude: 50 },
+      { key: 'plates-boundaries', color: theme.palette.plate, opacity: .93, rings: ridge, open: true, altitude: 50 },
+      { key: 'plates-subduction', color: theme.palette.subduction, opacity: 1, rings: subduction, open: true, altitude: 50 },
     ] as OverlayLineLayer[];
   }, [platesOn, store.plates, theme]);
   const landings = useMemo(() => {

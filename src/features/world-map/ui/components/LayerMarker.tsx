@@ -9,7 +9,7 @@ import type { MapLayerSymbol } from '../mapLayerSymbol';
  * copies its drawing whenever the element does, so both stay the same object until the record's own values change: a
  * globe render no longer rewrites and redraws every marker on it (29 Nov 2026: up to 0.9 s of copying in the first
  * 25 s). The click goes through `pick`, so a new handler never re-renders a marker. */
-type Glyph = { kind: MapLayerSymbol; color: string; label: string; count?: number; heading?: number; quiet?: boolean; light?: boolean };
+type Glyph = { kind: MapLayerSymbol; symbol?: number; color: string; label: string; count?: number; heading?: number; quiet?: boolean; light?: boolean };
 export type MarkerMode = 'RELATIVE_TO_GROUND' | 'ABSOLUTE';
 type Props = Glyph & { id: string; lat: number; lng: number; altitude: number; mode?: MarkerMode; pick(id: string): void };
 
@@ -44,7 +44,7 @@ export function useLayerMarkers(view: GlyphView | null, overlayDraws: boolean, l
     const place = Number.isFinite(lat) && Number.isFinite(lng);
     if (place && (glyph.quiet || (overlayDraws && !needsMapMarker({ lat, lng }, view)))) {
       nextTargets.push({ id, lat, lng, altitude, ground, label: glyph.label, front: !glyph.quiet });
-      if (!glyph.quiet) drawn.push({ id, lat, lng, altitude, ground, color: glyph.color, count: glyph.count, key: `${glyph.kind}|${glyph.color}|${glyph.count && glyph.count > 1 ? glyph.count : ''}`, ...(glyph.kind === 'aircraft' || glyph.kind === 'military' ? { heading } : null) });
+      if (!glyph.quiet) drawn.push({ id, lat, lng, altitude, ground, symbol: glyph.symbol, color: glyph.color, count: glyph.count, key: `${glyph.kind}|${glyph.color}|${glyph.count && glyph.count > 1 ? glyph.count : ''}`, ...(glyph.kind === 'aircraft' || glyph.kind === 'military' ? { heading } : null) });
       return null;
     }
     return <LayerMarker key={id} id={id} lat={at.lat} lng={at.lng} altitude={altitude} mode={mode} pick={pick} {...glyph} light={light} heading={heading}/>;

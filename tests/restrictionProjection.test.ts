@@ -4,7 +4,7 @@ import { attachFirBoundaries } from '../src/features/world-map/server/activity/f
 import { type RestrictionNotice, NOTICE_FRESH_MS, restrictionNotice } from '../src/features/world-map/contracts/restrictions';
 import type { MapActivityReceipt } from '../src/features/world-map/contracts/worldActivity';
 import { noticeContext } from '../src/features/world-map/ui/activity/noticeContext';
-import { intersects, projectNotices, noticeFocus, noticeBounds } from '../src/features/world-map/ui/activity/noticeMap';
+import { dashedNotice, intersects, projectNotices, noticeFocus, noticeBounds } from '../src/features/world-map/ui/activity/noticeMap';
 import { pickSituationLayers, automaticSituationLayers } from '../src/features/world-map/ui/situationLayerPicks';
 
 const now=Date.parse('2026-12-28T15:00:00Z');
@@ -140,4 +140,22 @@ test('a multi-country bulletin names an additional country without creating a ne
   const projection=projectNotices(receipt([bulletin,{...bulletin,id:'wrong',area:'Waters near Qatar'}]),local,now);
   assert.deepEqual(projection.local.map(entry=>entry.id),[bulletin.id]);
   assert.equal(projection.mapped.size,0);
+});
+
+test('notice batches share original rings without mutating or joining distinct areas',()=>{
+  const rows=Array.from({length:20},(_,i)=>({...outlined,id:'notice-'+i,rings:outlined.rings!.map(ring=>ring.slice())}));
+  const snapshot=receipt(rows);
+  const projected=projectNotices(snapshot,undefined,now);
+  assert.equal(projected.lines.length,1);
+  assert.equal(projected.lines[0].rings.length,20);
+  for(const [i,r] of rows.entries()){
+    assert.equal(r.rings.length,1);
+    assert.equal(projected.lines[0].rings[i],r.rings[0]);
+  }
+  assert.equal(projectNotices(snapshot,undefined,now+11000).lines.length,0);
+});
+
+test('the atlas distinguishes advisory and warning perimeters from mandatory restrictions',()=>{
+  assert.ok(dashedNotice('air-advisory') && dashedNotice('sea-warning'));
+  assert.ok(!dashedNotice('air-restriction') && !dashedNotice('sea-restriction') && !dashedNotice('blockade'));
 });

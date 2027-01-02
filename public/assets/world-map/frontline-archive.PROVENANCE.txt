@@ -1,0 +1,48 @@
+Ukraine historical settlement-area estimates, 2022–2025
+
+Contains information from VIINA, made available under the Open Database
+License (ODbL) 1.0. The modified database is provided in full alongside
+this notice as frontline-archive.json, under the same ODbL 1.0 terms.
+See frontline-archive.LICENSE.txt and https://opendatacommons.org/licenses/odbl/1-0/
+Individual contents licensed by VIINA under the Database Contents License
+https://opendatacommons.org/licenses/dbcl/1-0/
+
+Zhukov, Yuri and Natalie Ayers (2023). "VIINA 2.0: Violent Incident Information
+from News Articles on the 2022 Russian Invasion of Ukraine." Washington, DC:
+Georgetown University. (https://github.com/zhukovyuri/VIINA, accessed 2027-01-02).
+https://github.com/zhukovyuri/VIINA/tree/77dda7892624bfd8d4e65be6c65ef2cce797a08d
+
+VIINA's crowdsourced Wikipedia series, credited to Wikipedia contributors.
+VIINA's populated-place cells use GeoNames locations (www.geonames.org,
+https://creativecommons.org/licenses/by/4.0/). Geometry reflects the extent
+of settlement cells. Edges are approximate and may include coastlines and
+national borders. They cannot establish an exact front or legal boundaries.
+Unshaded places include omitted and unknown statuses. On 24 February 2022
+the source series leaves 30,282 of 33,141 cells blank. Dates refer to the
+archived observations and may include retrospective revisions.
+
+Reproduction from the pinned Data directory
+
+Use gn_UA_tess.geojson and the CSV in each control_latest_YYYY.zip for
+2022 through 2025. Read the actual Git LFS archives. Match numeric geonameid
+to the same feature property in the supplied geometry. Select date YYYYMMDD
+for 24 February 2022, the 1st and 15th of March to December 2022,
+27 May and 31 December 2022, each 1st of the month in 2023 through 2025,
+and 31 December 2025. Do not interpolate or carry values between dates.
+
+In ascending date order, group status_wiki RU as control (Russian control
+estimate) then CONTESTED as contested. Omit all other values and all other
+status columns. For each group in CSV order dissolve shared edges using
+Shapely 2.0.7 coverage_union_all. Check valid geometry and zero overlap
+in area between the two groups. Sort polygons by descending area in degrees
+squared. Orient exterior rings counterclockwise with orient(sign=1) and
+keep all clockwise holes. Preserve all remaining coordinates with no further
+smoothing. Store rings as closed lists of zero-based indices into points,
+assigning each unique longitude, latitude pair an index at first occurrence.
+
+SHA-256 of inputs
+bc194dd11074225aaa97440de9f451644eced0e9456105480d914b8b6f29f74f  gn_UA_tess.geojson
+f15c8b1d71e0b7d75b995f0d1a7bf8efddf0e0a07c67268d8722664555babab7  control_latest_2022.zip
+dac8d763481e9dee0736fd744a5da0feaa572e7494a83faa98c7b5b0fe4f021f  control_latest_2023.zip
+8f8f6ec629e15774e4c1bc9fefccf1767952ac53d0ac8bfa6c19b376335633f9  control_latest_2024.zip
+b7459d3fb5dcd64fa66a9e79f3d95088ba56fc60831658ed1ad1d2c99a847ef3  control_latest_2025.zip

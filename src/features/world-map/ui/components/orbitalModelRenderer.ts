@@ -3,6 +3,9 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type {SatelliteMapPosition} from './SatelliteLayer';
 import {OVERLAY_ORDER,type MapOverlay} from './mapOverlay';
 import {placedInstances} from './placedInstances';
+import {compactMapPoints} from './compactMapPoints';
+import {POINT_DETAIL_RANGE} from '../../runtime/mapPointStyles';
+import {SATELLITE_MAP_CAPACITY} from '../../contracts/satelliteDisplay';
 export {mapOverlay} from './mapOverlay';
 
 const A=6378137,E2=6.69437999014e-3;
@@ -110,7 +113,7 @@ const EXAGGERATION=800;
 const VIEW_FRACTION:Record<SatelliteModelKind,number>={starlink:.028,generic:.023};
 // A click within this share of a model's half wingspan (and never less than PICK_MIN_PX) selects it.
 const PICK_REACH=.8,PICK_MIN_PX=16,CLICK_SLOP_PX=5;
-export const SATELLITE_MODEL_CAPACITY=640;
+export const SATELLITE_MODEL_CAPACITY=SATELLITE_MAP_CAPACITY;
 const modelKind=(row:{layerId:string}):SatelliteModelKind=>row.layerId==='satellitesStarlink'?'starlink':'generic';
 
 /** Keep the globe markers legible, allow close inspection, and cap the
@@ -172,36 +175,75 @@ export function satelliteMatrix(row:{lat:number;lng:number;altitudeKm:number;nor
  return target.setPosition(orbitalPoint(row.lat,row.lng,row.altitudeKm*1000));
 }
 
-/** Satellites as one pass of the map's overlay; no animation loop, asset fetch or provider calls. `status` carries what is drawn (counts, the first model's screen point) for checks. */
-export async function createSatelliteScene(overlay:MapOverlay,status:HTMLElement,signal:AbortSignal,onPick?:(row:SatelliteMapPosition)=>void){
- signal.throwIfAborted();
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,10,150_000_000);
+// Build heavy close-up geometry only when the camera first needs it.
+function detailedSatelliteScene(){
+ const scene=new THREE.Scene();
  const earth=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.MeshBasicMaterial({colorWrite:false}));earth.scale.set(A,A,A*Math.sqrt(1-E2));scene.add(earth);
  scene.add(new THREE.HemisphereLight(0xe4ecf5,0x2a3440,1.9));const sun=new THREE.DirectionalLight(0xffffff,2.6);scene.add(sun);
  const material=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,metalness:.35,roughness:.42});
  const models={starlink:starlinkGeometry(),generic:genericSatelliteGeometry()};
  const meshes={starlink:new THREE.InstancedMesh(models.starlink.geometry,material,SATELLITE_MODEL_CAPACITY),generic:new THREE.InstancedMesh(models.generic.geometry,material,SATELLITE_MODEL_CAPACITY)};
  for(const mesh of Object.values(meshes)){mesh.count=0;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(mesh);}
- let rows:SatelliteMapPosition[]=[],disposed=false;
- const at=new THREE.Vector3(),lift=new THREE.Vector3(),kinds=['starlink','generic'] as const,placed={starlink:placedInstances(meshes.starlink),generic:placedInstances(meshes.generic)};
+ const placed={starlink:placedInstances(meshes.starlink),generic:placedInstances(meshes.generic)};
+ const dispose=()=>{
+  earth.geometry.dispose();(earth.material as THREE.Material).dispose();for(const mesh of Object.values(meshes)){mesh.geometry.dispose();mesh.dispose();}material.dispose();};
+ return {scene,sun,placed,dispose,models,meshes};
+}
+
+/** Satellites as one pass of the map's overlay; no animation loop, asset fetch or provider calls. `status` carries what is drawn (counts, the first model's screen point) for checks. */
+export async function createSatelliteScene(overlay:MapOverlay,status:HTMLElement,signal:AbortSignal,onPick?:(row:SatelliteMapPosition)=>void){
+ signal.throwIfAborted();
+ const camera=new THREE.PerspectiveCamera(35,1,10,150_000_000);
+ let detail:ReturnType<typeof detailedSatelliteScene>|undefined;
+ let rows:SatelliteMapPosition[]=[],disposed=false,compact:boolean|undefined;
+ const symbols=compactMapPoints();
+ const styles:Record<string,{symbol:number;color:string}>={
+  satellites:{symbol:14,color:'#c6d4f5'},satellitesGps:{symbol:15,color:'#9fd8c4'},
+  satellitesWeather:{symbol:16,color:'#a9cbe8'},satellitesStarlink:{symbol:17,color:'#a6c2e4'},
+  satellitesMilitary:{symbol:14,color:'#a3a9b5'},
+ };
+ const at=new THREE.Vector3(),lift=new THREE.Vector3(),tint=new THREE.Color(),kinds=['starlink','generic'] as const;
  const draw=({renderer,width,height,view}:import('./mapOverlay').OverlayFrame)=>{if(disposed||signal.aborted)return;
   if(!syncCameraToMap(camera,view,width,height))return;
-  // Light from just above the viewer, so the bus top and the wings' cells catch a highlight.
-  sun.position.copy(camera.position).add(lift.copy(camera.up).multiplyScalar(camera.position.length()*.35));
-  const viewHeightPerMetre=2*Math.tan(camera.fov*Math.PI/360),count=placed.starlink.count+placed.generic.count;
-  for(const kind of kinds)placed[kind].fit(camera.position,viewHeightPerMetre*1e5+height,distance=>satelliteDisplaySpan(kind,models[kind].spanMetres,distance,viewHeightPerMetre,height));
-  renderer.render(scene,camera);
-  status.dataset.modelCount=String(count);status.dataset.drawCalls=String(renderer.info.render.calls);
+  const far=view.range>=POINT_DETAIL_RANGE;
+  if(far){
+   if(compact!==far)symbols.update(rows,(row,target)=>orbitalPoint(row.lat,row.lng,row.altitudeKm*1000,target),
+    row=>row.missionColor??styles[row.layerId]?.color??'#c6d4f5',row=>styles[row.layerId]?.symbol??14);
+   symbols.draw(renderer,camera);
+  }else{
+   const {scene,sun,placed,models,meshes}=detail??=detailedSatelliteScene();
+   if(compact!==far)for(const kind of kinds){
+    const own=rows.filter(row=>modelKind(row)===kind);
+    placed[kind].set(own.length,(index,target)=>satelliteMatrix(own[index],1,target));
+    // One instance colour per model keeps the existing geometry and draw
+    // calls. White restores the original material for non-mission objects.
+    const mesh=meshes[kind];
+    if(mesh.instanceColor||own.some(row=>row.missionColor)){
+     own.forEach((row,index)=>mesh.setColorAt(index,tint.set(row.missionColor||'#ffffff')));
+     if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+    }
+   }
+   // Light from just above the viewer, so the bus top and the wings' cells catch a highlight.
+   sun.position.copy(camera.position).add(lift.copy(camera.up).multiplyScalar(camera.position.length()*.35));
+   const viewHeightPerMetre=2*Math.tan(camera.fov*Math.PI/360);
+   for(const kind of kinds)placed[kind].fit(camera.position,viewHeightPerMetre*1e5+height,distance=>satelliteDisplaySpan(kind,models[kind].spanMetres,distance,viewHeightPerMetre,height));
+   renderer.render(scene,camera);
+  }
+  compact=far;
+  status.dataset.modelCount=String(rows.length);status.dataset.drawCalls=String(renderer.info.render.calls);
   // Where the first model is on screen (CSS px in this canvas), so checks can click the model itself.
   if(rows.length){at.copy(orbitalPoint(rows[0].lat,rows[0].lng,rows[0].altitudeKm*1000)).project(camera);status.dataset.firstModelPoint=`${Math.round((at.x+1)/2*width)},${Math.round((1-at.y)/2*height)}`;}else delete status.dataset.firstModelPoint;
  };
  const schedule=()=>overlay.schedule(),removePass=overlay.add({order:OVERLAY_ORDER.satellites,draw});
  // Selecting a model: a click on the map within a drawn model opens that satellite.
- const detachPicking=onPick?attachModelPicking(overlay,camera,(x,y,width,height)=>pickSatellite(rows,camera,width,height,x,y,{starlink:models.starlink.spanMetres,generic:models.generic.spanMetres}),onPick):()=>{};
- const release=()=>{if(disposed)return;disposed=true;removePass();detachPicking();
-  earth.geometry.dispose();(earth.material as THREE.Material).dispose();for(const mesh of Object.values(meshes)){mesh.geometry.dispose();mesh.dispose();}material.dispose();};
+ const detachPicking=onPick?attachModelPicking(overlay,camera,(x,y,width,height)=>
+  compact||!detail
+   ?pickModel(rows,camera,width,height,x,y,row=>orbitalPoint(row.lat,row.lng,row.altitudeKm*1000),()=>0)
+   :pickSatellite(rows,camera,width,height,x,y,{starlink:detail.models.starlink.spanMetres,generic:detail.models.generic.spanMetres}),onPick):()=>{};
+ const release=()=>{if(disposed)return;disposed=true;removePass();detachPicking();symbols.dispose();
+  detail?.dispose();detail=undefined;};
  signal.addEventListener('abort',release,{once:true});
  return {update(next:SatelliteMapPosition[]){rows=next.slice(0,SATELLITE_MODEL_CAPACITY).filter(row=>Number.isFinite(row.lat)&&Number.isFinite(row.lng)&&Number.isFinite(row.altitudeKm));
-  for(const kind of kinds){const own=rows.filter(row=>modelKind(row)===kind);placed[kind].set(own.length,(index,target)=>satelliteMatrix(own[index],1,target));}
+  compact=undefined;
   schedule();},dispose:release};
 }

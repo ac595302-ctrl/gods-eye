@@ -75,7 +75,7 @@ export default function DataLayersPanel({ pins, active, onToggle, health = {}, c
   return <section className="world-map-glass map-layer-panel" aria-label="Data layers">
     <header className="map-panel-heading" data-compact>
       {heading ?? <div className="map-panel-title"><h3>Data layers</h3></div>}
-      <div className="map-panel-header-actions"><span className="map-panel-count">{enabled} on</span></div>
+      <div className="map-panel-header-actions"><span className="map-panel-count" title="Enabled data layers; display settings have their own switches">{enabled} layers on</span></div>
     </header>
     <div className="map-layer-expanded">
     <nav className="map-layer-scopes ge-tabs" aria-label="Layer sources">{scopes.map(([id,label])=><button key={id} type="button" className="ge-tab" aria-pressed={sourceScope===id} onClick={()=>setSourceScope(id)}>{label}</button>)}</nav>
@@ -129,21 +129,35 @@ export default function DataLayersPanel({ pins, active, onToggle, health = {}, c
               const pinned = pins?.cards.find(pin => pin.layer === layer.id);
               const expanded = !!active[layer.id] && openInsights.has(layer.id) && layer.kind !== 'setting';
               const symbol = mapLayerSymbol(layer);
-              const status = layer.unavailableReason ? { state: 'unavailable' as const, message: layer.unavailableReason } : health[layer.id];
+              const isOn = Boolean(active[layer.id]);
+              const isSetting = layer.kind === 'setting';
+              const status: MapLayerHealth | undefined = layer.unavailableReason ? { state: 'unavailable', message: layer.unavailableReason } : health[layer.id];
               const count = counts[layer.id] ?? status?.count;
-              const warning = status && ['error', 'credentials', 'partial', 'unavailable'].includes(status.state);
-              const detail = layer.unavailableReason || (active[layer.id] ? status?.message || (layer.kind === 'news' ? 'Located news snapshot' : status ? healthLabel[status.state] : 'Not loaded yet') : 'Off');
+              const blocked = status && ['error', 'credentials', 'unavailable'].includes(status.state);
+              const warning = Boolean((isOn || layer.unavailableReason) && (blocked || status?.state === 'partial'));
+              const retained = Boolean(status?.retained || (blocked && typeof status?.count === 'number' && status.count > 0 && typeof status.updatedAt === 'number'));
+              const showCount = isOn && !isSetting && typeof count === 'number' && (!blocked || (retained && count > 0));
+              const label = !isOn && !layer.unavailableReason ? 'Off' : status ? healthLabel[status.state] : layer.kind === 'news' && typeof count === 'number' ? 'Located news snapshot' : 'Not loaded yet';
+              const message = layer.unavailableReason || (isOn ? status?.message : undefined);
+              const updated = isOn && typeof status?.updatedAt === 'number' ? new Date(status.updatedAt) : undefined;
               return <div key={layer.id} className="map-layer-entry" data-layer-id={layer.id} data-active={Boolean(active[layer.id])} data-health={status?.state || 'idle'}>
-                <button type="button" role="switch" aria-checked={Boolean(active[layer.id])} aria-label={layer.label} aria-describedby={`layer-description-${layer.id}`} className="map-layer-toggle" onClick={() => toggleLayer(layer.id)} title={layer.description}>
-                  <span className="map-layer-model" aria-hidden="true"><MapLayerGlyph kind={symbol} color="currentColor" label={layer.label}/></span><span className="map-layer-copy"><strong>{layer.label}</strong>{(layer.kind === 'setting' || layer.provider !== layer.label) && <span>{layer.kind === 'setting' ? layer.description : layer.provider}</span>}</span>
-                  {typeof count === 'number' && layer.kind !== 'setting' && <span className="map-layer-count" title="Loaded records, not total provider coverage">{count.toLocaleString()}</span>}
+                <button type="button" role="switch" aria-checked={isOn} aria-label={layer.label} aria-describedby={`layer-description-${layer.id}`} className="map-layer-toggle" onClick={() => toggleLayer(layer.id)} title={layer.description}>
+                  <span className="map-layer-model" aria-hidden="true"><MapLayerGlyph kind={symbol} color="currentColor" label={layer.label}/></span><span className="map-layer-copy"><strong>{layer.label}</strong>{!isSetting && layer.provider !== layer.label && <span>{layer.provider}</span>}</span>
+                  {showCount && <span className="map-layer-count" title={retained ? 'Retained records' : 'Loaded records in this layer'}>{count.toLocaleString()}</span>}
                   <span className="map-layer-switch" aria-hidden="true"/>
                 </button>
-                <div id={`layer-description-${layer.id}`} className="map-layer-health" data-warning={Boolean(warning)}>
-                  {warning && <CircleAlert size={11}/>}<span>{layer.kind === 'setting' ? '' : detail}{status?.updatedAt && active[layer.id] ? ` · ${new Date(status.updatedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
-                  {active[layer.id] && layer.kind !== 'setting' && <LayerInsightToggle id={layer.id} open={openInsights.has(layer.id)} onToggle={() => toggleInsight(layer.id)}/>}
+                <div id={`layer-description-${layer.id}`} className="map-layer-health map-layer-health-detail" data-warning={warning}>
+                  {isSetting ? <span className="map-layer-health-message">{layer.description}</span> : <>
+                    <span className="map-layer-health-state" data-state={isOn || layer.unavailableReason ? status?.state || 'idle' : 'off'}>
+                      {warning && <CircleAlert size={12} aria-hidden="true"/>}{label}
+                    </span>
+                    {isOn && retained && <span className="map-layer-retained">Retained records</span>}
+                    {updated && Number.isFinite(updated.getTime()) && <time dateTime={updated.toISOString()} title={updated.toLocaleString()}>{updated.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</time>}
+                    {isOn && <LayerInsightToggle id={layer.id} open={openInsights.has(layer.id)} onToggle={() => toggleInsight(layer.id)}/>}
+                    {message && message !== label && <span className="map-layer-health-message">{message}</span>}
+                  </>}
                 </div>
-                {expanded && <LayerInsightView id={layer.id} onItem={onInsightItem} reveal={revealInsight === layer.id} fallback={layer.description}/>}
+                {expanded && <LayerInsightView id={layer.id} onItem={onInsightItem} reveal={revealInsight === layer.id} fallback={layer.description} count={showCount ? count : undefined}/>}
                 {pins && (expanded || pinned) && canPinLayer(layer) && <div className="map-layer-pin-row">
                   <button type="button" className="map-layer-pin" aria-label={`${pinned ? 'Unpin' : 'Pin'} ${layer.label} ${pinned ? 'from' : 'to'} ${pins.name}`}
                     disabled={pins.disabled || (!pinned && pins.cards.length >= 4)} onClick={() => pins.set(layer.id, pinned ? 'remove' : 'add')}>

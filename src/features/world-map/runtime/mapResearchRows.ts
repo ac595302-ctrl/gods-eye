@@ -50,7 +50,7 @@ function aircraft(row: Row, source: string): Detail {
   return { source, summary: sentence([row.desc, row.country && `registered in ${row.country}`, number(row.alt, 'm altitude'), number(row.velocity, source === 'ADSB.lol' ? 'knots' : 'm/s'), number(row.heading, 'degrees heading'), at && `position received ${at}`, row.sample && describeSample(row.sample)]) };
 }
 
-type View = { active: Readonly<Record<string, boolean>>; publicScope: ReadonlyMap<string, string>; replay: boolean };
+type View = { active: Readonly<Record<string, boolean>>; publicScope: ReadonlyMap<string, string>; replay: boolean; near?: (lat: number, lng: number) => boolean };
 
 /** The source family owns the stable ID. A switch can change which group shows a camera
  * without changing the camera or invalidating the operator's existing map citation. */
@@ -63,6 +63,7 @@ export function mapResearchRows(family: string, rows: readonly Row[], view?: Vie
     if (!layerId || (view && !view.active[layerId])) return [];
     const lat = Number(row.lat ?? row.latitude ?? row.center?.lat), lng = Number(row.lng ?? row.lon ?? row.longitude ?? row.center?.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return [];
+    if (view?.near && !view.near(lat, lng)) return [];
     const camera = family === 'publicTrafficCams' || family === 'austinMobilityCams';
     const replayEvent = view?.replay && family === 'threats';
     const detail: Detail = DETAIL[family]?.(replayEvent ? { ...row, status: undefined } : row) ?? { source: row.source || layerId };

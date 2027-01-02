@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {MAP_LAYERS} from '../../src/features/world-map/ui/layerRegistry';
 import {expectMaterial,expectSidebarReflections,sidebarMaterial} from './mapMaterial';
+import sharp from 'sharp';
 const fixture='/tests/e2e/fixtures/world-map-layers.html';
 
 test('every registered layer is reachable, searchable and toggles both ways',async({page})=>{
@@ -20,6 +21,69 @@ test('every registered layer is reachable, searchable and toggles both ways',asy
   await page.getByRole('button',{name:/Saved news searches/}).click();await page.getByRole('button',{name:'Existing saved-search editor'}).click();await expect(page.getByTestId('action')).toHaveText('saved-search');
   // The World briefing was removed (owner, 17 Dec 2026); the bar must not offer it.
   await expect(page.getByRole('toolbar',{name:'Layer tools'}).getByRole('button',{name:'World briefing',exact:true})).toHaveCount(0);
+});
+
+test('layer inspector wraps full evidence, preserves selection, and reads camera stills only on demand',async({page},info)=>{
+  const jpeg=await sharp({create:{width:320,height:180,channels:3,background:'#57666f'}}).jpeg().toBuffer();
+  let stillRequests=0;
+  await page.route('**/api/txdot/DistrictIts/GetCctvSnapshotByIcdId?*',route=>{
+    stillRequests++;
+    return new URL(route.request().url()).searchParams.get('icdId')==='a'
+      ? route.fulfill({json:{snippet:jpeg.toString('base64'),timestampFormatted:'12:34 fixture time'}})
+      : route.fulfill({status:503});
+  });
+  await page.route('https://example.test/photo.jpg',route=>route.fulfill({contentType:'image/jpeg',body:jpeg}));
+  await page.route('https://example.test/broken.jpg',route=>route.fulfill({status:404}));
+  await page.goto(fixture+'?inspector');
+  const panel=page.getByRole('region',{name:'Data layers'});
+  const search=panel.getByRole('textbox',{name:'Find a data layer'});
+  await search.fill('Breaking news');
+  const newsRow=panel.locator('[data-layer-id=newsBreaking]');
+  await newsRow.getByRole('button',{name:'Details'}).click();
+  const news=panel.locator('#layer-insight-newsBreaking'), headline=news.getByRole('button',{name:/An unusually long report headline/});
+  await expect(headline).toContainText('regional authorities');
+  await expect(headline).toContainText('North American Regional Reporting Service');
+  await expect(headline.locator('img')).toBeVisible();
+  await expect(news.getByRole('button',{name:/subsequent advisory/})).toBeVisible();
+  await expect(news.locator('.layer-insight-item')).toHaveCount(2);
+  await headline.click();
+  await expect(page.getByTestId('action')).toHaveText('newsBreaking:latest');
+  expect(await news.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
+  await panel.screenshot({path:info.outputPath('news-inspector-blue.png')});
+  expect(stillRequests).toBe(0);
+  await search.fill('TxDOT');
+  const cameraRow=panel.locator('[data-layer-id=txdot]');
+  await cameraRow.getByRole('switch').click();
+  const cameras=panel.locator('#layer-insight-txdot'), first=cameras.getByRole('button',{name:/Northbound State Highway/}), second=cameras.getByRole('button',{name:/Westbound highway/});
+  await expect(cameraRow.locator('.map-layer-health-state')).toHaveText('Partial coverage');
+  await expect(cameraRow.locator('.map-layer-health-message')).toHaveText('One provider still is unavailable');
+  await expect(cameraRow.locator('time')).toBeVisible();
+  await first.scrollIntoViewIfNeeded();
+  await expect(first.locator('img')).toBeVisible();
+  await expect(first).toContainText('northeast approach');
+  await expect(first).toContainText('TxDOT');
+  await expect(first).toContainText('12:34 fixture time');
+  await second.scrollIntoViewIfNeeded();
+  await expect(second).toContainText('Still unavailable');
+  await expect(cameras.getByRole('button',{name:/East ramp camera/})).toContainText('Offline');
+  await expect.poll(()=>stillRequests).toBe(2);
+  await first.click();
+  await expect(page.getByTestId('action')).toHaveText('txdot:a');
+  expect(await cameras.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
+  await page.locator('html').evaluate(node=>node.classList.add('theme-dark'));
+  await panel.screenshot({path:info.outputPath('camera-inspector-dark.png')});
+  await search.fill('Active fires');
+  const fire=panel.locator('[data-layer-id=firms]');
+  await fire.getByRole('switch').click();
+  await expect(fire.locator('.map-layer-health-state')).toHaveText('Credentials needed');
+  await expect(fire.locator('.map-layer-count')).toHaveCount(0);
+  await expect(fire.locator('.map-layer-health-message')).toContainText('FIRMS MAP_KEY');
+  await search.fill('Power plants');
+  await panel.getByRole('switch',{name:'Power plants'}).click();
+  const world=panel.locator('#layer-insight-worldPowerPlants');
+  await expect(world.locator('.layer-insight-facts')).toContainText('2,105,000 MW');
+  expect(await world.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBeTruthy();
+  await panel.screenshot({path:info.outputPath('dataset-inspector-dark.png')});
 });
 
 test('live cards keep real media, complete titles and all existing actions; all loaded news is reachable',async({page},info)=>{
@@ -131,7 +195,7 @@ test('Your layers from Neural Map live in the Data layers panel, not a floating 
   await expect(harbour).toHaveAttribute('aria-checked','false');
   await harbour.click();await expect(harbour).toHaveAttribute('aria-checked','true');
   await expect(group).toHaveAccessibleName(/^Your layers\s*1\/2/);
-  await expect(panel.getByText(/\d+ on$/)).toBeVisible();
+  await expect(panel.getByText(/\d+ layers on$/)).toBeVisible();
   // Its own tab shows only these layers, always expanded, with the placement summary and Go to.
   await scopes.getByRole('button',{name:'Yours',exact:true}).click();
   await expect(panel.getByRole('switch',{name:'Unplaced people',exact:true})).toBeVisible();

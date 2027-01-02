@@ -4,10 +4,10 @@ import express from 'express';
 import {once} from 'node:events';
 import {registerWorldViewProviderRoutes} from '../src/features/world-map/server/providers';
 import {SATELLITE_REFRESH_MS,satelliteProviderDelay} from '../src/features/world-map/server/satelliteSnapshotCache';
-const db=new Database(':memory:');let calls=0,blocked=false;
+const db=new Database(':memory:');let calls=0,blocked=false,lastGroup='';
 const elements=[{OBJECT_NAME:'STARLINK FIXTURE',OBJECT_ID:'2026-001A',EPOCH:'2026-11-09T04:58:46.240896',MEAN_MOTION:15.49,ECCENTRICITY:.0007,INCLINATION:51.6,RA_OF_ASC_NODE:302.4,ARG_OF_PERICENTER:5.2,MEAN_ANOMALY:354.8,EPHEMERIS_TYPE:0,CLASSIFICATION_TYPE:'U',NORAD_CAT_ID:25544,ELEMENT_SET_NO:999,REV_AT_EPOCH:59423,BSTAR:.00015,MEAN_MOTION_DOT:.00008,MEAN_MOTION_DDOT:0}];
 const start=async()=>{
- const app=express();registerWorldViewProviderRoutes(app,{db,env:()=>'',guard:(_q,_s,next)=>next(),limiter:(_q,_s,next)=>next(),fetch:async(url)=>{calls++;await new Promise(resolve=>setTimeout(resolve,15));return {response:blocked?new Response('GP data has not updated since your last successful\ndownload of GROUP=starlink at 2026-11-12 00:30:46 UTC.\nData is updated once every 2 hours.',{status:403}):Response.json(elements),finalUrl:String(url)} as any;}});
+ const app=express();registerWorldViewProviderRoutes(app,{db,env:()=>'',guard:(_q,_s,next)=>next(),limiter:(_q,_s,next)=>next(),fetch:async(url)=>{calls++;lastGroup=new URL(String(url)).searchParams.get('GROUP')||'';await new Promise(resolve=>setTimeout(resolve,15));return {response:blocked?new Response('GP data has not updated since your last successful\ndownload of GROUP=starlink at 2026-11-12 00:30:46 UTC.\nData is updated once every 2 hours.',{status:403}):Response.json(lastGroup==='military'?[{...elements[0],OBJECT_NAME:'SAR-LUPE 2',NORAD_CAT_ID:31797,OBJECT_ID:'2007-030A'}]:elements),finalUrl:String(url)} as any;}});
  const server=app.listen(0,'127.0.0.1');await once(server,'listening');return {base:`http://127.0.0.1:${(server.address() as any).port}`,close:async()=>{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}};
 };
 let server=await start();
@@ -29,6 +29,16 @@ try{
  const expired=Date.now()-8*24*3600_000;
  db.prepare('UPDATE world_view_satellite_cache SET fetched_at=?,payload=? WHERE group_id=?').run(expired,JSON.stringify({...old,fetchedAt:new Date(expired).toISOString()}),'starlink');
  assert.equal((await fetch(server.base+'/api/world-view/satellites?group=starlink')).status,503,'elements beyond the seven-day cache horizon are not presented as usable');assert.equal(calls,3);
+ blocked=false;
+ const militaryUrl=server.base+'/api/world-view/satellites?group=military';
+ const missionReplies=await Promise.all([fetch(militaryUrl),fetch(militaryUrl)]);
+ assert.ok(missionReplies.every(reply=>reply.status===200));assert.equal(lastGroup,'military');assert.equal(calls,4);
+ const military=await missionReplies[0].json() as any;
+ assert.equal(military.group,'military');assert.equal(military.elements[0].NORAD_CAT_ID,31797);
+ await fetch(militaryUrl);assert.equal(calls,4,'the optional military catalogue has its own bounded shared cache');
+ await server.close();server=await start();
+ const militaryAfterRestart=await (await fetch(server.base+'/api/world-view/satellites?group=military')).json() as any;
+ assert.equal(militaryAfterRestart.fetchedAt,military.fetchedAt);assert.equal(calls,4);
  const now=Date.parse('2026-11-12T01:48:00Z');assert.equal(satelliteProviderDelay('last successful\ndownload of GROUP=starlink at 2026-11-12 00:30:46 UTC.',now),Date.parse('2026-11-12T02:30:46Z'));
  console.log('Satellite recovery: one download, persisted restart read, unchanged original epoch/fetch time, stale refusal recovery, cold 503/backoff, explicit refresh boundary.');
 }finally{await server.close();db.close();}

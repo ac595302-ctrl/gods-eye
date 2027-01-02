@@ -64,6 +64,12 @@ export function mapOverlay(map: MapCamera, hostElement?: HTMLElement): MapOverla
   const schedule = () => { if (renderer && !frame) frame = requestAnimationFrame(draw); };
   // The next picture, drawn before the screen is painted again, gives the canvas its size back.
   const rest = () => { renderer?.setSize(2, 2, false); drawnWidth = drawnHeight = 0; };
+  const restored = () => {
+    // The rebuilt GL state clears to opaque black on its first draw unless
+    // the overlay explicitly restores its transparent background.
+    renderer?.setClearColor(0x000000, 0);
+    schedule();
+  };
   const open = () => {
     window.clearTimeout(idle);
     if (renderer) return;
@@ -84,6 +90,9 @@ export function mapOverlay(map: MapCamera, hostElement?: HTMLElement): MapOverla
     }
     renderer.setPixelRatio(overlayPixelRatio()); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.autoClear = false; renderer.setClearColor(0x000000, 0);
     const read = () => { width = canvas?.clientWidth || 0; height = canvas?.clientHeight || 0; };
+    // Three restores its context first. An otherwise idle map still needs a
+    // frame to upload the retained attributes and show the layers again.
+    canvas.addEventListener('webglcontextrestored', restored);
     read(); drawnWidth = drawnHeight = 0;
     resize = new ResizeObserver(() => { read(); schedule(); }); resize.observe(canvas);
     for (const name of CAMERA_EVENTS) map.addEventListener(name, schedule);
@@ -97,6 +106,7 @@ export function mapOverlay(map: MapCamera, hostElement?: HTMLElement): MapOverla
     for (const name of CAMERA_EVENTS) map.removeEventListener(name, schedule);
     map.removeEventListener('gods-eye-map-rest', rest);
     document.removeEventListener('visibilitychange', schedule); stopPresence?.(); stopPresence = null;
+    canvas?.removeEventListener('webglcontextrestored', restored);
     renderer.dispose(); renderer.forceContextLoss(); renderer = null; canvas?.remove(); canvas = null;
   };
   const overlay: MapOverlay = {

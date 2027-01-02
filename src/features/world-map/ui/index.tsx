@@ -23,6 +23,7 @@ import { APIProvider } from '@vis.gl/react-google-maps';
 import { useWorldGraphArrival } from './useWorldGraphArrival';
 const WorldGraphPanel = lazy(() => import('./components/WorldGraphPanel').then(({ WorldGraphPanel }) => ({ default: WorldGraphPanel })));
 import { GlobeView } from './components/GlobeView';
+import PointBriefingHost from './components/PointBriefingHost';
 import { createSatelliteRowsStore } from './satelliteRowsStore';
 import { OverlayPanels, type WorldMapSearchSuggestion, type WorldMapSearchSuggestionResult, type WorldMapSearchOptions } from './components/OverlayPanels';
 import { runMapSearchRequest } from './searchRequest';
@@ -97,6 +98,7 @@ import { closeCard, keptCameras, keptCardId, raiseCard, readKeptCards, withCamer
 const CameraTray = lazy(() => import('./components/CameraTray'));
 import WorldConditionsPanel from './components/WorldConditionsPanel';
 import WorldViewDock from './components/WorldViewDock';
+import { historicalLayers, replayDayEnd, type ReplaySelection } from '../runtime/frontlineReplay';
 import MapTimeline from './components/MapTimeline';
 import {useMemoryMapLayers} from './useMemoryMapLayers';
 import type {ComputedLayerView} from './components/ComputedLayerPanel';
@@ -272,12 +274,12 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
   const scopedNews=useInvestigationNews(investigationLens);
   const capturePose = useRef<() => MapCapturePose | null>(() => null);
   const readCamera = useCallback(() => capturePose.current(), []);
-  const globeResearchRef = useRef<() => Pick<MapResearchSnapshot, 'camera' | 'points'>>(() => ({ camera: null, points: [] }));
+  const globeResearchRef = useRef<(near?: (lat:number,lng:number)=>boolean) => Pick<MapResearchSnapshot, 'camera' | 'points'>>(() => ({ camera: null, points: [] }));
   const currentSceneCamera = useCallback(() => {
     const camera = capturePose.current();
     return camera && { lat: camera.lat, lng: camera.lng, range: camera.range };
   }, []);
-  const receiveGlobeContext = useCallback((read: () => Pick<MapResearchSnapshot, 'camera' | 'points'>) => { globeResearchRef.current = read; }, []);
+  const receiveGlobeContext = useCallback((read: (near?: (lat:number,lng:number)=>boolean) => Pick<MapResearchSnapshot, 'camera' | 'points'>) => { globeResearchRef.current = read; }, []);
   const mapRootRef = useRef<HTMLDivElement | null>(null);
   // The bar holds Weather and the map's time; Ask Map's row holds the camera controls. Each is drawn there by its owner.
   const [activitySlot, setActivitySlot] = useState<HTMLDivElement | null>(null), [cameraSlot, setCameraSlot] = useState<HTMLDivElement | null>(null);
@@ -1159,7 +1161,22 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
 
   const display = useSituationDisplay(situationSelection.scene?.id,
     situationSelection.focus ? confirmedWatch : undefined, newsGeoPoints, activeLayers, readNews && !mapTime);
-  const displayLayers = display.layers;
+  const [replay, setReplay] = useState<ReplaySelection | null>(null);
+  const returnPose = useRef<MapCapturePose | null>(null);
+  const inArchive = !!replay;
+  const selectEdition = useCallback((next: ReplaySelection | null) => {
+    if (next && !inArchive) {
+      returnPose.current = readCamera();
+      setCameraTargetLocation({lat:48.42, lng:33.2, range:2_700_000, nonce:Date.now()});
+    } else if (!next && returnPose.current) {
+      setCameraTargetLocation({...returnPose.current, nonce:Date.now()});
+      returnPose.current = null;
+    }
+    setSearchedLocation(null);
+    setReplay(next);
+    setMapTime(next ? replayDayEnd(next.editions[next.index].date) : null);
+  }, [inArchive, readCamera]);
+  const displayLayers = useMemo(() => inArchive ? historicalLayers(display.layers) : display.layers, [inArchive, display.layers]);
   const graphArrival = useWorldGraphArrival(tacticalLayout === 'full' ? graphTicket : undefined, displayLayers.performanceMode !== false);
   const notices = useNoticeLayers(displayLayers, readNews && !mapTime,
     situationSelection.focus ? confirmedWatch : undefined, reportLayerHealth);
@@ -1664,25 +1681,25 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
 
       <NoticeContext.Provider value={{ ...notices, toggle:toggleLayer, locate:showActivityPlace }}>
       <main className="flex-1 min-h-0 relative w-full">
-        <GlobeView noticeLines={notices.lines} situationPosts={display.showPosts ? display.social.items : undefined} hideSituationPosts={display.togglePosts} watchZone={display.zone} activityLayer={activityLayer} situationPlace={selectedPlace} situationArea={situationArea} onSituationLayers={receiveObservations} capturePoseRef={capturePose} cameraSlot={cameraSlot}
+        <GlobeView frontlineEdition={replay?.editions[replay.index]} noticeLines={notices.lines} situationPosts={!inArchive && display.showPosts ? display.social.items : undefined} hideSituationPosts={display.togglePosts} watchZone={inArchive?undefined:display.zone} activityLayer={inArchive?null:activityLayer} situationPlace={selectedPlace} situationArea={situationArea} onSituationLayers={receiveObservations} capturePoseRef={capturePose} cameraSlot={cameraSlot}
           satelliteStore={satelliteStore}
-          gmailPins={gmailMap.pins}
+          gmailPins={inArchive?undefined:gmailMap.pins}
           onGmailSelect={selectGlobeGmailPin}
-          trafficFeatures={trafficFeatures}
+          trafficFeatures={inArchive?undefined:trafficFeatures}
           onCameraSettled={settleConditionLocation}
           onLayerHealth={reportLayerHealth}
           onResearchContext={receiveGlobeContext}
           activeLayers={displayLayers}
-          selectedSatellite={selectedSatellite}
+          selectedSatellite={inArchive?null:selectedSatellite}
           searchedLocation={globeSearchLocation}
           onFitPlace={situationSelection.focus && situationContext?.onFit ? situationContext.onFit : searchedLocation ? () =>
             setCameraTargetLocation({ lat: searchedLocation.lat, lng: searchedLocation.lng, range: mapEvidenceFocusRange(searchedLocation),
               altitude: searchedLocation.altitude, fitPlace: true, nonce: Date.now() }) : undefined}
           cameraTargetLocation={cameraTargetLocation}
           onMarkerClick={setSearchedLocation}
-          searchConnections={searchConnectionsVisible?searchConnections:EMPTY_SEARCH_CONNECTIONS}
+          searchConnections={!inArchive&&searchConnectionsVisible?searchConnections:EMPTY_SEARCH_CONNECTIONS}
           newsGeoPoints={newsGeoPoints}
-          computedLayer={computedVisible?computedLayer:null}
+          computedLayer={!inArchive&&computedVisible?computedLayer:null}
           onComputedPoint={pickComputedPoint}
           mapTime={mapTime}
           onRecordedSince={setRecordedSince}
@@ -1690,9 +1707,24 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
           onBuildingSurface={footprintTicket?setBuildingSurface:undefined}
           graphScene={graphArrival?.scene}
           onGraphSurface={graphArrival?.setAvailable}
-          memoryLayers={memoryLayers.visible}
+          memoryLayers={inArchive?undefined:memoryLayers.visible}
           onMarkerClickMemory={setSearchedLocation}
         />
+        <PointBriefingHost root={mapRootRef} active={displayLayers} health={layerHealth} time={mapTime}
+          allowOpenSky={openSkySelectionAllowed.current} openPoint={setSearchedLocation}
+          read={near=>[
+            ...globeResearchRef.current(near).points,
+            ...conditionResearchPoints.filter(item=>near(item.lat,item.lng)),
+            ...readResearchNews().points.filter(item=>near(item.lat,item.lng)),
+          ]}
+          openRecord={record=>{
+            if(isOpenSkyObservation(record)&&!openSkySelectionAllowed.current)return;
+            const news=MAP_LAYERS.some(layer=>layer.id===record.layerId&&layer.kind==='news');
+            const source=news?newsGeoPoints.filter(item=>item.id===record.id&&item.lat===record.lat&&item.lng===record.lng):[];
+            const detail=mapCitationDetail(record.id,[record],source);
+            if(detail)setSearchedLocation(detail);
+          }}/>
+
         {footprintTicket&&<Suspense fallback={null}><BuildingArrival key={footprintTicket} ticket={footprintTicket}
           map={buildingMap}/></Suspense>}
         {graphArrival && <Suspense fallback={null}><WorldGraphPanel key={graphArrival.view?.graph.proofDigest} state={graphArrival}
@@ -1710,7 +1742,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
         {sceneNotice&&<div className="world-map-glass" role="status" style={{position:'absolute',bottom:96,left:'50%',transform:'translateX(-50%)',zIndex:31,padding:'10px 14px',borderRadius:14,fontSize:11,maxWidth:360}}>{sceneNotice}</div>}
         {searchConnectionsVisible&&searchConnections.points.length>0&&<div className="world-map-glass" role="status" style={{position:'absolute',bottom:90,left:20,zIndex:30,padding:'10px 14px',borderRadius:14,fontSize:11,maxWidth:360}}>{searchConnections.points.length} record locations · {searchConnections.edges.length} geometric connections · revision {searchConnections.graphRevision??'unknown'}. Locations may overlap; this is a recorded relationship view, not a travel route.<button onClick={()=>setSearchConnections({points:[],edges:[]})} style={{marginLeft:8}}>Clear</button></div>}
         
-        <AskMapPane situationFeedRequest={situationFeedRequest} activitySlot={activitySlot} onCameraSlot={setCameraSlot} renderTimeline={control=><MapTimeline {...control} value={mapTime} onChange={setMapTime} recordedSince={recordedSince}/>} initialContextReady={initialMapEvidenceReady} hasReporting={newsGeoPoints.length > 0} renderConditions={control=><WorldConditionsPanel dock="island" {...control} mapTime={mapTime} onEnableWeather={()=>setActiveLayers(previous=>({...previous,weatherTimeline:true}))} onLocate={()=>mapRootRef.current?.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus()} location={searchedLocation && Number.isFinite(searchedLocation.lat) && Number.isFinite(searchedLocation.lng) ? {lat:searchedLocation.lat,lng:searchedLocation.lng} : conditionLocation} active={activeLayers} onHealth={reportLayerHealth} onTraffic={setTrafficFeatures} onResearch={setConditionResearchPoints}/>} getSnapshot={() => {
+        <AskMapPane situationFeedRequest={situationFeedRequest} activitySlot={activitySlot} onCameraSlot={setCameraSlot} renderTimeline={control=><MapTimeline {...control} archive={{selection:replay,select:selectEdition,events:layerHealth.worldConflictEvents}} value={mapTime} onChange={setMapTime} recordedSince={recordedSince}/>} initialContextReady={initialMapEvidenceReady} hasReporting={newsGeoPoints.length > 0} renderConditions={control=><WorldConditionsPanel dock="island" {...control} mapTime={mapTime} onEnableWeather={()=>setActiveLayers(previous=>({...previous,weatherTimeline:true}))} onLocate={()=>mapRootRef.current?.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus()} location={searchedLocation && Number.isFinite(searchedLocation.lat) && Number.isFinite(searchedLocation.lng) ? {lat:searchedLocation.lat,lng:searchedLocation.lng} : conditionLocation} active={activeLayers} onHealth={reportLayerHealth} onTraffic={setTrafficFeatures} onResearch={setConditionResearchPoints}/>} getSnapshot={() => {
           const globe = globeResearchRef.current();
           const points = [...globe.points, ...conditionResearchPoints.filter(row => row.layerId === 'worldData' || activeLayers[row.layerId]),...(computedVisible&&computedLayer?computedLayer.points:[]).map(point=>({id:`computed-${point.id}`,title:point.label.slice(0,400),summary:`${computedLayer!.measureName}: ${point.value.toFixed(1)}${computedLayer!.unit?` ${computedLayer!.unit}`:''}${computedLayer!.sample?'. Made-up sample data, not a real place.':''}`.slice(0,1200),lat:point.lat,lng:point.lng,layerId:'computedLayer',source:computedLayer!.name.slice(0,200)})),...(searchConnectionsVisible?searchConnections.points:[]).map(point=>({id:point.id.slice(0,256),title:point.label.slice(0,400),lat:point.lat,lng:point.lng,layerId:'selectedConnections',source:'Unified Memory',summary:`${point.basis||'Selected recorded endpoint'} · graph revision ${searchConnections.graphRevision??'unknown'}. Location does not establish present whereabouts.`.slice(0,1200)})), ...readResearchNews().points];
           const { points: unique, counts } = indexMapResearchPoints(points);

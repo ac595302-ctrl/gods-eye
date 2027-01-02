@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {normalizeOrbitalElements,SATELLITE_GROUPS} from '../src/features/world-map/server/providers';
-import {orbitDescription,orbitTrack,sampleSatellites,satellitePosition,satellitesFromElements} from '../src/features/world-map/runtime/orbits';
-import {ORBIT_LAYER_IDS,MAP_LAYERS} from '../src/features/world-map/ui/layerRegistry';
+import {orbitDescription,orbitTrack,sampleOrbitGroups,sampleSatellites,satellitePosition,satelliteReadout,satellitesFromElements} from '../src/features/world-map/runtime/orbits';
+import {ORBIT_LAYER_IDS,MAP_LAYERS,MAP_LAYER_DEFAULTS} from '../src/features/world-map/ui/layerRegistry';
+import {militarySatelliteInsight,publicSatelliteMission,SATELLITE_MISSION_STYLES} from '../src/features/world-map/runtime/satelliteMissions';
+import {SATELLITE_MAP_CAPACITY} from '../src/features/world-map/contracts/satelliteDisplay';
 
 // Satellites in orbit: element sets are validated and bounded; SGP4 places each satellite at any time;
 // samples are stable and honest about counts; orbit tracks never wrap across the antimeridian.
@@ -35,5 +37,41 @@ assert.deepEqual(sample.shown.slice(0,3).map(item=>item.noradId),[1,11,21]);
 assert.equal(sampleSatellites(many.slice(0,5),100).sampled,false);
 // Every orbit layer is registered and maps to a served group.
 for(const id of ORBIT_LAYER_IDS)assert.ok(MAP_LAYERS.some(layer=>layer.id===id&&layer.provider==='CelesTrak elements'),id);
-assert.deepEqual(Object.keys(SATELLITE_GROUPS).sort(),['gps','starlink','stations','weather']);
+assert.deepEqual(Object.keys(SATELLITE_GROUPS).sort(),['gps','military','starlink','stations','weather']);
+assert.deepEqual(SATELLITE_GROUPS.military.celestrak,['military']);
+assert.equal(MAP_LAYER_DEFAULTS.satellitesMilitary,false);
+assert.ok(ORBIT_LAYER_IDS.includes('satellitesMilitary'));
+
+// Public mission labels join both stable IDs. Names, inclination and
+// velocities are not evidence of a capability.
+const catalogue=[
+ {...iss,OBJECT_NAME:'SAR-LUPE 2',NORAD_CAT_ID:31797,OBJECT_ID:'2007-030A'},
+ {...iss,OBJECT_NAME:'SBIRS GEO-1 (USA 230)',NORAD_CAT_ID:37481,OBJECT_ID:'2011-019A'},
+ {...iss,OBJECT_NAME:'USA 285',NORAD_CAT_ID:43445,OBJECT_ID:'2018-036E'},
+ {...iss,OBJECT_NAME:'SDA-NG-T1TL-421',NORAD_CAT_ID:101003,OBJECT_ID:'2026-231W'},
+ {...iss,OBJECT_NAME:'SBIRS GEO-1',NORAD_CAT_ID:37481,OBJECT_ID:'2099-001A'},
+ {...iss,OBJECT_NAME:'SAR-LUPE 2',NORAD_CAT_ID:98765,OBJECT_ID:'2007-030A'},
+];
+const missionRows=satellitesFromElements(catalogue,true);
+assert.deepEqual(missionRows.map(row=>row.mission?.kind),['reconnaissance','early-warning','unknown','other','unknown','unknown']);
+assert.equal(satellitesFromElements([catalogue[0]])[0].mission,undefined,'only the selected military catalogue carries its public mission classification');
+assert.equal(publicSatelliteMission(23893,'1996-029A').kind,'other','public communications evidence is not signals intelligence');
+assert.equal(publicSatelliteMission(65585,'2025-203W').kind,'other');
+assert.ok(missionRows[0].mission?.sourceUrl?.includes('dlr.de'));
+const snapshot=satelliteReadout(missionRows[0],satellitePosition(missionRows[0],at)!,at);
+assert.equal(snapshot.mission?.kind,'reconnaissance');
+assert.equal(snapshot.noradId,31797);
+const insight=militarySatelliteInsight(missionRows,missionRows.slice(0,4));
+assert.deepEqual(insight.figures.map(figure=>figure.value),['6','4','3']);
+assert.equal(insight.legend?.find(row=>row.color===SATELLITE_MISSION_STYLES['signals-intelligence'].color)?.label,'Signals intelligence · 0');
+assert.ok(insight.agencies!.some(source=>source.url?.includes('spaceforce.mil')));
+
+// New optional group fits in the existing combined cap, and a shared
+// spacecraft is displayed once with the earlier explicit mission evidence.
+const orbitSamples=sampleOrbitGroups([120,200,60,80,300].map((limit,index)=>({limit,rows:Array.from({length:limit},(_,i)=>({noradId:index*1000+i}))})));
+assert.equal(orbitSamples.reduce((total,sample)=>total+sample.shown.length,0),SATELLITE_MAP_CAPACITY);
+assert.equal(orbitSamples.at(-1)?.shown.length,180,'only the large Starlink sample shrinks when all groups need the budget');
+const shared=sampleOrbitGroups([{rows:[{noradId:1},{noradId:2}],limit:2},{rows:[{noradId:2},{noradId:3}],limit:2}]);
+assert.deepEqual(shared[1].shown,[{noradId:3}]);
+assert.equal(shared[1].sharedExcluded,1);
 console.log('Satellites: validated elements, SGP4 positions within 0.5° of the live ISS tracker, timeline movement, split tracks, honest samples');

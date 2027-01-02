@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { ArrowUpRight, Check, Globe2, Layers, Plane, RefreshCw, Search, Ship, X } from 'lucide-react';
 import { noticePeriod, type NoticeLayer, type RestrictionNotice } from '../../contracts/restrictions';
 import { date, MemoryLink } from './ActivityCommon';
-import { intersects, noticeBounds, noticeKey, projectNotices } from './noticeMap';
+import { intersects, dashedNotice, noticeBounds, noticeKey, projectNotices } from './noticeMap';
 import { useNoticeLayers, useNotices } from './useNoticeLayers';
 import { noticeContext } from './noticeContext';
 import NoticeChart from './NoticeChart';
@@ -103,7 +103,7 @@ export default function NoticeAtlas({initial,selected,close}:Props) {
           <strong>{row.area}</strong>
           <span>{shown?'Published outline':frame?'Regional context only':'World overview'}</span>
         </div>}
-        {shown && <div className="na-legend"><i/>{row.wholeFir?'Flight information region':legend.title}</div>}
+        {shown && <div className="na-legend"><i style={{borderStyle:dashedNotice(row.kind)?'dashed':'solid'}}/>{row.wholeFir?'Flight information region':legend.title}</div>}
       </section>
       <aside className="na-info" aria-label="Notice details" key={row?.id}>
         {error && <p role="status">{error}</p>}
