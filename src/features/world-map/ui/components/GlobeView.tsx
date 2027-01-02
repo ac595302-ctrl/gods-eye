@@ -60,6 +60,7 @@ import type { GmailMapPin } from '../../../../shared/worldView';
 import {WORLD_MAP_INITIAL_CENTER,WORLD_MAP_INITIAL_RANGE,currentMapPose,isInitialWorldMapPose,mapFocusCamera,type MapCapturePose} from '../mapCameraDefaults';
 import {readPlace,writePlace,type Accept} from '../../../../platform/rememberedPlace';
 import {noteMapUsed} from '../../../../platform/navigation/mapUsage';
+import { useMapSpace } from './useMapSpace';
 import {useScreenShown} from '../../../../platform/sessions/screenShown';
 import { scheduleOwnedIdleTask } from '../../../../utils/ownedIdleTask';
 import { readLayersAhead } from '../mapLayerReadAhead';
@@ -564,14 +565,7 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
   const [openingExpired, setOpeningExpired] = useState(false);
   const opening = !drawn && !mapIssue && !openingExpired;
   const blackSpace = hologram || theme.id !== 'realistic';
-  useEffect(() => {
-    if (!mapElement || !blackSpace || !seen || opening || mapIssue) return;
-    let disposed = false, release: (() => void) | undefined;
-    void import('./mapSpace').then(({ addMapSpace }) => {
-      if (!disposed) release = addMapSpace(mapElement as unknown as Parameters<typeof addMapSpace>[0]);
-    }).catch(() => { /* Without WebGL, preserve the native globe and accessible controls. */ });
-    return () => { disposed = true; release?.(); };
-  }, [mapElement, blackSpace, seen, opening, mapIssue]);
+  useMapSpace(blackSpace && !opening && !mapIssue ? mapElement as unknown as Parameters<typeof useMapSpace>[0] : null, seen);
   useEffect(() => {
     if (!opening || !seen) return;
     const host = frameRef.current?.ownerDocument.defaultView ?? window;

@@ -11,6 +11,7 @@ for (const [key,value] of Object.entries({window:dom.window,document:dom.window.
 const { createRoot } = await import('react-dom/client');
 const { useCivilAircraft } = await import('../src/features/world-map/ui/useCivilAircraft');
 const { useMapLayerRequest, clearMapLayerSnapshots, rememberMapLayerSnapshot } = await import('../src/features/world-map/ui/useMapLayerRequest');
+const { useMapSpace } = await import('../src/features/world-map/ui/components/useMapSpace');
 const root = createRoot(document.getElementById('root')!);
 let calls=0;
 const projected: string[] = [];
@@ -50,8 +51,27 @@ function Aircraft() {
 const showAircraft=(shown:boolean)=>act(async()=>{
   root.render(<ScreenShownContext.Provider value={shown}><Aircraft/></ScreenShownContext.Provider>);
 });
+let draws=0, releases=0;
+const loadSpace=async()=>({addMapSpace:()=>{draws++;return ()=>{releases++;};}});
+const globe={} as NonNullable<Parameters<typeof useMapSpace>[0]>;
+function Space({seen,enabled}:{seen:boolean,enabled:boolean}){
+  useMapSpace(enabled?globe:null,seen,loadSpace);
+  return null;
+}
+const showSpace=(seen:boolean,enabled=true)=>act(async()=>{
+  root.render(<Space seen={seen} enabled={enabled}/>);
+});
 try {
+  await showSpace(false);
+  assert.equal(draws,0,'a parked map does not allocate a shader');
+  await showSpace(true);
+  for(let i=0;i<4;i++){await showSpace(false);await showSpace(true);}
+  assert.deepEqual([draws,releases],[1,0],'one background pass survives repeated map switches');
+  await showSpace(true,false);
+  assert.equal(releases,1,'changing to a native sky releases the material');
+  await showSpace(true);
   await show(true);
+  assert.deepEqual([draws,releases],[2,2],'unmount frees the last material');
   for (let i=0;i<4;i++) { await show(false); await show(true); }
   assert.equal(calls,1);
   assert.deepEqual(projected,['first/request'],'resuming the same map must not journal an identical reading again');
