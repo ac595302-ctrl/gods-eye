@@ -13,10 +13,10 @@ import type {EmbeddingSpaceContract} from './embeddingSpace';
 const MAX_JOBS=4,MAX_BYTES=96*1024*1024,MAX_JOB_BYTES=64*1024*1024;
 // The model takes 0.8-1 GB while loaded and about a second to load, so it stays for a minute after a search (the next
 // search is warm) but only seconds after indexing alone. Until 29 Nov 2026 it stayed two minutes after either, and the
-// indexer's two-minute rhythm kept it loaded for good. Indexing batches are three seconds apart, inside its window.
+// indexer's two-minute rhythm kept it loaded for good. Keep the worker across adjacent batches, including the six-second foreground pause.
 // Indexing runs on the efficiency cores at about a sixth of the speed and a quarter of the energy (measured 30 Nov 2026:
 // 2.4 J instead of 9.3 J for twelve passages, same vectors), so its deadline is longer.
-const DEADLINE_MS=120_000,BACKGROUND_DEADLINE_MS=600_000,TEXT_IDLE_MS=60_000,INDEXING_IDLE_MS=6_000,MEDIA_IDLE_MS=8_000;
+const DEADLINE_MS=120_000,BACKGROUND_DEADLINE_MS=600_000,TEXT_IDLE_MS=60_000,INDEXING_IDLE_MS=14_000,MEDIA_IDLE_MS=8_000;
 // Background indexing runs in small chunks so a search that arrives mid-job waits for one chunk, not the
 // whole job (measured 21 Nov 2026: a search behind a 48-document job waited 3.45 s).
 const BACKGROUND_CHUNK=6,BACKGROUND_CHUNK_CHARS=3_000;
@@ -30,6 +30,8 @@ export interface ModelWorkerOptions {
   workerFactory?:(data:unknown)=>ChildProcess;
   idleMs?:number;
   indexingIdleMs?:number;
+  /** True while a desktop window is visible. Interactive searches always bypass pacing. */
+  foreground?:()=>boolean;
   mediaIdleMs?:number;
 }
 
@@ -47,6 +49,8 @@ export function createEmbeddingModelWorker(options:ModelWorkerOptions):Embedding
   let worker:ChildProcess|undefined,active:Job|undefined,idle:ReturnType<typeof setTimeout>|undefined;
   let retiring:Promise<void>|undefined;
   let sequence=0;
+  let startedAt=0,resumeAt=0;
+  let wake:ReturnType<typeof setTimeout>|undefined;
   let media:'text'|'vision'|'audio'|'mixed'='text',tuning:'search'|'indexing'='search',searchedAt=-Infinity,background=false;
   const place=(next:boolean)=>{if(options.workerFactory||background===next)return;background=next;setWorkerBackground(worker?.pid,next);};
   const queue:Job[]=[];
@@ -54,6 +58,7 @@ export function createEmbeddingModelWorker(options:ModelWorkerOptions):Embedding
   const error=(message:string,statusCode=503)=>Object.assign(new Error(message),{statusCode});
 
   function retire() {
+    if(wake)clearTimeout(wake);wake=undefined;
     if(idle)clearTimeout(idle);idle=undefined;
     const previous=worker;worker=undefined;
     if(previous){
@@ -68,6 +73,7 @@ export function createEmbeddingModelWorker(options:ModelWorkerOptions):Embedding
   }
   function dispatch() {
     if(active||retiring)return;
+    if(wake)clearTimeout(wake);wake=undefined;
     if(idle)clearTimeout(idle);idle=undefined;
     if(!queue.length){
       if(worker){
@@ -81,6 +87,13 @@ export function createEmbeddingModelWorker(options:ModelWorkerOptions):Embedding
       return;
     }
     const next=queue[0];
+    // One changed record may fan out into many passages. Limit sustained work
+    // between model calls even inside a single job, without dropping a cursor.
+    const wait=resumeAt-performance.now();
+    if(!next.interactive&&wait>0&&options.foreground?.()){
+      wake=setTimeout(dispatch,Math.ceil(wait));
+      return;
+    }
     const vision=next.inputs.some(input=>input.modality==='image'||input.modality==='video');
     const audio=next.inputs.some(input=>input.modality==='audio');
     const needed=vision?(audio?'mixed':'vision'):audio?'audio':'text';
@@ -99,7 +112,14 @@ export function createEmbeddingModelWorker(options:ModelWorkerOptions):Embedding
         instance.on('message',(message:any)=>{
           if(worker!==instance||active?.id!==message.id)return;
           const job=active;active=undefined;
-          if(job.interactive)searchedAt=performance.now();
+          const now=performance.now();
+          if(job.interactive)searchedAt=now;
+          else if(options.foreground?.()){
+            // A still-warm search process uses two inference threads. Give it
+            // extra quiet time instead of loading a second copy of the model.
+            const pause=(now-startedAt)*(tuning==='search'?4:2);
+            resumeAt=now+Math.min(5000,Math.max(250,pause));
+          }else resumeAt=0;
           if(message.error){job.cleanup();job.reject(error(message.error));dispatch();return;}
           job.done.push(...message.vectors.map((vector:number[])=>Float32Array.from(vector)));
           if(job.done.length<job.inputs.length){
@@ -120,6 +140,7 @@ export function createEmbeddingModelWorker(options:ModelWorkerOptions):Embedding
     active=queue.shift()!;
     const instance=worker;
     place(!active.interactive);
+    startedAt=performance.now();
     // Background chunks are bounded by count and by text length: a long passage takes seconds on CPU, and a
     // search waits for the chunk in progress (measured 21 Nov: ~0.7 ms per character on two threads).
     const from=active.done.length;
@@ -176,6 +197,7 @@ export function createEmbeddingModelWorker(options:ModelWorkerOptions):Embedding
       });
     },
     async dispose(){
+      resumeAt=0;
       const pending=[...(active?[active]:[]),...queue.splice(0)];active=undefined;
       pending.forEach(job=>{job.cleanup();job.reject(new DOMException('Embedding work stopped.','AbortError'));});
       await retire();

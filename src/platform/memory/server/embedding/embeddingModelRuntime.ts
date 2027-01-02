@@ -111,7 +111,7 @@ export function createEmbeddingModelRuntime(options:{cacheDir:string;allowDownlo
       // Measured 29 Nov 2026 (this model, q4, two threads): without prepacked weights a passage or a batch takes 0.45-0.5 s
       // instead of 1.7 s and the load is smaller, with the same vectors (largest difference 2e-7); only a short query is
       // slower (0.11 s instead of 0.03 s). So indexing runs without them and searches with them.
-      session_options:{intraOpNumThreads:2,interOpNumThreads:1,...(options.tuning==='indexing'?{extra:{session:{disable_prepacking:'1'}}}:{})},
+      session_options:{intraOpNumThreads:options.tuning==='indexing'?1:2,interOpNumThreads:1,...(options.tuning==='indexing'?{extra:{session:{disable_prepacking:'1'}}}:{})},
     });
     loaded={model,processor,library,vision,audio};
     return loaded;

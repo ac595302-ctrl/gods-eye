@@ -103,3 +103,25 @@ auto.stop(); assert.equal(timers.length, 0);
   } finally { Date.now = realNow; }
 }
 console.log('Embedding auto-indexer tests passed.');
+
+// Window visibility can change between batches. A visible desktop must leave
+// time for map navigation, without imposing that limit on a headless worker.
+{
+  let visible = true;
+  const limits: number[] = [];
+  pending = 60; scanWindowOnly = false;
+  const desktop = createEmbeddingAutoIndexer({
+    indexer: {...indexer, async runLeads(limit: number) {
+      limits.push(limit); return { checked: 0, leads: 0, exhausted: true };
+    }} as never,
+    provider: { availability: async () => ({ available: true }) },
+    allowed: () => true, foreground: () => visible,
+    setTimer: (fn, ms) => { timers.push({ fn, ms }); return {}; },
+    clearTimer: () => { timers.length = 0; },
+  });
+  desktop.start(); await fire();
+  assert.deepEqual(limits, [20]); assert.equal(pending, 55);
+  visible = false; assert.equal(await fire(), 6000);
+  assert.equal(pending, 30); assert.equal(timers[0].ms, 3000);
+  desktop.stop();
+}

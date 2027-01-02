@@ -66,6 +66,38 @@ try {
   }finally{await tuned.dispose?.();}
  }
 
+ // Check actual IPC ordering, including bursts within a single background job.
+ {
+  const calls:{at:number;text:string}[]=[];
+  let visible=true;
+  await writeFile(path.join(root,'paced.cjs'),`process.on('message',job=>process.send({id:job.id,vectors:job.inputs.map(()=>[1,0])}));`);
+  const paced=createEmbeddingModelWorker({cacheDir:root,allowDownload:false,contract:EMBEDDINGGEMMA_2_CONTRACT,foreground:()=>visible,
+   workerFactory:()=>{
+    const child=fork(path.join(root,'paced.cjs'),[],{execArgv:[],stdio:['ignore','ignore','ignore','ipc']});
+    const send=child.send.bind(child);
+    child.send=((message:any,callback:any)=>{
+     calls.push({at:performance.now(),text:message.inputs[0].text});
+     return send(message,callback);
+    }) as typeof child.send;
+    return child;
+   }});
+  try{
+   await paced.embed(text('first'));
+   const pending=paced.embed([...text('long'.repeat(800)),...text('last')]);
+   assert.equal(calls.length,1,'background waits');
+   await paced.embed(text('search'),undefined,{priority:'interactive'});
+   assert.equal(calls[1].text,'search','priority query skips the pause');
+   assert.equal((await pending).length,2);
+   assert.ok(calls[3].at-calls[2].at>=249,'a single large job also yields');
+   const abort=new AbortController();
+   const cancelled=paced.embed(text('aborted'),abort.signal);
+   abort.abort();await assert.rejects(cancelled,/abort/i);
+   visible=false;const hidden=paced.embed(text('hidden'));
+   assert.equal(calls.at(-1)?.text,'hidden','hidden work can start immediately');
+   await hidden;assert.equal(calls.length,5);
+  }finally{await paced.dispose?.();}
+ }
+
  // A process that holds too much memory after indexing ends; the next passage gets a new one (20 Dec 2026).
  {
   await writeFile(path.join(root,'grown.cjs'),`process.on('message',job=>process.send({id:job.id,vectors:job.inputs.map(()=>[1,0]),rss:job.inputs[0].text==='large'?3e9:6e8}));`);

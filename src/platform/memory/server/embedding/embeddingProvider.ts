@@ -21,7 +21,7 @@ export interface EmbeddingProvider{
 /** EmbeddingGemma 2 through Transformers.js on the local CPU. The runtime is an
  * pinned dependency loaded on first use; nothing loads when the index is off.
  * CPU q4 weights use fp32 activations in this qualified contract. */
-export function createEmbeddingGemma2Provider(options:{cacheDir:string;allowDownload:boolean;contract?:EmbeddingSpaceContract}):EmbeddingProvider{
+export function createEmbeddingGemma2Provider(options:{cacheDir:string;allowDownload:boolean;foreground?:()=>boolean;contract?:EmbeddingSpaceContract}):EmbeddingProvider{
  return createEmbeddingModelWorker({...options,contract:options.contract||EMBEDDINGGEMMA_2_CONTRACT});
 }
 

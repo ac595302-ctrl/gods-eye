@@ -20,6 +20,8 @@ export interface AutoIndexerOptions{
  /** Keeps the last no-work marker across restarts, so a restart does not start a cold full pass. */
  idleState?:{load():{marker:string;at:number;pendingChanged?:boolean;retryAt?:number;retryFailures?:number}|undefined;save(value:{marker:string;at:number;pendingChanged?:boolean;retryAt?:number;retryFailures?:number}):void};
  /** How much background work the computer can afford: on battery or when hot, indexing waits (backgroundEnergy.ts). */
+ /** Leave CPU headroom for the interactive map and reader on a visible desktop. */
+ foreground?:()=>boolean;
  energy?:()=>'normal'|'reduced'|'paused';
  /** Called when a round of indexing ends (or every 200 records of a long one) and has added vectors: what compares
   * records by meaning reads them then, and needs no timer of its own. */
@@ -32,7 +34,7 @@ export interface AutoIndexerOptions{
 const SCAN_WINDOW=1000;
 
 export function createEmbeddingAutoIndexer(options:AutoIndexerOptions){
- const first=options.firstDelayMs??90_000,busyDelay=options.busyDelayMs??3_000,idle=options.idleDelayMs??120_000,waiting=Math.min(idle,120_000),failureDelay=options.failureDelayMs??600_000,batch=options.batch??25;
+ const first=options.firstDelayMs??90_000,usualDelay=options.busyDelayMs??3_000,idle=options.idleDelayMs??120_000,waiting=Math.min(idle,120_000),failureDelay=options.failureDelayMs??600_000,usualBatch=options.batch??25;
  const setTimer=options.setTimer??((fn,ms)=>setTimeout(fn,ms)),clearTimer=options.clearTimer??((timer)=>clearTimeout(timer as ReturnType<typeof setTimeout>));
  let timer:unknown,stopped=false,running=false,leadsCompleteAt=0;
  // Marker read when the current pass began; when a pass ends with no work it becomes the idle marker.
@@ -65,6 +67,9 @@ export function createEmbeddingAutoIndexer(options:AutoIndexerOptions){
   timer=undefined;
   if(stopped||running)return;
   if(!options.indexer.enabled||!options.allowed()){status={...status,state:'off'};return schedule(idle);}
+  const foreground=options.foreground?.()??false;
+  const batch=foreground?Math.min(5,usualBatch):usualBatch;
+  const busyDelay=foreground?Math.max(6_000,usualDelay):usualDelay;
   const energy=options.energy?.()??'normal';
   if(energy!=='normal'){status={...status,state:'waiting',reason:energy==='paused'?'Waits until this computer is cooler.':'Waits until this computer is plugged in.'};return schedule(waiting);}
   if(status.reason&&status.state==='waiting'){const {reason:_waited,...rest}=status;status=rest;}
@@ -84,7 +89,7 @@ export function createEmbeddingAutoIndexer(options:AutoIndexerOptions){
    // backend read all 160,000 sources over and over (20 MB/s from disk with the app idle).
    const leadsDue=!leadsCompleteAt||Date.now()-leadsCompleteAt>=fullPass||(!changesOnly&&Date.now()-leadsCompleteAt>=LEAD_RESCAN_MS&&leadsMarker!==current);
    if(!pendingChanged&&options.indexer.runLeads&&leadsDue){
-    const leads=await options.indexer.runLeads(120);
+    const leads=await options.indexer.runLeads(foreground?20:120);
     // A scan that reached the last source completes the title pass, also when it wrote titles on the way (3 Dec 2026:
     // it went back to the first source whenever the last scan wrote any; new articles arrive every minute, so a scan of
     // every source followed the last one all day and the full pass never came). Later records go to the changed pass.
@@ -151,8 +156,9 @@ export function createEmbeddingAutoIndexer(options:AutoIndexerOptions){
  return {
   start(){stopped=false;schedule(first);},
   /** Re-check soon, e.g. after the operator turns the index on. */
-  nudge(){idleMarker=undefined;passMarker=undefined;if(!stopped&&!running)schedule(busyDelay);},
+  nudge(){idleMarker=undefined;passMarker=undefined;if(!stopped&&!running)schedule(options.foreground?.()?Math.max(6_000,usualDelay):usualDelay);},
   stop(){stopped=true;if(timer)clearTimer(timer);timer=undefined;},
+  running:()=>running,
   status:()=>status,
  };
 }

@@ -17,7 +17,7 @@ import {createCrossEncoderReranker} from '../search/crossEncoderReranker';
 import {MemoryGraphTiles} from '../graph/memoryGraphTiles';
 import {memoryRecordType} from '../../../../shared/memoryRecordPresentation';
 import {registerMemoryGraphTileRoutes} from '../graph/graphTileRoutes';
-import {backgroundEnergy} from '../../../../server/power/backgroundEnergy';
+import {backgroundEnergy,backgroundEnergyStatus,windowVisible} from '../../../../server/power/backgroundEnergy';
 
 /** Mounts the Unified Memory embedding space. Only tables are created at startup;
  * the model runtime loads on the first search or index run after the operator enables it. */
@@ -31,7 +31,10 @@ export function mountMemoryEmbeddingSpace(app:Express,read:RequestHandler,mutate
   readRecord:query=>getIntelRuntimeStore().readMemoryRecord(query) as any,
   readOriginal:id=>originals.content(id) as any,
  });
- let provider:EmbeddingProvider=createEmbeddingGemma2Provider({cacheDir:godsEyeDataPath('models'),allowDownload:store.setting('allowModelDownload')==='true'});
+ const foreground=()=>backgroundEnergyStatus().battery!==null&&windowVisible();
+ // A manual run owns the same worker but does not inherit automatic pacing.
+ const paceAutomatic=():boolean=>foreground()&&autoIndex.running();
+ let provider:EmbeddingProvider=createEmbeddingGemma2Provider({foreground:paceAutomatic,cacheDir:godsEyeDataPath('models'),allowDownload:store.setting('allowModelDownload')==='true'});
  let settingsChange:Promise<void>=Promise.resolve(),preparing=false;
  const setupUnavailable={available:false,reason:'Local model setup is in progress.',downloadRequired:true,setupRequired:true};
  const lazyProvider:EmbeddingProvider={contract:provider.contract,availability:async()=>{await settingsChange;return preparing?setupUnavailable:provider.availability();},embed:async(inputs,signal,options)=>{await settingsChange;signal?.throwIfAborted();if(preparing)throw Object.assign(Error(setupUnavailable.reason),{statusCode:503});return provider.embed(inputs,signal,options);},dispose:()=>provider.dispose?.()||Promise.resolve()};
@@ -41,7 +44,7 @@ export function mountMemoryEmbeddingSpace(app:Express,read:RequestHandler,mutate
  const autoIndex=createEmbeddingAutoIndexer({indexer,provider:lazyProvider,onIndexed:()=>{for(const listener of indexedListeners)listener();},allowed:()=>store.setting('autoIndex')!=='false',changeMarker:()=>memory.changeMarker?.()??'',
   // Every ten minutes, not two: each run loads the model (about 1 GB), so new records are gathered first. Searches by
   // text find them at once. On battery or when hot it waits.
-  energy:backgroundEnergy,idleDelayMs:600_000,
+  energy:backgroundEnergy,foreground,idleDelayMs:600_000,
   idleState:{load:()=>{try{return JSON.parse(store.setting('autoIndexIdle/record-leads-v2')||'null')??undefined;}catch{return undefined;}},save:value=>store.setSetting('autoIndexIdle/record-leads-v2',JSON.stringify(value))}});
  autoIndex.start();
  registerMemoryEmbeddingRoutes(app,read,mutate,{store,indexer,provider:lazyProvider,autoIndex,prepareModel:async(update,signal)=>{
@@ -59,7 +62,7 @@ export function mountMemoryEmbeddingSpace(app:Express,read:RequestHandler,mutate
  },readStatus:signal=>sharedMemoryReads().embeddingStatus(EMBEDDINGGEMMA_2_CONTRACT,signal),settingsChanged:()=>{
   const change=settingsChange.then(async()=>{
    await provider.dispose?.();
-   provider=createEmbeddingGemma2Provider({cacheDir:godsEyeDataPath('models'),allowDownload:store.setting('allowModelDownload')==='true'});
+   provider=createEmbeddingGemma2Provider({foreground:paceAutomatic,cacheDir:godsEyeDataPath('models'),allowDownload:store.setting('allowModelDownload')==='true'});
   });
   settingsChange=change.catch(()=>{});void change.then(()=>autoIndex.nudge(),()=>{});return change;
  }});
