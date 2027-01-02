@@ -5,7 +5,7 @@ import { dayLabel, localDayKey } from '../../../shared/newsDays';
 
 export interface FeedBatch<T> { page: number; articles: T[] }
 export interface HeldFeed<T> { key: string; page: number; batches: FeedBatch<T>[] }
-type Keyed = { link?: string; url?: string; id?: string };
+type Keyed = { link?: string; url?: string; id?: string; pubDate?: string };
 export const feedArticleKey = (article: Keyed) => article.link || article.url || article.id || '';
 
 /** One page after another, each story once: where a story is in two pages, the first place stays. */
@@ -62,7 +62,12 @@ export function holdFeed<T extends Keyed>(held: HeldFeed<T> | null, key: string,
     page = Math.max(page, batch.page);
     changed = true;
   }
-  if (mode === 'adopt' && waiting.length) return { held: { key, page: 0, batches: batches.slice(0, 1) }, waiting: [], renewed: true };
+  // The same publisher URL can move up when its publication time changes.
+  // Respect the settled order while reading, but adopt a revised lead at the top.
+  const lead = batches[0]?.articles[0];
+  const earlier = lead && held.batches[0]?.articles.find(article => feedArticleKey(article) === feedArticleKey(lead));
+  const revisedLead = lead && earlier && lead.pubDate && lead.pubDate !== earlier.pubDate;
+  if (mode === 'adopt' && (waiting.length || revisedLead)) return { held: { key, page: 0, batches: batches.slice(0, 1) }, waiting: [], renewed: true };
   return { held: changed || page !== held.page ? { key, page, batches: kept } : held, waiting };
 }
 
@@ -96,7 +101,7 @@ export const newStoriesLabel = (count: number) => `${count} new ${count === 1 ? 
 export function livePublications<T extends {pubDate?: string}>(items: readonly T[], now = Date.now()) {
   return items.filter(item => {
     const stamp = Date.parse(item.pubDate || '');
-    return !Number.isFinite(stamp) || stamp <= now + 10 * 60_000;
+    return !Number.isFinite(stamp) || stamp <= now;
   });
 }
 

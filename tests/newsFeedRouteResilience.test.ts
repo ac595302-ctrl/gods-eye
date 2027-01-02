@@ -16,9 +16,9 @@ let reads = 0;
 let fullCatalogReads = 0, mapCatalogReads = 0;
 const pageHints: unknown[] = [];
 const indexed: any[][] = [];
-let revision = 'a';
-const feed = () => ({ articles: [{ id: 'story', title: 'Full report', image: '/hero.png', summary: revision }],
-  analysis: {}, diagnostics: { contentRevision: revision }, generatedAt: '2026-10-01T12:00:00Z', pagination: { imagesEnriched: true } });
+let revision = 'a', headline = 'Full report', provisional = false;
+const feed = () => ({ articles: [{ id: 'story', title: headline, image: '/hero.png', summary: revision }],
+  analysis: {}, diagnostics: { contentRevision: revision, refreshing: provisional }, generatedAt: '2026-10-01T12:00:00Z', pagination: { imagesEnriched: true } });
 const context = {
   app: { get: (route: string, ...callbacks: Function[]) => handlers.set(route, callbacks.at(-1)!) },
   newsApiLimiter: () => {}, requireSensitiveRead: () => {}, console, crypto,
@@ -83,5 +83,18 @@ const legacyB = response();
 await handlers.get('/api/news/feed')!(request({}, legacyA.headers.get('ETag') as string), legacyB);
 assert.equal(legacyB.code, 304);
 assert.equal(legacyA.headers.get('ETag'), legacyB.headers.get('ETag'));
+provisional = true;
+const preview = response();
+await handlers.get('/api/news/feed')!(request({ page: '0' }), preview);
+assert.equal(preview.headers.get('Cache-Control'), 'no-store');
+provisional = false;
+const complete = response();
+await handlers.get('/api/news/feed')!(request({ page: '0' }, preview.headers.get('ETag') as string), complete);
+assert.equal(complete.code, 200, 'provisional metadata cannot survive the completed window');
+headline = 'Updated publisher headline';
+const updated = response();
+await handlers.get('/api/news/feed')!(request({ page: '0' }, complete.headers.get('ETag') as string), updated);
+assert.equal(updated.code, 200, 'same page size and images cannot validate a changed headline');
+assert.equal(updated.body.articles[0].title, headline);
 assert.doesNotMatch(source.slice(from, to), /peekUnifiedNewsFeedPageRepresentation|runUnifiedNewsReadPriority/);
 console.log('Restored news handlers preserve source catalog, paging, refresh, index registration and pre-batch validators.');

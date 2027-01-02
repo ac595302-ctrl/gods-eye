@@ -1,4 +1,6 @@
-import { compareNewsPromotion } from '../../../../shared/newsPromotion';
+import { isPromotionalNews } from '../../../../shared/newsPromotion';
+import { publicationBand, publicationTime } from '../../shared/publicationFreshness';
+import { globalFeedWireArticleKey } from './globalFeedWire';
 import type { SportsNewsItem } from '../sports/sportsApi';
 import type { Article } from '../../../../store/useNewsStore';
 import type { GlobalForYouPreferences, SportsForYouPreferences } from '../../../../store/useForYouStore';
@@ -18,7 +20,6 @@ export function matchesInterestKeyword(text:string,keyword:string){
 const semanticFacts = (article: Article) => articleSemanticText(article);
 
 const articleTime = (article: Article) => Date.parse(article.pubDate || '') || 0;
-const articleKey = (article: Article) => `${article.title.toLowerCase()}|${article.link}`;
 const articleSourceKey = (article: Article) => article.sourceId || article.source || 'unknown-source';
 const normalizedLanguage = (value: unknown) => String(value || 'und').toLowerCase().split(/[-_]/)[0];
 
@@ -169,62 +170,49 @@ export const scoreGlobalArticle = (article: Article, preferences: GlobalForYouPr
 };
 
 
-const rankPool = (
-  articles: Article[],
-  score: (article: Article) => number,
-) => articles
-  .map((article) => ({ article, score: score(article) }))
-  .filter((entry) => entry.score >= 0)
-  .sort((left, right) => compareNewsPromotion(left.article,right.article) || right.score - left.score || articleTime(right.article) - articleTime(left.article));
-
-const rankPoolArticles = (
-  articles: Article[],
-  score: (article: Article) => number,
-) => rankPool(articles, score).map((entry) => entry.article);
-
-const takeSourceDiverse = (articles: Article[], limit: number, perSourceCap = 2) => {
-  const selected: Article[] = [];
-  const overflow: Article[] = [];
-  const sourceCounts = new Map<string, number>();
-  const seen = new Set<string>();
-
-  articles.forEach((article) => {
-    const key = articleKey(article);
-    if (seen.has(key)) return;
-    seen.add(key);
-    const source = articleSourceKey(article);
-    const sourceCount = sourceCounts.get(source) || 0;
-    if (sourceCount >= perSourceCap) {
-      overflow.push(article);
-      return;
-    }
-    sourceCounts.set(source, sourceCount + 1);
-    selected.push(article);
-  });
-
-  for (const article of overflow) {
-    if (selected.length >= limit) break;
-    selected.push(article);
-  }
-  return selected.slice(0, limit);
-};
-
+/** Score interests and balance publishers within comparable publication
+ * times. Missing dates never qualify as breaking news. Both the immediate
+ * edition and the scheduled ranking use the same selection. */
 export const assembleGlobalForYouFeedFromScores = (
   entries: Array<{ article: Article; score: number }>,
   limit = 8,
-) => takeSourceDiverse(
-  entries
-    .filter((entry) => entry.score >= 0)
-    .sort((left, right) => compareNewsPromotion(left.article,right.article) || right.score - left.score || articleTime(right.article) - articleTime(left.article))
-    .map((entry) => entry.article),
-  limit,
-);
+) => {
+  const now = Date.now();
+  const ranked = entries.flatMap(({ article, score }) => {
+    if (score < 0 || articleTime(article) > now) return [];
+    const time = publicationTime(article, now);
+    return [{ article, score, time, band: publicationBand(time, now), promotion: isPromotionalNews(article) }];
+  }).sort((left, right) => Number(left.promotion) - Number(right.promotion)
+    || left.band - right.band || right.score - left.score || right.time - left.time);
+  const selected: Article[] = [];
+  const seen = new Set<string>();
+  for (let index = 0; index < ranked.length && selected.length < limit;) {
+    const first = ranked[index];
+    const counts = new Map<string, number>();
+    const overflow: Article[] = [];
+    while (index < ranked.length && ranked[index].band === first.band
+      && ranked[index].promotion === first.promotion && selected.length < limit) {
+      const { article } = ranked[index++];
+      const key = globalFeedWireArticleKey(article);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const source = articleSourceKey(article);
+      const count = counts.get(source) || 0;
+      if (count >= 2) overflow.push(article);
+      else {
+        counts.set(source, count + 1);
+        selected.push(article);
+      }
+    }
+    selected.push(...overflow.slice(0, limit - selected.length));
+  }
+  return selected;
+};
 
 export const buildGlobalForYouFeed = (
   articles: Article[],
   preferences: GlobalForYouPreferences,
   limit = 8,
-) => takeSourceDiverse(
-  rankPoolArticles(articles, (article) => scoreGlobalArticle(article, preferences)),
-  limit,
+) => assembleGlobalForYouFeedFromScores(
+  articles.map(article => ({ article, score: scoreGlobalArticle(article, preferences) })), limit,
 );

@@ -1,3 +1,4 @@
+import { publicationBand, publicationTime } from '../../shared/publicationFreshness';
 import { normalizeCanonicalNewsUrl } from '../../runtime/canonical-news/canonicalNewsIdentity';
 import { decodeHtmlText, readableFeedSnippet } from '../../../../shared/htmlText';
 import { compareNewsPromotion, isPromotionalNews } from "../../../../shared/newsPromotion";
@@ -157,6 +158,8 @@ export type UnifiedNewsFeedPage = {
     sourceWindowsFetched: number;
     returnedCount: number;
     pendingArticleCount: number;
+    refreshing?: boolean;
+    refresh?: { sourcesRead: number; readsReused: number; sourcesFailed: number };
     requestedRegion: string;
     requestedLanguage: string;
     errors: string[];
@@ -253,10 +256,11 @@ type PagedFeedSession = {
   abortController: AbortController;
   /** Hero-image upgrade state per page index, so the label is not merely "claimed". */
   firstPageSize: number;
+  provisional?: boolean;
   pageListeners: Set<()=>void>;
   imageEnrichment: Map<number, 'pending' | 'done'>;
   /** Set by a forced refresh: source reads older than this are not reused, and reads are counted for the reply. */
-  fresh?: { storedAfter: number; reads: { fresh: number; reused: number } };
+  fresh?: { storedAfter: number; asked: boolean; reads: { fresh: number; reused: number } };
 };
 type PagedFeedWork = {
   session: PagedFeedSession;
@@ -1919,11 +1923,11 @@ export const normalizeRssItem = (source: UnifiedNewsSource, feedTitle: string | 
  * page says nothing about which story it is, so those are told apart by title. */
 export const dedupeArticles = (articles: UnifiedNewsArticle[]) => {
   const kept = new Map<string, UnifiedNewsArticle>();
+  const now = Date.now();
   for (const article of articles) {
-    const page = normalizeCanonicalNewsUrl(article.link);
-    const key = page && new URL(page).pathname !== "/" ? page : `${article.title.toLowerCase()}|${article.link}`;
+    const key = articlePageKey(article);
     const held = kept.get(key);
-    if (!held || (Date.parse(article.pubDate || "") || 0) > (Date.parse(held.pubDate || "") || 0)) kept.set(key, article);
+    if (!held || publicationTime(article, now) > publicationTime(held, now)) kept.set(key, article);
   }
   return [...kept.values()];
 };
@@ -1932,51 +1936,37 @@ const sortByDate = (articles: UnifiedNewsArticle[]) =>
   articles.sort((a, b) => (Date.parse(b.pubDate || "") || 0) - (Date.parse(a.pubDate || "") || 0));
 
 const selectDiverseArticles = (articles: UnifiedNewsArticle[], limit: number): UnifiedNewsArticle[] => {
-  const deduped = dedupeArticles(articles);
-  const reporting = deduped.filter(article => !isPromotionalNews(article));
-  const promotions = deduped.filter(isPromotionalNews);
-  if (reporting.length && promotions.length) return [...selectDiverseArticles(reporting, limit), ...selectDiverseArticles(promotions, Math.max(0, limit - Math.min(reporting.length, limit)))].slice(0, limit);
   if (limit <= 0) return [];
-  const datedArticles = sortByDate(deduped);
-  if (datedArticles.length <= limit) return datedArticles;
+  const now = Date.now();
+  const rows = dedupeArticles(articles).flatMap(article => {
+    const time = publicationTime(article, now);
+    if (!time && Date.parse(article.pubDate || '') > now) return [];
+    return [{ article, time, band: publicationBand(time, now), promotion: isPromotionalNews(article) }];
+  }).sort((a, b) => Number(a.promotion) - Number(b.promotion) || b.time - a.time);
+  if (rows.length <= limit) return rows.map(row => row.article);
 
-  const groups = new Map<string, UnifiedNewsArticle[]>();
-  datedArticles.forEach((article) => {
-    const key = article.sourceId || normalizeProfileKey(article.source) || "unknown-source";
-    groups.set(key, [...(groups.get(key) || []), article]);
-  });
-
-  const sourceGroups = Array.from(groups.values())
-    .filter((group) => group.length > 0)
-    .sort((a, b) => (Date.parse(b[0].pubDate || "") || 0) - (Date.parse(a[0].pubDate || "") || 0));
-  const selected: UnifiedNewsArticle[] = [];
-  const selectedIds = new Set<string>();
-  const perSourceCap = Math.max(3, Math.ceil(limit / Math.max(8, sourceGroups.length)) + 2);
-  let round = 0;
-
-  while (selected.length < limit && sourceGroups.some((group) => group[round])) {
-    for (const group of sourceGroups) {
-      const candidate = group[round];
-      if (!candidate || selectedIds.has(candidate.id)) continue;
-      const alreadyFromSource = selected.filter((article) => article.sourceId === candidate.sourceId).length;
-      if (alreadyFromSource >= perSourceCap && selected.length < Math.floor(limit * 0.82)) continue;
-      selected.push(candidate);
-      selectedIds.add(candidate.id);
-      if (selected.length >= limit) break;
+  const selected: typeof rows = [];
+  for (let start = 0; start < rows.length && selected.length < limit;) {
+    const first = rows[start];
+    const groups = new Map<string, typeof rows>();
+    while (start < rows.length && rows[start].band === first.band && rows[start].promotion === first.promotion) {
+      const row = rows[start++];
+      const key = row.article.sourceId || normalizeProfileKey(row.article.source) || "unknown-source";
+      const group = groups.get(key);
+      if (group) group.push(row);
+      else groups.set(key, [row]);
     }
-    round += 1;
-  }
-
-  if (selected.length < limit) {
-    for (const article of datedArticles) {
-      if (selectedIds.has(article.id)) continue;
-      selected.push(article);
-      selectedIds.add(article.id);
-      if (selected.length >= limit) break;
+    // Take one report per source per round, newest first, until this band is exhausted.
+    let active = [...groups.values()];
+    for (let round = 0; active.length && selected.length < limit; round++) {
+      for (const group of active) {
+        selected.push(group[round]);
+        if (selected.length === limit) break;
+      }
+      active = active.filter(group => group.length > round + 1);
     }
   }
-
-  return sortByDate(selected);
+  return selected.sort((a, b) => Number(a.promotion) - Number(b.promotion) || b.time - a.time).map(row => row.article);
 };
 
 const ESPN_SECTION_TOPIC_TAGS: Record<string, string[]> = {
@@ -2076,7 +2066,7 @@ const NEWS_REFRESH_BEHIND_MS = 30 * 60_000;
 /** An article's fields are cut from the feed's text, and a cut string keeps the whole text alive (a feed is up to 2.4 MB;
  * a heap snapshot on 29 Nov 2026 held every recent feed this way). A JSON round trip gives each field its own characters. */
 const ownText = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-export const fetchUnifiedRssFeed = async (source: UnifiedNewsSource, signal?: AbortSignal, storedAfter?: number) =>
+export const fetchUnifiedRssFeed = async (source: UnifiedNewsSource, signal?: AbortSignal, storedAfter?: number, asked = storedAfter !== undefined) =>
   readRefreshBehind(cache, cacheInFlight, rssCacheKey(source), { freshMs: NEWS_TTL, staleMs: NEWS_REFRESH_BEHIND_MS }, ownedSignal => readUnlessResting(source.id, async () => {
     if (source.id === "espn-top" || source.url.includes("espn.com/espn/rss/news")) {
       try {
@@ -2089,7 +2079,7 @@ export const fetchUnifiedRssFeed = async (source: UnifiedNewsSource, signal?: Ab
     }
     if (source.transport === 'publisher-index') return await readPublisherPage(source, ownedSignal);
     return await readFeedConditionally(source, ownedSignal);
-  }, { asked: storedAfter !== undefined, signal: ownedSignal }), signal, storedAfter);
+  }, { asked, signal: ownedSignal }), signal, storedAfter);
 
 /** Where a publisher without a registered feed was found to keep its reports, so its whole front page is not read again
  * every few minutes. Kept for a day in this process and bounded; an address that fails is looked for again. */
@@ -3338,7 +3328,7 @@ export const selectSourcesForFetch = (
   return ordered.slice(start, start + windowLimit);
 };
 
-const fetchSourcesWithConcurrency = async (sources: UnifiedNewsSource[], signal?: AbortSignal, onArticles?:(articles:UnifiedNewsArticle[])=>void, fresh?: { storedAfter: number; reads: { fresh: number; reused: number } }) => {
+const fetchSourcesWithConcurrency = async (sources: UnifiedNewsSource[], signal?: AbortSignal, onArticles?:(articles:UnifiedNewsArticle[])=>void, fresh?: PagedFeedSession['fresh']) => {
   signal?.throwIfAborted();
   const results: PromiseSettledResult<UnifiedNewsArticle[]>[] = Array.from({ length: sources.length });
   let cursor = 0;
@@ -3348,9 +3338,9 @@ const fetchSourcesWithConcurrency = async (sources: UnifiedNewsSource[], signal?
       const index = cursor++;
       try {
         // A refresh counts a read only once it has answered: "read now", or "reused" when under a minute old.
-        const reused = fresh ? cache.get(rssCacheKey(sources[index]), { storedAfter: fresh.storedAfter }) !== undefined : false;
-        const value=await fetchUnifiedRssFeed(sources[index],signal,fresh?.storedAfter);
-        if (fresh) fresh.reads[reused ? 'reused' : 'fresh']++;
+        const reused = fresh?.asked ? cache.get(rssCacheKey(sources[index]), { storedAfter: fresh.storedAfter }) !== undefined : false;
+        const value=await fetchUnifiedRssFeed(sources[index],signal,fresh?.storedAfter,fresh?.asked);
+        if (fresh?.asked) fresh.reads[reused ? 'reused' : 'fresh']++;
         results[index] = { status: "fulfilled", value };
         onArticles?.(value);
       } catch (error) {
@@ -3406,8 +3396,17 @@ const pagedFeedSessionKey = (topic: string, pageSize: number, options: UnifiedNe
   topicMatch: options.topicMatch ? { id: options.topicMatch.id, keywords: [...options.topicMatch.keywords].sort(), niche: [...(options.topicMatch.niche || [])].sort(), strict: Boolean(options.topicMatch.strict) } : null,
 });
 
-const articlePageKey = (article: UnifiedNewsArticle) =>
-  `${article.title.trim().toLowerCase()}|${article.link || article.url}`;
+const articlePageKey = (article: UnifiedNewsArticle) => {
+  const raw = article.link || article.url;
+  const page = normalizeCanonicalNewsUrl(raw);
+  // Relative and malformed links remain separate by headline. A bare front
+  // page is not an article locator, but a query such as /?id=7 can be.
+  if (page) {
+    const address = new URL(page);
+    if (address.pathname !== "/" || address.search) return page;
+  }
+  return `${article.title.trim().toLowerCase()}|${page || raw}`;
+};
 
 const retirePagedFeedSession = (session: PagedFeedSession) => {
   if (!session.abortController.signal.aborted) {
@@ -3444,7 +3443,7 @@ const getPagedFeedSession = (
 ) => {
   const current = pagedFeedSessions.get(key);
   if (current && current.expires > Date.now()) {
-    current.expires = Date.now() + NEWS_TTL;
+    // Looking at the same page (including image checks) cannot renew its news forever.
     pagedFeedSessions.delete(key);
     pagedFeedSessions.set(key, current);
     return current;
@@ -3480,10 +3479,8 @@ const getPagedFeedSession = (
     // One bounded read of what the app already retained; it joins the pending articles like a source that answered.
     void options.retainedMatches(session.abortController.signal).then((articles) => {
       if (pagedFeedSessions.get(session.key) !== session || session.abortController.signal.aborted) return;
-      const existing = new Set(session.pendingArticles.map(articlePageKey));
-      const additions = feedFilteredArticles(articles, session.options).filter((article) => {
-        const articleKey = articlePageKey(article); if (existing.has(articleKey) || session.seenArticleKeys.has(articleKey)) return false; existing.add(articleKey); return true;
-      });
+      const additions = feedFilteredArticles(articles, session.options)
+        .filter(article => session.provisional || !session.seenArticleKeys.has(articlePageKey(article)));
       session.pendingArticles = selectDiverseArticles([...session.pendingArticles, ...additions], PAGED_FEED_MAX_PENDING_ARTICLES);
     }).catch(() => { /* the topic's own sources still answer */ });
   }
@@ -3499,23 +3496,49 @@ const fetchNextPagedSourceWindow = async (session: PagedFeedSession) => {
     windowIndex,
     PAGED_SOURCE_WINDOW_LIMIT,
   );
-  let responders=0;
-  const results = await fetchSourcesWithConcurrency(sources, session.abortController.signal,articles=>{
-    if(pagedFeedSessions.get(session.key)!==session||session.abortController.signal.aborted)return;
+  // Even a cold topic can share expired publisher reads with a warm one.
+  // Never commit those replies into a new three-minute page.
+  const freshness = session.fresh ?? { storedAfter: Date.now() - NEWS_TTL, asked: false, reads: { fresh: 0, reused: 0 } };
+  let responders = 0;
+  const results = await fetchSourcesWithConcurrency(sources, session.abortController.signal, articles => {
+    if (pagedFeedSessions.get(session.key) !== session || session.abortController.signal.aborted) return;
     responders++;
-    const existing=new Set(session.pendingArticles.map(articlePageKey));
-    const additions=feedFilteredArticles(articles,session.options).filter(article=>{
-      const key=articlePageKey(article);if(existing.has(key)||session.seenArticleKeys.has(key))return false;existing.add(key);return true;
-    });
-    session.pendingArticles=selectDiverseArticles([...session.pendingArticles,...additions],PAGED_FEED_MAX_PENDING_ARTICLES);
-    // Publish a stable, diverse first page as soon as enough direct feeds have
-    // responded. Slower sources keep their place in later pages, not this page.
-    if(!session.pages.length&&responders>=Math.min(4,sources.length)&&session.pendingArticles.filter(article=>!isPromotionalNews(article)).length>=session.firstPageSize){
-      const selected=selectDiverseArticles([...session.pendingArticles],session.firstPageSize),keys=new Set(selected.map(articlePageKey));
-      keys.forEach(key=>session.seenArticleKeys.add(key));session.pendingArticles=session.pendingArticles.filter(article=>!keys.has(articlePageKey(article)));
-      session.pages.push(selected);scheduleUnifiedFeedImageEnrichment(session,0);session.pageListeners.forEach(listener=>listener());
+    const additions = feedFilteredArticles(articles, session.options).filter(article =>
+      !session.seenArticleKeys.size || session.provisional || !session.seenArticleKeys.has(articlePageKey(article)));
+    // Sort the complete window once. Trim on overflow so a large publisher
+    // cannot inflate the pending pool while the other sources are reading.
+    session.pendingArticles.push(...additions);
+    if (session.pendingArticles.length > PAGED_FEED_MAX_PENDING_ARTICLES) {
+      session.pendingArticles = selectDiverseArticles(session.pendingArticles, PAGED_FEED_MAX_PENDING_ARTICLES);
     }
-  },session.fresh);
+    if (session.fresh || session.pages.length || responders < Math.min(4, sources.length)
+      || session.pendingArticles.length < session.firstPageSize) return;
+    const selected = selectDiverseArticles(session.pendingArticles, session.firstPageSize);
+    if (selected.length !== session.firstPageSize || selected.some(isPromotionalNews)) return;
+    // A warm refresh can keep the existing list. A cold open serves a quick
+    // preview and the existing bounded follow-up rechecks this same window.
+    selected.forEach(article => session.seenArticleKeys.add(articlePageKey(article)));
+    session.pendingArticles = session.pendingArticles.filter(article => !session.seenArticleKeys.has(articlePageKey(article)));
+    session.provisional = true;
+    session.pages.push(selected);
+    session.pageListeners.forEach(listener => listener());
+  }, freshness);
+  session.abortController.signal.throwIfAborted();
+  if (session.provisional) {
+    // This runs before any later page is cut. A displaced preview stays in
+    // the pool, and tracking variants of an updated headline stay together.
+    const preview = session.pages[0];
+    const combined = [...preview, ...session.pendingArticles];
+    const now = Date.now(), oldest = publicationTime(preview[preview.length - 1], now);
+    if (session.pendingArticles.some(article => publicationTime(article, now) > oldest)) {
+      session.pages[0] = selectDiverseArticles(combined, session.firstPageSize);
+    }
+    session.provisional = false;
+    session.seenArticleKeys = new Set(session.pages[0].map(articlePageKey));
+    session.pendingArticles = combined.filter(article => !session.seenArticleKeys.has(articlePageKey(article)));
+    scheduleUnifiedFeedImageEnrichment(session, 0);
+  }
+  session.pendingArticles = selectDiverseArticles(session.pendingArticles, PAGED_FEED_MAX_PENDING_ARTICLES);
   session.errors.push(...results.flatMap((result,index)=>result.status==='rejected'?[`${sources[index].id}:${result.reason?.message||'failed'}`]:[]));
 };
 
@@ -3731,7 +3754,14 @@ export const getUnifiedNewsFeedPage = async (
     pagedFeedSessions.delete(key);
   }
   const session = getPagedFeedSession(key, topic, safePageSize, options,
-    forceRefresh ? { storedAfter: Date.now() - FORCED_REFRESH_REUSE_MS, reads: { fresh: 0, reused: 0 } } : undefined);
+    // A replacement for the last page must wait for expired publisher reads.
+    // Otherwise stale-while-revalidate builds another stale page, even after
+    // the sources update. Only an explicit refresh bypasses ordinary backoff.
+    forceRefresh || answerNow ? {
+      storedAfter: Date.now() - (forceRefresh ? FORCED_REFRESH_REUSE_MS : NEWS_TTL),
+      asked: forceRefresh,
+      reads: { fresh: 0, reused: 0 },
+    } : undefined);
 
   try {
     const existingWork = pagedFeedInFlight.get(key);
@@ -3784,12 +3814,13 @@ export const getUnifiedNewsFeedPage = async (
       sourceWindowsFetched: session.nextSourceWindow,
       returnedCount: clusteredArticles.length,
       pendingArticleCount: session.pendingArticles.length,
+      ...(session.provisional ? { refreshing: true } : {}),
       requestedRegion: normalizeFeedRegion(options.region || regionFromTopic(topic)),
       requestedLanguage: normalizeFeedLanguage(options.language),
       errors: session.errors.slice(-80),
       // A forced refresh reports what it actually did so far: sources that answered now, reads under a minute old that
       // were reused, and sources that failed. Reads still running are in none of these.
-      ...(session.fresh ? { refresh: { sourcesRead: session.fresh.reads.fresh, readsReused: session.fresh.reads.reused, sourcesFailed: session.errors.length } } : {}),
+      ...(session.fresh?.asked ? { refresh: { sourcesRead: session.fresh.reads.fresh, readsReused: session.fresh.reads.reused, sourcesFailed: session.errors.length } } : {}),
     },
     pagination: {
       page: safePage,

@@ -152,7 +152,7 @@ test('refresh confirmation retires without changing header geometry',async({page
  await fixture(page);const header=page.locator('.global-command-row');const before=await header.boundingBox();
  await page.getByRole('button',{name:'Refresh Global Feed',exact:true}).click();
  // The same stories came back, so the notice says so rather than claiming a refresh brought anything (26 Nov 2026).
- await expect(page.locator('.global-refresh-notice')).toHaveText('No new stories since the last read · Sources checked');
+ await expect(page.locator('.global-refresh-notice')).toHaveText(/^First page unchanged · Latest published .+ ago · Source counts unavailable$/);
  const during=await header.boundingBox();expect(during?.width).toBeCloseTo(before!.width,0);expect(during?.height).toBeCloseTo(before!.height,0);
  await page.screenshot({path:info.outputPath('refresh-confirmation.png')});
  await expect(page.locator('.global-refresh-notice')).toHaveCount(0,{timeout:6000});

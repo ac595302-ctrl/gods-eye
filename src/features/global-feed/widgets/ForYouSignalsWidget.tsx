@@ -139,7 +139,8 @@ export default React.memo(function ForYouSignalsWidget({ refreshKey = 0, headerA
   const lastFetchedCommandCenter=useNewsStore(state=>state.lastFetchedCommandCenter);
   const setCommandCenterNews=useNewsStore(state=>state.setCommandCenterNews);
   const pool=React.useMemo(()=>mergeDiscoveryArticlePool([...Object.values(pages).flatMap(entry=>Object.values(entry.pages).flat()),...Object.values(globalNews).flat(),...commandCenterNews,...forYouStories()]),[pages,globalNews,commandCenterNews]);
-  const edition=useForYouEdition(pool);
+  const [checked, setChecked] = useState(0);
+  const edition=useForYouEdition(pool, false, checked);
   const commandCenterForYou=edition.stories.slice(0,24);
   const [loading,setLoading]=useState(pool.length===0);
   const [feedRefreshVersion, setFeedRefreshVersion] = useState(0);
@@ -151,7 +152,8 @@ export default React.memo(function ForYouSignalsWidget({ refreshKey = 0, headerA
   useEffect(() => { if (refreshKey) { setFeedRefreshStatus('Refreshing');setFeedRefreshing(true); setFeedRefreshVersion(value => value + 1); } }, [refreshKey]);
   useEffect(() => {
     const controller = new AbortController();
-    const cacheWindow = 5 * 60 * 1000;
+    let followUpTimer: number | undefined;
+    const cacheWindow = 3 * 60 * 1000;
     const now = Date.now();
     const forced = feedRefreshVersion > 0;
     if(forced)onRefreshStateChange?.(true);
@@ -171,12 +173,14 @@ export default React.memo(function ForYouSignalsWidget({ refreshKey = 0, headerA
         // Feed or World Map is reused instead of started a second time.
         fetchNewsFeed('/api/news/feed?topic=WORLD&page=0&pageSize=60&region=global&language=any' + (forced ? '&refresh=1' : ''), { signal: controller.signal })
           .then((data) => {
+            if (controller.signal.aborted) return;
             const articles = (data.articles || []).slice(0, 80);
             setCommandCenterNews(articles);
+            if (forced) setChecked(value => value + 1);
             // The server answered with its last page and is reading the sources again: ask once more.
             if ((data.diagnostics as { refreshing?: unknown } | undefined)?.refreshing === true && followUps.current < 3) {
               followUps.current += 1;
-              window.setTimeout(() => { if (!document.hidden) setFollowUp(value => value + 1); }, 4_000);
+              followUpTimer = window.setTimeout(() => { if (!controller.signal.aborted && !document.hidden) setFollowUp(value => value + 1); }, 4_000);
             } else followUps.current = 0;
           })
           .catch((error) => {
@@ -194,7 +198,7 @@ export default React.memo(function ForYouSignalsWidget({ refreshKey = 0, headerA
       }
     });
 
-    return () => {controller.abort();if(forced)onRefreshStateChange?.(false);};
+    return () => {window.clearTimeout(followUpTimer);controller.abort();if(forced)onRefreshStateChange?.(false);};
   }, [
     feedRefreshVersion,followUp,onRefreshStateChange,
     setCommandCenterNews,

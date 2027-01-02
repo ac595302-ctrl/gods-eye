@@ -89,3 +89,9 @@ assert.equal(startReadingList('Tech', [list[0]], list[0]), undefined, 'one story
 assert.equal(startReadingList('Tech', list, story('z')), undefined, 'a story from elsewhere has no place in it');
 assert.equal(readingPlace(undefined, list[0]), null);
 console.log('keep reading: held list, additions, pull and reader place passed');
+
+const published = [{ ...story('a'), pubDate: '2027-01-01T12:00:00Z' }, { ...story('b'), pubDate: '2027-01-01T10:00:00Z' }];
+const reading = holdFeed(null,'news',[{page:0,articles:published}],'hold').held;
+const revised = [{ ...published[1], pubDate:'2027-01-01T13:00:00Z' }, published[0]];
+assert.deepEqual(ids(holdFeed(reading,'news',[{page:0,articles:revised}],'adopt').held.batches), ['ba']);
+assert.deepEqual(ids(holdFeed(reading,'news',[{page:0,articles:revised}],'hold').held.batches), ['ab']);

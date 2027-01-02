@@ -10,6 +10,7 @@ import { useFeedDayWindow } from './FeedDayWindow';
 import { useFeedAsOf } from './useFeedAsOf';
 import { asOfWords } from '../../../shared/researchAsOf';
 import { describeFeedRefresh } from './feedRefreshReport';
+import { publicationTime } from '../shared/publicationFreshness';
 import {useRetainedFeedSearch} from './useRetainedFeedSearch';
 import {compileFeedArticleQuery} from '../runtime/search/feedArticleQuery';
 import './newsMedia.css';
@@ -133,6 +134,7 @@ const EMPTY_ARTICLES: Article[] = [];
 const EMPTY_SAVED_ARTICLE_ITEMS: NonNullable<ReturnType<typeof useAppStore.getState>['storage']['articles']> = [];
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=900&auto=format&fit=crop';
 const GLOBAL_FEED_PAGE_SIZE = 36;
+const VISIBLE_FEED_TTL_MS = 3 * 60_000;
 const isFeedPageState: Accept<{ cacheKey: string; page: number }> = (value): value is { cacheKey: string; page: number } => !!value && typeof value === 'object' && typeof (value as { cacheKey?: unknown }).cacheKey === 'string' && Number.isInteger((value as { page?: unknown }).page) && (value as { page: number }).page >= 0;
 const HIGH_FIDELITY_IMAGE_LIMIT = 6;
 const TIMELINE_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -1242,6 +1244,7 @@ export function GlobalNewsFeed({
   const [translationError, setTranslationError] = useState<string | null>(null);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [feedRefreshing, setFeedRefreshing] = useState(false);
+  const [forYouRefresh, setForYouRefresh] = useState(0);
   const [feedRefreshStatus, setFeedRefreshStatus] = useState('');
   useEffect(() => {
     if (!feedRefreshStatus || feedRefreshing) return;
@@ -1727,12 +1730,17 @@ export function GlobalNewsFeed({
   const matchesLocalQuery=useMemo(()=>compileFeedArticleQuery(localSearchQuery),[localSearchQuery]);
   const filteredCurrentArticles = useMemo(() => {
     const query = localSearchQuery.trim();
-    const searchPool = query||investigationLens.focus ? [...new Map([...displayCurrentArticles,...allCachedTopicArticles.flat(), ...Object.values(useNewsStore.getState().globalFeedPages).flatMap(entry => Object.values(entry.pages).flat()), ...indexedSearchArticles,...scopedNews.articles].map(article => [article.link || article.url || article.id, article])).values()] : editorialFirst(displayCurrentArticles);
+    const searchPool = query || investigationLens.focus ? mergeDiscoveryArticlePool([
+      ...displayCurrentArticles, ...indexedSearchArticles, ...scopedNews.articles, ...allCachedTopicArticles.flat(),
+      ...Object.values(useNewsStore.getState().globalFeedPages).flatMap(entry => Object.values(entry.pages).flat()),
+    ]) : editorialFirst(displayCurrentArticles);
     const selectedFeedIds = new Set(displayCurrentArticles.map(article => article.link || article.url || article.id));
+    const now = Date.now();
     const ranked = searchPool
       .filter(matchesLocalQuery)
       .map((article) => ({
         article,
+        time: publicationTime(article, now),
         priority: scoreArticlePriority(article, languagePriority, activeRegionPriority) + scoreArticleFeedRules(article, feedRules),
         score: query ? scoreArticleForQuery(article, query) : 0,
       }))
@@ -1749,9 +1757,9 @@ export function GlobalNewsFeed({
     ranked.sort((left, right) => {
       const promotion = compareNewsPromotion(left.article,right.article);
       if (promotion) return promotion;
-      if (sortMode === 'newest') return (right.priority - left.priority) || (Date.parse(right.article.pubDate || '') || 0) - (Date.parse(left.article.pubDate || '') || 0);
+      if (sortMode === 'newest') return right.time - left.time || right.priority - left.priority;
       if (sortMode === 'source') return (right.priority - left.priority) || (left.article.source || '').localeCompare(right.article.source || '') || (right.score - left.score);
-      return (right.score - left.score) || (right.priority - left.priority) || (Date.parse(right.article.pubDate || '') || 0) - (Date.parse(left.article.pubDate || '') || 0);
+      return (right.score - left.score) || (right.priority - left.priority) || right.time - left.time;
     });
 
     return ranked.map(({ article }) => article);
@@ -1802,7 +1810,7 @@ export function GlobalNewsFeed({
   const chooseHideRead = useCallback((next: boolean) => { setHideRead(next); try { window.localStorage.setItem('global-feed-hide-read', next ? '1' : '0'); } catch { /* applies to this view */ } }, []);
   // The stories that For You shows stay in its pool (forYouStories); a filter below still takes one away.
   const personalizedArticlePool = useMemo(
-    () => [...new Map([...forYouStories(),...cachedPersonalizedArticles,...scopedNews.articles].map(article=>[article.link||article.url||article.id,article])).values()]
+    () => mergeDiscoveryArticlePool([...currentArticles, ...scopedNews.articles, ...cachedPersonalizedArticles, ...forYouStories()])
       .map((article) => autoTranslate
         ? applyArticleTranslation(article, translations[articleTranslationKey(article)])
         : article)
@@ -1813,7 +1821,7 @@ export function GlobalNewsFeed({
         && articleMatchesSourceRules(article, feedRules)
         && articleMatchesKeywordRules(article, feedRules)
       )),
-    [autoTranslate, biasFilter, cachedPersonalizedArticles, feedRules, languagePriority, qualityFilter, regionPriority, sourceFilter, topic, translations,investigationLens.focus,investigationLens.matches,scopedNews.articles]
+    [autoTranslate, biasFilter, cachedPersonalizedArticles, currentArticles, feedRules, languagePriority, qualityFilter, regionPriority, sourceFilter, topic, translations,investigationLens.focus,investigationLens.matches,scopedNews.articles]
   );
   useInvestigationSurface({surface:viewMode==='timeline'?'Timeline':'Feed',query:localSearchQuery,loaded:cachedRawPersonalizedArticles.length+scopedNews.articles.length,matched:viewMode==='timeline'?timelineRecords.filter(record=>investigationLens.matches({text:[record.article.title,record.article.contentSnippet].join(' '),date:record.article.pubDate,url:record.article.link||record.article.url})).length:activeFeedArticles.length,detail:scopedNews.loading?'Reading retained Feed…':scopedNews.failed?'Retained index unavailable · loaded reporting only':scopedNews.truncated?'Bounded retained results · local filters still apply':localSearchQuery?'Local search also applies':'Retained + loaded reporting'});
   const askFeedStoryChoices = useMemo(() => askFeedOpen ? [...new Map([...personalizedArticlePool, ...activeFeedArticles, ...indexedSearchArticles, ...allCachedTopicArticles.flat()].map(article => [article.id, article])).values()] : EMPTY_ARTICLES, [askFeedOpen, personalizedArticlePool, activeFeedArticles, indexedSearchArticles, allCachedTopicArticles]);
@@ -1839,6 +1847,7 @@ export function GlobalNewsFeed({
   const coverage = useMemo(() => currentLayer && withAlertStory({layer: currentLayer, articles: coverageArticles}, alertStory, coverageFetched || undefined), [currentLayer, coverageArticles, alertStory.cluster, coverageFetched]);
 
   const feedFollowUps = useRef(0);
+  const followUpTimer = useRef<number | undefined>(undefined);
   const fetchNewsRef = useRef<((query: string, forceRefresh?: boolean, requestedPage?: number, revalidateImages?: boolean) => Promise<void>) | null>(null);
   const feedParams = useCallback((query: string, page: number) => {
     const params = new URLSearchParams({ topic: query, page: String(page), pageSize: String(GLOBAL_FEED_PAGE_SIZE), region: requestRegion, language: requestLanguage });
@@ -1869,11 +1878,14 @@ export function GlobalNewsFeed({
     const newsState = useNewsStore.getState();
     const cachedEntry = newsState.globalFeedPages[feedCacheKey];
     const cachedAt = cachedEntry?.pageFetchedAt[String(requestedPage)] || 0;
-    if (!forceRefresh && !revalidateImages && cachedEntry?.pages[String(requestedPage)] && Date.now() - cachedAt < 5 * 60 * 1000) {
+    if (!forceRefresh && !revalidateImages && !cachedEntry?.pageMeta?.['0']?.refreshing
+      && cachedEntry?.pages[String(requestedPage)] && Date.now() - cachedAt < VISIBLE_FEED_TTL_MS) {
       setLoading(false);
       return;
     }
 
+    window.clearTimeout(followUpTimer.current);
+    if (!revalidateImages) feedFollowUps.current = 0;
     const shownBefore = cachedEntry?.pages[String(requestedPage)] || EMPTY_ARTICLES;
     const hasExistingArticles = Boolean(shownBefore.length);
     if (forceRefresh) { setFeedRefreshing(true); setFeedRefreshStatus('Refreshing sources…'); retryVisibleNewsMedia(); if (viewMode === 'wire') liveWire.refresh(); }
@@ -1891,7 +1903,12 @@ export function GlobalNewsFeed({
       const diagnostics = data.diagnostics && typeof data.diagnostics === 'object' && !Array.isArray(data.diagnostics) ? data.diagnostics as Record<string, unknown> : undefined;
       setFeedError(null);
       // Say what the refresh did, not merely that a reply arrived.
-      if (forceRefresh) setFeedRefreshStatus(describeFeedRefresh(shownBefore, data.articles || [], diagnostics?.refresh, feedDayWindowRef.current));
+      if (forceRefresh) {
+        setFeedRefreshStatus(describeFeedRefresh(shownBefore, data.articles || [], diagnostics?.refresh, viewMode === 'for-you' ? null : feedDayWindowRef.current));
+      }
+      if (viewMode === 'for-you' && (forceRefresh || (cachedEntry?.pageMeta?.['0']?.refreshing && !diagnostics?.refreshing))) {
+        setForYouRefresh(value => value + 1);
+      }
       // The reader asked for this check: at the top of the list its stories arrive in place, further down they wait.
       if (forceRefresh) settleFeed();
       keepFeedPage(query, requestedPage, data);
@@ -1899,7 +1916,11 @@ export function GlobalNewsFeed({
       // The reply was the last page read, and the server is reading the sources again: ask once more, a few times at most.
       if (diagnostics?.refreshing === true && feedFollowUps.current < 4) {
         feedFollowUps.current += 1;
-        window.setTimeout(() => { if (feedRequestController.current === null && !document.hidden) void fetchNewsRef.current?.(query, false, requestedPage, true); }, 3_000);
+        followUpTimer.current = window.setTimeout(() => {
+          if (!controller.signal.aborted && feedRequestController.current === null && !document.hidden) {
+            void fetchNewsRef.current?.(query, false, requestedPage, true);
+          }
+        }, 3_000);
       } else feedFollowUps.current = 0;
       if (data.analysis && typeof data.analysis === 'object') {
         const layer = normalizeNewsRouterLayer(data.analysis as NewsRouterLayer, data.articles || [], query);
@@ -1963,13 +1984,16 @@ export function GlobalNewsFeed({
   const widerWindow = feedDayWindow === null || feedDayWindowExempt ? undefined : windowedFeed.widerStop !== undefined ? windowedFeed.widerStop : DAY_WINDOW_STOPS.find(stop => stop.days !== null && stop.days > feedDayWindow)?.days ?? null;
   const windowWords = feedDayWindow === 1 ? 'today' : feedDayWindow === 2 ? 'today and yesterday' : `the last ${feedDayWindow} days`;
   const endWords = feedDayWindow === null || feedDayWindowExempt ? 'That is the whole list for now.'
-    : `${viewMode === 'wire' ? 'End of loaded reports' : 'You are up to date'} for ${windowWords}.${windowedFeed.hidden ? ` ${windowedFeed.hidden} older ${windowedFeed.hidden === 1 ? 'story is' : 'stories are'} not shown.` : ''}`;
+    : `End of loaded reports for ${windowWords}.${windowedFeed.hidden ? ` ${windowedFeed.hidden} older ${windowedFeed.hidden === 1 ? 'story is' : 'stories are'} not shown.` : ''}`;
   const showOlderDays = useCallback(() => { if (widerWindow === undefined) return; held.extendNext(); setFeedDayWindow(widerWindow); }, [held.extendNext, setFeedDayWindow, widerWindow]);
   const feedTop = <FeedTop count={held.waiting.length} onShow={held.showWaiting} touch={held.touch} checking={feedRefreshing} onCheck={listHeld && isConfiguredFeedTopic(topic) ? () => void fetchNews(topic, true) : undefined} />;
   useEffect(() => {
     if (!['feed', 'wire', 'lens', 'for-you'].includes(viewMode)) return;
     void fetchNews(topic);
-    return () => feedRequestController.current?.abort();
+    return () => {
+      window.clearTimeout(followUpTimer.current);
+      feedRequestController.current?.abort();
+    };
   }, [fetchNews, topic, viewMode]);
 
   useEffect(()=>{
@@ -1979,7 +2003,10 @@ export function GlobalNewsFeed({
       const fetched=cached?.pageFetchedAt['0']||0;
       // Someone who comes back to the top of the list is not mid-read: the fresh stories take their place there.
       settleFeed();
-      if(Date.now()-fetched<5*60_000)return;
+      // A provisional response is not a fresh read. A hidden window may have
+      // missed the scheduled recheck, so resume it on the first visible event.
+      const ttl = cached?.pageMeta?.['0']?.refreshing ? 3_000 : VISIBLE_FEED_TTL_MS;
+      if (Date.now() - fetched < ttl) return;
       if(feedRequestController.current&&!feedRequestController.current.signal.aborted&&Date.now()-feedRequestStartedAt.current<FEED_RESUME_PENDING_TTL_MS)return;
       // Preserve cards and scroll position while the visible page revalidates.
       // This retires an old foreground owner; inactive topics are not refreshed.
@@ -2731,7 +2758,7 @@ export function GlobalNewsFeed({
           <GlobalFeedTimeline selectedEvidence={selectedEvidence} records={timelineShown} query={localSearchQuery} category={timelineCategory} loading={timelineHydrating} onOpen={readArticle} onSave={openArticleMemoryReview} onAsk={askAboutArticle}
             media={timelineMedia?.category === timelineCategory ? timelineMedia : undefined} onPlayVideo={openInWatch} onOpenRecord={(objectId) => openWindow('files', 'Unified Files', { objectId })} />
         ) : viewMode === 'for-you' ? (
-          <ForYouView shown={forYouShown} topicsSlot={forYouTopics} query={feedSearchInput} onQuery={setFeedSearchInput} onWatch={openInWatch} onSports={()=>setViewMode('sports-desk')} onTopic={value=>{setTopic(value);setFeedPage(0);}} articles={personalizedArticlePool.length?personalizedArticlePool:activeFeedArticles} onOpen={readForYou} onCoverage={viewCoverage} onAsk={askAboutArticle} onSave={openArticleMemoryReview} onBrowse={value=>{setTopic(value);setViewMode('feed');setFeedPage(0);}} onMarket={symbol=>{setTopic('FINANCE');setStockResearchSymbol(symbol);setViewMode('stock-desk');}} hasMore={currentPageMeta?.hasMore??false} loading={loading||older.loading} error={older.error} outage={Boolean(feedError)} pages={feedPage+1} onMore={loadOlder} onCheck={()=>fetchNews(topic,true)} checking={feedRefreshing}/>
+          <ForYouView refresh={forYouRefresh} shown={forYouShown} topicsSlot={forYouTopics} query={feedSearchInput} onQuery={setFeedSearchInput} onWatch={openInWatch} onSports={()=>setViewMode('sports-desk')} onTopic={value=>{setTopic(value);setFeedPage(0);}} articles={personalizedArticlePool.length?personalizedArticlePool:activeFeedArticles} onOpen={readForYou} onCoverage={viewCoverage} onAsk={askAboutArticle} onSave={openArticleMemoryReview} onBrowse={value=>{setTopic(value);setViewMode('feed');setFeedPage(0);}} onMarket={symbol=>{setTopic('FINANCE');setStockResearchSymbol(symbol);setViewMode('stock-desk');}} hasMore={currentPageMeta?.hasMore??false} loading={loading||older.loading} error={older.error} outage={Boolean(feedError)} pages={feedPage+1} onMore={loadOlder} onCheck={()=>fetchNews(topic,true)} checking={feedRefreshing}/>
         ) : viewMode === 'lens' ? (
           coverageLaunch && alertStory.state !== 'ready' ? alertStory.state === 'loading' ? <LoadingSkeleton label="Reading the reports of this alert" shape="cards" count={4} />
             : <EmptyState title="The story of this alert is unavailable" description={alertStory.error} action={{ label: 'Try again', onClick: alertStory.retry }} />
@@ -2778,8 +2805,8 @@ export function GlobalNewsFeed({
           <EmptyState title={feedStopped ? 'Feed loading stopped' : feedError ? 'Feed temporarily unavailable' : activeNiche ? `No recent ${activeNiche.label} articles` : `No ${topicLabel} articles now`}
             description={feedStopped ? 'No stories are saved for this view yet.' : feedError ? 'The latest reporting could not be read, and no stories are saved for this view.'
               : activeNiche ? `No recent ${topicLabel} article mentions ${activeNiche.keywords.slice(0, 3).join(', ')}. Edit the niche's keywords, or see every ${topicLabel} article.`
-              : 'No source has a new article here. Refresh, or choose another topic.'}
-            action={feedError ? { label: 'Try again', onClick: () => void fetchNews(topic, true) } : activeNiche ? { label: `All ${topicLabel}`, onClick: () => setNicheId(null) } : undefined} />
+              : feedFiltersActive ? 'No loaded reports match these filters. Adjust the filters or check again.' : 'No reports were returned for this topic. Check the sources again or choose another topic.'}
+            action={feedError ? { label: 'Try again', onClick: () => void fetchNews(topic, true) } : activeNiche ? { label: `All ${topicLabel}`, onClick: () => setNicheId(null) } : { label: 'Check again', onClick: () => void fetchNews(topic, true) }} />
         ) : !activeFeedArticles.length ? (
           <EmptyState
             action={localSearchQuery ? { label: 'Search all saved records in Unified Files', onClick: () => openWindow('files', 'Unified Files', { query: localSearchQuery }) } : undefined}

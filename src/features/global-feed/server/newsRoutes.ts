@@ -262,13 +262,16 @@ export function registerNewsRoutes(app: express.Express, deps: NewsRouteDependen
         pageSize: requestedPageSize,
         generatedAt: payload.generatedAt,
         articleCount: payload.articles.length,
+        // A provisional last page must never validate as a completed read.
+        refreshing: (feed.diagnostics as { refreshing?: boolean }).refreshing,
+        editions: payload.articles.map(article => [article.id, article.pubDate, article.title]),
         imagesEnriched: payload.pagination?.imagesEnriched,
         imageUrls: payload.articles.map((article) => article.image),
       })).digest("hex")}"`;
       res.setHeader("ETag", etag);
       // A refresh is a request to read the sources now. The browser cache once answered a second Refresh within three
       // minutes with the first one's reply, which then said "Feed refreshed" (26 Nov 2026).
-      res.setHeader("Cache-Control", req.query.refresh === "1" ? "no-store" : "private, max-age=60, stale-while-revalidate=120");
+      res.setHeader("Cache-Control", req.query.refresh === "1" || (feed.diagnostics as { refreshing?: boolean }).refreshing ? "no-store" : "private, no-cache");
       if (req.headers["if-none-match"] === etag) {
         return res.status(304).end();
       }

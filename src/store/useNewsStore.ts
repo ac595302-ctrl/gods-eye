@@ -123,6 +123,8 @@ export interface GlobalFeedPageCacheEntry {
     hasMore: boolean;
     nextPage: number | null;
     imagesEnriched?: boolean;
+    /** An early preview still needs its completed publisher window. */
+    refreshing?: boolean;
     /** When the server read the sources for this page: pages of one read belong together. */
     generatedAt?: string;
   }>;
@@ -484,6 +486,7 @@ export const useNewsStore = create<NewsState>()(
               hasMore: meta.hasMore,
               nextPage: meta.nextPage,
               imagesEnriched: meta.imagesEnriched,
+              refreshing: meta.diagnostics?.refreshing === true,
               generatedAt: meta.generatedAt,
             },
           };
@@ -508,8 +511,8 @@ export const useNewsStore = create<NewsState>()(
               pageMeta,
               hasMore: meta.hasMore,
               nextPage: meta.nextPage,
-              generatedAt: meta.generatedAt,
-              diagnostics: meta.diagnostics,
+              generatedAt: pageMeta['0']?.generatedAt ?? meta.generatedAt,
+              diagnostics: page !== 0 && pageMeta['0']?.refreshing ? previous?.diagnostics : meta.diagnostics,
               updatedAt: Date.now(),
             },
           };

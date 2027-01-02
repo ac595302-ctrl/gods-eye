@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { create } from "zustand";
 import type { Article } from "../../../../store/useNewsStore";
-import { brokenPhoto } from "../../../../components/media/photoHints";
+import { publicationTime } from "../../shared/publicationFreshness";
 import {
   useForYouStore,
   type GlobalForYouPreferences,
@@ -40,15 +40,8 @@ let feedOwners = 0,
   inputKey = "",
   cancel: (() => void) | undefined,
   generation = 0;
-const order = (articles: Article[]) => {
-  // A photo that did not load a moment ago gives the first place to the next story that has one.
-  const lead =
-    articles.find((article) => article.image && !brokenPhoto(article.image)) ||
-    articles.find((article) => article.image);
-  return (
-    lead ? [lead, ...articles.filter((article) => article !== lead)] : articles
-  ).map(discoveryArticleKey);
-};
+// A missing photo must never move an older article ahead of breaking reports.
+const order = (articles: Article[]) => articles.map(discoveryArticleKey);
 /** An update is worth offering when new stories enter the edition, not when a late score moves the same stories around. */
 const newKeys = (current: string[], next: string[]) => {
   const shown = new Set(current);
@@ -72,7 +65,7 @@ function selectedPool(state: Edition) {
     articleMatchesFeedCategory(article, state.category, true),
   );
 }
-function score(preferences: GlobalForYouPreferences) {
+function score(preferences: GlobalForYouPreferences, requested = false) {
   const state = useEdition.getState(),
     pool = selectedPool(state),
     effective =
@@ -88,7 +81,7 @@ function score(preferences: GlobalForYouPreferences) {
       preferenceKey +
       "|" +
       discoveryRankingInput(pool);
-  if (inputKey === key) return;
+  if (!requested && inputKey === key) return;
   inputKey = key;
   cancel?.();
   const owner = ++generation;
@@ -107,7 +100,7 @@ function score(preferences: GlobalForYouPreferences) {
       : [];
   // The first edition for these interests is ranked at once from the scores above: the newest stories stood on the page
   // for a moment and the ranked ones then took their places (22 Dec 2026).
-  if (!retained.length) {
+  if (requested || !retained.length) {
     useEdition.setState({
       pending: null,
       keys: order(assembleGlobalForYouFeedFromScores(scored, state.limit)),
@@ -125,9 +118,13 @@ function score(preferences: GlobalForYouPreferences) {
       if (owner !== generation) return;
       const next = order(result),
         current = useEdition.getState();
-      if (retained.length < Math.min(state.limit, pool.length))
+      // A short edition can still have a new lead. Appending that lead to
+      // the bottom made it invisible and suppressed the new-stories button.
+      if (next.length && !retained.includes(next[0])) {
+        useEdition.setState(readerActive() ? { pending: next } : { pending: null, keys: next });
+      } else if (retained.length < Math.min(state.limit, pool.length))
         useEdition.setState({
-          keys: [...new Set([...retained, ...next])].slice(0, state.limit),
+          keys: [...new Set([...retained, ...next])].slice(0, state.limit), pending: null,
         });
       else
         useEdition.setState(
@@ -141,21 +138,22 @@ function score(preferences: GlobalForYouPreferences) {
     { foreground: true },
   );
 }
-function publish(articles: Article[], fromFeed: boolean) {
+function publish(articles: Article[], fromFeed: boolean, requested: boolean) {
   if (!fromFeed && feedOwners) return;
-  const state = useEdition.getState();
+  const now = Date.now();
   const pool = mergeDiscoveryArticlePool(articles)
     .filter(
       (article) =>
         article.title &&
         discoveryArticleKey(article) &&
+        !(Date.parse(article.pubDate || "") > now) &&
         hasDiscoveryMediaAccess(article),
     )
-    .sort((a, b) => (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0))
+    .sort((a, b) => publicationTime(b, now) - publicationTime(a, now))
     .slice(0, 1000);
   // Retain new canonical metadata without restarting semantic ranking work.
   useEdition.setState({ pool });
-  score(useForYouStore.getState().global);
+  score(useForYouStore.getState().global, requested);
 }
 /** The stories that For You shows now. A page that is about to publish a newer list adds them to it, before its filters: a
  * newer first page without them took the lead story away from the reader (22 Dec 2026). */
@@ -165,7 +163,8 @@ export function forYouStories(): Article[] {
   const shown = new Set(keys);
   return pool.filter((article) => shown.has(discoveryArticleKey(article)));
 }
-export function useForYouEdition(articles?: Article[], fromFeed = false) {
+export function useForYouEdition(articles?: Article[], fromFeed = false, refresh = 0) {
+  const acceptedRefresh = useRef(refresh);
   const state = useEdition(),
     preferences = useForYouStore((store) => store.global);
   useEffect(() => {
@@ -176,8 +175,10 @@ export function useForYouEdition(articles?: Article[], fromFeed = false) {
   }, [fromFeed]);
   // Before the page is painted: its first picture already has these stories in their order.
   useLayoutEffect(() => {
-    if (articles) publish(articles, fromFeed);
-  }, [articles, fromFeed]);
+    if (!articles) return;
+    publish(articles, fromFeed, acceptedRefresh.current !== refresh);
+    acceptedRefresh.current = refresh;
+  }, [articles, fromFeed, refresh]);
   useLayoutEffect(
     () => score(preferences),
     [preferences, state.category, state.limit],

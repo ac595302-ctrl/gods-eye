@@ -1,14 +1,20 @@
 import type {Article} from '../../../../store/useNewsStore';
+import { publicationTime } from '../../shared/publicationFreshness';
+import { globalFeedWireArticleKey } from './globalFeedWire';
 
-/** Keep the active page's revision. Another category cache can supply a missing
- * photo only for the exact same publisher, text and publication. */
+/** Prefer the latest dated report for a publisher URL. The active page goes
+ * first so it wins ties. A cache may lend a photo only to that same edition. */
 export function mergeDiscoveryArticlePool(articles: Article[]) {
   const records = new Map<string, Article>();
+  const now = Date.now();
   for (const article of articles) {
-    const key = `${article.title.toLowerCase()}|${article.link}`;
+    const key = globalFeedWireArticleKey(article);
     const current = records.get(key);
-    if (!current) {records.set(key, article); continue;}
-    if (!current.image && article.image
+    if (!current || publicationTime(article, now) > publicationTime(current, now)) {
+      records.set(key, article);
+      continue;
+    }
+    if (!current.image && article.image && current.title === article.title
       && (current.sourceId || current.source) === (article.sourceId || article.source)
       && current.contentSnippet === article.contentSnippet && current.pubDate === article.pubDate
       && (!current.canonicalRevisionId || !article.canonicalRevisionId || current.canonicalRevisionId === article.canonicalRevisionId)) {
