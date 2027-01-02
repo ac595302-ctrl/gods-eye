@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import React, { act } from 'react';
 import { JSDOM } from 'jsdom';
+import type { MapLayerHealth } from '../src/features/world-map/ui/layerRegistry';
 import { ScreenShownContext } from '../src/platform/sessions/screenShown';
 
 const dom = new JSDOM('<div id="root"></div>', {url:'http://localhost:3000/',pretendToBeVisual:true});
@@ -8,7 +9,8 @@ for (const [key,value] of Object.entries({window:dom.window,document:dom.window.
   Object.defineProperty(globalThis,key,{value,configurable:true,writable:true});
 }
 const { createRoot } = await import('react-dom/client');
-const { useMapLayerRequest, clearMapLayerSnapshots } = await import('../src/features/world-map/ui/useMapLayerRequest');
+const { useCivilAircraft } = await import('../src/features/world-map/ui/useCivilAircraft');
+const { useMapLayerRequest, clearMapLayerSnapshots, rememberMapLayerSnapshot } = await import('../src/features/world-map/ui/useMapLayerRequest');
 const root = createRoot(document.getElementById('root')!);
 let calls=0;
 const projected: string[] = [];
@@ -38,6 +40,15 @@ function ReceiptLayer({paused}:{paused:boolean}) {
 }
 const showReceipt=(shown:boolean,paused=false)=>act(async()=>{
   root.render(<ScreenShownContext.Provider value={shown}><ReceiptLayer paused={paused}/></ScreenShownContext.Provider>);
+});
+const originalFetch=globalThis.fetch;
+const aircraftHealth:MapLayerHealth[]=[];
+function Aircraft() {
+  const {data}=useCivilAircraft(true,'0/0',(_id,health)=>aircraftHealth.push(health));
+  return <output>{data?.sample.provider}</output>;
+}
+const showAircraft=(shown:boolean)=>act(async()=>{
+  root.render(<ScreenShownContext.Provider value={shown}><Aircraft/></ScreenShownContext.Provider>);
 });
 try {
   await show(true);
@@ -71,7 +82,33 @@ try {
   assert.deepEqual(receiptRestored,['error'],'the adapter can restore its state with the original failure');
   assert.deepEqual(receiptJournal,['kept/request'],'resuming must not record the same receipt again');
   assert.equal(document.querySelector('output')?.textContent,'kept');
+
+  // A parked scope restores a fresh sample only after a new access check.
+  // The inspector must lose its previous provider receipt in the meantime.
+  const fetchedAt=Date.now(), requests:string[]=[];
+  rememberMapLayerSnapshot('aviation\u0000air4/licensed/0/0',{
+    rows:[{}],fetchedAt,regional:false,stale:false,sample:{provider:'OpenSky',receivedAt:fetchedAt,fetchedAt,earlier:false},
+  },1,fetchedAt);
+  let resume!:(value:Response)=>void;
+  const deferred=new Promise<Response>(resolve=>{resume=resolve;});
+  const granted=()=>Response.json({openSkyOperational:true});
+  globalThis.fetch=async path=>{
+    requests.push(String(path));
+    return requests.length===1?granted():deferred;
+  };
+  await showAircraft(true);
+  assert.equal(aircraftHealth.at(-1)?.aircraftSample?.provider,'OpenSky');
+  await showAircraft(false);
+  await showAircraft(true);
+  assert.equal(document.querySelector('output')?.textContent,'');
+  assert.equal(aircraftHealth.at(-1)?.state,'loading');
+  assert.equal(aircraftHealth.at(-1)?.aircraftSample,undefined);
+  await act(async()=>resume(granted()));
+  assert.equal(document.querySelector('output')?.textContent,'OpenSky');
+  assert.equal(aircraftHealth.at(-1)?.aircraftSample?.provider,'OpenSky');
+  assert.deepEqual(requests,['/api/aircraft/provider-access','/api/aircraft/provider-access']);
 } finally {
+  globalThis.fetch=originalFetch;
   await act(async()=>root.unmount());
   clearMapLayerSnapshots();
   dom.window.close();

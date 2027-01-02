@@ -840,6 +840,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
         scope: sweep.key,
         enabled: activeLayers[NEWS_REGION_LAYER_IDS[sweep.region]],
         maxAgeMs: asked ? 0 : undefined,
+        retryRequestedAt: newsAskedAt,
         load: async ({ signal, generation, isCurrent }) => {
           try {
           const data = await readRegionalMapWindow({region:sweep.feedRegion,subset:sweep.key==='REGION_OCEANIA'?'oceania':sweep.key==='REGION_CARIBBEAN'?'caribbean':undefined,signal});
@@ -929,6 +930,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
         scope: leagueId,
         enabled: activeLayers.newsSports,
         maxAgeMs: asked ? 0 : undefined,
+        retryRequestedAt: newsAskedAt,
         load: async ({ signal, generation, isCurrent }) => {
           const result=await fetchSportsNewsResource(leagueId,signal);
           if(result.checks.length&&!usableSportsChecks(result.checks))throw Error(`Sports ${leagueId} headlines unavailable`);

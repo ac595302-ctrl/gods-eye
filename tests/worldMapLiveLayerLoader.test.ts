@@ -115,3 +115,25 @@ scopes.suspend('sports-news');
 await assert.rejects(sports.promise,{name:'AbortError'});
 assert.ok(await primary.promise,'hiding sports alone does not interrupt the news layer');
 scopes.cancelAll();
+
+const sweeps = new WorldMapLiveLayerLoader();
+const now = Date.now;
+try {
+  let time = 1_000_000;
+  Date.now = () => time;
+  const unavailable = { layer: 'sports-news', scope: 'nba', enabled: true, retryRequestedAt: 0,
+    load: async () => { throw Error('offline'); } };
+  await assert.rejects(sweeps.run(unavailable)!.promise, /offline/);
+  sweeps.suspend();
+  time += 500;
+  assert.equal(sweeps.run(unavailable), null, 'a quick return does not repeat a failed sweep');
+  const explicit = { ...unavailable, retryRequestedAt: time, maxAgeMs: 0 };
+  await assert.rejects(sweeps.run(explicit)!.promise, /offline/, 'manual refresh still reaches the source');
+  assert.equal(sweeps.run(explicit), null, 'the same refresh is not replayed on resume');
+  time += 15_000;
+  await assert.rejects(sweeps.run(explicit)!.promise, /offline/, 'backoff expires on its own');
+  sweeps.cancel('sports-news', 'nba');
+  assert.equal(await sweeps.run({ ...unavailable, load: async () => 'ready' })?.promise, 'ready');
+} finally {
+  Date.now = now;
+}

@@ -22,6 +22,7 @@ function requestKey(layer: string, scope: string) {
 export class WorldMapLiveLayerLoader {
   private readonly active = new Map<string, ActiveRequest<unknown>>();
   private readonly generations = new Map<string, number>();
+  private readonly failedAt = new Map<string, number>();
   private readonly completedAt = new Map<string, number>();
 
   /** Disabled layers are never allowed to invoke their producer. */
@@ -30,6 +31,8 @@ export class WorldMapLiveLayerLoader {
     scope: string;
     enabled: boolean;
     maxAgeMs?: number;
+    /** For background sweeps, resume is not an explicit request to retry an outage. */
+    retryRequestedAt?: number;
     load: (request: LiveLayerRequest) => Promise<T>;
   }): { generation: number; promise: Promise<T> } | null {
     const key = requestKey(input.layer, input.scope);
@@ -40,6 +43,9 @@ export class WorldMapLiveLayerLoader {
 
     const existing = this.active.get(key) as ActiveRequest<T> | undefined;
     if (existing) return { generation: existing.generation, promise: existing.promise };
+    const failedAt = this.failedAt.get(key);
+    if (failedAt !== undefined && input.retryRequestedAt !== undefined &&
+        input.retryRequestedAt <= failedAt && Date.now() - failedAt < 15_000) return null;
     const completedAt = this.completedAt.get(key);
     if (completedAt !== undefined && Date.now() - completedAt < (input.maxAgeMs ?? 4 * 60_000)) return null;
 
@@ -53,8 +59,15 @@ export class WorldMapLiveLayerLoader {
         return input.load({ signal: controller.signal, generation, isCurrent });
       })
       .then((value) => {
-        if (isCurrent()) this.completedAt.set(key, Date.now());
+        if (isCurrent()) {
+          this.failedAt.delete(key);
+          this.completedAt.set(key, Date.now());
+        }
         return value;
+      }, (error: unknown) => {
+        if (input.retryRequestedAt !== undefined && isCurrent() && !(error instanceof Error && error.name === 'AbortError'))
+          this.failedAt.set(key, Date.now());
+        throw error;
       })
       .finally(() => {
         const current = this.active.get(key);
@@ -73,6 +86,7 @@ export class WorldMapLiveLayerLoader {
     const current = this.active.get(key);
     this.active.delete(key);
     this.completedAt.delete(key);
+    this.failedAt.delete(key);
     this.generations.set(key, Math.max(current?.generation || 0, this.generations.get(key) || 0) + 1);
     if (current && !current.controller.signal.aborted) current.controller.abort();
   }

@@ -35,8 +35,8 @@ export function useCivilAircraft(enabled: boolean, region: string,
   }, [enabled, shown]);
   useLayoutEffect(() => {
     if (pending) onHealth?.('aviation', {state:'loading', count:0, message:'Waiting for the new aircraft coverage area.'});
-    else if (enabled && shown && openSkyAllowed === null) onHealth?.('aviation', {state:'loading', count:0, message:'Checking available aircraft providers.'});
-  }, [pending, enabled, shown, openSkyAllowed, onHealth]);
+    else if (enabled && shown && !accessReady) onHealth?.('aviation', {state:'loading', count:0, message:'Checking available aircraft providers.'});
+  }, [pending, enabled, shown, accessReady, onHealth]);
   useEffect(() => {
     if (!pending) return;
     const timer = window.setTimeout(() => setSettled(region), 1600);
