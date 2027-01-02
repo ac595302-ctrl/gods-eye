@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { studioReportSchema } from '../src/features/report-studio/contracts/report';
 import { assertShareableText, publicReportLink } from '../src/features/report-studio/contracts/reportLinks';
+import { MAP_REPORT_DEVICE_SCOPE, requireLocalStudioAction, retainStudioReport } from '../src/features/report-studio/runtime/reportMemory';
 import { requireReportAction } from '../src/features/report-studio/runtime/reportActions';
 import { prepareReportContext, reportHandoffRecords } from '../src/features/report-studio/runtime/reportContext';
 import { isMapReport, requireIndependentChat, requireIndependentContext } from '../src/features/report-studio/contracts/reportScope';
@@ -60,6 +61,29 @@ try {
   const bound = await bindWorldMapReport(situationReport(scene, [], undefined, new Date(at)), signal);
   const report = studioReportSchema.parse({ version: 1, id: crypto.randomUUID(), title: bound.title, question: bound.question,
     answer: bound.markdown, mapEvidence: bound.mapEvidence, citations: bound.citations, createdAt: at, updatedAt: at });
+  // A producer-only source allows an explicitly selected local draft.
+  // Staging it first would intersect the grants down to zero readers.
+  let writes = 0;
+  const transport = {
+    readMapSources: globalThis.fetch,
+    write: async () => { writes++; throw Error('fixture delivery'); },
+    retainOriginal: async () => { throw Error('Unexpected standalone upload'); },
+  };
+  const saveNew = () => retainStudioReport(report, transport, signal, at, null);
+  await assert.rejects(saveNew(), { message: MAP_REPORT_DEVICE_SCOPE });
+  policy.allowedApplications.push('report-studio');
+  await assert.rejects(saveNew(), { message: MAP_REPORT_DEVICE_SCOPE });
+  policy.allowedApplications.push('files');
+  detail.object.revision++;
+  await assert.rejects(saveNew(), /changed or is unavailable/);
+  detail.object.revision--;
+  assert.equal(writes, 0);
+  await assert.rejects(saveNew(), /fixture delivery/);
+  assert.equal(writes, 1);
+  policy.allowedApplications.splice(1);
+  globalThis.fetch = async () => Response.json({ state: 'absent', error: 'Denied edition' }, { status: 403 });
+  await assert.rejects(requireLocalStudioAction(report, 'local', signal), /Denied edition/);
+  globalThis.fetch = transport.readMapSources;
   const card = postPictures(report)[0];
   assert.ok(card?.kind === 'drawing');
   assert.equal(await confirmedCardCode(report, card.code, signal), card.code);

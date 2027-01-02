@@ -19,11 +19,11 @@ type Input = Pick<StudioReport, 'mapEvidence' | 'citations' | 'answer'>;
 
 /** Resolve all parents at the time of this specific action. Never treat
  * an allowed local download or a cached preview as a transfer grant. */
-export async function requireMapParents(input: ReportParents, purpose: ReportAction, signal: AbortSignal, fetcher: typeof fetch = fetch) {
+export async function readMapParentPolicies(input: ReportParents, signal: AbortSignal, fetcher: typeof fetch = fetch) {
   const parsed = reportMapPinsSchema.safeParse(input);
   if (!parsed.success) throw Error(MAP_SOURCE_UNAVAILABLE);
   const pins = parsed.data;
-  let localOnly = false, modelBlocked = false;
+  const policies: WorldMemoryPolicyEnvelope[] = [];
   for (const pin of pins) {
     const view = pin.sources[0].sourceId.startsWith('wm_app_data_world-map-views_');
     const { source, situationParent } = await readMapSource(pin.objectId, view ? 'world-map-views' : 'world-map-captures',
@@ -31,11 +31,16 @@ export async function requireMapParents(input: ReportParents, purpose: ReportAct
     if (situationParent && !pins.some(parent => parent.objectId === situationParent.objectId &&
         parent.revision === situationParent.revision && sameCanonicalSourceVersions(parent.sources, situationParent.sources)))
       throw Error(MAP_SOURCE_UNAVAILABLE);
-    const policy = source.metadata.policyEnvelope as WorldMemoryPolicyEnvelope;
-    modelBlocked ||= policy.modelProcessing !== 'allowed';
-    localOnly ||= policy.exportPolicy !== 'allowed';
+    policies.push(source.metadata.policyEnvelope as WorldMemoryPolicyEnvelope);
   }
   signal.throwIfAborted();
+  return policies;
+}
+
+export async function requireMapParents(input: ReportParents, purpose: ReportAction, signal: AbortSignal, fetcher: typeof fetch = fetch) {
+  const policies = await readMapParentPolicies(input, signal, fetcher);
+  const modelBlocked = policies.some(policy => policy.modelProcessing !== 'allowed');
+  const localOnly = policies.some(policy => policy.exportPolicy !== 'allowed');
   if (purpose === 'model' && modelBlocked) throw Error(MAP_MODEL_BLOCKED);
   if (purpose !== 'local' && localOnly) throw Error(MAP_TRANSFER_BLOCKED);
 }

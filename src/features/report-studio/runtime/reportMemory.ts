@@ -48,8 +48,10 @@ export function studioReportFileItem(report:StudioReport,data:Record<string,unkn
     deskPermits:report.graphReferences?.flatMap(ref=>ref.version===2?[ref.permit]:[]),policy:{modelProcessing:'prohibited' as const,exportPolicy:'prohibited' as const,...MEMORY.policy}}:{})}};
 }
 
-export const MAP_REPORT_LOCAL_ONLY = 'This map report is saved only on this device. Unified Memory could not save it with its source permissions. Check the saved sources and retry.';
+export const MAP_REPORT_LOCAL_ONLY = 'Saved on this device. Unified Memory has not confirmed this map report edition. Check the saved sources and retry.';
+export const MAP_REPORT_DEVICE_SCOPE = 'Saved only on this device. The selected map sources do not grant both Unified Files and Report Studio access.';
 export interface ReportMemoryDeps{
+ readMapSources?:typeof fetch;
  retainLarge?:AppMemoryWriteDeps['retainLarge'];
  write:(plan:AdapterPlan)=>Promise<unknown>;
  retainOriginal:(file:File,signal:AbortSignal,options?:{role?:'record-body'})=>Promise<RetainedOriginal>;
@@ -86,6 +88,17 @@ export async function retainStudioReport(report:StudioReport,deps:ReportMemoryDe
      write: plan => plan.mode === 'retained' ? deliverReportPlan(plan,deps,basis) : refuse(), retainOriginal: refuse,
      retainLarge: deps === defaults ? undefined : deps.retainLarge ?? refuse,
    }, signal);
+ }
+ // Only a confirmed absence supplies null. A producer-only map pin may
+ // support local actions but its intersection would create an unreadable
+ // report. Never reinterpret an existing edition or a failed status read.
+ if (basis===null && isMapReport(report)) {
+   const fetcher=deps===defaults ? fetch : deps.readMapSources;
+   if(!fetcher) throw Error(MAP_REPORT_LOCAL_ONLY);
+   const {readMapParentPolicies}=await import('./reportActions');
+   const policies=await readMapParentPolicies(report.mapEvidence?.parents ?? [],signal,fetcher);
+   if(policies.some(policy=>!MEMORY.policy.allowedApplications.every(app=>policy.allowedApplications.includes(app))))
+     throw Error(MAP_REPORT_DEVICE_SCOPE);
  }
  if (isMapReport(report) || report.flowParents?.length) return retainPinnedReport(studioReportFileItem(report,full,revision), deps, signal, Boolean(report.flowParents),basis);
  const json=JSON.stringify(full);

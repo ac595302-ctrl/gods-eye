@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { z } from 'zod';
 import { studioReportSchema, type StudioReport } from '../contracts/report';
 import { isMapReport, markStudioDisplay, requireStudioDraft, isStudioDisplay, STUDIO_DISPLAY_LIMIT } from '../contracts/reportScope';
-import { MAP_REPORT_LOCAL_ONLY, confirmStudioReport, nextReportRevision, sameStudioReport, watchStudioReport, retainStudioReport, readStudioStatus, readStudioStatusBody, readStudioDeliveryBody, studioReportPin } from './reportMemory';
+import { MAP_REPORT_DEVICE_SCOPE, MAP_REPORT_LOCAL_ONLY, confirmStudioReport, nextReportRevision, sameStudioReport, watchStudioReport, retainStudioReport, readStudioStatus, readStudioStatusBody, readStudioDeliveryBody, studioReportPin } from './reportMemory';
 
 export const REPORT_LIBRARY_KEY = 'gods-eye:report-studio:v1';
 const MAX_LIBRARY_BYTES = 4 * 1024 * 1024;
@@ -65,9 +65,11 @@ export function createReportStudioStore(getStorage: () => ReportStorage = () => 
     let overflow:StudioReport[]=[];
     const displayIds=new Set<string>();
 
-    const failed = (report: StudioReport) => {
+    const failed = (report: StudioReport, reason?: unknown) => {
       if (!current(report)) return;
-      const message = isMapReport(report) ? MAP_REPORT_LOCAL_ONLY : 'Saved on this device. Unified Memory has not confirmed this edition. Check Report Studio access in Unified Files, then retry.';
+      const message = isMapReport(report)
+        ? (reason instanceof Error && reason.message === MAP_REPORT_DEVICE_SCOPE ? MAP_REPORT_DEVICE_SCOPE : MAP_REPORT_LOCAL_ONLY)
+        : 'Saved on this device. Unified Memory has not confirmed this edition. Check Report Studio access in Unified Files, then retry.';
       set({ memoryErrors: { ...get().memoryErrors, [report.id]: message } });
     };
     const release=new Map<string,()=>void>();
@@ -144,7 +146,7 @@ export function createReportStudioStore(getStorage: () => ReportStorage = () => 
             return {state:'committed'};
           } catch(reason) {
             if(!owns())return {state:'superseded'};
-            failed(report);
+            failed(report,reason);
             return {state:'unconfirmed',message:reason instanceof Error?reason.message:'The current edition was not confirmed.'};
           }
         };
