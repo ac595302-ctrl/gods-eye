@@ -62,5 +62,14 @@ export default function MapKeptCards({ cards, boundsNode, hidden, shown, tools, 
   // A card that opened without a place keeps the one it was given.
   const { onMove } = actions;
   useEffect(() => { for (const card of open) { const frame = frames.get(card.id); if (card.frame.x >= UNPLACED && frame) onMove(card.id, frame); } }, [open, frames, onMove]);
-  return <div className="map-kept-cards" data-hidden={hidden} inert={hidden}>{open.map((card, order) => { const frame = frames.get(card.id); return frame && <KeptCardWindow key={card.id} card={card} frame={frame} order={order} bounds={bounds} tools={tools} actions={actions}/>; })}</div>;
+  // Raising a card on pointer down must not move its button in the DOM before
+  // pointer up. Only its z-index follows the stack. Keep focus and drags intact.
+  const windows = useMemo(() => open.map((card, order) => ({card, order}))
+    .sort((a, b) => a.card.id < b.card.id ? -1 : a.card.id > b.card.id ? 1 : 0), [open]);
+  return <div className="map-kept-cards" data-hidden={hidden} inert={hidden}>
+    {windows.map(({card, order}) => {
+      const frame = frames.get(card.id);
+      return frame && <KeptCardWindow key={card.id} card={card} frame={frame} order={order} bounds={bounds} tools={tools} actions={actions}/>;
+    })}
+  </div>;
 }

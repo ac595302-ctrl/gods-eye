@@ -28,6 +28,11 @@ test('a camera pins in place, stays while others open, folds and comes back',asy
  await page.getByRole('button',{name:'Select story 2'}).click();
  await settled(page,main(page));await expect(pinned(page,'Synthetic story 1')).toBeVisible();await expect(cameraOne).toBeVisible();
  await main(page).getByRole('button',{name:'Close location details'}).click();
+ // A single click on a background card raises it and still activates its button.
+ await cameraOne.getByRole('button',{name:'Fold Synthetic camera 1'}).click();
+ await expect(cameraOne).toHaveCount(0);
+ await page.getByRole('region',{name:'Pinned cards'}).getByRole('button',{name:'Synthetic camera 1',exact:true}).click();
+ await expect(cameraOne).toBeVisible();
  // Choosing a pinned record again shows its card, never a second one.
  await page.getByRole('button',{name:'Select camera 1'}).click();await expect(main(page)).toHaveCount(0);await expect(cameraOne).toHaveCount(1);
  // Drag, resize, fold, reopen where it was.
