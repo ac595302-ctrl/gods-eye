@@ -160,6 +160,17 @@ export function registerWorldDatasetRoutes(app: Express, deps: { read: RequestHa
     if (id !== 'airports' && id !== 'power-plants' && id !== 'conflict-events' && id !== 'population' && id !== 'towns') return void res.status(404).json({ error: 'Unknown layer.' });
     const view = box(req.query.bbox);
     if (!view) return void res.status(400).json({ error: 'bbox is west,south,east,north in degrees.' });
+    let areas: Array<NonNullable<ReturnType<typeof box>>> | undefined;
+    if (req.query.areas !== undefined) {
+      const parts = typeof req.query.areas === 'string' ? req.query.areas.split('|') : [];
+      if (id !== 'conflict-events' || !parts.length || parts.length > 4) return void res.status(400).json({error:'Expected one to four watch areas.'});
+      areas = [];
+      for (const part of parts) {
+        const area = part.split(',').every(field => field.trim()) && box(part);
+        if (!area || area.west === area.east) return void res.status(400).json({error:'Invalid watch area.'});
+        areas.push(area);
+      }
+    }
     const limit = Math.max(1, Math.min(LIMITS.points, Number(req.query.limit) || 500));
     const kinds = typeof req.query.kinds === 'string' && req.query.kinds ? new Set(req.query.kinds.split(',').slice(0, 40)) : undefined;
     const year = (value: unknown) => { const number = Number(value); return Number.isInteger(number) && number > 1800 && number < 2200 ? number : undefined; };
@@ -173,7 +184,7 @@ export function registerWorldDatasetRoutes(app: Express, deps: { read: RequestHa
       const recent = Math.max(0, Math.min(60, Math.round(Number(req.query.recent) || 0)));
       const yearFrom = recent && lastYear ? lastYear - recent + 1 : year(req.query.from), yearTo = recent && lastYear ? lastYear : year(req.query.to);
       const keepUndated = req.query.undated === 'keep';
-      const { inBox, undated, rows } = queryPointLayer(layer, view, { limit, kinds, yearFrom, yearTo, keepUndated }), texts = points.text(rows);
+      const { inBox, undated, rows } = queryPointLayer(layer, view, { limit, kinds, yearFrom, yearTo, keepUndated, areas }), texts = points.text(rows);
       const size = (index: number) => Number.isNaN(layer.size[index]) ? null : Math.round(layer.size[index] * 10) / 10;
       res.setHeader('Cache-Control', 'private, max-age=600');
       res.json({ layer: id, revision: layer.revision, attribution: spec.attribution, publisher: spec.publisher, licence: spec.licence, licenceSeen: spec.licenceSeen, total: layer.count, unplaced: layer.unplaced,

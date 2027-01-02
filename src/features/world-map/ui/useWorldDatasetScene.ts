@@ -36,7 +36,7 @@ export function useWorldDatasetScene({historyArea,activeLayers,center,range,perf
  const airports=useWorldDatasetPoints('airports',Boolean(activeLayers.worldAirports),center,range,{limit});
  const plants=useWorldDatasetPoints('power-plants',Boolean(activeLayers.worldPowerPlants),center,range,{limit,year:mapTime?mapTime.getUTCFullYear():null});
  const replayDay=mapTime?.toISOString().slice(0,10);
- const conflictSource=useWorldDatasetPoints('conflict-events',Boolean(activeLayers.worldConflictEvents),center,range,{limit,year:mapTime?mapTime.getUTCFullYear():null});
+ const conflictSource=useWorldDatasetPoints('conflict-events',Boolean(activeLayers.worldConflictEvents),center,range,{limit,area:historyArea,year:mapTime?mapTime.getUTCFullYear():null});
  const datedAnswer=useMemo(()=>{
   const answer=conflictSource.answer;
   if(!replayDay||!answer)return answer;
@@ -59,13 +59,15 @@ export function useWorldDatasetScene({historyArea,activeLayers,center,range,perf
   const [west,south,east,north]=viewBox(center,range).bbox.split(',').map(Number),box={west,south,east,north};
   const out={} as Record<SymbolLayer,{rows:Array<EditedPoint<WorldDatasetPoint>>;mode:string;byPoint:Map<string,LayerEdit>;edited:number}>;
   for(const [layer,{answer}] of points){
-   const set=edits?.sets[layer],mode=editsModule&&edits?editsModule.layerEditMode(edits,layer):'original',rows=answer?.rows||[];
+   // A replay is a dated publisher sample. Current map edits have no historical timestamp.
+   const published=layer==='conflict-events'&&Boolean(replayDay);
+   const set=published?undefined:edits?.sets[layer],mode=!published&&editsModule&&edits?editsModule.layerEditMode(edits,layer):'original',rows=answer?.rows||[];
    const applied=set&&editsModule?editsModule.applyLayerEdits(rows,set.edits,mode,box):rows;
    out[layer]={rows:applied as Array<EditedPoint<WorldDatasetPoint>>,mode,byPoint:new Map((set?.edits||[]).map(edit=>[edit.pointId,edit])),edited:(applied as Array<EditedPoint<WorldDatasetPoint>>).filter(row=>row.edit).length};
   }
   return out;
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[airports.answer,plants.answer,conflict.answer,edits,editsModule,center.lat,center.lng,range]);
+ },[airports.answer,plants.answer,conflict.answer,replayDay,edits,editsModule,center.lat,center.lng,range]);
 
  // Health per layer: shown of in view, and the publisher, so the panel never implies global coverage.
  useEffect(()=>{

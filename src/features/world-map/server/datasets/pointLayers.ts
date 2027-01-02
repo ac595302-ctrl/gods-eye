@@ -131,7 +131,7 @@ export type PointColumns = Omit<PointLayer, 'ids' | 'labels' | 'country' | 'regi
 /** Points inside a box, largest first, at most `limit`. Boxes may cross the antimeridian (west > east). A year bound
  * leaves out rows without a year, unless `keepUndated` (power plants on the map timeline: a plant with no stated
  * commissioning year is still shown, and counted in `undated`, rather than dropped as if it were built later). */
-export function queryPointLayer(layer: PointColumns, box: { west: number; south: number; east: number; north: number }, options: { limit: number; kinds?: Set<string>; yearFrom?: number; yearTo?: number; keepUndated?: boolean }) {
+export function queryPointLayer(layer: PointColumns, box: { west: number; south: number; east: number; north: number }, options: { limit: number; kinds?: Set<string>; yearFrom?: number; yearTo?: number; keepUndated?: boolean; areas?: ReadonlyArray<typeof box> }) {
   const wraps = box.west > box.east;
   const kindAllowed = options.kinds ? new Uint8Array(layer.kinds.length).map((_, index) => options.kinds!.has(layer.kinds[index]) ? 1 : 0) : null;
   const size = (index: number) => Number.isNaN(layer.size[index]) ? -1 : layer.size[index];
@@ -147,6 +147,9 @@ export function queryPointLayer(layer: PointColumns, box: { west: number; south:
     const year = layer.year[index];
     if (!year && options.keepUndated) undated += 1;
     else if ((options.yearFrom && (!year || year < options.yearFrom)) || (options.yearTo && (!year || year > options.yearTo))) continue;
+    // A large event in the gap between two watched areas must not fill the result limit.
+    if (options.areas && !options.areas.some(area => lat >= area.south && lat <= area.north &&
+      (area.west > area.east ? lng >= area.west || lng <= area.east : lng >= area.west && lng <= area.east))) continue;
     inBox += 1;
     if (last >= 0 && order(last, index) < 0) continue;
     hits.push(index);

@@ -104,11 +104,16 @@ function zipOf(members: Array<{ name: string; data: Buffer; deflate: boolean }>)
   assert.equal(index.locate(2.5, 1), null, 'between two outlines is in neither');
 }
 
-// Point queries: the box, the antimeridian, kinds, years and the largest first.
+// Point queries: the box, the antimeridian, watches, kinds, years and the largest first.
 {
   const layer: PointLayer = { id: 'conflict-events', datasetId: 'ucdp-ged', revision: 'r', count: 4, unplaced: 0, lng: new Float32Array([10, 20, 179.5, -179.5]), lat: new Float32Array([0, 0, 0, 0]),
     kind: new Uint8Array([0, 1, 0, 0]), kinds: ['a', 'b'], size: new Float32Array([5, 50, NaN, 2]), sizeUnit: 'deaths', year: new Int16Array([2025, 2025, 2024, 2023]),
     ids: ['p0', 'p1', 'p2', 'p3'], labels: [], country: [], region: [], detail: {} };
+  const areas = [{west: 9, east: 11, south: -1, north: 1}, {west: 179, east: -179, south: -1, north: 1}];
+  const globe = {west:-180, east:180, south:-90, north:90};
+  assert.deepEqual(queryPointLayer(layer, globe, {limit: 1, areas}), {inBox:3, undated:0, rows:[0]}, 'exclude off-watch rows before applying the limit');
+  assert.deepEqual(queryPointLayer(layer, globe, {limit: 3, areas: [...areas, areas[0]]}).rows, [0,3,2], 'overlapping watches count once');
+  assert.deepEqual(queryPointLayer(layer, {...globe, west:0, east:30}, {limit: 3, areas}).rows, [0], 'intersect watch with viewport');
   assert.deepEqual(queryPointLayer(layer, { west: 0, south: -1, east: 30, north: 1 }, { limit: 10 }).rows, [1, 0]);
   assert.deepEqual(queryPointLayer(layer, { west: 179, south: -1, east: -179, north: 1 }, { limit: 10 }).rows, [3, 2], 'a box across the antimeridian; a missing size sorts last');
   assert.deepEqual(queryPointLayer(layer, { west: -180, south: -90, east: 180, north: 90 }, { limit: 10, kinds: new Set(['a']), yearFrom: 2024 }).rows, [0, 2]);

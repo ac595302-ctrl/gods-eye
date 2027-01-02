@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, Radio, X } from 'lucide-react';
 import { startVisibilityOwnedInterval } from '../../../../utils/visibilityScheduler';
 import { useScreenShown } from '../../../../platform/sessions/screenShown';
@@ -20,6 +20,9 @@ export function FrontlineTimeline({selection, select, events, close}: ArchiveCon
   const [speed, setSpeed] = useState(1);
   const [info, setInfo] = useState('');
   const shown = useScreenShown();
+  // Changes to the live report list can replace the fit callback between ticks.
+  const advance = useRef(select);
+  advance.current = select;
   const seek = (next: number) => {
     setInfo(''); play(false);
     if (next >= 0 && next <= last) select({ ...selection, index: next });
@@ -27,9 +30,9 @@ export function FrontlineTimeline({selection, select, events, close}: ArchiveCon
   useEffect(() => {
     if (!playing || !shown) return;
     if (index >= last) { play(false); return; }
-    const timer = startVisibilityOwnedInterval(() => select({ ...selection, index: index + 1 }), 2400 / speed);
+    const timer = startVisibilityOwnedInterval(() => advance.current({ ...selection, index: index + 1 }), 2400 / speed);
     return () => timer.stop();
-  }, [playing, shown, index, last, speed, selection, select]);
+  }, [playing, shown, index, last, speed, selection]);
   const pickDate = (day: string) => {
     if (!day) return;
     if (scope) {
@@ -49,8 +52,8 @@ export function FrontlineTimeline({selection, select, events, close}: ArchiveCon
     </header>
     <div className="frontline-keys">
       {!scope && <><span>Reported Russian control</span><span>Contested</span></>}
-      <span className="event-total">{events?.state === 'ready' && events.count != null ? events.count.toLocaleString() + ' mapped events in view' :
-        events?.state === 'empty' ? 'No matching events in view' : events?.state === 'loading' ? 'Loading events…' : 'Event data unavailable'}</span>
+      <span className="event-total">{events?.state === 'ready' && events.count != null ? events.count.toLocaleString() + (events.count===1?' event in sample':' events in sample') :
+        events?.state === 'empty' ? 'No matches in loaded sample' : events?.state === 'loading' ? 'Loading events…' : 'Event data unavailable'}</span>
     </div>
     <div className="frontline-buttons">
       <button className="world-timeline-icon" type="button" aria-label={scope?"Previous month":"Previous edition"} disabled={!index} onClick={()=>seek(index-1)}><ChevronLeft size={16}/></button>

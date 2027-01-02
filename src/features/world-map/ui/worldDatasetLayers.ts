@@ -83,13 +83,15 @@ function useViewAnswer<T>(url:string|null,delayMs=350){
  * publisher's last three years, unless the map time picks a year. With a map year, power plants are those commissioned
  * by then, plus those with no stated year (kept, counted apart): the publisher's list names plants operating at its
  * release, so plants retired before then are absent at any map time. */
-export function useWorldDatasetPoints(layer:WorldPointLayerId,enabled:boolean,center:{lat:number;lng:number},range:number,options:{limit:number;year?:number|null}){
+export function useWorldDatasetPoints(layer:WorldPointLayerId,enabled:boolean,center:{lat:number;lng:number},range:number,options:{limit:number;year?:number|null;area?:import('../runtime/frontlineReplay').ReplayArea}){
  const view=viewBox(center,range);
  const years=layer==='conflict-events'?options.year?`&from=${options.year}&to=${options.year}`:'&recent=3':layer==='power-plants'&&options.year?`&to=${options.year}&undated=keep`:'';
- const url=enabled?`/api/world-map/layers/points/${layer}?bbox=${view.bbox}&limit=${options.limit}${years}`:null;
+ const area=options.area;
+ const areas=area?'&areas='+encodeURIComponent([area,...(area.additionalPlaces||[]).map(p=>p.area)].map(a=>[a.west,a.south,a.east,a.north].join(',')).join('|')):'';
+ const url=enabled?`/api/world-map/layers/points/${layer}?bbox=${view.bbox}&limit=${options.limit}${years}${areas}`:null;
  const state=useViewAnswer<WorldPointAnswer>(url);
- // While a new view loads, the previous answer stays drawn (no flicker); it is replaced, never merged.
- const answer=state.status==='ready'?state.value:state.status==='loading'?state.previous:undefined;
+ // Never paint conflict records for a previous watch, year or viewport while loading.
+ const answer=state.status==='ready'?state.value:state.status==='loading'&&layer!=='conflict-events'?state.previous:undefined;
  return {state,answer};
 }
 

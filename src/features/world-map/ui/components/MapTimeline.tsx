@@ -35,12 +35,19 @@ export default function MapTimeline({value,onChange,recordedSince,open,onOpenCha
  const selected=archive?.selection;
  // Entering from the situation panel opens the same timeline as the map clock.
  const inReplay=Boolean(selected);
- useEffect(()=>{ if(inReplay)onOpenChange(true); },[inReplay,onOpenChange]);
  const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState<number>(600);
+ // The recent-time clock clamps to its own window. It must never tick into an archive.
+ useEffect(()=>{
+  if(!inReplay)return;
+  generation.current++;
+  setPlaying(false);
+  setOpening(false);
+  onOpenChange(true);
+ },[inReplay,onOpenChange]);
  const latest=useRef(value);latest.current=value;
  const seen=useScreenShown();
- useEffect(()=>{if(!playing||!seen)return;let last=performance.now();const timer=startVisibilityOwnedInterval(()=>{const now=performance.now(),step=Math.min(now-last,1000)*speed;last=now;
-  const base=(latest.current||new Date()).getTime(),next=clampTimelineTime(base+step);onChange(new Date(next));if(next>=Date.now()+TIMELINE_FUTURE_HOURS*3600_000-1000)setPlaying(false);},250);return ()=>timer.stop();},[playing,speed,onChange,seen]);
+ useEffect(()=>{if(inReplay||!playing||!seen)return;let last=performance.now();const timer=startVisibilityOwnedInterval(()=>{const now=performance.now(),step=Math.min(now-last,1000)*speed;last=now;
+  const base=(latest.current||new Date()).getTime(),next=clampTimelineTime(base+step);onChange(new Date(next));if(next>=Date.now()+TIMELINE_FUTURE_HOURS*3600_000-1000)setPlaying(false);},250);return ()=>timer.stop();},[playing,speed,onChange,seen,inReplay]);
  useEffect(()=>{if(!value)setPlaying(false);},[value]);
  useEffect(()=>{if(!open)setPlaying(false);},[open]);
  const now=Date.now(),current=value?value.getTime():now;
