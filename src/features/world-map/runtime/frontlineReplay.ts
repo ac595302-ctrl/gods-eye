@@ -1,12 +1,32 @@
 import type { FrontlineEdition } from './frontlineArchive';
 
-export type ReplaySelection = { editions: FrontlineEdition[]; index: number };
+import { inSituationArea, type SituationArea } from '../contracts/situationFilter';
+
+export type ReplayArea = SituationArea & { additionalPlaces?: {area: SituationArea}[] };
+export type ConflictScope = { name: string; sceneId?: string; area?: ReplayArea };
+export type ReplaySelection =
+  | { editions: FrontlineEdition[]; index: number; scope?: undefined }
+  | { editions: {date: string}[]; index: number; scope: ConflictScope };
+
+// Month ends are playback cursors, never assertions that an event occurred.
+// The pinned GED 26.1 release covers 1989–2025. The globe reads one year at
+// a time and reuses it across that year's monthly steps.
+export function conflictReplay(scope: ConflictScope): ReplaySelection {
+  const editions = Array.from({length: 37 * 12}, (_, i) => ({
+    date: new Date(Date.UTC(1989, i + 1, 0)).toISOString().slice(0,10),
+  }));
+  return {scope, editions, index:editions.length-1};
+}
+
+export function inReplayArea(point: {lat:number;lng:number}, area?: ReplayArea) {
+  return !area || inSituationArea(point, area) || Boolean(area.additionalPlaces?.some(place => inSituationArea(point, place.area)));
+}
 export const controlInk = '#ff897c';
 export const contestedInk = '#ffcf72';
 export const replayDayEnd = (day: string) => new Date(day + 'T23:59:59.999Z');
 
 /** Only actual dated snapshots are selectable. No interpolation across missing days. */
-export function editionOnOrBefore(editions: FrontlineEdition[], day: string) {
+export function editionOnOrBefore(editions: readonly {date:string}[], day: string) {
   let index = -1;
   for (let i = 0; i < editions.length && editions[i].date <= day; i++) index = i;
   return index;

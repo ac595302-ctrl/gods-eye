@@ -33,6 +33,9 @@ export default function MapTimeline({value,onChange,recordedSince,open,onOpenCha
   finally{if(attempt===generation.current)setOpening(false);}
  };
  const selected=archive?.selection;
+ // Entering from the situation panel opens the same timeline as the map clock.
+ const inReplay=Boolean(selected);
+ useEffect(()=>{ if(inReplay)onOpenChange(true); },[inReplay,onOpenChange]);
  const [playing,setPlaying]=useState(false),[speed,setSpeed]=useState<number>(600);
  const latest=useRef(value);latest.current=value;
  const seen=useScreenShown();
@@ -54,6 +57,7 @@ export default function MapTimeline({value,onChange,recordedSince,open,onOpenCha
    <button type="button" className="world-timeline-icon" aria-label="Collapse the timeline" onClick={()=>{setPlaying(false);onOpenChange(false);}}><X size={15}/></button>
   </div>
   <p className="world-timeline-note">News and quakes: the {TIMELINE_PAST_HOURS} hours before this time. Natural events, fires and outages: as reported by then. Satellites: where they are then. Cameras: the picture from then, where there is one. Aircraft: loaded positions{recordedSince?` since ${new Date(recordedSince).toLocaleString(undefined,new Date(recordedSince).toDateString()===new Date().toDateString()?{hour:'2-digit',minute:'2-digit'}:{weekday:'short',hour:'2-digit',minute:'2-digit'})}`:', where available'}.</p>
+  {archive?.history && <button type="button" className="frontline-enter" disabled={opening} onClick={archive.history}>Conflict history · {archive.scopeName || 'Map view'}<ChevronDown size={14}/></button>}
   {archive && <button className="frontline-enter" type="button" onClick={enterArchive} disabled={opening}>{opening?'Loading dated maps…':failure?'Unable to read the archive. Try again':'Ukraine · Replay territorial control'}<ChevronDown size={14}/></button>}
   </>}
  </section>}

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Layers, LocateFixed, Minus, Radar } from 'lucide-react';
+import { History, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Layers, LocateFixed, Minus, Radar } from 'lucide-react';
 import { selectSituationReports, type SituationReport, type SituationReportKind } from '../situationReports';
 import type { NewsGeoPoint } from '../../runtime/geographic-data/newsGeoExtraction';
 import { useMapObstruction } from '../mapLane';
@@ -93,6 +93,8 @@ export default function SituationOverview({ pinsBeside, scene, rows, context, di
           title="Show the saved search bounds. This is a monitoring area only." onClick={display.toggleZone}>
           <i aria-hidden="true"/>Watch perimeter{display.zone && <Check size={14}/>}
         </button>}
+        {tracking?.history && <button type="button" className="map-sitrep-history" aria-label="Replay conflict history for this situation"
+          title="Replay conflict history for this situation" onClick={tracking.history}><History size={16}/></button>}
         <button type="button" className="map-sitrep-layers" onClick={onLayers} aria-label="Explore data layers"
           title={display?.auto ? 'Selected for this area · ' + display.auto.split(',').map(id => layerById.get(id)?.label).join(' · ') : undefined}><Layers size={15}/>
           <span>Data layers</span><ChevronRight size={14}/>

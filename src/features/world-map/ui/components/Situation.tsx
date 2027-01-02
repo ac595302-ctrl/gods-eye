@@ -11,6 +11,7 @@ import './situation.css';
 export type WatchedScene = WorldScene & { watch: SituationWatch };
 type Answer = NonNullable<SituationWatch['answer']>;
 export type SituationTracking = {
+  history?(): void;
   layers: readonly import('../situationLayers').SituationLayerCoverage[];
   show(id: string): void;
 };

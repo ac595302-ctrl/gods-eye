@@ -384,6 +384,7 @@ interface GlobeViewProps {
   newsGeoPoints?: NewsGeoPoint[];
   hideSituationPosts?(): void;
   situationPosts?: import('./useGeoFeedMedia').GeoMediaItem[];
+  historyArea?: import('../../runtime/frontlineReplay').ReplayArea;
   frontlineEdition?: import('../../runtime/frontlineArchive').FrontlineEdition;
   noticeLines?: readonly OverlayLineLayer[];
   watchZone?: boolean;
@@ -408,7 +409,7 @@ const militaryFlightDetail=(flight:any, time?: Date | null)=>({
   detailDock: 'side', aircraft: { ...flightSource(flight, time), icao24: flight.icao24, callsign: flight.callsign, military: true, type: flight.type, description: flight.desc, registration: flight.registration, operator: flight.operator, built: flight.built,
     altitudeM: flight.alt, speedKt: flight.velocity, heading: flight.heading, lat: flight.lat, lng: flight.lng },
 });
-export const GlobeView = memo(function GlobeView({ frontlineEdition, noticeLines, watchZone, situationPosts, hideSituationPosts, capturePoseRef, activityLayer, situationArea, situationPlace, onSituationLayers, cameraSlot, activeLayers, searchedLocation, onFitPlace, cameraTargetLocation = null, onMarkerClick, newsGeoPoints = [], onResearchContext, onLayerHealth, trafficFeatures = [], onCameraSettled, gmailPins = [], onGmailSelect,searchConnections={points:[],edges:[]},computedLayer=null,onComputedPoint,mapTime=null,onRecordedSince,graphScene,onGraphSurface,buildingOutline,onBuildingSurface,memoryLayers=EMPTY_LAYER_ROWS as any,onMarkerClickMemory,selectedSatellite=null,satelliteStore=null }: GlobeViewProps) {
+export const GlobeView = memo(function GlobeView({ historyArea, frontlineEdition, noticeLines, watchZone, situationPosts, hideSituationPosts, capturePoseRef, activityLayer, situationArea, situationPlace, onSituationLayers, cameraSlot, activeLayers, searchedLocation, onFitPlace, cameraTargetLocation = null, onMarkerClick, newsGeoPoints = [], onResearchContext, onLayerHealth, trafficFeatures = [], onCameraSettled, gmailPins = [], onGmailSelect,searchConnections={points:[],edges:[]},computedLayer=null,onComputedPoint,mapTime=null,onRecordedSince,graphScene,onGraphSurface,buildingOutline,onBuildingSurface,memoryLayers=EMPTY_LAYER_ROWS as any,onMarkerClickMemory,selectedSatellite=null,satelliteStore=null }: GlobeViewProps) {
   const baseTheme = useMapTheme();
   // Ask Map's expanded view turns this same map into the hologram construct surface: one cyan palette for overlays,
   // and every layer re-forms (the reveal keys carry the mode's epoch).
@@ -921,7 +922,7 @@ export const GlobeView = memo(function GlobeView({ frontlineEdition, noticeLines
   // World datasets (airports, power plants, conflict events, borders) for the settled view: models, click markers, outlines.
   const [glyphsFailed, setGlyphsFailed] = useState(false);
   const compactPoints = !glyphsFailed && !constructSurface && cameraRange >= POINT_DETAIL_RANGE;
-  const worldData = useWorldDatasetScene({ compactPoints, activeLayers, center: cameraView.center, range: cameraRange, performanceMode, mapTime, onLayerHealth });
+  const worldData = useWorldDatasetScene({ historyArea, compactPoints, activeLayers, center: cameraView.center, range: cameraRange, performanceMode, mapTime, onLayerHealth });
   // Each layer's own view in Data layers (layerInsights.ts), from the records loaded here; a layer that is off has none.
   // Publish each family only when its inputs change. In particular, a pan, new story or aircraft update must
   // not rebuild the thousands of camera details and image URLs or invalidate the camera card's search.

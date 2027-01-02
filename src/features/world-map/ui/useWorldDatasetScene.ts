@@ -1,4 +1,4 @@
-import { occurredBy } from '../runtime/frontlineReplay';
+import { occurredBy, inReplayArea, type ReplayArea } from '../runtime/frontlineReplay';
 import { populationColumn } from '../runtime/populationColumns';
 import {useEffect,useMemo,useState,useSyncExternalStore} from 'react';
 import {distantSites, POINT_DETAIL_RANGE, sitePointStyle} from '../runtime/mapPointStyles';
@@ -30,7 +30,7 @@ const COLOR:Record<SymbolLayer,string>={airports:'#b9cbe0','power-plants':'#d9c8
 /** The same colours as Neural Map's layer scene: changed, added, removed. */
 const EDIT_COLOR={updated:'#e3c27a',added:'#8fd6bd',deleted:'#8f7373'} as const;
 
-export function useWorldDatasetScene({activeLayers,center,range,performanceMode,mapTime,onLayerHealth,compactPoints=false}:{compactPoints?:boolean;activeLayers:Record<string,boolean>;center:{lat:number;lng:number};range:number;
+export function useWorldDatasetScene({historyArea,activeLayers,center,range,performanceMode,mapTime,onLayerHealth,compactPoints=false}:{historyArea?:ReplayArea;compactPoints?:boolean;activeLayers:Record<string,boolean>;center:{lat:number;lng:number};range:number;
  performanceMode:boolean;mapTime:Date|null;onLayerHealth?:(id:string,health:MapLayerHealth)=>void}){
  const limit=performanceMode?400:1_200;
  const airports=useWorldDatasetPoints('airports',Boolean(activeLayers.worldAirports),center,range,{limit});
@@ -40,9 +40,9 @@ export function useWorldDatasetScene({activeLayers,center,range,performanceMode,
  const datedAnswer=useMemo(()=>{
   const answer=conflictSource.answer;
   if(!replayDay||!answer)return answer;
-  const rows=answer.rows.filter(row=>occurredBy(row.detail,replayDay));
+  const rows=answer.rows.filter(row=>inReplayArea(row,historyArea)&&occurredBy(row.detail,replayDay));
   return {...answer,rows,shown:rows.length};
- },[conflictSource.answer,replayDay]);
+ },[conflictSource.answer,replayDay,historyArea]);
  const conflict={...conflictSource,answer:datedAnswer};
  const population=useWorldDatasetPoints('population',Boolean(activeLayers.worldPopulation),center,range,{limit:performanceMode?400:1_000});
  const countries=useWorldOutlines('country',Boolean(activeLayers.worldCountryBorders),center,range);
