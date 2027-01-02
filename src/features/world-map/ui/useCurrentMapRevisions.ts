@@ -43,7 +43,14 @@ export function useCurrentMapRevisions(news: Article[], sports: Article[], custo
         const reply=await response.json();
         if (reply?.version!==1 || !Array.isArray(reply.editions) || reply.editions.length>limit) throw Error();
         for (const row of reply.editions) accepted.set(row.revisionId,row.articleId);
-        if (!request.signal.aborted) setCheck({epoch,key,accepted});
+        // The recheck is mandatory. An identical answer need not rebuild
+        // all source arrays, article placement requests and map markers.
+        if (!request.signal.aborted) setCheck(previous => {
+          if (previous && !previous.failed && previous.epoch === epoch && previous.key === key &&
+              previous.accepted.size === accepted.size &&
+              [...accepted].every(([revision,article]) => previous.accepted.get(revision) === article)) return previous;
+          return {epoch,key,accepted};
+        });
       } catch {
         if (!request.signal.aborted) setCheck({epoch,key,accepted:new Map(),failed:true});
       }

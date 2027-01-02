@@ -545,15 +545,20 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
   const toggleNewsMapLayer = useNewsMapLayerStore((state) => state.toggleLayer);
   const keptReporting = useKeptReporting();
   const liveReportingRead = useLiveCanonicalNews(readNews && activeLayers.newsBreaking);
-  const currentReporting = useMemo(() => mapArticleSet(340, liveReportingRead.articles, keptReporting.articles),
-    [liveReportingRead.articles, keptReporting.articles]);
+  // The live subscriber releases its page while hidden. Do not spend a full
+  // placement pass removing and then restoring the hidden projection. A
+  // withdrawal must still retire it immediately, including while offscreen.
+  const displayedLive = useWhileShown({ articles: liveReportingRead.articles, epoch: keptReporting.epoch });
+  const liveArticles = displayedLive.epoch === keptReporting.epoch ? displayedLive.articles : liveReportingRead.articles;
+  const currentReporting = useMemo(() => mapArticleSet(340, liveArticles, keptReporting.articles),
+    [liveArticles, keptReporting.articles]);
   const historyRequested = !!mapTime || !!investigationLens.focus;
   const candidates = useMemo(() => {
     const allTopicNews = Object.values(globalNewsByTopic).flat();
-    const pools = [scopedNews.articles, liveReportingRead.articles, ...regionalMapNews.values(), allTopicNews, commandCenterNews, keptReporting.articles];
+    const pools = [scopedNews.articles, liveArticles, ...regionalMapNews.values(), allTopicNews, commandCenterNews, keptReporting.articles];
     return historyRequested ? mapArticleSet(WORLD_MAP_NEWS_FETCH_LIMIT, ...pools)
       : liveMapArticles(WORLD_MAP_NEWS_FETCH_LIMIT, Date.now(), ...pools);
-  }, [historyRequested, regionalMapNews, globalNewsByTopic, commandCenterNews,scopedNews.articles,liveReportingRead.articles,keptReporting.articles]);
+  }, [historyRequested, regionalMapNews, globalNewsByTopic, commandCenterNews,scopedNews.articles,liveArticles,keptReporting.articles]);
   const editions = useCurrentMapRevisions(candidates, sportsMapNews, liveCustomNewsGeoPoints, currentReporting, keptReporting.epoch, seen);
   const worldNews = editions.news;
   // Suggestions read canonical Unified Memory when a query runs (catalog keyword
@@ -901,13 +906,20 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
   }, [readBackgroundNews, newsRegionsOn, primarySnapshotReady, newsAskedAt]);
 
   useEffect(() => {
-    if (!readBackgroundNews||!sportsShown) {WORLD_MAP_SPORTS_LEAGUES.forEach(id=>worldMapLiveLayerLoader.cancel('sports-news',id));return;}
-    let effectActive = true;
-    if (!(primarySnapshotReady || explicitLiveLayerEnablements.newsSports) || !activeLayers.newsSports) {
+    // A hidden map suspends pending work above. Only disabling the layer
+    // retires completed scopes. Otherwise every return after the
+    // first reuse re-requests every league, even within the same minute.
+    if (!activeLayers.newsSports) {
       WORLD_MAP_SPORTS_LEAGUES.forEach((leagueId) => worldMapLiveLayerLoader.cancel('sports-news', leagueId));
       return;
     }
 
+    if (!sportsShown) {
+      worldMapLiveLayerLoader.suspend('sports-news');
+      return;
+    }
+    if (!readBackgroundNews || !(primarySnapshotReady || explicitLiveLayerEnablements.newsSports)) return;
+    let effectActive = true;
     void runPool(WORLD_MAP_SPORTS_LEAGUES, WORLD_MAP_SPORTS_CONCURRENCY, async (leagueId) => {
       if (!effectActive) return;
       const asked=(lastWorldMapReporting.readAt.get('sports:'+leagueId)||0)<newsAskedAt;
@@ -916,6 +928,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
         layer: 'sports-news',
         scope: leagueId,
         enabled: activeLayers.newsSports,
+        maxAgeMs: asked ? 0 : undefined,
         load: async ({ signal, generation, isCurrent }) => {
           const result=await fetchSportsNewsResource(leagueId,signal);
           if(result.checks.length&&!usableSportsChecks(result.checks))throw Error(`Sports ${leagueId} headlines unavailable`);
@@ -942,7 +955,7 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
         if (error?.name !== 'AbortError') console.warn(`World map Sports Command ${leagueId} sync failed`, error);
       }
     });
-    return()=>{effectActive=false;WORLD_MAP_SPORTS_LEAGUES.forEach(id=>worldMapLiveLayerLoader.cancel('sports-news',id));};
+    return () => { effectActive = false; };
   }, [readBackgroundNews,sportsShown,newsAskedAt,activeLayers.newsSports,explicitLiveLayerEnablements.newsSports,primarySnapshotReady,worldMapLiveLayerLoader]);
 
   const mapPerformanceMode = activeLayers.performanceMode !== false;

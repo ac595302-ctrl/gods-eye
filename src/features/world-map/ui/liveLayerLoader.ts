@@ -79,8 +79,9 @@ export class WorldMapLiveLayerLoader {
 
   /** A window going out of sight is not a refresh. Abort pending reads but
    * keep the freshness of completed scopes so switching back is inexpensive. */
-  suspend() {
+  suspend(layer?: string) {
     for (const [key, request] of this.active) {
+      if (layer && !key.startsWith(layer + ':')) continue;
       this.active.delete(key);
       this.generations.set(key, request.generation + 1);
       request.controller.abort();

@@ -662,11 +662,21 @@ export default function NeuralMap({ tacticalLayout = 'full', initialMemoryView =
     if (!screenShown || !hasLoadedWorldMemory) return;
     const controller = new AbortController(), workspaceId = activeWorkspaceIdRef.current, known = worldMemoryGraphMeta.graphRevision;
     const generation=graphLoadGenerationRef.current;
-    void intelRuntimeClient.getWorldMemoryRevision(controller.signal).then(({ graphRevision }) => {
-      if (!controller.signal.aborted && generation===graphLoadGenerationRef.current && activeWorkspaceIdRef.current === workspaceId && known != null)
-        setWorldMemoryGraphFreshness(current => current==='stale-revision'||known!==graphRevision ? 'stale-revision' : 'fresh');
-    }, () => undefined);
-    return () => controller.abort();
+    // A comparison without a loaded revision is a no-op. A known-stale
+    // graph can only become fresh by loading another page, never by probing.
+    if (known == null || worldMemoryGraphFreshness === 'stale-revision') return;
+    const current = () => !controller.signal.aborted && generation === graphLoadGenerationRef.current &&
+      activeWorkspaceIdRef.current === workspaceId;
+    // Let the retained graph draw before asking Memory. A quick pass
+    // through this screen needs neither a read nor an abort in the worker.
+    const timer = window.setTimeout(() => {
+      if (!current()) return;
+      void intelRuntimeClient.getWorldMemoryRevision(controller.signal).then(({ graphRevision }) => {
+        if (current()) setWorldMemoryGraphFreshness(previous =>
+          previous === 'stale-revision' || known !== graphRevision ? 'stale-revision' : 'fresh');
+      }, () => undefined);
+    }, 180);
+    return () => { window.clearTimeout(timer); controller.abort(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- asked once per return
   }, [screenShown]);
 

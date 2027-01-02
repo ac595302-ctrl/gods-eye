@@ -78,3 +78,20 @@ const begin = (retry?: number[]) => { calls = []; let read!: PlacesRead; const r
   run.reader.stop();
 }
 console.log('Places are read while news arrives; a failed request takes nothing away and is asked again.');
+
+{ // Short route switches do not multiply requests or keep a hidden queue running.
+  answer = () => 'answer'; takes = 5;
+  const run = begin(), rows = Array.from({length:700},(_,i)=>wish('rest-'+i));
+  run.reader.want(rows);
+  run.reader.pause();
+  await wait(40);
+  assert.equal(calls.length,2,'only the bounded in-flight requests may finish');
+  run.reader.want(rows);
+  await wait(60);
+  assert.equal(run.read.places.size,rows.length);
+  assert.equal(calls.flatMap(call=>call.keys).length,rows.length,'completed locations survive the pause');
+  const completed = run.read;
+  for (let i=0;i<4;i++) { run.reader.pause(); run.reader.want(rows); }
+  assert.equal(run.read,completed,'a fully answered page is not republished');
+  run.reader.stop();
+}

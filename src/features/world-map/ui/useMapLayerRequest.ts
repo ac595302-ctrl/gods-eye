@@ -58,6 +58,10 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
   // The kept copy belongs to the same picture in which the layer goes on, not to the one after it.
   if (enabled && data === null && ownerKey === key) { const kept = recallMapLayerSnapshot(key, Date.now(), keptMs); if (kept?.value != null) setData(kept.value as T); }
   const snapshot = useRef<T | null>(null);
+  // Pausing releases the timer but does not reset a provider's retry pace.
+  // Scope changes and explicit off/on changes start a new acquisition.
+  const retry = useRef<{ key: string; at: number; count: number } | null>(null);
+  const restingKey = useRef<string | null>(null);
   const initialKey = useRef(enabled ? key : null);
   if (!enabled || key !== initialKey.current) initialKey.current = null;
   const firstReadHeld = deferFirstRead && initialKey.current === key;
@@ -66,9 +70,12 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
   options.current = { load, onHealth, onData, count, reconcile, incomplete, receiptOf, firstReadHeld, deferredStartDelayMs };
   useEffect(() => {
     const isHidden = () => document.visibilityState === 'hidden';
-    if (!enabled) { options.current.onHealth?.(id, { state: 'idle' }); return; }
+    if (!enabled || retry.current?.key !== key) retry.current = null;
+    if (!enabled) { restingKey.current = null; options.current.onHealth?.(id, { state: 'idle' }); return; }
     // The map rests out of sight: its layers keep what they show and ask nothing until it is back.
-    if (!shown) return;
+    if (!shown) { restingKey.current = key; return; }
+    const resuming = restingKey.current === key;
+    restingKey.current = null;
     let disposed = false;
     let controller: AbortController | null = null;
     let lastCount = 0;
@@ -78,16 +85,22 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
     // A failed or incomplete read (one slow moment, such as the server's first checkpoint after an install, can time
     // out every provider at once) is retried after 30 s, 60 s and 120 s before the usual refresh takes over; never
     // while the view is hidden (read() returns at once then).
-    let quickRetries = 0, retryTimer = 0;
+    let quickRetries = retry.current?.count ?? 0, retryTimer = 0;
     const retrySoon = () => {
-      if (disposed || quickRetries >= 3) return;
+      if (disposed) return;
+      if (quickRetries >= 3) {
+        retry.current = { key, at: Date.now() + refreshMs, count: quickRetries };
+        return;
+      }
       const delay = Math.min(refreshMs, retryBaseMs * 2 ** quickRetries);
       quickRetries++;
+      retry.current = { key, at: Date.now() + delay, count: quickRetries };
       window.clearTimeout(retryTimer);
       retryTimer = window.setTimeout(() => void read(), delay);
     };
     // A layer that refreshes rarely (orbital elements: every two hours) keeps its snapshot as long.
     const remembered = recallMapLayerSnapshot(key, Date.now(), keptMs);
+    const sameSnapshot = resuming && snapshot.current === remembered?.value;
     snapshot.current = null;
     let expiry = 0;
     const expire = () => {
@@ -117,8 +130,14 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
       const receipt: MapLayerHealth & { updatedAt: number } = { state: due > 0 ? (lastCount ? 'ready' : 'empty') : 'loading',
         count: lastCount, updatedAt, ...options.current.receiptOf?.(value),
         ...(due <= 0 && options.current.receiptOf && { retained: true }) };
-      if (due > 0 || options.current.receiptOf) options.current.onHealth?.(id, receipt);
-      options.current.onData?.(value, receipt, 'cache');
+      // The same mounted layer already projected and journaled this exact
+      // answer. Resuming does not make a new observation. Restore a fresh
+      // receipt on a real reopen, a scope change or a new provider sample.
+      const awaitingRetry = retry.current && retry.current.at > Date.now();
+      if (!sameSnapshot || options.current.receiptOf || (due <= 0 && !awaitingRetry)) {
+        if (due > 0 || options.current.receiptOf) options.current.onHealth?.(id, receipt);
+        options.current.onData?.(value, receipt, 'cache');
+      }
       expire();
     } else {
       // The expiry timer is retired with the screen. An expired same-key answer
@@ -193,7 +212,8 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
         const receipt: MapLayerHealth & { updatedAt: number } = { state: lastCount ? 'ready' : 'empty', count: lastCount, updatedAt, ...source };
         options.current.onHealth?.(id, receipt);
         options.current.onData?.(value, receipt, 'request');
-        if (options.current.incomplete?.(value)) retrySoon(); else quickRetries = 0;
+        if (options.current.incomplete?.(value)) retrySoon();
+        else { retry.current = null; quickRetries = 0; }
       } catch (error) {
         if (!disposed && !(current.signal.aborted && isHidden())) { failedOnce = true; retrySoon(); }
         if (!disposed && !(current.signal.aborted && isHidden())) options.current.onHealth?.(id, retaining({ state: error instanceof MapLayerRequestError ? error.state : 'error', count: lastCount, updatedAt, message: updatedAt ? `Refresh failed · showing last successful snapshot from ${snapshotTime(updatedAt)}.` : error instanceof Error ? error.message : 'Layer unavailable.' }));
@@ -218,6 +238,9 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
       void read();
       scheduler = startVisibilityOwnedInterval(read, refreshMs);
     };
+    // A partial answer must keep its partial status while waiting. Do not
+    // derive readiness or a new timestamp from the delay itself.
+    if (retry.current) due = retry.current.at - Date.now();
     if (due > 0) retryTimer = window.setTimeout(begin, due); else begin();
     // Do not leave a hidden tab's provider request running. Visibility resume
     // remains scheduler-owned, so returning does not create duplicate reads.

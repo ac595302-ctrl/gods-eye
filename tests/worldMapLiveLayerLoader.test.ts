@@ -94,3 +94,24 @@ loader.cancelAll();
 await assert.rejects(beforeStart.promise, { name: 'AbortError' });
 
 console.log('World Map live-layer loader contracts passed.');
+
+const leagues = new WorldMapLiveLayerLoader();
+let leagueCalls = 0;
+const league = {layer:'sports-news',scope:'league',enabled:true,load:async()=>++leagueCalls};
+assert.equal(await leagues.run(league)?.promise,1);
+for (let pass=0;pass<4;pass++) {
+  leagues.suspend();
+  assert.equal(leagues.run(league),null);
+}
+assert.equal(await leagues.run({...league,maxAgeMs:0})?.promise,2,'an explicit read bypasses the completed scope');
+leagues.cancel('sports-news','league');
+assert.equal(await leagues.run(league)?.promise,3,'turning the layer off retires its generation');
+leagues.cancelAll();
+
+const scopes = new WorldMapLiveLayerLoader();
+const primary = scopes.run({...league, layer:'primary-news',scope:'world'})!;
+const sports = scopes.run(league)!;
+scopes.suspend('sports-news');
+await assert.rejects(sports.promise,{name:'AbortError'});
+assert.ok(await primary.promise,'hiding sports alone does not interrupt the news layer');
+scopes.cancelAll();

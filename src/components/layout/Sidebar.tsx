@@ -231,6 +231,10 @@ export default function Sidebar() {
     if (existingWindowId) {
       // Pop in: close window and let NavLink navigate to route
       closeWindow(existingWindowId);
+    } else if (pathname === item.path && (type === 'world-map' || type === 'neural-map')
+      && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+      // Preserve the current map view. Replacing the same location wakes every route subscriber.
+      e.preventDefault();
     }
   };
 

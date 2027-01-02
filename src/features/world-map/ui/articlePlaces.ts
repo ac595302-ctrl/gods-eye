@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useScreenShown } from '../../../platform/sessions/screenShown';
 import type { ArticlePlaceResult } from '../runtime/geographic-data/articlePlace';
 import { ARTICLE_PLACE_REQUEST_LIMIT, articlePlaceItemFingerprint, boundArticlePlaceItem, type ArticlePlaceRequestItem } from '../runtime/geographic-data/articlePlaceRequest';
 
@@ -85,9 +86,21 @@ export class ArticlePlaceReader {
   private timer?: ReturnType<typeof setTimeout>;
   private failures = 0;
   private begun = false;
+  private paused = false;
   constructor(private readonly changed: (read: PlacesRead) => void, private readonly retryAfterMs: readonly number[] = RETRY_AFTER_MS) {}
 
+  // A resting screen must not drain the queue or start retries. Allow the
+  // bounded requests already sent to finish so their exact answers can be
+  // reused on return without aborting the shared Memory worker.
+  pause() {
+    this.paused = true;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = undefined;
+  }
+
   want(wishes: readonly PlaceWish[]) {
+    this.paused = false;
+    if (this.read.wishes === wishes) { this.next(); return; }
     const places = new Map<string, ArticlePlaceResult>();
     this.wanted = new Map();
     for (const wish of wishes) {
@@ -107,7 +120,7 @@ export class ArticlePlaceReader {
     for (const request of this.requests) request.abort();
     this.requests.clear(); this.pending.clear();
     if (this.timer) clearTimeout(this.timer);
-    this.timer = undefined; this.wanted.clear(); this.refused.clear();
+    this.timer = undefined; this.wanted.clear(); this.refused.clear(); this.read = NOTHING;
   }
 
   private publish(wishes: readonly PlaceWish[], places: ReadonlyMap<string, ArticlePlaceResult>) {
@@ -118,6 +131,7 @@ export class ArticlePlaceReader {
     this.changed(this.read);
   }
   private next() {
+    if (this.paused) return;
     // The small foreground read needn't wait for the bulk lookup, or vice versa.
     // Share the local resolver across at most two batches. One failure removes
     // the second slot, two failures pause all new work until retry.
@@ -154,6 +168,9 @@ export class ArticlePlaceReader {
       this.wanted.delete(item.key);
       if (place) places.set(item.key, place);
     }
+    // Leave completed answers in the bounded fingerprint store while
+    // hidden. Reconcile only the still-wanted list when shown.
+    if (this.paused) { this.read = NOTHING; return; }
     this.publish(this.read.wishes, places);
     void this.next();
   }
@@ -167,7 +184,8 @@ export class ArticlePlaceReader {
 /** The places of a list of articles, as they are read. `wishes` keeps its identity while the list is the same. */
 export function useArticlePlaces(wishes: readonly PlaceWish[]) {
   const [read, setRead] = useState(NOTHING), reader = useMemo(() => new ArticlePlaceReader(setRead), []);
-  useEffect(() => reader.want(wishes), [reader, wishes]);
+  const shown = useScreenShown();
+  useEffect(() => { if (shown) reader.want(wishes); else reader.pause(); }, [reader, wishes, shown]);
   useEffect(() => () => reader.stop(), [reader]);
   return { read, retry: () => reader.retry() };
 }
