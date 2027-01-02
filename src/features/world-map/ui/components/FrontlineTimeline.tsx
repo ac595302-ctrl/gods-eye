@@ -4,7 +4,6 @@ import { startVisibilityOwnedInterval } from '../../../../utils/visibilitySchedu
 import { useScreenShown } from '../../../../platform/sessions/screenShown';
 import { editionOnOrBefore, type ReplaySelection } from '../../runtime/frontlineReplay';
 import type { MapLayerHealth } from '../layerRegistry';
-import './frontlineTimeline.css';
 
 export type ArchiveControls = {
   selection: ReplaySelection | null;

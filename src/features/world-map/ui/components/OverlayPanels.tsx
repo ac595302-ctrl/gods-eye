@@ -39,7 +39,8 @@ const ActivityPanel = lazy(() => import('../activity/ActivityPanel'));
 const DataLayersPanel = lazy(() => import('./DataLayersPanel'));
 import type {SatelliteRowsStore} from '../satelliteRowsStore';
 import LiveGeoFeed, { type GeoFeedWait } from './LiveGeoFeed';
-import { SituationChip, type SituationTracking } from './Situation';
+import type { SituationTracking } from './Situation';
+const SituationChip = lazy(() => import('./Situation').then(({SituationChip})=>({default:SituationChip})));
 import { useSituationActions } from '../useSituationActions';
 import type { WorldScene } from '../worldScenes';
 import { useFeatureHost } from '../../../../platform/sessions/runningWork';
@@ -884,11 +885,11 @@ export function OverlayPanels({
           <MapLayerBar open={isLeftPanelOpen && !activityVisible} onToggle={handleLeftPanelToggle} layersOn={layersOn} attentionCount={attentionCount} attentionActive={attentionOnly && isLeftPanelOpen && !activityVisible} onAttention={showAttention}/>
           <div className="world-map-toolbar" role="toolbar" aria-label="Map tools">
             <button type="button" onClick={() => onOpenViews?.()} aria-expanded={viewsOpen} className="world-bar-button" title="Follow a region or open a saved map in Unified Memory" aria-label="Situations"><Radar aria-hidden="true"/><span>Situations</span></button>
-            {situation && <SituationChip showPosts={display?.showPosts} onTogglePosts={display?.togglePosts} key={situation.scene.id} {...situation}
+            {situation && <Suspense fallback={null}><SituationChip showPosts={display?.showPosts} onTogglePosts={display?.togglePosts} key={situation.scene.id} {...situation}
               onShowFeed={onShowSituationFeed}
               onFocus={next => { situation.onFocus(next); onShowSituationFeed?.(); }}
               onGo={() => onRestoreView?.(situation.scene)}
-              onViews={() => { if (!viewsOpen) onOpenViews?.(); }} />}
+              onViews={() => { if (!viewsOpen) onOpenViews?.(); }} /></Suspense>}
             {activityActions && <button type="button" ref={activityButton} onClick={toggleActivity}
               className="world-bar-button world-activity-button" data-on={activityVisible || undefined}
               title="Regional coverage, ships, aircraft, ports and oil routes" aria-label="World activity" aria-expanded={activityVisible}>

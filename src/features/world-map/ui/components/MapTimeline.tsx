@@ -1,4 +1,7 @@
-import { FrontlineTimeline, type ArchiveControls } from "./FrontlineTimeline";
+import type { ArchiveControls } from './FrontlineTimeline';
+import { lazy } from '../../../../platform/lazyView';
+const FrontlineTimeline = lazy(() => import('./FrontlineTimeline').then(({FrontlineTimeline})=>({default:FrontlineTimeline})));
+import './frontlineTimeline.css';
 import React,{useEffect,useId,useRef,useState} from 'react';
 import { useScreenShown } from '../../../../platform/sessions/screenShown';
 import {ChevronDown,ChevronUp,Clock,Pause,Play,Radio,X} from 'lucide-react';
@@ -41,7 +44,7 @@ export default function MapTimeline({value,onChange,recordedSince,open,onOpenCha
  return <div className="world-timeline-segment">
   <button type="button" className="world-timeline-toggle" onClick={()=>onOpenChange(!open)} aria-label="Open the map timeline" aria-expanded={open} aria-controls={timelineId} data-set={value?true:undefined}><Clock size={15} aria-hidden="true"/><span>{selected?selected.editions[selected.index].date:value?relative(value.getTime()-now):'Live'}</span>{open?<ChevronDown size={14}/>:<ChevronUp size={14}/>}</button>
   {open&&<section id={timelineId} className="world-timeline world-map-glass" aria-label="Map timeline" onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();onOpenChange(false);}}}>
-  {selected && archive ? <FrontlineTimeline select={archive.select} events={archive.events} selection={selected} close={()=>onOpenChange(false)}/> : <>
+  {selected && archive ? <React.Suspense fallback={<span role="status">Opening timeline…</span>}><FrontlineTimeline select={archive.select} events={archive.events} selection={selected} close={()=>onOpenChange(false)}/></React.Suspense> : <>
   <div className="world-timeline-row">
    <button type="button" className="world-timeline-live" data-active={!value||undefined} onClick={()=>{setPlaying(false);onChange(null);}}><Radio size={13} aria-hidden="true"/>Live</button>
    <button type="button" className="world-timeline-icon" aria-label={playing?'Pause':'Play'} onClick={()=>{if(!value)onChange(new Date(now-3*3600_000));setPlaying(state=>!state);}}>{playing?<Pause size={14}/>:<Play size={14}/>}</button>

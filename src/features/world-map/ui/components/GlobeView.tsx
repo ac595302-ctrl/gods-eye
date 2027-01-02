@@ -1,7 +1,5 @@
-import { FrontlinePolygons } from './FrontlinePolygons';
 import { fireFacts } from '../../../../shared/fireFacts';
 import type { ActivityLayer } from '../activity/activityPins';
-import { OilPassageMarkers } from './OilPassageMarkers';
 import MapLayerGlyph from './MapLayerGlyph';
 import {measuredPointSymbol, newsPointSymbol, POINT_DETAIL_RANGE} from '../../runtime/mapPointStyles';
 import {outcomeColor} from '../../../../components/visual/dataVisuals';
@@ -43,6 +41,8 @@ import SatelliteScene from './SatelliteScene';
 import AircraftScene from './AircraftScene';
 import CategoryModelScene from './CategoryModelScene';
 import {eonetModelCategory,type CategoryModelRow} from '../../runtime/categoryModels';
+const FrontlinePolygons = lazy(() => import('./FrontlinePolygons').then(({FrontlinePolygons})=>({default:FrontlinePolygons})));
+const OilPassageMarkers = lazy(() => import('./OilPassageMarkers').then(({OilPassageMarkers})=>({default:OilPassageMarkers})));
 const SatelliteLayer = lazy(() => import('./SatelliteLayer'));
 const ConstructScene=lazy(()=>import('./ConstructScene'));
 import ConstructRevealScene,{type RevealSource} from './ConstructRevealScene';
@@ -1238,7 +1238,7 @@ export const GlobeView = memo(function GlobeView({ frontlineEdition, noticeLines
         {temporary?.sites.map(site => marker('temporary-records-' + site.index, site.point,
           { kind: 'records', color: temporaryColor, label: 'Neural Map · place ' + (site.index + 1), count: site.count },
           () => temporary.pick(site.index), 'RELATIVE_TO_GROUND'))}
-        {activeLayers.oilPassages && !mapTime && <OilPassageMarkers detail={cameraRange < 7400000} onHealth={onLayerHealth} onSelect={onMarkerClick}/>}
+        {activeLayers.oilPassages && !mapTime && <Suspense fallback={null}><OilPassageMarkers detail={cameraRange < 7400000} onHealth={onLayerHealth} onSelect={onMarkerClick}/></Suspense>}
         <GmailMapMarkers pins={gmailPins} onSelect={pin=>onGmailSelect?.(pin)}/>
         {/* Your data's matches go through the shared overlay (one instanced symbol per colour, picked by position), like the
             other layers: one map marker per match cost CPU on every camera frame and capped the map at 800 (F-155). */}
@@ -1390,7 +1390,7 @@ export const GlobeView = memo(function GlobeView({ frontlineEdition, noticeLines
       {!mapIssue && !situationPlace && newsPlaces.length > 0 && <p className="world-place-note">{shownNewsPoints.length.toLocaleString()} located {shownNewsPoints.length === 1 ? 'story' : 'stories'}<span>{newsPlaces.length === 1 ? '1 place named' : `${newsPlaces.length} places named, busiest first`}</span></p>}
       {infrastructureOn && <Suspense fallback={null}><InfrastructureScene cablesOn={Boolean(activeLayers.worldCables)} platesOn={Boolean(activeLayers.worldTectonicPlates)} elevationOn={Boolean(activeLayers.worldElevation)} theme={theme} center={cameraView.center} range={cameraRange}
         landingLimit={performanceMode ? 80 : 160} onScene={setInfraScene} onHealth={onLayerHealth}/></Suspense>}
-      {!mapIssue && frontlineEdition && <FrontlinePolygons map={mapElement} edition={frontlineEdition}/>}
+      {!mapIssue && frontlineEdition && <Suspense fallback={null}><FrontlinePolygons map={mapElement} edition={frontlineEdition}/></Suspense>}
       {!mapIssue && <LayerGlyphScene map={mapElement} rows={hologram ? NO_GLYPHS : drawnRows()} dots={!constructSurface} onFailed={failGlyphs}/>}
       {!mapIssue&&<>{hasPlacedConstructs&&<Suspense fallback={null}><ConstructScene map={mapElement} layers={memoryLayers}/></Suspense>}<CategoryModelScene map={mapElement} revealEpoch={revealEpoch} rows={categoryModelRows} lines={overlayLines} onReady={setCategoryModelsReady}/><SatelliteScene map={mapElement} store={satelliteTrack} onStatus={setSatelliteModelStatus} onReady={setSatelliteModelsReady} onPick={pickSatellite}/><AircraftScene map={mapElement} rows={aircraftModels} onReady={setAircraftModelsReady} onPick={pickAircraft}/></>}
       {mapIssue&&<aside role="status" className="world-map-glass world-map-availability-notice"><p>{mapIssue}</p><button type="button" onClick={retryMap} style={{border:'1px solid var(--ge-sidebar-control-border)',borderRadius:10,padding:'7px 12px',marginTop:9}}>Retry 3D map</button></aside>}

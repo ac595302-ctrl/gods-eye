@@ -1,5 +1,7 @@
 import GroundCoverage from './GroundCoverage';
-import { WidgetShelf } from './WidgetShelf';
+import { Suspense } from 'react';
+import { lazy } from '../../../../platform/lazyView';
+const WidgetShelf = lazy(() => import('./WidgetShelf').then(({WidgetShelf})=>({default:WidgetShelf})));
 import { Pin, PinOff } from 'lucide-react';
 import { isCardSource, sourceKind, widgetLabels } from '../../contracts/situationCards';
 import type { CardControls } from '../situationCards';
@@ -9,7 +11,7 @@ import { useScreenShown } from '../../../../platform/sessions/screenShown';
 import { ChartColumn, ArrowUpRight, Newspaper, RefreshCw, Target, ChevronsLeft, ChevronsRight, Search, X, Play, MessageSquare, ExternalLink, ShieldCheck } from 'lucide-react';
 import { SituationSources, SituationSuggestions } from './SituationSources';
 import type { SituationStart } from '../../contracts/situationStart';
-import { SituationBrief } from './Situation';
+const SituationBrief = lazy(() => import('./Situation').then(({SituationBrief})=>({default:SituationBrief})));
 import { matchesSituationStory, isVerifiableSituationStory } from '../situation';
 import type { Article } from '../../../../store/useNewsStore';
 import { unplacedStory, useGeoFeedScope, useOpenArticleInReader } from './useGeoFeedScope';
@@ -415,10 +417,10 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
       <button type="button" onClick={eventsOpen ? onRefresh : mediaKind ? media.refresh : scope.scoped ? scope.refresh : onRefresh} disabled={busy} title={eventsOpen || mediaKind ? check : 'Check for new stories now'} aria-label={check}><RefreshCw size={14} className={busy ? 'animate-spin' : ''}/></button>
       {onWideChange && <button type="button" onClick={() => onWideChange(!isWide)} aria-pressed={isWide} title={isWide ? 'Return the Geo Feed to the side' : 'Expand the Geo Feed to the left'} aria-label={isWide ? 'Return the Geo Feed to the side' : 'Expand the Geo Feed to the left'}>{isWide ? <ChevronsRight size={15}/> : <ChevronsLeft size={15}/>}</button>}</div></header>
     <div ref={controls} className="map-geo-controls">
-      {situation && <SituationBrief key={situationId} {...situation}
+      {situation && <Suspense fallback={null}><SituationBrief key={situationId} {...situation}
         widgets={pins && <WidgetShelf pins={pins} key={pins.sceneId} points={points} media={situation.context?.pinnedMedia}/>}
         onFocus={situation.onFocus}
-        inArea={situation.inArea}/>}
+        inArea={situation.inArea}/></Suspense>}
       {situation && !situation.unavailable && scope.scoped && !mediaKind && !eventsOpen && <p className="map-geo-division" role="status">
         {scope.current && scope.feed.status === 'ready' && `${matches.length} matches in these results. `}
         The brief and report use all matching stories loaded on the map.
