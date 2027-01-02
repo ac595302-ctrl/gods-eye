@@ -481,12 +481,15 @@ export function createAlertEngine(options: AlertEngineOptions) {
   const joinFirst = (article: AlertArticle, story: () => StoryCoverageRead | null): AlertEvent | null => {
     const alert = alerts.find(item => !blockedAlert(item) && item.first && !item.first.publisher && now() - Date.parse(item.createdAt) <= GROUP_HOURS * HOUR && reportsSame(item.first.words, reportWords(article.title, article.summary)));
     if (!alert) return null;
-    const at = iso(now()), published = article.publishedAt && Date.parse(article.publishedAt) <= now() ? article.publishedAt : at;
+    const at = iso(now()), published = article.publishedAt && /T\d\d:\d\d/.test(article.publishedAt) && Date.parse(article.publishedAt) <= now() ? article.publishedAt : null;
     alert.first!.publisher = { name: article.publisher.slice(0, 200), at: published, url: article.url.slice(0, 4000) };
     alert.storyId = story()?.id || alert.storyId; alert.topic ||= article.topic?.slice(0, 40) || null; alert.updatedAt = at;
     alert.sources = [sourceOf(article, []), ...alert.sources].slice(0, MAX_SOURCES); alert.sourceCount += 1;
-    const ahead = Date.parse(published) > Date.parse(alert.first!.at);
-    alert.signals = alert.signals.map(signal => signal.id !== 'first-report' ? signal : { ...signal, text: `${signal.text.replace(NOT_CARRIED, '')} ${ahead ? `The first publisher report that the app read came ${timeBetween(alert.first!.at, published)} after the first post: ${article.publisher}.` : `${article.publisher} had published a report on it before.`}` });
+    const delta = published ? Date.parse(published) - Date.parse(alert.first!.at) : NaN;
+    const timing = !published ? `${article.publisher} is linked without a publication time.`
+      : Math.abs(delta) < 60_000 ? `${article.publisher} and the post were less than a minute apart.`
+      : delta > 0 ? `The first publisher report that the app read came ${timeBetween(alert.first!.at, published)} after the first post: ${article.publisher}.` : `${article.publisher} had published a report on it before.`;
+    alert.signals = alert.signals.map(signal => signal.id !== 'first-report' ? signal : { ...signal, text: `${signal.text.replace(NOT_CARRIED, '')} ${timing}` });
     return { type: 'updated', alert, ...audience(alert) };
   };
 
@@ -835,7 +838,8 @@ export function createAlertEngine(options: AlertEngineOptions) {
     /** Posts on X that tell of one event before a publisher does, or that one of the person's rules of words asks for. A
      * later post joins the alert. Null when nothing is new, or when a publisher's report raised the story already. */
     raiseFirst(input: { posts: readonly FirstPost[]; voices: number; rule: AlertRule | null; terms: string[] }): AlertEvent | null {
-      const posts = [...input.posts].filter(post => safePublicSocialReport(post.text)).sort((a, b) => a.at.localeCompare(b.at));
+      const posts = [...new Map(input.posts.filter(post => post.id && post.handle && safePublicSocialReport(post.text)
+        && Date.parse(post.at) <= now()).map(post => [post.id, post])).values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
       if (!settings.firstReports.enabled || !posts.length) return null;
       const words = eventWords(posts), at = iso(now()), young = (alert: Alert, hours: number) => now() - Date.parse(alert.createdAt) <= hours * HOUR;
       const shares = (alert: Alert) => { const known = new Set(alert.first?.words); const hits = words.filter(word => known.has(word)).length; return hits >= 4 && hits / Math.min(words.length, known.size) >= 0.6; };
@@ -852,9 +856,12 @@ export function createAlertEngine(options: AlertEngineOptions) {
       }
       const sources = fresh.map((post): AlertSource => ({ articleId: `x:${post.id}`.slice(0, 120), revisionId: `x:${post.id}`.slice(0, 120), title: postTitle(post.text).slice(0, 500), publisher: `@${post.handle} on X`, url: post.url.slice(0, 4000), publishedAt: post.at, addedAt: at, terms: input.terms.slice(0, 12),
         socialPost: { platform: 'x', postId: post.id, handle: post.handle, name: post.name } })).reverse();
-      const listed = [...sources, ...(existing?.sources || [])], accounts = [...new Set(listed.filter(source => source.articleId.startsWith('x:')).map(source => source.publisher.split(' ')[0]))].reverse();
+      const listed = [...sources, ...(existing?.sources || [])], accounts = [...new Map(listed.filter(source => source.articleId.startsWith('x:')).map(source => {
+        const name = source.publisher.split(' ')[0];
+        return [name.toLowerCase(), name];
+      })).values()].reverse();
       const official = posts.find(post => post.standing === 'official'), first = existing?.first || { at: posts[0].at, handle: posts[0].handle, url: posts[0].url, words };
-      const voices = Math.max(Math.min(input.voices, posts.length), Math.min(accounts.length, existing?.signals.find(signal => signal.id === 'first-report')?.count || 1));
+      const voices = Math.max(Math.min(input.voices, new Set(posts.map(post => post.handle.toLowerCase())).size), Math.min(accounts.length, existing?.signals.find(signal => signal.id === 'first-report')?.count || 1));
       const text = `${accounts.length === 1 ? `${accounts[0]} tells of this on X` : `${accounts.length} accounts on X tell of this: ${accounts.slice(0, 6).join(', ')}`}. The first post was by @${first.handle}.${official ? ` @${official.handle} is an official account.` : ''}`;
       const signals = [{ id: 'first-report' as const, points: Math.min(60, 15 * voices + (official ? 15 : 0)), count: voices, text: first.publisher ? text : text + NOT_CARRIED }], score = signals[0].points;
       const lane: AlertTier = voices >= 3 || (official && voices >= 2) || (input.rule && voices >= 2) ? 'interrupt' : 'digest', to = { rule: input.rule, notifyAt: input.rule?.notifyAt || settings.firstReports.notifyAt, sendTo: input.rule?.sendTo || [] };

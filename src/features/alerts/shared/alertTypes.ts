@@ -149,7 +149,7 @@ export type Alert = {
   seen: boolean; state: AlertState; snoozedUntil?: string; feedback?: AlertFeedback;
   deliveries: AlertDelivery[];
   /** A first report: the first post that told of it, the words that stand for the event, and the first publisher after it. */
-  first?: { at: string; handle: string; url: string; words: string[]; publisher?: { name: string; at: string; url: string } };
+  first?: { at: string; handle: string; url: string; words: string[]; publisher?: { name: string; at: string | null; url: string } };
   /** A data rule's alert: the dataset, version and rows it stands on (its `sources` stay empty). */
   dataset?: AlertDatasetRef;
   desk?: DeskAlertRef;

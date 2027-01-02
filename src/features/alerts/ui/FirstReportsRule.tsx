@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { turnXReading } from '../../global-feed/ui/xReading';
 import type { Alert, AlertNotifyAt, FirstReportSettings, FirstReportState } from '../shared/alertTypes';
-import { inWords, timeBetween } from '../shared/firstReports';
+import { inWords } from '../shared/firstReports';
 import { alertsApi } from '../runtime/alertsClient';
-import { clockTime, relativeTime } from './alertFormat';
+import { accountOf, alertExcerpt, clockTime, evidenceOf, networkOf, publisherTime, relativeTime, validPublication } from './alertFormat';
 
 /** First reports (26 Dec 2026): what quick accounts on X tell before a publisher does. One sentence to choose, who is
  * read and when, and how far ahead X was of the first publisher, counted from the person's own alerts. */
@@ -14,19 +14,28 @@ const names = (list: string[]) => list.map(name => `@${name}`).join(', ');
 const minutes = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 60_000;
 
 /** Half of the stories were at least this far ahead; a story that a publisher had first counts as behind. */
-export function leadOnPublishers(alerts: ReadonlyArray<Pick<Alert, 'first'>>): { stories: number; ahead: number; middle: number | null } {
-  const leads = alerts.flatMap(alert => alert.first?.publisher ? [minutes(alert.first.at, alert.first.publisher.at)] : []).filter(Number.isFinite).sort((a, b) => a - b);
+export function leadOnPublishers(alerts: ReadonlyArray<Pick<Alert, 'first' | 'sources'>>): { stories: number; ahead: number; middle: number | null } {
+  const leads = alerts.flatMap(alert => alert.first && publisherTime(alert) ? [minutes(alert.first.at, publisherTime(alert)!)] : []).filter(Number.isFinite).sort((a, b) => a - b);
   const at = Math.floor(leads.length / 2);
   return { stories: leads.length, ahead: leads.filter(lead => lead > 0).length, middle: leads.length ? leads.length % 2 ? leads[at] : (leads[at - 1] + leads[at]) / 2 : null };
 }
 
-/** Who told of it first, and how long before a publisher. Before that, it says that nothing confirms it. */
-export function FirstLead({ first }: { first: NonNullable<Alert['first']> }) {
-  const { publisher } = first, ahead = publisher ? minutes(first.at, publisher.at) : null;
-  return <div className="alerts-lead" data-open={publisher ? undefined : true}>
-    <a href={first.url} target="_blank" rel="noopener noreferrer"><XGlyph size={15} /><b>@{first.handle}</b><small className="ge-figure">{clockTime(first.at)}</small></a>
-    <span className="alerts-lead-time">{ahead === null ? 'No publisher yet. Not confirmed.' : ahead > 0 ? `${timeBetween(first.at, publisher!.at)} later` : `${timeBetween(publisher!.at, first.at)} before X`}</span>
-    {publisher && <a href={publisher.url} target="_blank" rel="noopener noreferrer"><b>{publisher.name}</b><small className="ge-figure">{clockTime(publisher.at)}</small></a>}
+export function FirstLead({ alert }: { alert: Alert }) {
+  const { accounts, posts, publishers } = evidenceOf(alert.sources);
+  const ordered = posts.filter(validPublication).sort((a, b) => Date.parse(a.publishedAt!) - Date.parse(b.publishedAt!));
+  const earliest = ordered[0], latest = ordered.at(-1);
+  const published = publisherTime(alert), publisher = alert.first?.publisher;
+  return <div className="alerts-evidence">
+    <div className="alerts-account-list" aria-label="Accounts in listed posts">
+      {accounts.map(source => <a key={source.articleId} href={source.url} target="_blank" rel="noopener noreferrer" title={source.publisher}>
+        {networkOf(source) === 'x' ? <XGlyph size={12} /> : 'Bluesky'} {accountOf(source)}
+      </a>)}
+    </div>
+    {earliest && <p className="alerts-lead">{ordered.length === 1 ? 'Posted' : 'Earliest post'} · {accountOf(earliest)} · {clockTime(earliest.publishedAt!)}
+      {latest && clockTime(latest.publishedAt!) !== clockTime(earliest.publishedAt!) && <span>Latest post · {accountOf(latest)} · {clockTime(latest.publishedAt!)}</span>}
+    </p>}
+    {publisher ? <p><a href={publisher.url} target="_blank" rel="noopener noreferrer">{publisher.name}</a> · {published ? 'Published ' + clockTime(published) : 'Publication time unavailable'}</p>
+      : !publishers && <p>No publisher report linked. These posts may share a source.</p>}
   </div>;
 }
 
@@ -42,13 +51,13 @@ export function FirstReportsCheck({ alerts, enabled }: { alerts: Alert[]; enable
   const read = useCallback(() => alertsApi.firstReports().then(next => { setState(next); setFailed(''); }, error => setFailed(error instanceof Error ? error.message : 'The state of the reading could not be read.')), []);
   useEffect(() => { void read(); }, [read]);
   const turnOn = () => { setBusy(true); void turnXReading(true).then(read, error => setFailed(error instanceof Error ? error.message : 'Reading X could not be turned on.')).then(() => setBusy(false)); };
-  const lead = leadOnPublishers(alerts), last = alerts.find(alert => alert.first?.publisher), every = state ? Math.round(state.everySeconds / 6) / 10 : 0;
+  const lead = leadOnPublishers(alerts), last = alerts.find(alert => publisherTime(alert)), every = state ? Math.round(state.everySeconds / 6) / 10 : 0;
   return <div className="alerts-check">
     {!state ? <p role={failed ? 'alert' : 'status'}>{failed || 'Reading…'}</p> : <>
       {!state.readingX ? <div className="alerts-first-off"><p><strong>Reading X is off, so nothing is read.</strong> It needs no account. The posts come through a public service.</p><button type="button" className="ge-btn" disabled={busy} onClick={turnOn}>Turn on reading X</button></div>
         : <p><strong>{enabled ? `Read every ${every} minutes while God’s Eye is open.` : 'This rule is off.'}</strong>{state.last && enabled ? ` ${state.last.answered} of ${state.last.asked} accounts answered ${relativeTime(state.last.at)}.` : ''}</p>}
-      {lead.stories > 0 && <p>X was first in {lead.ahead} of {lead.stories} {lead.stories === 1 ? 'story' : 'stories'} of the last 30 days{lead.middle !== null && lead.middle > 0 ? `, ${lead.stories > 1 ? 'about ' : ''}${inWords(lead.middle)} before the first publisher report that the app read` : ''}.</p>}
-      {last?.first?.publisher && <p className="alerts-note">The last one: {last.title} (@{last.first.handle}, then {last.first.publisher.name})</p>}
+      {lead.stories > 0 && <p>An X post preceded the linked publisher report in {lead.ahead} of {lead.stories} timed {lead.stories === 1 ? 'match' : 'matches'}{lead.middle !== null && lead.middle > 0 ? ` · Median lead ${inWords(lead.middle)}` : ''}.</p>}
+      {last?.first?.publisher && <p className="alerts-note">{alertExcerpt(last.title)} · @{last.first.handle} and {last.first.publisher.name}</p>}
       {failed && <p role="alert">{failed}</p>}
     </>}
   </div>;

@@ -54,7 +54,7 @@ test('ranked alerts show their tier, reasons and decisions, and the sidebar coun
     await page.goto('/dashboard/alerts');
     const window = page.locator('.alerts-host');
     await expect(window.getByRole('heading', { name: 'Alerts', level: 1 })).toBeVisible();
-    await expect(window.getByRole('region', { name: 'Interrupt' })).toBeVisible();
+    await expect(window.getByRole('region', { name: 'High priority' })).toBeVisible();
     await expect(window.getByRole('heading', { name: 'What needs your attention' })).toBeVisible();
     // Four independent publishers in an hour interrupt. The developing-story rule joins the rule's alert of the same
     // story: one story, one alert. The single word match from one publisher stays in the Log.
@@ -62,13 +62,13 @@ test('ranked alerts show their tier, reasons and decisions, and the sidebar coun
     const interrupts = start.alerts.filter(alert => alert.tier === 'interrupt');
     expect(interrupts.map(alert => `${alert.kind}:${alert.storyId}`)).toEqual(['rule:synthetic-story-1']);
     expect(start.alerts.find(alert => alert.title === 'Port strike talks resume at a synthetic terminal')?.tier).toBe('log');
-    await expect(window.getByRole('region', { name: 'Interrupt' }).getByRole('button')).toHaveCount(1);
+    await expect(window.getByRole('region', { name: 'High priority' }).getByRole('button')).toHaveCount(1);
     // The sidebar shows the new alerts, amber while an interrupt is new.
     expect(start.unseenInterrupts).toBe(1);
     const count = page.locator('.sidebar-nav-count');
     await expect(count).toHaveText(String(start.unseen));
     await expect(count).toHaveAttribute('data-interrupt', 'true');
-    await expect(window.getByRole('region', { name: "Today's digest" })).toContainText('1 alert at Interrupt or Digest');
+    await expect(window.getByRole('region', { name: "Today's digest" })).toContainText('1 alert at high priority or Digest');
     await page.screenshot({ path: info.outputPath('alerts-overview-1440.png') });
     const disclosure = window.getByRole('button', { name: 'View activity analysis' });
     const analysis = window.getByRole('region', { name: 'Activity analysis' });
@@ -77,7 +77,7 @@ test('ranked alerts show their tier, reasons and decisions, and the sidebar coun
     await expect(window.locator('canvas')).toHaveCount(0);
     // Primary alert and digest are available before the secondary charts mount.
     const heading = await window.getByRole('heading',{name:'What needs your attention'}).boundingBox();
-    const firstAlert = await window.getByRole('region',{name:'Interrupt'}).boundingBox();
+    const firstAlert = await window.getByRole('region',{name:'High priority'}).boundingBox();
     expect(firstAlert!.y - heading!.y).toBeLessThan(100);
     await disclosure.click();
     await expect(analysis).toBeVisible();
@@ -91,13 +91,13 @@ test('ranked alerts show their tier, reasons and decisions, and the sidebar coun
     await expect(analysis).toHaveCount(0);
     await expect(disclosure).toBeFocused();
     await page.setViewportSize({width:900,height:800});
-    await expect(window.getByRole('region',{name:'Interrupt'})).toBeVisible();
+    await expect(window.getByRole('region',{name:'High priority'})).toBeVisible();
     expect(await window.locator('.alerts-app').evaluate(element=>element.scrollWidth-element.clientWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({path:info.outputPath('alerts-overview-900.png')});
     await page.setViewportSize({width:1440,height:900});
 
     // One alert: why it was raised, its reports, and the agent's earlier decision in the history.
-    await window.getByRole('region', { name: 'Interrupt' }).getByRole('button', { name: /Synthetic harbour strike stops container loading/ }).click();
+    await window.getByRole('region', { name: 'High priority' }).getByRole('button', { name: /Synthetic harbour strike stops container loading/ }).click();
     const detail = window.getByRole('article', { name: 'Synthetic harbour strike stops container loading' });
     await expect(detail.getByRole('region', { name: 'Why it was raised' })).toContainText(/independent publishers/i);
     await expect(detail.getByRole('region', { name: 'Reports' })).toContainText('Synthetic harbour strike stops container loading');

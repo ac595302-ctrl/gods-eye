@@ -2,7 +2,7 @@
  * an event hours before a publisher does. This part finds what several of them say at the same time. It uses plain
  * words and no model. That accounts agree is not a confirmation, because many of them copy each other. */
 /** A post on X in an alert, not a publisher's report. */
-export const isPost = (source: { articleId: string }) => source.articleId.startsWith('x:') || source.articleId.startsWith('bluesky:');
+export const isPost = (source: { articleId: string; socialPost?: unknown }) => !!source.socialPost || source.articleId.startsWith('x:') || source.articleId.startsWith('bluesky:');
 export type FirstPost = { id: string; handle: string; name: string; text: string; url: string; at: string; standing: 'quick' | 'official' | 'followed' };
 /** `voices`: accounts that say it in words of their own. Accounts that carry each other's text count as one. */
 export type FirstGroup = { posts: FirstPost[]; voices: number };

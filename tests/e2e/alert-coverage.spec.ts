@@ -48,7 +48,7 @@ test('an alert opens its whole story in Coverage Lens, and the story leads back 
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/dashboard/alerts');
-    await page.locator('.alerts-host').getByRole('region', { name: 'Interrupt' }).getByRole('button', { name: new RegExp(TITLE) }).click();
+    await page.locator('.alerts-host').getByRole('region', { name: 'High priority' }).getByRole('button', { name: new RegExp(TITLE) }).click();
     const alert = page.getByRole('article', { name: TITLE });
     await expect(alert.getByRole('region', { name: 'Why it was raised' })).toContainText('4 publishers carry this story');
     await expect(alert.getByRole('region', { name: 'Why it was raised' })).toContainText('they count as 3 independent sources');

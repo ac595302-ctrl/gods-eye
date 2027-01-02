@@ -9,7 +9,7 @@ import { eventWords, firstGroups, postTitle, reportsSame, reportWords, timeBetwe
 import { leadOnPublishers } from '../src/features/alerts/ui/FirstReportsRule';
 import { hasCoverage } from '../src/features/alerts/runtime/alertsClient';
 import { alertBrief } from '../src/features/alerts/shared/alertBrief';
-import { standsOn } from '../src/features/alerts/ui/alertFormat';
+import { alertExcerpt, evidenceOf, publisherTime, relativeTime, reportGroups, standsOn } from '../src/features/alerts/ui/alertFormat';
 import { FAST_X_ACCOUNTS, OFFICIAL_X_ACCOUNTS } from '../src/features/global-feed/server/live/feedLiveSources';
 
 // First reports (26 Dec 2026): quick accounts on X, before a publisher. SYNTHETIC posts and reports; no network, no model.
@@ -85,6 +85,29 @@ const engine = open();
   const again = open();
   assert.equal(again.alerts()[0].first?.handle, 'fastone', 'the lead is kept over a restart');
   assert.deepEqual(again.settings().firstReports, { enabled: true, minVoices: 2, notifyAt: 'interrupt' });
+}
+{
+  const owned = createAlertEngine({ file: path.join(dir, 'timed.json'), now: () => clock, writeDelayMs: 0 });
+  const event = owned.raiseFirst({ posts: [...BRIDGE, BRIDGE[0], post('19', 'FASTONE', BRIDGE[0].text, 2)], voices: 3, rule: null, terms: [] });
+  assert.ok(event);
+  assert.equal(event.alert.sourceCount, 3);
+  assert.equal(evidenceOf(event.alert.sources).accounts.length, 2);
+  assert.equal(event.alert.tier, 'digest', 'one account with different capitalization cannot trigger a third voice');
+  const x = event.alert.sources[0], blue = { ...x, articleId: 'bluesky:19', socialPost: { ...x.socialPost!, platform: 'bluesky' as const } };
+  const sources = [x, x, blue];
+  assert.equal(standsOn({ sources, sourceCount: 90 }), '1 post on X, 1 post on Bluesky');
+  assert.equal(reportGroups(evidenceOf(sources).listed).length, 2, 'near-identical posts retain individual excerpts');
+  const joined = owned.evaluate(article({ publishedAt: null }))[0].alert;
+  assert.equal(joined.first?.publisher?.at, null);
+  assert.equal(publisherTime(joined), null);
+  assert.doesNotMatch(joined.signals[0].text, /came .* after|published .* before/);
+  joined.first!.publisher!.at = joined.createdAt;
+  assert.deepEqual(leadOnPublishers([joined]), { stories: 0, ahead: 0, middle: null }, 'legacy receipt timestamps are not publication evidence');
+  assert.equal(alertExcerpt('Tour at9 a.m. on Pier 5'), 'Tour at 9 a.m. on Pier 5');
+  assert.equal(alertExcerpt('Meet at9grid in a.m.'), 'Meet at9grid in a.m.');
+  assert.equal(relativeTime(iso(START), START + 59_999), 'just now');
+  assert.notEqual(relativeTime(iso(START + MIN), START), 'just now');
+  owned.flushNow();
 }
 { // A publisher can trigger a developing rule on a first report opened by a keyword.
   const shared = path.join(dir, 'first-shared.json');

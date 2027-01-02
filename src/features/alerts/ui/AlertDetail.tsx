@@ -1,12 +1,12 @@
 import ReadProblem from '../../../shared/ui/ReadProblem';
 import { useEffect, useMemo, useState } from 'react';
 import { Bot, Check, Clock, ExternalLink, FileText, Layers, Mail, MessageSquareText, RotateCcw, Search, Send, Table2, ThumbsDown, ThumbsUp, X } from 'lucide-react';
-import { ALERT_TIER_LABEL, alertTotal, IMPORTANCE_WORDS } from '../shared/alertRanking';
+import { IMPORTANCE_WORDS } from '../shared/alertRanking';
 import { ALERT_AGENT_LABEL, type Alert, type AlertAction, type AlertAgent, type AlertChannel, type AlertRule } from '../shared/alertTypes';
 import { alertsApi, askGrok, draftReport, emailDraft, handOffToAgent, handToGrokBot, hasCoverage, openInCoverageLens, openSourceInReader } from '../runtime/alertsClient';
 import { useGrokBotConnection } from '../../external-apps/runtime/grokBot';
 import { useOwnerWindow } from '../../../platform/windows/ownerWindow';
-import { actionWords, alertOrigin, clockTime, publisherWords, relativeTime, reportGroups, standsOn } from './alertFormat';
+import { actionWords, alertExcerpt, alertOrigin, accountOf, evidenceOf, inboxTier, validPublication, clockTime, publisherWords, relativeTime, reportGroups, standsOn } from './alertFormat';
 import { isPost } from '../shared/firstReports';
 import { FirstLead, XGlyph } from './FirstReportsRule';
 import PublisherMark from '../../global-feed/ui/PublisherMark';
@@ -90,19 +90,25 @@ export default function AlertDetail({ alert, rule, channels, openWindow }: Props
   const agents = allowed('agent');
   const extraAgents = agents ? channels.filter(channel => channel.kind === 'agent' && !channel.builtIn && channel.engine) : [];
   const openDataset = () => { if (data) openWindow('analytics', 'Analytics', { datasetId: data.datasetId, datasetOpen: Date.now() }); };
-  const photo = usePhoto(alert), groups = useMemo(() => reportGroups(alert.sources), [alert.sources]);
+  const photo = usePhoto(alert), evidence = useMemo(() => evidenceOf(alert.sources), [alert.sources]);
+  const social = evidence.posts.length > 0;
+  const byline = evidence.posts.find(source => source.title === alert.title);
+  const title = social ? alertExcerpt(alert.title) : alert.title;
+  const groups = useMemo(() => reportGroups(evidence.listed), [evidence]);
   const queued = local ? [] : alert.deliveries.filter(item => item.outcome === 'queued');
   const channelLabel = (channelId: string) => channels.find(channel => channel.id === channelId)?.label || 'A removed target';
 
-  return <article className="alerts-detail" aria-label={alert.title}>
+  return <article className="alerts-detail" data-social={social || undefined} aria-label={title}>
     <header className="alerts-detail-head ge-card" data-photo={photo ? true : undefined}>
       <div className="alerts-detail-words">
-        <p className="alerts-detail-kicker"><b data-tier={alert.tier}>{ALERT_TIER_LABEL[alert.tier]}</b><span>{alertOrigin(alert)}</span></p>
-        <h2>{alert.title}</h2>
-        <p className="alerts-muted">{alert.desk ? `${alert.desk.provider} · observed ${clockTime(alert.desk.observedAt)}` : data ? `${data.name}, version ${data.revision}${data.rows.length ? ` · ${datasetRowsWord(data.rows.length)}` : ''}` : `${standsOn(alert)} in this alert`} · first {relativeTime(alert.createdAt)}{alert.updatedAt !== alert.createdAt ? ` · last ${relativeTime(alert.updatedAt)}` : ''}{alert.state !== 'open' ? ` · ${alert.state === 'snoozed' && alert.snoozedUntil ? `snoozed until ${clockTime(alert.snoozedUntil)}` : alert.state}` : ''}{alert.feedback ? ` · ${alert.feedback === 'important' ? 'marked important' : 'marked not important'}` : ''}</p>
+        <p className="alerts-detail-kicker"><b data-tier={alert.tier}>{inboxTier[alert.tier]}</b><span>{alertOrigin(alert)}</span></p>
+        <h2>{title}</h2>
+        {byline && <p className="alerts-muted">Excerpt from <a className="alerts-original" href={byline.url} target="_blank" rel="noopener noreferrer">{accountOf(byline)} <ExternalLink size={12} /></a></p>}
+        <p className="alerts-muted">{alert.desk ? `${alert.desk.provider} · observed ${clockTime(alert.desk.observedAt)}` : data ? `${data.name}, version ${data.revision}${data.rows.length ? ` · ${datasetRowsWord(data.rows.length)}` : ''}` : standsOn(alert)}{social && ` · ${evidence.accounts.length} account${evidence.accounts.length === 1 ? '' : 's'}`}</p>
+        <p className="alerts-muted">Alert created {clockTime(alert.createdAt)}{clockTime(alert.updatedAt) !== clockTime(alert.createdAt) ? ` · Updated ${clockTime(alert.updatedAt)}` : ''}{alert.state !== 'open' ? ` · ${alert.state === 'snoozed' && alert.snoozedUntil ? `snoozed until ${clockTime(alert.snoozedUntil)}` : alert.state}` : ''}{alert.feedback ? ` · ${alert.feedback === 'important' ? 'marked important' : 'marked not important'}` : ''}</p>
       </div>
       {photo && <StoryPhoto article={photo} lead className="alerts-photo" />}
-      {alert.first && <FirstLead first={alert.first} />}
+      {social && <FirstLead alert={alert} />}
       <div className="alerts-decide" role="group" aria-label="Decide">
         {hasCoverage(alert) && <button type="button" className="ge-btn ge-btn-primary" aria-label="Open in Coverage Lens" onClick={() => openInCoverageLens(alert, openWindow)}><Layers />Coverage Lens</button>}
         {alert.state === 'open' ? <>
@@ -124,8 +130,8 @@ export default function AlertDetail({ alert, rule, channels, openWindow }: Props
     <div className="alerts-detail-cols"><div className="alerts-detail-main">
     <section className="alerts-card ge-card" aria-label="Why it was raised">
       <h3>Why it was raised</h3>
-      {!data && <ScoreLine alert={alert} />}
-      {alert.signals.length ? <ul className="alerts-reasons">{alert.signals.map(signal => <ScoreReason key={signal.id + signal.text} alert={alert} signal={signal}>{publisherWords(signal.text, alert.sources)}</ScoreReason>)}</ul>
+      {!social && !data && <ScoreLine alert={alert} />}
+      {alert.signals.length ? <ul className="alerts-reasons">{alert.signals.map(signal => <ScoreReason key={signal.id + signal.text} alert={alert} signal={signal}>{signal.id === 'first-report' && social ? (alert.first ? 'The rule matched public posts with similar wording and timing.' : 'A public post matched the alert rule.') : publisherWords(signal.text, alert.sources)}</ScoreReason>)}</ul>
         : <p className="alerts-muted">{alert.rankingVersion === 'unranked' ? 'A keyword match kept from before alerts were ranked.' : 'A rule matched; no other signal was present.'}</p>}
       {alert.personal && <div className="alerts-for-you">
         <h4>For you</h4>
@@ -136,7 +142,7 @@ export default function AlertDetail({ alert, rule, channels, openWindow }: Props
         <p>{alert.judgement.reason}</p>
         <p className="alerts-note">It matters to: {alert.judgement.matters}. Confidence: {alert.judgement.confidence}. {alert.judgement.report ? `It rests on “${alert.judgement.report.title}” (${alert.judgement.report.publisher}).` : 'It names no report that supports it, so it cannot raise the alert.'} {alert.judgement.model}, {relativeTime(alert.judgement.at)}. An opinion is not evidence.</p>
       </div>}
-      <p className="alerts-note">{alert.desk ? 'This alert arose from your desk condition and its observed source data.' : data ? 'A data rule compares the figures the dataset holds; the app read them, no model. It does not check that the source is right.' : 'The points add up to the score: more independent sources, a faster spread, primary documents, filings, your keywords, and what you follow, hold, investigate and decided before. The score puts alerts in order. It is not a probability, and it does not check that a report is true.'}</p>
+      <p className="alerts-note">{social ? 'Priority is assigned by alert rules. Check the original posts for attribution and context.' : alert.desk ? 'This alert arose from your desk condition and its observed source data.' : data ? 'A data rule compares the figures the dataset holds; the app read them, no model. It does not check that the source is right.' : 'The points add up to the score: more independent sources, a faster spread, primary documents, filings, your keywords, and what you follow, hold, investigate and decided before. The score puts alerts in order. It is not a probability, and it does not check that a report is true.'}</p>
     </section>
 
     {alert.desk ? <section className="alerts-card ge-card" aria-label="Desk evidence"><h3>Source observation</h3>
@@ -153,24 +159,25 @@ export default function AlertDetail({ alert, rule, channels, openWindow }: Props
       <p className="alerts-note">{data.event ? 'Analytics shows each version, its checks and what waits for review.'
         : data.edition ? `The figures in ${data.edition.name} ${data.group ?? ''} that differ from the report before, each with both values (version ${data.revision} of the dataset).`
         : `The rows of version ${data.revision} that met the rule, newest first; later versions join this alert for 72 hours.`}</p>
-    </section> : <section className="alerts-card ge-card" aria-label={alert.first ? 'Posts and reports' : 'Reports'}>
-      <h3>{alert.first ? 'Posts and reports' : 'Reports'}</h3>
+    </section> : <section className="alerts-card ge-card" aria-label={social ? 'Posts and reports' : 'Reports'}>
+      <h3>{social ? 'Posts and reports' : 'Reports'}</h3>
       {alert.situationMatches?.map(match => <p className="alerts-note" key={[match.ruleId, match.revision, match.place.revisionId].join(':')}>
         {match.ruleName} · {match.place.label}{match.terms.length ? ' · ' + match.terms.join(', ') : ''} · {match.place.revisionId}
       </p>)}
-      <ReportArrivals alert={alert} onOpen={source => openSourceInReader(source, openWindow)} />
+      {!social && <ReportArrivals alert={alert} onOpen={source => openSourceInReader(source, openWindow)} />}
+      {social && <p className="alerts-note">Post excerpts are listed separately. Select one to open the original.</p>}
       <ol className="alerts-sources">{groups.map(group => <li key={group.sources[0].articleId}>
         <button type="button" className="alerts-source-title" onClick={() => openSourceInReader(group.sources[0], openWindow)}>{group.title}</button>
         {group.sources.length > 1 && <p className="alerts-note">{group.sources.length} {group.sources.every(isPost) ? 'posts have' : group.sources.some(isPost) ? 'posts and reports have' : 'publishers printed'} this headline, or nearly the same words.</p>}
         <ul className="alerts-prints" data-many={group.sources.length > 1 || undefined}>{group.sources.map(source => <li key={source.articleId}>
-          <button type="button" title={isPost(source) ? 'Open source post' : `Read ${source.title}`} aria-label={isPost(source) ? `Open the post of ${source.publisher}` : `Read it in ${source.publisher}`} onClick={() => openSourceInReader(source, openWindow)}>{source.articleId.startsWith('bluesky:') ? <MessageSquareText size={15} /> : isPost(source) ? <XGlyph size={15} /> : <PublisherMark article={{ source: source.publisher, link: source.url }} missing="none" />}<strong>{source.publisher}</strong>{source.publishedAt && <small className="ge-figure">{relativeTime(source.publishedAt)}</small>}</button>
+          <button type="button" title={isPost(source) ? 'Open source post' : `Read ${source.title}`} aria-label={isPost(source) ? `Open the post of ${source.publisher}` : `Read it in ${source.publisher}`} onClick={() => openSourceInReader(source, openWindow)}>{source.articleId.startsWith('bluesky:') ? <MessageSquareText size={15} /> : isPost(source) ? <XGlyph size={15} /> : <PublisherMark article={{ source: source.publisher, link: source.url }} missing="none" />}<strong>{source.publisher}</strong><small className="ge-figure">{validPublication(source) ? (isPost(source) ? 'Posted ' : 'Published ') + clockTime(source.publishedAt!) : 'Received ' + clockTime(source.addedAt)}</small></button>
           {!isPost(source) && <a className="alerts-link" href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`Publisher page, ${source.publisher}`} title="Open the publisher's page"><ExternalLink /></a>}
         </li>)}</ul>
         {group.sources.map(source => source.situation && source.situation.place.revisionId === source.revisionId
           ? <p className="alerts-note" key={source.articleId}>{source.publisher} mentions {source.situation.place.label} · {source.situation.place.precision}. The event may have happened elsewhere.</p> : null)}
         {[...new Set(group.sources.flatMap(source => source.terms))].length > 0 && <p className="alerts-note">Matched {[...new Set(group.sources.flatMap(source => source.terms))].join(', ')}</p>}
       </li>)}</ol>
-      {alert.sourceCount > alert.sources.length && <p className="alerts-note">{alert.sourceCount - alert.sources.length} earlier reports are counted; the newest {alert.sources.length} are listed.</p>}
+      {alert.sourceCount > alert.sources.length && <p className="alerts-note">{alert.sourceCount - alert.sources.length} additional records are outside the retained list. Counts above cover listed evidence only.</p>}
     </section>}
     </div>
 

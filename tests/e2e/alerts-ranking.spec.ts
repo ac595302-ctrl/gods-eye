@@ -72,7 +72,7 @@ for (const theme of ['blue', 'dark'] as const) test(`alerts show what counts for
     // The opinion and the reasons for this person stand beside the score of the rules.
     await page.reload();
     if (theme === 'dark') await page.evaluate(() => document.documentElement.classList.add('theme-dark'));
-    await expect(window.getByRole('region', { name: 'Interrupt' }).getByRole('button', { name: /Harbour strike stops all container loading/ })).toContainText('It names Northwind Ferries (NWFX), which you hold.');
+    await expect(window.getByRole('region', { name: 'High priority' }).getByRole('button', { name: /Harbour strike stops all container loading/ })).toContainText('It names Northwind Ferries (NWFX), which you hold.');
     await shot('ranking-inbox-1440');
     await window.getByRole('button', { name: /Harbour strike stops all container loading/ }).click();
     const detail = window.getByRole('article', { name: 'Harbour strike stops all container loading' }), why = detail.getByRole('region', { name: 'Why it was raised' });

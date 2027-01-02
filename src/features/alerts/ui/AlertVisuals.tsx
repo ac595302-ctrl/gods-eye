@@ -1,9 +1,9 @@
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ALERT_TIER_LABEL, alertLane, alertTotal, DIGEST_AT, INTERRUPT_AT, type AlertSignal, type AlertSignalId, type AlertTier } from '../shared/alertRanking';
+import { alertLane, alertTotal, DIGEST_AT, INTERRUPT_AT, type AlertSignal, type AlertSignalId, type AlertTier } from '../shared/alertRanking';
 import type { Alert, AlertMonth } from '../shared/alertTypes';
 import { useBoxWidth } from '../../../platform/windows/useBoxWidth';
 import { isPost } from '../shared/firstReports';
-import { alertOrigin, clockTime } from './alertFormat';
+import { alertOrigin, clockTime, inboxTier } from './alertFormat';
 
 /** Alerts' charts (18 Dec 2026, the repaint). Each draws figures the app already holds: the alerts opened in the last 30
  * days as one dot each, what opened them, how one alert's score adds up against the tier lines, and when its reports
@@ -60,7 +60,7 @@ export function AlertsMonthCount({ month }: { month: AlertMonth }) {
   const counts = useMemo(() => { const sum: Record<AlertTier, number> = { interrupt: 0, digest: 0, log: 0 }; for (const [, tier] of month.opened) if (tier in sum) sum[tier] += 1; return sum; }, [month]);
   return <div className="alerts-hero-count">
     <p className="alerts-hero-figure"><b className="ge-figure">{month.total.toLocaleString()}</b><span>{month.total === 1 ? 'alert' : 'alerts'} opened in {month.days} days</span></p>
-    <ul className="alerts-legend" aria-label="By the level they opened at">{TIERS_TOP_DOWN.map(tier => <li key={tier}><i data-tier={tier} aria-hidden="true" /><span>{ALERT_TIER_LABEL[tier]}</span><b className="ge-figure">{counts[tier].toLocaleString()}</b></li>)}</ul>
+    <ul className="alerts-legend" aria-label="By the level they opened at">{TIERS_TOP_DOWN.map(tier => <li key={tier}><i data-tier={tier} aria-hidden="true" /><span>{inboxTier[tier]}</span><b className="ge-figure">{counts[tier].toLocaleString()}</b></li>)}</ul>
   </div>;
 }
 
@@ -112,13 +112,13 @@ export function AlertsByDay({ month, watching = true }: { month: AlertMonth; /**
           && <text key={day.key} className={index === days.length - 1 ? 'is-today' : undefined} x={index === days.length - 1 ? width : slot * (index + 0.5)} y={height - 6} textAnchor={index === days.length - 1 ? 'end' : 'middle'}>{index === days.length - 1 ? 'Today' : shortDay(day.date)}</text>)}
         {days.map((day, index) => day.total > 0 && <g key={day.key} className="alerts-unit-day" opacity={over === null || over === index ? 1 : 0.4}>{stack(day, index)}</g>)}
         {peak >= 0 && over === null && <text className="alerts-unit-note" x={slot * (peak + 0.5) + (peakLate ? peakEdge : -peakEdge)} y={base - 4 - Math.ceil(marks(days[peak]) / columns) * pitch - 7} textAnchor={peakLate ? 'end' : 'start'}>
-          {shortDay(days[peak].date)} · {days[peak].total} opened{days[peak].counts.interrupt ? `, ${days[peak].counts.interrupt} interrupt${days[peak].counts.interrupt === 1 ? '' : 's'}` : ''}</text>}
+          {shortDay(days[peak].date)} · {days[peak].total} opened{days[peak].counts.interrupt ? `, ${days[peak].counts.interrupt} high-priority alert${days[peak].counts.interrupt === 1 ? '' : 's'}` : ''}</text>}
         {days.map((day, index) => <rect key={day.key} x={slot * index} y={0} width={slot} height={base} fill="transparent" onPointerEnter={() => setOver(index)} onPointerLeave={() => setOver(null)} />)}
       </svg>
       {shown && <div className="alerts-tip" style={{ left: tipLeft }} role="status">
         <strong>{longDay(shown.date)}</strong>
         <span>{shown.total ? alertsWord(shown.total) : 'No alert opened'}</span>
-        {TIERS_TOP_DOWN.map(tier => shown.counts[tier] ? <span key={tier}><i data-tier={tier} aria-hidden="true" />{shown.counts[tier]} {ALERT_TIER_LABEL[tier]}</span> : null)}
+        {TIERS_TOP_DOWN.map(tier => shown.counts[tier] ? <span key={tier}><i data-tier={tier} aria-hidden="true" />{shown.counts[tier]} {inboxTier[tier]}</span> : null)}
       </div>}
     </div>
     {month.total > 0 && <div className="alerts-unit-foot">
@@ -126,7 +126,7 @@ export function AlertsByDay({ month, watching = true }: { month: AlertMonth; /**
       <button type="button" className="alerts-text-button" aria-expanded={table} onClick={() => setTable(value => !value)}>{table ? 'Hide values' : 'Show values'}</button>
     </div>}
     {table && <table className="alerts-chart-table">
-      <thead><tr><th scope="col">Day</th>{TIERS_TOP_DOWN.map(tier => <th key={tier} scope="col">{ALERT_TIER_LABEL[tier]}</th>)}<th scope="col">All</th></tr></thead>
+      <thead><tr><th scope="col">Day</th>{TIERS_TOP_DOWN.map(tier => <th key={tier} scope="col">{inboxTier[tier]}</th>)}<th scope="col">All</th></tr></thead>
       <tbody>{[...days].reverse().filter(day => day.total).map(day => <tr key={day.key}><th scope="row">{longDay(day.date)}</th>{TIERS_TOP_DOWN.map(tier => <td key={tier}>{day.counts[tier]}</td>)}<td>{day.total}</td></tr>)}</tbody>
     </table>}
   </figure>;
@@ -163,16 +163,16 @@ export const scoreParts = (alert: Alert): AlertSignal[] => [...alert.signals, ..
 const shade = (index: number) => Math.max(0.24, 1 - index * 0.17);
 export function ScoreLine({ alert }: { alert: Alert }) {
   if (alert.dataset || !alert.rankingVersion.startsWith('alert-ranking-')) return null;
-  const score = alertTotal(alert), lane = ALERT_TIER_LABEL[alert.tier], parts = scoreParts(alert).filter(signal => signal.points > 0);
+  const score = alertTotal(alert), lane = inboxTier[alert.tier], parts = scoreParts(alert).filter(signal => signal.points > 0);
   // The person's records or the judge put it in another lane than the fixed rules: name the cause.
   const cause = alert.ruleTier && alert.ruleTier !== alert.tier ? alertLane(alert.ruleTier, alert).why : '';
-  const why = alert.ruleTier && alert.ruleTier !== alert.tier ? `The fixed rules alone put it in ${ALERT_TIER_LABEL[alert.ruleTier]}. ${cause || `It stays in ${lane} because you have read it there.`}`
+  const why = alert.ruleTier && alert.ruleTier !== alert.tier ? `The fixed rules alone put it in ${inboxTier[alert.ruleTier]}. ${cause || `It stays in ${lane} because you have read it there.`}`
     : alert.laneVersion && (alert.tier === 'interrupt' ? score < INTERRUPT_AT : alert.tier === 'digest' && (score < DIGEST_AT || score >= INTERRUPT_AT)) ? `An earlier version of the scoring put it in ${lane}. It stays there, where you have seen it.`
-    : alert.tier !== 'interrupt' && score >= INTERRUPT_AT ? `The score passes ${INTERRUPT_AT}, but an Interrupt also needs evidence beyond words: three independent publishers, a primary document or a material filing item.`
-    : alert.tier === 'interrupt' && score < INTERRUPT_AT ? `It reached Interrupt earlier. Later reports cannot lower it.`
+    : alert.tier !== 'interrupt' && score >= INTERRUPT_AT ? `The score passes ${INTERRUPT_AT}, but high priority also needs evidence beyond words: three independent publishers, a primary document or a material filing item.`
+    : alert.tier === 'interrupt' && score < INTERRUPT_AT ? `It reached high priority earlier. Later reports cannot lower it.`
     : alert.tier === 'digest' && score < DIGEST_AT ? 'It reached Digest earlier. Later reports cannot lower it.' : '';
   let from = 0;
-  return <figure className="alerts-score" aria-label={`Score ${score} of 100, tier ${lane}. Digest starts at ${DIGEST_AT}, Interrupt at ${INTERRUPT_AT}.`}>
+  return <figure className="alerts-score" aria-label={`Score ${score} of 100, tier ${lane}. Digest starts at ${DIGEST_AT}, high priority at ${INTERRUPT_AT}.`}>
     <p className="alerts-score-value" aria-hidden="true"><span>Score</span><b className="ge-figure">{score}</b><small>of 100</small></p>
     <div className="alerts-score-box" aria-hidden="true">
       <div className="alerts-score-track" data-tier={alert.tier}>
@@ -182,7 +182,7 @@ export function ScoreLine({ alert }: { alert: Alert }) {
       </div>
       <div className="alerts-score-scale">
         <span style={{ left: `${DIGEST_AT}%` }}>Digest from <span className="ge-figure">{DIGEST_AT}</span></span>
-        <span style={{ left: `${INTERRUPT_AT}%` }}>Interrupt from <span className="ge-figure">{INTERRUPT_AT}</span></span>
+        <span style={{ left: `${INTERRUPT_AT}%` }}>High priority from <span className="ge-figure">{INTERRUPT_AT}</span></span>
       </div>
     </div>
     {why && <figcaption className="alerts-note">{why}</figcaption>}
@@ -195,7 +195,7 @@ export function ScoreReason({ alert, signal, children }: { alert: Alert; signal:
   return <li className="alerts-reason" data-tier={alert.tier}>
     <i aria-hidden="true" data-none={index < 0 || undefined} style={index < 0 ? undefined : { opacity: shade(index) }} />
     <span>{children}</span>
-    {!alert.dataset && signal.points !== 0 && <b className="ge-figure">{signal.points > 0 ? `+${signal.points}` : `−${Math.abs(signal.points)}`}<span className="sr-only"> points</span></b>}
+    {!alert.dataset && !alert.sources.some(isPost) && signal.points !== 0 && <b className="ge-figure">{signal.points > 0 ? `+${signal.points}` : `−${Math.abs(signal.points)}`}<span className="sr-only"> points</span></b>}
   </li>;
 }
 

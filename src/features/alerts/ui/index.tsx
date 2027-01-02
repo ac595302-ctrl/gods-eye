@@ -5,7 +5,7 @@ import { ArrowLeft, ChevronDown, ChevronUp, Copy, FileText, Plus, Table2, ChartN
 import { useAppStore } from '../../../store/useAppStore';
 import { useOwnerWindow } from '../../../platform/windows/ownerWindow';
 import { useKeptState } from '../../../platform/keptState';
-import { ALERT_TIER_LABEL, ALERT_TIERS, alertTotal, type AlertTier } from '../shared/alertRanking';
+import { ALERT_TIERS, alertTotal, type AlertTier } from '../shared/alertRanking';
 import type { Alert, AlertQuality, SportsAlertDraft } from '../shared/alertTypes';
 import { alertsApi, digestMarkdown, invalidateSituationSnapshot, useAlertsSnapshot } from '../runtime/alertsClient';
 import { invalidatedSources } from '../../unified-memory/runtime/worldMemoryInvalidation';
@@ -14,7 +14,7 @@ import AlertDetail from './AlertDetail';
 import { RulesPage } from './AlertRulesView';
 import { useMarketRules } from '../../stock-desk/ui/lib/marketRules';
 import { AddChannel, ChannelDetail, DeliveryRail, NotificationSettings } from './AlertDeliveryView';
-import { alertOrigin, relativeTime, shortReason, sourceCountOf, standsOn } from './alertFormat';
+import { alertOrigin, relativeTime, shortReason, alertExcerpt, evidenceOf, inboxTier, standsOn } from './alertFormat';
 import { AlertsByCause, AlertsByDay, AlertsMonthCount } from './AlertVisuals';
 import { datasetRowsWord } from '../shared/datasetAlertText';
 import './alerts.css';
@@ -37,23 +37,24 @@ const requestOf = (launchData: unknown): Request | null => {
 const Counted = ({ name, count }: { name: string; count: number }) => <h2>{name}<span className="sr-only"> · </span><small className="ge-figure">{count}</small></h2>;
 
 /** What each level asks of the person, under its name. */
-const TIER_WORDS: Record<AlertTier, string> = { interrupt: 'Strong evidence, or several quick accounts on X at once. Read these first.', digest: 'Worth a look today.', log: 'Single matches, kept for 30 days.' };
+const TIER_WORDS: Record<AlertTier, string> = { interrupt: 'Priority reflects your rules and alert ranking.', digest: 'Worth a look today.', log: 'Single matches, kept for 30 days.' };
 
-/** One alert in the list: how many sources it stands on as a figure, with its score as a line under it (the list is in
- * the order of the score), the headline in full, the first reason, then where it came from. */
 function AlertRow({ alert, selected, onSelect }: { alert: Alert; selected: boolean; onSelect(): void }) {
-  const unseen = !alert.seen && alert.tier !== 'log', score = alertTotal(alert), sources = sourceCountOf(alert);
-  return <button type="button" className="alerts-row" data-alert={alert.id} data-tier={alert.tier} data-unseen={unseen} aria-current={selected} onClick={onSelect}>
-    <span className="sr-only">{ALERT_TIER_LABEL[alert.tier]} · {alert.desk ? 'Desk observation' : alert.dataset ? 'Data' : `Score ${score}`}{unseen ? ' · New' : ''}{alert.state !== 'open' ? ` · ${alert.state}` : ''}. </span>
-    <span className="alerts-row-figure" aria-hidden="true">{alert.desk ? <><Table2 /><i>{alert.desk.desk==='sports'?'sports':'market'}</i></> : alert.dataset ? <><Table2 /><i>data</i></> : <><b className="ge-figure">{sources}</b><i>source{sources === 1 ? '' : 's'}</i>{score > 0 && <span className="alerts-row-meter"><span style={{ width: `${score}%` }} /></span>}</>}</span>
+  const unseen = !alert.seen && alert.tier !== 'log', score = alertTotal(alert);
+  const evidence = evidenceOf(alert.sources), social = !!evidence.posts.length;
+  const sources = evidence.publishers;
+  const count = `${evidence.accounts.length} account${evidence.accounts.length === 1 ? '' : 's'}`;
+  return <button type="button" className="alerts-row" data-alert={alert.id} data-social={social || undefined} data-tier={alert.tier} data-unseen={unseen} aria-current={selected} onClick={onSelect}>
+    <span className="sr-only">{inboxTier[alert.tier]} · {alert.desk ? 'Desk observation' : alert.dataset ? 'Data' : social ? 'Social report' : `Score ${score}`}{unseen ? ' · New' : ''}{alert.state !== 'open' ? ` · ${alert.state}` : ''}. </span>
+    {!social && <span className="alerts-row-figure" aria-hidden="true">{alert.desk ? <><Table2 /><i>{alert.desk.desk==='sports'?'sports':'market'}</i></> : alert.dataset ? <><Table2 /><i>data</i></> : <><b className="ge-figure">{sources}</b><i>source{sources === 1 ? '' : 's'}</i>{score > 0 && <span className="alerts-row-meter"><span style={{ width: `${score}%` }} /></span>}</>}</span>}
     <span className="alerts-row-body">
-      <strong>{alert.title}</strong>
-      {alert.signals[0] && <span className="alerts-row-why">{shortReason(alert)}</span>}
+      <strong>{social ? alertExcerpt(alert.title, 78) : alert.title}</strong>
+      {social ? <span className="alerts-row-why">{standsOn(alert)} · {count}</span> : alert.signals[0] && <span className="alerts-row-why">{shortReason(alert)}</span>}
       {alert.personal?.signals[0] && <span className="alerts-row-why">{alert.personal.signals[0].text}</span>}
       <span className="alerts-row-meta">
         {unseen && <b data-kind="new" aria-hidden="true">New</b>}
         {alert.state !== 'open' && <b aria-hidden="true">{alert.state}</b>}
-        <small className="alerts-whole">{alert.desk ? alert.desk.provider : alert.dataset ? datasetRowsWord(alert.dataset.rows.length) : score > 0 ? `Score ${score}` : standsOn(alert)}</small><small>{alertOrigin(alert)}</small><small className="alerts-whole">{relativeTime(alert.updatedAt)}</small>
+        {!social && <><small className="alerts-whole">{alert.desk ? alert.desk.provider : alert.dataset ? datasetRowsWord(alert.dataset.rows.length) : score > 0 ? `Score ${score}` : standsOn(alert)}</small><small>{alertOrigin(alert)}</small></>}<small className="alerts-whole">Updated {relativeTime(alert.updatedAt)}</small>
       </span>
     </span>
   </button>;
@@ -78,7 +79,7 @@ function DigestCard({ alerts }: { alerts: Alert[] }) {
   return <div className="alerts-week alerts-digest ge-card">
     <section aria-label="Today's digest">
       <h3>Today's digest</h3>
-      <p className="alerts-digest-count">{digest.count ? `${digest.count === 1 ? '1 alert' : `${digest.count} alerts`} at Interrupt or Digest` : 'No alert at Interrupt or Digest yet'}.</p>
+      <p className="alerts-digest-count">{digest.count ? `${digest.count === 1 ? '1 alert' : `${digest.count} alerts`} at high priority or Digest` : 'No alert at high priority or Digest yet'}.</p>
       <div className="alerts-actions">
         <button type="button" className="ge-btn" disabled={!digest.count} onClick={() => void owner.navigator.clipboard.writeText(digest.markdown).then(() => setNote('Today\'s digest is copied as Markdown.'), () => setNote('The digest could not be copied.'))}><Copy />Copy as Markdown</button>
         <button type="button" className="ge-btn" disabled={!digest.count} onClick={() => { openWindow('report-studio', 'Report Studio', { question: 'Turn today\'s alerts digest into a short brief: what happened, what is confirmed by several sources, and what to watch next.', answer: digestMarkdown(alerts, new Date(), { forModels: true }).markdown }); setNote('Report Studio opened with today\'s digest. Nothing runs until you start it.'); }}><FileText />Draft a report</button>
@@ -96,13 +97,13 @@ function WeekActivity({ quality, failed }: { quality: AlertQuality | null; faile
       <h3>Last 7 days</h3>
       {quality ? <>
         <dl className="alerts-figures">
-          <div><dt>Interrupt</dt><dd className="ge-figure">{quality.created.interrupt.toLocaleString()}</dd></div>
+          <div><dt>High priority</dt><dd className="ge-figure">{quality.created.interrupt.toLocaleString()}</dd></div>
           <div><dt>Digest</dt><dd className="ge-figure">{quality.created.digest.toLocaleString()}</dd></div>
           <div><dt>Log</dt><dd className="ge-figure">{quality.created.log.toLocaleString()}</dd></div>
-          <div><dt>Interrupts a day</dt><dd className="ge-figure">{quality.interruptsPerDay}</dd></div>
+          <div><dt>High priority per day</dt><dd className="ge-figure">{quality.interruptsPerDay}</dd></div>
         </dl>
         <p className="alerts-note">Deliveries: {quality.deliveries.sent} sent · {quality.deliveries.failed} failed · {quality.deliveries.queued} waiting for one click.</p>
-        <p className="alerts-note">{quality.interruptPrecision === null ? 'Press More like this or Less like this on an alert to see how often an Interrupt was worth it.' : `${Math.round(quality.interruptPrecision * 100)}% of the Interrupts you judged were important (${quality.feedback.important} important, ${quality.feedback.notImportant} not important in all).`}</p>
+        <p className="alerts-note">{quality.interruptPrecision === null ? 'Press More like this or Less like this on an alert to see how often a high-priority alert was useful.' : `${Math.round(quality.interruptPrecision * 100)}% of the high-priority alerts you judged were important (${quality.feedback.important} important, ${quality.feedback.notImportant} not important in all).`}</p>
       </> : <p className={`alerts-note ${failed ? '' : 'ge-late'}`} role="status">{failed ? 'The week\'s figures could not be read.' : 'Reading the week\'s figures…'}</p>}
     </section>
   </div>;
@@ -251,12 +252,12 @@ export default function AlertsWorkspace({ launchData }: { launchData?: unknown }
     {snapshot && !visible.length && <div className="alerts-empty">
       <p>{alerts.length ? 'No open alert. Handled, snoozed and dismissed alerts are under All, 30 days.' : 'No alerts yet. New reports are ranked as they arrive.'}</p>
     </div>}
-    {(['interrupt', 'digest'] as const).map(tier => byTier[tier]?.length ? <section key={tier} className="alerts-group" data-tier={tier} aria-label={ALERT_TIER_LABEL[tier]} aria-description={TIER_WORDS[tier]}>
-      <Counted name={ALERT_TIER_LABEL[tier]} count={byTier[tier].length} />{!overview && <p className="alerts-tier-words">{TIER_WORDS[tier]}</p>}
+    {(['interrupt', 'digest'] as const).map(tier => byTier[tier]?.length ? <section key={tier} className="alerts-group" data-tier={tier} aria-label={inboxTier[tier]} aria-description={TIER_WORDS[tier]}>
+      <Counted name={inboxTier[tier]} count={byTier[tier].length} />{!overview && <p className="alerts-tier-words">{TIER_WORDS[tier]}</p>}
       {byTier[tier].map(alert => <AlertRow key={alert.id} alert={alert} selected={alert.id === selected} onSelect={() => setSelected(alert.id)} />)}
     </section> : null)}
     {!!byTier.log?.length && <section className="alerts-group" aria-label="Log">
-      {!byTier.interrupt?.length && !byTier.digest?.length && <p className="alerts-muted">No Interrupt or Digest alerts.</p>}
+      {!byTier.interrupt?.length && !byTier.digest?.length && <p className="alerts-muted">No high-priority or Digest alerts.</p>}
       <button type="button" className="alerts-text-button" aria-expanded={showLog} onClick={() => setShowLog(!showLog)}>{showLog ? 'Hide' : 'Show'} {byTier.log.length} logged match{byTier.log.length === 1 ? '' : 'es'}</button>
       {showLog && byTier.log.map(alert => <AlertRow key={alert.id} alert={alert} selected={alert.id === selected} onSelect={() => setSelected(alert.id)} />)}
     </section>}
@@ -271,7 +272,7 @@ export default function AlertsWorkspace({ launchData }: { launchData?: unknown }
         <button type="button" className="ge-tab" aria-current={section === 'delivery'} onClick={() => setSection('delivery')}>Delivery</button>
       </nav>
       <div className="alerts-top-end">
-        {snapshot && <p className="alerts-top-state" data-open={openInterrupts > 0 || undefined}>{openInterrupts ? <><b className="ge-figure">{openInterrupts}</b> open interrupt{openInterrupts === 1 ? '' : 's'}</> : 'Nothing interrupting'}</p>}
+        {snapshot && <p className="alerts-top-state" data-open={openInterrupts > 0 || undefined}>{openInterrupts ? <><b className="ge-figure">{openInterrupts}</b> open high-priority alert{openInterrupts === 1 ? '' : 's'}</> : 'No open high-priority alerts'}</p>}
         {!!snapshot?.unseen && <button type="button" className="ge-btn ge-btn-small" disabled={marking} onClick={markAll}>Mark all read</button>}
       </div>
     </header>
