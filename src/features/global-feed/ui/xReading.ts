@@ -14,6 +14,7 @@ async function ask(path: string, init?: RequestInit): Promise<XReading> {
 }
 export const turnXReading = (on: boolean) => ask('/reading', { method: 'POST', body: JSON.stringify({ on }) });
 export const followOnX = (account: string) => ask('/people', { method: 'POST', body: JSON.stringify({ account }) });
+export const followLocalOnX = (accounts: string[]) => ask('/people/local', { method: 'POST', body: JSON.stringify({ accounts }) });
 export const unfollowOnX = (handle: string) => ask(`/people/${encodeURIComponent(handle)}`, { method: 'DELETE' });
 /** null until the first answer. A page that cannot ask reads as off. */
 export function useXReading(active = true): XReading | null {

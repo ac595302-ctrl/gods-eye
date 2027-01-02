@@ -9,6 +9,7 @@ import { xPostVideo } from '../../global-feed/ui/video/xVideo';
 import { durationText } from '../../global-feed/ui/video/videoFormat';
 import { useWorkspacePane } from './useWorkspacePane';
 import { WorkspaceHeaderControls } from './WorkspaceHeaderControls';
+import XPublicWorkspace from './XPublicWorkspace';
 import LoadingSkeleton from '../../../shared/ui/LoadingSkeleton';
 
 type Props = {
@@ -81,6 +82,7 @@ export default function XWorkspace({ client = externalAppsClient, active = true,
   const [settingsBusy, setSettingsBusy] = useState(false);
   const [settingsError, setSettingsError] = useState('');
   const [confirmEnable, setConfirmEnable] = useState(false);
+  const [mode, setMode] = useState<'public' | 'account' | null>(null);
   const [view, setView] = useState<XView>('timeline');
   const [query, setQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
@@ -257,6 +259,7 @@ export default function XWorkspace({ client = externalAppsClient, active = true,
     if (openResearchItem && Number.isSafeInteger(openResearchItem.sequence)
       && openResearchItem.sequence > citationSequence.current && openResearchItem.id) {
       citationSequence.current = openResearchItem.sequence;
+      setMode('account');
       pendingCitation.current = active && gatewayMounted ? openResearchItem : null;
     }
     if (pendingCitation.current && canRead) void openResearchCitation(pendingCitation.current);
@@ -384,6 +387,7 @@ export default function XWorkspace({ client = externalAppsClient, active = true,
     viewTabListRef.current?.querySelector<HTMLButtonElement>(`button[data-x-view="${nextView}"]`)?.focus();
     changeView(nextView);
   };
+  const showPublic = mode === 'public' || (mode === null && !openResearchItem && !statusLoading && !status?.connected);
   const selectedPost = citationPost?.id === selectedPostId ? citationPost : posts.find((post) => post.id === selectedPostId) ?? null;
   const reviewEvidence = async () => {
     if (!canRead || !selectedPost || evidenceBusy || selectedPost.textTruncated) return;
@@ -443,7 +447,7 @@ export default function XWorkspace({ client = externalAppsClient, active = true,
   return (
     <div className="external-workspace flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 custom-scrollbar sm:p-4">
       <h2 className="sr-only">X workspace</h2>
-      {searchTarget ? createPortal(searchForm, searchTarget) : null}
+      {searchTarget ? createPortal(showPublic ? <span className="text-xs text-(--ge-ink-3)">Public posts · filter with followed topics</span> : searchForm, searchTarget) : null}
       <WorkspaceHeaderControls target={controlsTarget}>
       <div className="external-workspace-toolbar flex flex-wrap items-center justify-between gap-3">
         {gatewayMounted && <div className="flex items-center gap-2">
@@ -489,11 +493,17 @@ export default function XWorkspace({ client = externalAppsClient, active = true,
       </details>
       </WorkspaceHeaderControls>
 
+      <nav className="flex gap-2" aria-label="X reading source">
+        <button type="button" className="ge-btn ge-btn-small" aria-pressed={showPublic} onClick={() => { clearReadData(); setMode('public'); }}>Public posts</button>
+        <button type="button" className="ge-btn ge-btn-small" aria-pressed={!showPublic} onClick={() => setMode('account')}>Account / API</button>
+      </nav>
+      {showPublic && <XPublicWorkspace active={active} onAccount={() => setMode('account')} />}
+      {!showPublic && <>
       {!gatewayMounted && <XNotice title="X read gateway unavailable" tone="warning">
-        This version of the app cannot read X.
+        This version cannot use the account API. Public posts are available separately.
       </XNotice>}
       {gatewayMounted && statusError && <XNotice title="X connection status unavailable" tone="error">{statusError}<p className="mt-1">Nothing is read until the connection answers.</p></XNotice>}
-      {gatewayMounted && !statusLoading && status && !status.connected && <div className="external-connect-empty"><ProviderGlyph provider="x" /><h2>Connect your X account</h2><p>Public posts need no account: Global Feed › Social reads them free. Your account adds your own timeline, your likes and posting, and X bills those reads. Reading stays off until you enable it; connecting does not post or save anything.</p>{connectAction || (onConnect && <button type="button" className="external-header-action" onClick={onConnect}>Connect X</button>)}</div>}
+      {gatewayMounted && !statusLoading && status && !status.connected && <div className="external-connect-empty"><ProviderGlyph provider="x" /><h2>Connect your X account</h2><p>Public posts need no account and are available in Public posts above. Your account adds your own timeline, your likes and posting, and X bills those reads. Reading stays off until you enable it; connecting does not post or save anything.</p>{connectAction || (onConnect && <button type="button" className="external-header-action" onClick={onConnect}>Connect X</button>)}</div>}
       {gatewayMounted && status?.connected && !readsEnabled && !settingsLoading && !settingsError && <XNotice title="X reads are off">Turn on X read access above to see posts here.</XNotice>}
 
       {settingsError && controlsTarget && <XNotice title="X access unavailable" tone="error">{settingsError} Refresh status to try again.</XNotice>}
@@ -570,6 +580,7 @@ export default function XWorkspace({ client = externalAppsClient, active = true,
           </aside>
         </div>
       )}
+      </>}
     </div>
   );
 }

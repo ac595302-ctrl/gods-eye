@@ -34,6 +34,12 @@ export function registerXRoutes(app: Express, deps: { read: RequestHandler; muta
     if (off(res)) return;
     try { await x.follow(input.data.account); res.json(x.status()); } catch (error) { refuse(res, error); }
   });
+  app.post('/api/social/x/people/local', deps.mutate, body, (req, res) => {
+    const input = z.object({ accounts: z.array(z.string().trim().min(1).max(300)).min(1).max(40) }).strict().safeParse(req.body);
+    if (!input.success) return void res.status(400).json({ error: 'Enter up to 40 public X accounts.' });
+    if (off(res)) return;
+    try { x.followLocal(input.data.accounts); res.json(x.status()); } catch (error) { refuse(res, error); }
+  });
   app.delete('/api/social/x/people/:handle', deps.mutate, (req, res) => { x.unfollow(String(req.params.handle)); res.json(x.status()); });
   app.get('/api/social/x/following', deps.read, async (req, res) => {
     if (off(res)) return;

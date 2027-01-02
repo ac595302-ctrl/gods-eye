@@ -214,6 +214,24 @@ export function createXReading(deps: { file: string; fetchJson: FetchJson; now?:
         retire();
       }
     },
+    /** Local public subscriptions only. Accept a bounded group without resolving accounts over the network. */
+    followLocal(inputs: readonly string[]) {
+      refuseOff();
+      const people = [...kept.people];
+      const existing = new Set(people.map(row => key(row.handle)));
+      for (const input of inputs) {
+        const handle = xHandleFrom(input);
+        if (!handle) throw new XReadError('not_found', 'Enter a valid public X account name or address.');
+        if (existing.has(key(handle))) continue;
+        if (people.length >= MAX_X_PEOPLE) throw new XReadError('not_found', 'The local X following list is full (40 accounts).');
+        existing.add(key(handle));
+        people.push({ handle, name: `@${handle}`, addedAt: new Date(now()).toISOString() });
+      }
+      if (people.length !== kept.people.length) {
+        save({ ...kept, people });
+        retire();
+      }
+    },
     unfollow(handle: string) {
       const people = kept.people.filter(row => key(row.handle) !== key(handle));
       if (people.length === kept.people.length) return;

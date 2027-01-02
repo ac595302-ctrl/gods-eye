@@ -105,6 +105,18 @@ clock += 50_000; await x.watch(['fastone', 'fasttwo'], 120_000, ['slowbody'], 1)
 down.delete('fastone'); clock += 50_000; const second = await x.watch(['fastone', 'fasttwo'], 120_000, ['slowbody'], 2); assert.deepEqual(names(), ['fastone']); assert.ok(second.answered >= 3);
 clock += 10_000; await x.watch(['fastone', 'fasttwo'], 120_000, ['slowbody'], 1); assert.equal(calls.length, 0, 'nothing failed, nothing is asked');
 x.unfollow('nasa'); assert.equal(x.status().people.length, 1); x.turn(false); assert.equal(x.shelf().state, 'off'); assert.equal(fs.readdirSync(folder).length, 1, 'turned off, the copy of the posts goes');
+const local = make();
+assert.throws(() => local.followLocal(['intelinkai']), /is off/);
+local.turn(true);
+const beforeLocal = calls.length;
+const suggestions = ['intelinkai', 'hormuzletter', 'repjeffries', 'newswire_us', 'offthepress1', 'beamtracker_'];
+local.followLocal([...suggestions, 'INTELINKAI']);
+assert.equal(calls.length, beforeLocal, 'subscribing locally does not read or follow remotely');
+assert.deepEqual(local.status().people.slice(1).map(person => person.handle), suggestions);
+assert.throws(() => local.followLocal(['newone', 'bad name']), /valid public X account/);
+assert.equal(local.status().people.length, suggestions.length + 1, 'invalid group does not partially save');
+assert.deepEqual(make().status().people.slice(1).map(person => person.handle), suggestions);
+local.turn(false);
 fs.rmSync(folder, { recursive: true });
 
 // In Memory: a record of its own, with the network’s name and how it came here.
