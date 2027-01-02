@@ -47,6 +47,8 @@ const LaunchScreen = lazy(() => import('./pages/LaunchScreen'));
 // concurrently, after the desktop has restored this window's own storage.
 const DashboardLayout = lazy(() => import('./components/layout/DashboardLayout'));
 export function preloadInitialDashboard(pathname: string) {
+  // Keep the initial artwork painted until the launcher is ready to replace it.
+  if (pathname === '/launcher') return Launcher.preload();
   if (pathname !== '/dashboard' && !pathname.startsWith('/dashboard/')) return;
   const screen = pathname.split('/')[2] || 'dashboard';
   const load = screen === 'dashboard' ? loadCommandCenter : appPages.find(entry => entry.routePath === screen)?.load;
@@ -68,7 +70,10 @@ function WindowOverviewHost() {
   return used.current ? <React.Suspense fallback={null}><WindowOverview open={open} /></React.Suspense> : null;
 }
 export const preloadLaunchScreen = LaunchScreen.preload;
-if (typeof window !== 'undefined' && window.location.pathname === '/') void preloadLaunchScreen();
+if (typeof window !== 'undefined') {
+  if (window.location.pathname === '/') void preloadLaunchScreen();
+  if (window.location.pathname === '/launcher') void Launcher.preloadIdle();
+}
 // The link between open sessions loads only while working together is on (Settings › Memory).
 const SessionLinkHost = lazy(() => import('./platform/sessions/SessionLinkHost'));
 function SessionLink() { return useSessionsTogether() ? <SessionLinkHost /> : null; }

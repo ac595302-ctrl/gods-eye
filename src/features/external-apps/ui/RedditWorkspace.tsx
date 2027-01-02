@@ -308,21 +308,60 @@ export default function RedditWorkspace({
       return undefined;
     }
     const controller = new AbortController();
+    const { signal } = controller;
+    setStatus(null);
+    setSettings(null);
     setStatusLoading(true);
     setSettingsLoading(true);
     setStatusError('');
     setSettingsError('');
+    setConfirmEnable(false);
     clearReadData();
-    void Promise.allSettled([client.status(controller.signal), client.readSettings(controller.signal)]).then(([statusResult, settingsResult]) => {
-      if (controller.signal.aborted) return;
-      if (statusResult.status === 'fulfilled') setStatus(statusResult.value);
-      else { setStatus(null); setStatusError(friendlyError(statusResult.reason)); }
-      if (settingsResult.status === 'fulfilled') setSettings(settingsResult.value);
-      else { setSettings(null); setSettingsError(friendlyError(settingsResult.reason)); }
-    }).finally(() => {
-      if (!controller.signal.aborted) { setStatusLoading(false); setSettingsLoading(false); }
+
+    // Both checks are local. Start them together, but only a signed-in
+    // account needs the second result. Never await a stuck settings request
+    // to offer sign-in, and never expose content before both checks pass.
+    let connected = false;
+    const deadline = setTimeout(() => {
+      controller.abort();
+      if (connected) setSettingsError('Checking read access took too long.');
+      else setStatusError('Checking your Reddit connection took too long.');
+      setStatusLoading(false);
+      setSettingsLoading(false);
+    }, 8_000);
+    const stop = () => {
+      clearTimeout(deadline);
+      controller.abort();
+    };
+    const statusRequest = client.status(signal);
+    const grants = client.readSettings(signal).then(
+      value => ({ ok: true as const, value }),
+      error => ({ ok: false as const, error: friendlyError(error) }),
+    );
+    void statusRequest.then(async account => {
+      if (signal.aborted) return;
+      setStatus(account);
+      setStatusLoading(false);
+      connected = account.connected && account.ready && !account.needsReauth;
+      if (!connected) {
+        setSettingsLoading(false);
+        stop();
+        return;
+      }
+      const result = await grants;
+      if (signal.aborted) return;
+      if (result.ok === true) setSettings(result.value);
+      else setSettingsError(result.error);
+      setSettingsLoading(false);
+      clearTimeout(deadline);
+    }, error => {
+      if (signal.aborted) return;
+      setStatusError(friendlyError(error));
+      setStatusLoading(false);
+      setSettingsLoading(false);
+      stop();
     });
-    return () => controller.abort();
+    return stop;
   }, [active, client, connectionRevision, refreshRevision, clearReadData]);
 
   const readsEnabled = Boolean(status?.readEnabled && settings?.readEnabled);
@@ -332,7 +371,7 @@ export default function RedditWorkspace({
   const canRead = Boolean(active && status?.connected && status.ready && !status.needsReauth && readsEnabled && !statusLoading && !settingsLoading && !settingsBusy && !settingsError && !statusError);
 
   useEffect(() => {
-    if (!active || statusLoading) return;
+    if (!active || statusLoading || (!status && !statusError)) return;
     onConnectionChange?.(statusError ? 'unavailable' : status?.connected ? 'connected' : 'disconnected');
   }, [active, onConnectionChange, status?.connected, statusError, statusLoading]);
 
@@ -584,14 +623,23 @@ export default function RedditWorkspace({
       </details>
     </WorkspaceHeaderControls>
 
-    {statusError && <PageNotice title="Reddit connection status unavailable" tone="error">{statusError} Reads stay gated until the account and read setting can be verified.</PageNotice>}
+    {active && (statusLoading || settingsLoading || (!status && !statusError) || settingsBusy) && (
+      <div className="reddit-progress" role="status">
+        <LoaderCircle className="reddit-spin" size={16} aria-hidden="true" />
+        {settingsBusy ? 'Updating Reddit access…' : status?.connected ? 'Checking Reddit read access…' : 'Checking Reddit connection…'}
+      </div>
+    )}
+    {(statusError || settingsError) && <PageNotice title={statusError ? 'Reddit connection status unavailable' : 'Reddit read access unavailable'} tone="error">
+      {statusError || settingsError} Reads stay paused.
+      <div><button type="button" className="ge-btn" onClick={refreshStatus}>Try again</button></div>
+    </PageNotice>}
     {status?.connected && (status.needsReauth || !status.ready) && <PageNotice title="Reddit asks for a new sign-in" tone="warning">The saved sign-in is not enough to read any more.<div><SignInAgain onConnect={onSignInAgain || onConnect} /></div></PageNotice>}
     {status && !status.connected && !statusLoading && <div className="external-connect-empty reddit-connect-empty">
       <ProviderGlyph provider="reddit" /><h2>Connect your Reddit account</h2>
       <p>Sign in with Reddit. Nothing is read until you turn reading on.</p>
       {connectAction || (onConnect && <button type="button" className="external-header-action" onClick={onConnect}>Connect Reddit</button>)}
     </div>}
-    {status?.connected && !readsEnabled && !settingsLoading && !settingsError && <PageNotice title="Reddit reads are off">Grant read access above to enable the read-only workspace. Connecting alone never loads posts or comments.</PageNotice>}
+    {status?.connected && status.ready && !status.needsReauth && !readsEnabled && !settingsLoading && !settingsBusy && !settingsError && <PageNotice title="Reddit reads are off">Grant read access above to enable the read-only workspace. Connecting alone never loads posts or comments.</PageNotice>}
 
     {canRead && <div className="external-provider-body reddit-provider-body" data-detail-open={pane.detailOpen}>
       <nav className="external-provider-nav reddit-provider-nav" aria-label="Reddit read views">

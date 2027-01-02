@@ -17,6 +17,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Show the installed artwork while workspace storage and the launcher module load.
+      // React replaces this child on its first commit. Other windows never request the image.
+      if (location.pathname === '/launcher') {
+        const art = new Image();
+        art.alt = '';
+        art.fetchPriority = 'high';
+        art.style.cssText = 'position:fixed;inset:0;width:133%;max-width:none;height:100%;object-fit:cover;transform:translateX(-24.81%);opacity:.95';
+        art.src = '/launcher-artwork.jpg';
+        document.getElementById('root').appendChild(art);
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

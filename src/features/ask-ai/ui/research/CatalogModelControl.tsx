@@ -1,10 +1,8 @@
 import React,{useEffect} from 'react';
-import { lazy } from '../../../../platform/lazyView';
+import ModelReasoningPicker from './ModelReasoningPicker';
 import {shownEffort} from '../../runtime/researchSelection';
 import {keepShownModel,shownModel,shownModelKey,shownModelWords} from '../../runtime/shownModel';
 import ModelPickerControl from '../../../../components/ai/ModelPickerControl';
-const ModelReasoningPicker=lazy(()=>import('./ModelReasoningPicker'));
-const preloadPicker=()=>{void ModelReasoningPicker.preload();};
 type Props=Omit<React.ComponentProps<typeof ModelReasoningPicker>,'onClose'|'startOnModels'>&{label?:string;dialogLabel?:string;openRequest?:number;
  /** Where this choice is kept, when two buttons share it or one label stands in many places. */
  place?:string;
@@ -23,5 +21,5 @@ export default function CatalogModelControl({label='Model and reasoning',dialogL
  const waits=Boolean(props.loading)||!listed&&(Boolean(props.error)||!status);
  const words=shownModelWords({live,kept:live?'':shownModel(key),chosen:Boolean(chosen?.model),waits,listed}),selection=words||'Choose model';
  useEffect(()=>{if(!waits||live)keepShownModel(key,words);},[key,words,waits,live]);
- return <ModelPickerControl label={label} dialogLabel={dialogLabel} selection={selection} openRequest={openRequest} disabled={props.disabled} onIntent={preloadPicker}>{(close,requested)=><React.Suspense fallback={<p role="status">Opening model choices…</p>}><ModelReasoningPicker {...props} startOnModels={requested} onClose={close}/></React.Suspense>}</ModelPickerControl>;
+ return <ModelPickerControl label={label} dialogLabel={dialogLabel} selection={selection} openRequest={openRequest} disabled={props.disabled}>{(close,requested)=><ModelReasoningPicker {...props} startOnModels={requested} onClose={close}/>}</ModelPickerControl>;
 }

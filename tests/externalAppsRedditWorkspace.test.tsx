@@ -194,6 +194,51 @@ try {
   assert.ok(readCalls.every((id) => ['reddit.home', 'reddit.subreddit', 'reddit.search', 'reddit.comments', 'reddit.subscriptions', 'reddit.saved'].includes(id)));
   assert.equal(calls.some((call) => /evidence|save|post|comment\/create|submission/i.test(call.path) && call.path !== '/api/connectors/invoke'), false,
     'the workspace exposes no automatic evidence or write endpoint');
+  const checked = await client.status();
+  let completeStatus!: (result: typeof checked) => void;
+  let settingsSignal: AbortSignal | undefined;
+  const slow: RedditClient = {
+    ...client,
+    status: () => new Promise(resolve => { completeStatus = resolve; }),
+    readSettings: signal => {
+      settingsSignal = signal;
+      return new Promise(() => {});
+    },
+  };
+  const show = async (source: RedditClient, active = true) => {
+    await act(async () => {
+      root.render(<RedditWorkspace active={active} client={source} controlsTarget={controlsTarget} />);
+    });
+  };
+  await show(slow, false);
+  const start = performance.now();
+  await show(slow);
+  assert.match(container.textContent || '', /Checking Reddit/);
+  assert.equal(container.querySelector('.reddit-list-row'), null);
+  const acknowledged = performance.now();
+  await act(async () => completeStatus({ ...checked, connected: false, ready: false }));
+  assert.match(container.textContent || '', /Connect your Reddit account/);
+  assert.ok(settingsSignal?.aborted, 'no settings wait for a disconnected account');
+  console.log('Synthetic tab activation to checking, then disconnected render after status (ms)',
+    (acknowledged - start).toFixed(1), (performance.now() - acknowledged).toFixed(1));
+
+  await show({ ...slow, status: async () => checked });
+  assert.match(container.textContent || '', /Checking Reddit/);
+  assert.equal(container.querySelector('.reddit-provider-body'), null, 'connected alone is insufficient');
+  await show(slow, false);
+  assert.ok(settingsSignal?.aborted, 'hiding the tab cancels outstanding checks');
+  let attempts = 0;
+  await show({ ...client, readSettings: async () => {
+    if (++attempts === 1) throw Error('Permissions unavailable');
+    return settings;
+  } });
+  assert.match(container.textContent || '', /Permissions unavailable/);
+  await act(async () => { button('Try again', container).click(); });
+  await settle();
+  assert.equal(attempts, 2);
+  assert.ok(container.querySelector('.reddit-provider-body'));
+  assert.deepEqual(operations.map(item => item.operationId), readCalls, 'no content read by activation or retry');
+
   console.log('Reddit workspace keeps content reads explicit, bounded, in-memory, and safely rendered.');
 } finally {
   await act(async () => { root.unmount(); });
