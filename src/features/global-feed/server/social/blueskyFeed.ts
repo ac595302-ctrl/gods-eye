@@ -330,9 +330,15 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
             return;
           }
           const previous = cached?.value;
-          if (!cached || force || Date.now() - cached.at > FRESH_MS) await refresh();
+          // Start both public reads only after validating the live request. The
+          // retained branch above never contacts a publisher.
+          const x = wantsX && options.x ? options.x.shelf(forceX) : null;
+          if (networks.includes('bluesky') && (!cached || forceBlue || Date.now() - cached.at > FRESH_MS)) {
+            if (x) void refresh().catch(() => undefined);
+            else await refresh();
+          }
           lifetime.signal.throwIfAborted();
-          const x = wantsX && options.x ? options.x.shelf(force) : null;
+          const bluePending = networks.includes('bluesky') && Boolean(inflight);
           const open = desk(networks, x?.value || null);
           const silent = cached?.value.accounts.length && cached.value.accounts.every(account => account.error);
           // Manual refresh always checks the provider. A failed round is reported as such.
@@ -342,7 +348,8 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
           const posts = await present(serve(selected));
           if (!lifetime.signal.aborted) res.json({ posts, ...(silent ? { issue: 'The public Bluesky publishers did not answer.' } : {}),
             ...(x?.state === 'failed' && !silent ? { issue: 'Public X publishers did not answer.' } : {}),
-            ...(x?.state === 'reading' ? { xPending: true } : {}) });
+            ...(x?.pending || x?.state === 'reading' ? { xPending: true } : {}),
+            ...(bluePending ? { bluePending: true } : {}) });
         } catch {
           if (!lifetime.signal.aborted) res.status(503).json({ error: 'Situation posts are unavailable.' });
         } finally { lifetime.dispose(); }
@@ -351,7 +358,7 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
       // Start X before a Bluesky request. Both public lanes can answer independently,
       // including a first mixed load, so an unavailable provider cannot hide the other.
       const xReading = wantsX && options.x ? options.x.shelf(forceX) : null;
-      const background = wantsX && req.query.scope !== 'map';
+      const background = wantsX;
       if (networks.includes('bluesky')) {
         if (!cached || forceBlue || Date.now() - cached.at > FRESH_MS) {
           if (background) void refresh().catch(() => undefined);
@@ -361,7 +368,7 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
       }
       const x = xReading && options.x ? options.x.shelf(false, false) : null, open = desk(networks, x?.value || null);
       const xState = x ? { x: (() => { const { value, ...status } = x; return status; })() } : {};
-      const blueState = networks.includes('bluesky') && background ? { bluesky: {
+      const blueState = networks.includes('bluesky') && (background || req.query.scope === 'map') ? { bluesky: {
         pending: Boolean(inflight), state: inflight && !cached ? 'reading' : cached && cached.value.accounts.length && cached.value.accounts.every(account => account.error) ? 'failed' : cached ? 'ready' : 'failed',
       } } : {};
       res.setHeader('Cache-Control', 'no-store');
@@ -371,9 +378,9 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
         // The map's geographic feed does not require all three publisher-rating
         // groups to respond before displaying the public reports that did answer.
         const posts = await present(serve([...pool].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, PAGE)));
-        if (!posts.length && feed.accounts.length && feed.accounts.every(account => account.error))
+        if (!posts.length && !x?.pending && !blueState.bluesky?.pending && feed.accounts.length && feed.accounts.every(account => account.error))
           return void res.status(503).json({ error: 'The public social publishers did not answer.' });
-        return void res.json({ posts, ...xState });
+        return void res.json({ posts, ...xState, ...blueState });
       }
       // A publisher is one choice on every network: its account's handle, or its name.
       const nameOf = (value: string) => feed.accounts.find((account) => account.handle === value)?.publisher || BLUESKY_ACCOUNTS.find((account) => account.handle === value)?.name;

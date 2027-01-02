@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { noJson } from '../../../shared/noJson';
 
 /** Public X posts without an X account, as the pages see it: on or off, and the people followed (server: xReading.ts).
@@ -8,6 +8,14 @@ export type XSource = { handle: string; name: string; lean: 'left' | 'center' | 
 export type XReading = { on: boolean; people: XPerson[]; sources?: XSource[]; suggested?: XSource[]; revision?: number };
 let held: XReading | null = null;
 const EVENT = 'ge:x-reading', tell = (value: XReading) => { held = value; window.dispatchEvent(new Event(EVENT)); };
+const subscribe = (read: () => void) => {
+  window.addEventListener(EVENT, read);
+  return () => window.removeEventListener(EVENT, read);
+};
+const revision = () => held?.revision ?? 0;
+/** Map reads already ask the server which networks are enabled. Observe edits
+ * from other routes without fetching the source catalogue again. */
+export const useXReadingRevision = () => useSyncExternalStore(subscribe, revision, revision);
 async function ask(path: string, init?: RequestInit): Promise<XReading> {
   const response = await fetch(`/api/social/x${path}`, { credentials: 'same-origin', ...(init ? { headers: { 'Content-Type': 'application/json' }, ...init } : {}) }), body = await response.json().catch(noJson);
   if (!response.ok || typeof body.on !== 'boolean') throw Error(body.error || 'X did not answer.');
@@ -28,9 +36,9 @@ export function useXReading(active = true): XReading | null {
   const [value, setValue] = useState(held);
   useEffect(() => {
     if (!active) return;
-    const read = () => setValue(held); window.addEventListener(EVENT, read); read();
+    const read = () => setValue(held), stop = subscribe(read); read();
     if (!held) ask('').catch(() => setValue({ on: false, people: [] }));
-    return () => window.removeEventListener(EVENT, read);
+    return stop;
   }, [active]);
   return value;
 }

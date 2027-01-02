@@ -1,5 +1,6 @@
-import { noJson } from '../../../../shared/noJson';
 import { useEffect, useRef, useState } from 'react';
+import { useXReadingRevision } from '../../../global-feed/ui/xReading';
+import { readMapSocialPage } from './mapSocialPage';
 import type { MediaSourceArea } from '../../../../shared/mediaSourceArea';
 import { useScreenShown } from '../../../../platform/sessions/screenShown';
 import type { VideoCategory, VideoItem } from '../../../global-feed/shared/videoFeed';
@@ -75,7 +76,7 @@ async function readMedia(kind: GeoMediaKind, category: string, signal: AbortSign
     return radioItems(stations);
   }
   // Show the records and their labelled source geography immediately. A slow city lookup never hides the feed.
-  let rows: GeoMediaItem[], inputs: ReturnType<typeof videoPlaceItem>[];
+  let rows: GeoMediaItem[], inputs: ReturnType<typeof videoPlaceItem>[], issue: string | undefined;
   if (kind === 'watch') {
     const wanted = category.toUpperCase();
     const read = await readVideos(VIDEO_CATEGORIES.includes(wanted as VideoCategory) ? wanted : 'WORLD', refresh, signal);
@@ -85,24 +86,28 @@ async function readMedia(kind: GeoMediaKind, category: string, signal: AbortSign
       at: video.publishedAt, image: video.thumbnail || undefined, url: video.url, live: video.live === 'live',
       objectId: video.objectId, video, place: areaPlace(video.sourceArea, 'channel-country') }));
   } else {
-    const response = await fetch('/api/social/bluesky?networks=all&page=0&scope=map' + (refresh ? '&refresh=1' : ''), { credentials: 'same-origin', signal });
-    const body = await response.json().catch(noJson) as { posts?: GeoSocialPost[]; error?: string };
-    if (!response.ok || !Array.isArray(body.posts)) throw new Error(body.error || 'Social posts are unavailable.');
+    const body = await readMapSocialPage('networks=all&page=0&scope=map', refresh, signal,
+      posts => show(socialMediaRows(posts.slice(0, MEDIA_PAGE), false)));
+    issue = body.issue;
     const posts = body.posts.slice(0, MEDIA_PAGE);
     inputs = posts.map(socialPostPlaceItem);
     rows = socialMediaRows(posts, false);
   }
+  if (!rows.length && issue) throw Error(issue);
   if (!rows.length) return rows;
   show(rows, true);
   const places = await fetchArticlePlaces(inputs, signal);
-  return rows.map((row, i) => ({ ...row, place: wordsPlace(places.get(inputs[i].key)) ?? row.place }));
+  const placed = rows.map((row, i) => ({ ...row, place: wordsPlace(places.get(inputs[i].key)) ?? row.place }));
+  if (issue) { show(placed); throw Error(issue); }
+  return placed;
 }
 
 /** One request for the active medium. A category change affects Watch alone. A manual refresh keeps usable rows
  * visible; changing tabs, hiding the screen and unmounting cancel all remaining lookups and artwork timers. */
 export function useGeoFeedMedia(kind: GeoMediaKind | null, category: string, radioCountry = '') {
   const visible = useScreenShown(), topic = kind === 'watch' ? category : kind === 'radio' && /^[A-Z]{2}$/.test(radioCountry) ? radioCountry : '';
-  const key = (kind || '') + ':' + topic;
+  const revision = useXReadingRevision();
+  const key = (kind || '') + ':' + (kind === 'social' ? revision : topic);
   const [state, setState] = useState<GeoMediaState & { key: string }>({ key: '', kind: null, status: 'idle', items: [] });
   const [turn, bump] = useState(0), requested = useRef('');
   useEffect(() => {
