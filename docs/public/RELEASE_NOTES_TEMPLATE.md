@@ -27,4 +27,7 @@ The launcher checks GitHub in the background. Select **Update & restart** to dow
 
 ## What changed
 
-See the commits since the previous release.
+* Additions to news sourcing and data layers.
+* Larger, consistent icons in the collapsed sidebar and proportional video previews.
+* Earlier launcher artwork and model menu loading, with progress and retry controls for Reddit.
+* Automatic news and photo saving pauses at the storage limit. Settings shows database and write-ahead log sizes separately. Existing saved work stays in place.
