@@ -2,7 +2,7 @@ import express, { type Express, type RequestHandler, type Response } from 'expre
 import { z } from 'zod';
 import type { BlueskyPost, BlueskyThread } from './blueskyFeed';
 import { readXMoreReplies, readXThread, X_POST_ID, xProblem } from './xFeed';
-import type { XReading } from './xReading';
+import { XEnhancementChanged, type XReading } from './xReading';
 
 /** X without an account: the switch, the people followed, their posts, and one post with its conversation. Nothing here
  * writes to X. Mounted by blueskyFeed.ts, which owns the shelf, the served posts and their way into Memory. */
@@ -16,8 +16,12 @@ export function registerXRoutes(app: Express, deps: { read: RequestHandler; muta
     if (off(res)) return;
     if (req.body?.confirmBilledRead !== true || /^Bearer gek_v1\./i.test(String(req.headers.authorization || '')))
       return void res.status(403).json({ error: 'Confirm this billed read from the app.' });
-    try { res.json(await x.enhance()); }
+    const input = z.object({ confirmBilledRead: z.literal(true), revision: z.number().int().nonnegative(),
+      handles: z.array(z.string().min(1).max(15)).min(1).max(40) }).strict().safeParse(req.body);
+    if (!input.success) return void res.status(400).json({ error: 'Review the selected X sources before confirming this search.' });
+    try { res.json(await x.enhance(input.data.revision, input.data.handles)); }
     catch (error) {
+      if (error instanceof XEnhancementChanged) return void res.status(409).json({ error: error.message });
       const limited = xProblem(error).problem === 'wait' || (error as {code?:string})?.code === 'rate_limited';
       res.status(limited ? 429 : 503).json({error: limited ? 'X API is cooling down. Free reading stays on.' :
         'Could not add API results. Check the X Bearer Token in Settings and X read access. Free reading stays on.'});
@@ -27,6 +31,11 @@ export function registerXRoutes(app: Express, deps: { read: RequestHandler; muta
     const input = z.object({ on: z.boolean() }).strict().safeParse(req.body);
     if (!input.success) return void res.status(400).json({ error: 'Choose on or off.' });
     try { x.turn(input.data.on); if (input.data.on) x.shelf(); res.json(x.status()); } catch { res.status(500).json({ error: 'The choice could not be saved.' }); }
+  });
+  app.post('/api/social/x/sources', deps.mutate, body, (req, res) => {
+    const input = z.object({ handles: z.array(z.string().trim().min(1).max(300)).max(40).nullable() }).strict().safeParse(req.body);
+    if (!input.success) return void res.status(400).json({ error: 'Enter up to 40 public X source handles, or restore the defaults.' });
+    try { x.setSources(input.data.handles); res.json(x.status()); } catch (error) { refuse(res, error); }
   });
   app.post('/api/social/x/people', deps.mutate, body, async (req, res) => {
     const input = z.object({ account: z.string().trim().min(1).max(300) }).strict().safeParse(req.body);

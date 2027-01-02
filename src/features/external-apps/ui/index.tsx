@@ -206,7 +206,7 @@ export default function ExternalAppsWorkspace({ windowId, modalView = false, cli
   // What each tab says about its connection: in its accessible name and its tooltip, never as a coloured dot.
   const providerState = (id: ProviderTab): { state: string; title?: string } => {
     const state = { gmail: gmailConnection, x: xConnection, reddit: redditConnection, youtube: youtubeConnection, bluesky: blueskyConnection, drive: driveConnection }[id];
-    if (id === 'x' && !xReadGatewayMounted) return { state: 'Unavailable' };
+    if (id === 'x' && (!xReadGatewayMounted || state === 'disconnected')) return { state: 'public', title: 'Public reading available without a connected account' };
     if (id !== 'gmail' && state === 'checking' && activeTab !== id) return { state: 'Not checked' };
     if (id === 'youtube' && state === 'disconnected') return { state: 'feeds only', title: 'no API key (public feeds only)' };
     if (id === 'bluesky' && state === 'disconnected') return { state: 'public', title: 'public reading (post search needs your account)' };
@@ -214,8 +214,8 @@ export default function ExternalAppsWorkspace({ windowId, modalView = false, cli
   };
   const agentTitle = (state: ConnectionState) => state === 'checking' ? 'not checked' : state === 'connected' ? 'ready' : 'unavailable';
   const tabProps = (id: ExternalAppsTab) => ({ id: `external-apps-tab-${id}`, role: 'tab', 'aria-selected': shownTab === id, 'aria-controls': `external-apps-panel-${id}`, tabIndex: activeTab === id ? 0 : -1, onClick: () => openTab(id) });
-  const accountState = activeTab === 'gmail' ? gmailConnection : activeTab === 'x' ? xConnection : activeTab === 'reddit' ? redditConnection : null;
-  const toolsShown = connections ? false : accountState ? accountState !== 'disconnected' && accountState !== 'checking' : activeTab === 'youtube' || activeTab === 'bluesky';
+  const accountState = activeTab === 'gmail' ? gmailConnection : activeTab === 'reddit' ? redditConnection : null;
+  const toolsShown = connections ? false : accountState ? accountState !== 'disconnected' && accountState !== 'checking' : activeTab === 'x' || activeTab === 'youtube' || activeTab === 'bluesky';
   const handleTabKeys = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (!isHTMLElement(event.target) || event.target.getAttribute('role') !== 'tab') return;
     const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));

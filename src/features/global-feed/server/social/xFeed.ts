@@ -2,6 +2,8 @@ import { publisherArea } from '../../../world-map/server/sourceArea';
 import { z } from 'zod';
 import { lookupNewsSourceProfile } from '../../runtime/sources-review/newsSourceCatalog';
 import type { BlueskyAuthor, BlueskyPost, BlueskyThread, Lean, TextPiece, ThreadNode } from './blueskyFeed';
+import { X_HANDLE } from '../../shared/xPublicQuery';
+import { FAST_X_ACCOUNTS, OFFICIAL_X_ACCOUNTS } from './xReportSources';
 
 /** Public X posts without an X account (owner, 23 Dec 2026: "free X ... and not get banned from X").
  *
@@ -14,7 +16,7 @@ import type { BlueskyAuthor, BlueskyPost, BlueskyThread, Lean, TextPiece, Thread
  * Shapes: docs/specs/fxtwitter-openapi.json of that project, checked with Zod; a post in the shared shape of the Social
  * page (id `x:<number>`, platform 'x'), so cards, conversation, search and Memory treat both networks alike. */
 export const X_SERVICE = 'https://api.fxtwitter.com/2/';
-export const X_HANDLE = /^[A-Za-z0-9_]{1,15}$/;
+export { X_HANDLE };
 export const X_POST_ID = /^x:(\d{2,20})$/;
 type FetchJson = (url: string, signal?: AbortSignal) => Promise<unknown>;
 
@@ -27,14 +29,39 @@ const ACCOUNTS: ReadonlyArray<readonly [handle: string, name: string]> = [
 ];
 const SIDE: Record<string, Lean> = { 'far-left': 'left', left: 'left', 'lean-left': 'left', center: 'center', 'lean-right': 'right', right: 'right', 'far-right': 'right' };
 export type XPublisher = { handle: string; name: string; lean: Lean; bias: string };
+export type XPublicSource = XPublisher & { category: 'news' | 'quick' | 'official' | 'custom' };
 export const X_PUBLISHERS: readonly XPublisher[] = ACCOUNTS.flatMap(([handle, name]) => { const bias = lookupNewsSourceProfile([name])?.bias || '', lean = SIDE[bias]; return lean ? [{ handle, name, lean, bias }] : []; });
-const publisherOf = (handle: string) => X_PUBLISHERS.find((entry) => entry.handle.toLowerCase() === handle.toLowerCase());
+/** The international public shelf includes independent and regional sources. Missing catalogue
+ * ratings are explicitly "not rated"; they do not participate in the balance counts. */
+const INTERNATIONAL: ReadonlyArray<readonly [string, string]> = [
+  ['MarioNawfal', 'Mario Nawfal'], ['AFP', 'AFP'], ['SkyNews', 'Sky News'], ['dwnews', 'DW News'],
+  ['France24_en', 'FRANCE 24 English'], ['SCMPNews', 'South China Morning Post'], ['ChannelNewsAsia', 'CNA'],
+  ['TheEconomist', 'The Economist'], ['CBCNews', 'CBC News'], ['abcnews', 'ABC News Australia'],
+  ['AlArabiya_Eng', 'Al Arabiya English'], ['NHKWORLD_News', 'NHK World'],
+];
+const preferred = ['Reuters', 'AP', 'MarioNawfal', 'BBCWorld', 'AJEnglish', 'AFP', 'dwnews', 'France24_en', 'SkyNews', 'SCMPNews'];
+const allSources = [...ACCOUNTS, ...INTERNATIONAL];
+export const X_DEFAULT_SOURCES: readonly XPublicSource[] = [
+  ...preferred.flatMap(handle => allSources.filter(([name]) => name === handle)),
+  ...allSources.filter(([handle]) => !preferred.includes(handle)),
+].map(([handle, name]) => {
+  const bias = lookupNewsSourceProfile([name])?.bias || 'not rated';
+  return { handle, name, lean: SIDE[bias] || 'center', bias, category: 'news' };
+});
+export const X_SUGGESTED_SOURCES: readonly XPublicSource[] = [
+  ...X_DEFAULT_SOURCES,
+  ...FAST_X_ACCOUNTS.map((handle): XPublicSource => ({ handle, name: `@${handle}`, lean: 'center', bias: 'not rated', category: 'quick' })),
+  ...OFFICIAL_X_ACCOUNTS.map((handle): XPublicSource => ({ handle, name: `@${handle}`, lean: 'center', bias: 'not rated', category: 'official' })),
+];
+export const xSourceOf = (handle: string): XPublicSource => X_SUGGESTED_SOURCES.find(entry => entry.handle.toLowerCase() === handle.toLowerCase()) ||
+  { handle, name: `@${handle}`, lean: 'center', bias: 'not rated', category: 'custom' };
+const publisherOf = (handle: string) => X_DEFAULT_SOURCES.find((entry) => entry.handle.toLowerCase() === handle.toLowerCase());
 
 const count = z.number().finite().nonnegative().catch(0);
 const words = z.string().catch('');
 const address = z.string().regex(/^https:\/\//).optional().catch(undefined);
 const size = z.number().positive().optional().catch(undefined);
-const authorShape = z.object({ id: words, screen_name: z.string().regex(X_HANDLE), name: words, avatar_url: address });
+const authorShape = z.object({ id: words, screen_name: z.string().regex(X_HANDLE), name: words, avatar_url: address, protected: z.boolean().optional().catch(undefined) });
 const facet = z.object({ type: words, original: words, replacement: words, display: words });
 const picture = z.object({ url: z.string().regex(/^https:\/\//), width: size, height: size, altText: words });
 const film = z.object({ url: address, thumbnail_url: address, width: size, height: size,
@@ -79,7 +106,9 @@ function filmAddress(video: z.infer<typeof film>) {
 /** One X post in the shared shape. Pictures that X marks as sensitive are not taken over; the post says so. */
 export function postFromStatus(value: unknown, depth = 0): BlueskyPost | null {
   const status = readStatus(value);
-  if (!status) return null;
+  if (!status || status.author.protected) return null;
+  const created = new Date(status.created_timestamp * 1000);
+  if (!Number.isFinite(created.getTime())) return null;
   const publisher = publisherOf(status.author.screen_name), author = authorFrom(status.author), quoted = depth ? null : postFromStatus(status.quote, 1), aspect = (item: { width?: number; height?: number }) => item.width && item.height ? item.width / item.height : undefined;
   const cardAddress = status.card?.url ? status.raw_text?.facets.find((item) => item.original === status.card!.url)?.replacement || status.card.url : '';
   const link = /^https:\/\//.test(cardAddress) ? { url: cardAddress, title: status.card!.title.slice(0, 200), description: status.card!.description.slice(0, 400), ...(status.card!.image?.url && !status.possibly_sensitive ? { thumb: status.card!.image.url } : {}) } : undefined;
@@ -91,7 +120,7 @@ export function postFromStatus(value: unknown, depth = 0): BlueskyPost | null {
   return {
     id: `x:${status.id}`, platform: 'x', url: `https://x.com/${status.author.screen_name}/status/${status.id}`, handle: status.author.screen_name, publisher: publisher?.name || author.displayName, lean: publisher?.lean || 'center', bias: publisher?.bias || 'not rated',
     ...(publisher ? { sourceArea: publisherArea(publisher.name) } : {}),
-    text, pieces: piecesOf(text, status), createdAt: new Date(status.created_timestamp * 1000).toISOString(), author,
+    text, pieces: piecesOf(text, status), createdAt: created.toISOString(), author,
     likes: status.likes, reposts: status.reposts, replies: status.replies, quotes: status.quotes, ...(typeof status.views === 'number' ? { views: status.views } : {}),
     ...(status.possibly_sensitive ? { sensitive: true } : {}), ...(link ? { link } : {}), ...(photos[0] || first?.thumbnail_url ? { image: photos[0]?.url || first!.thumbnail_url } : {}),
     // X's own small copy of a photo for the cards.
@@ -108,7 +137,7 @@ export class XReadError extends Error { constructor(readonly problem: 'not_found
 export function xProblem(error: unknown): XReadError {
   if (error instanceof XReadError) return error;
   const status = Number((error as { status?: number })?.status);
-  return status === 404 || status === 401 || status === 400 ? new XReadError('not_found', 'X shows no public account or post with that name.')
+  return status === 404 || status === 400 ? new XReadError('not_found', 'X shows no public account or post with that name.')
     : status === 429 ? new XReadError('wait', 'The free reading service asks the app to wait. Try again in some minutes.')
     : new XReadError('unavailable', 'The free reading service for X does not answer now.');
 }
@@ -132,7 +161,7 @@ export async function readXAccount(handle: string, fetchJson: FetchJson, options
   const lists = options.oneList === undefined ? order : [LISTS[options.oneList % LISTS.length]];
   for (const [turn, list] of lists.entries()) {
     if (turn) await pause(options.waitMs ?? 700, signal);
-    if (signal?.aborted) break;
+    signal?.throwIfAborted();
     try {
       const body = await fetchJson(`${X_SERVICE}profile/${encodeURIComponent(handle)}/${list}${options.count || 20}`, signal) as { results?: unknown[]; code?: unknown } | null;
       if (Number(body?.code) === 429) throw new XReadError('wait', 'The free reading service asks the app to wait.');
@@ -141,7 +170,11 @@ export async function readXAccount(handle: string, fetchJson: FetchJson, options
         if (list !== LISTS[2]) options.answered?.(list === LISTS[1]);
         break;
       }
-    } catch (error) { if (xProblem(error).problem === 'wait') throw xProblem(error); }
+    } catch (error) {
+      signal?.throwIfAborted();
+      const status = Number((error as { status?: number })?.status);
+      if (xProblem(error).problem === 'wait' || status === 401 || status === 403) throw xProblem(error);
+    }
   }
   if (!results) throw xProblem(null);
   const seen = new Set<string>();

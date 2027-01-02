@@ -306,6 +306,7 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
   app.get('/api/social/bluesky', read, async (req, res) => {
     try {
       const force = req.query.refresh === '1', networks = networksOf(req.query.networks, options.x?.status().on === true), wantsX = networks.includes('x');
+      const forceX = force || req.query.refresh === 'x', forceBlue = force || req.query.refresh === 'bluesky';
       if (req.query.scope === 'map-situation') {
         if (/^Bearer gek_v1\./i.test(String(req.headers.authorization || ''))) return void res.status(403).json({ error: 'Situation reads require the local operator.' });
         let raw: unknown;
@@ -347,14 +348,24 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
         } finally { lifetime.dispose(); }
         return;
       }
+      // Start X before a Bluesky request. Both public lanes can answer independently,
+      // including a first mixed load, so an unavailable provider cannot hide the other.
+      const xReading = wantsX && options.x ? options.x.shelf(forceX) : null;
+      const background = wantsX && req.query.scope !== 'map';
       if (networks.includes('bluesky')) {
-        if (!cached || force) await refresh();
-        else if (Date.now() - cached.at > FRESH_MS) refresh().catch(() => undefined);
+        if (!cached || forceBlue || Date.now() - cached.at > FRESH_MS) {
+          if (background) void refresh().catch(() => undefined);
+          else if (!cached || forceBlue) await refresh();
+          else void refresh().catch(() => undefined);
+        }
       }
-      // X never holds the page back: what was read is shown, and the page asks again while a read runs.
-      const x = wantsX && options.x ? options.x.shelf(force) : null, open = desk(networks, x?.value || null), xState = x ? { x: { state: x.state, ...(x.error ? { error: x.error } : {}) } } : {};
+      const x = xReading && options.x ? options.x.shelf(false, false) : null, open = desk(networks, x?.value || null);
+      const xState = x ? { x: (() => { const { value, ...status } = x; return status; })() } : {};
+      const blueState = networks.includes('bluesky') && background ? { bluesky: {
+        pending: Boolean(inflight), state: inflight && !cached ? 'reading' : cached && cached.value.accounts.length && cached.value.accounts.every(account => account.error) ? 'failed' : cached ? 'ready' : 'failed',
+      } } : {};
       res.setHeader('Cache-Control', 'no-store');
-      if (!open) return void res.json({ posts: [], accounts: [], balance: { left: 0, center: 0, right: 0 }, page: 0, pages: 1, total: 0, pageSize: PAGE, read: 0, note: '', ...xState });
+      if (!open) return void res.json({ posts: [], accounts: [], balance: { left: 0, center: 0, right: 0 }, page: 0, pages: 1, total: 0, pageSize: PAGE, read: 0, note: '', ...xState, ...blueState });
       const { pool = [], ...feed } = open.value;
       if (req.query.scope === 'map') {
         // The map's geographic feed does not require all three publisher-rating
@@ -374,17 +385,17 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
       // Publishers that the operator switched off. A chosen publisher is shown even when it is switched off.
       const without = String(req.query.without || '').split(',').filter((value) => BLUESKY_ACCOUNTS.some((account) => account.handle === value)).sort(), off = without.map((value) => nameOf(value)!);
       const arranged = shelf(open, view, off);
-      const list = (side || handle ? pool.filter((post) => (!side || post.lean === side) && (only ? post.publisher === only : !off.includes(post.publisher))) : arranged).filter((post) => !links || Boolean(post.link?.url));
+      const list = (side || handle ? pool.filter((post) => (!side || post.bias !== 'not rated' && post.lean === side) && (only ? post.publisher === only : !off.includes(post.publisher))) : arranged).filter((post) => !links || Boolean(post.link?.url));
       if (view === 'talked' && (side || handle)) list.sort(answeredInTurn(list, open.at));
       const pages = Math.max(1, Math.ceil(list.length / PAGE));
       const page = Math.max(0, Math.min(Number.parseInt(String(req.query.page || '0'), 10) || 0, pages - 1));
       // The stories that several publishers post about lead the first page of the talked-about view.
       const told = view === 'talked' && page === 0 && !side && !handle && !links ? (open.stories ||= discussedStories(pool, open.at)).filter((story) => !story.posts.every((post) => off.includes(post.publisher))) : undefined;
-      const count = (lean: Lean) => arranged.reduce((sum, post) => sum + Number(post.lean === lean && (!links || Boolean(post.link?.url))), 0);
+      const count = (lean: Lean) => arranged.reduce((sum, post) => sum + Number(post.bias !== 'not rated' && post.lean === lean && (!links || Boolean(post.link?.url))), 0);
       const [posts, storyPosts] = await Promise.all([present(serve(list.slice(page * PAGE, (page + 1) * PAGE))), told ? present(serve(told.flatMap((story) => story.posts))) : Promise.resolve<BlueskyPost[]>([])]);
       const ready = new Map(storyPosts.map((post) => [post.id, post] as const));
       res.json({ ...feed, balance: { left: count('left'), center: count('center'), right: count('right') }, posts, page, pages, total: list.length, pageSize: PAGE, read: pool.length,
-        ...(told ? { stories: told.map((story) => ({ ...story, posts: story.posts.map((post) => ready.get(post.id) || post) })) } : {}), ...xState,
+        ...(told ? { stories: told.map((story) => ({ ...story, posts: story.posts.map((post) => ready.get(post.id) || post) })) } : {}), ...xState, ...blueState,
         filter: { side, handle, links, view, without }, refreshing: Boolean(inflight) });
     } catch { res.status(502).json({ error: 'Bluesky is unavailable.' }); }
   });
@@ -418,7 +429,7 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
 
   if (options.x) registerXRoutes(app, { read, mutate: options.mutate || read, x: options.x, fetchJson, serve, present, keep: retainLater });
   /** Everything read for the networks of a request. */
-  const inHand = (networks: unknown) => { const asked = networksOf(networks, options.x?.status().on === true), open = desk(asked, asked.includes('x') ? options.x?.shelf().value || null : null); return open?.value.pool || open?.value.posts || []; };
+  const inHand = (networks: unknown) => { const asked = networksOf(networks, options.x?.status().on === true), open = desk(asked, asked.includes('x') ? options.x?.shelf(false, false).value || null : null); return open?.value.pool || open?.value.posts || []; };
 
   // Search (owner, 24 Nov 2026). Accounts are found with Bluesky's public API; posts need the operator's own signed-in
   // account. Without it, search covers the posts already read. Bluesky's search reflects who posts there, so results
@@ -442,6 +453,12 @@ export function registerBlueskyRoutes(app: Express, read: RequestHandler, fetchJ
   app.get('/api/social/bluesky/search', read, async (req, res) => {
     const query = String(req.query.q || '').trim().slice(0, 200);
     if (query.length < 2) return void res.status(400).json({ error: 'Type at least two characters.' });
+    const networks = networksOf(req.query.networks, options.x?.status().on === true);
+    if (!networks.includes('bluesky')) {
+      const loaded = searchLoaded(inHand(req.query.networks), query);
+      res.setHeader('Cache-Control', 'no-store');
+      return void res.json({ query, scope: 'collected', posts: await present(serve(loaded.slice(0, 40))), topics: topicsOf(loaded), note: 'Searched the public X posts collected here. Searching every post on X requires its API.' });
+    }
     const people = (fetchJson(`${API}app.bsky.actor.searchActors?q=${encodeURIComponent(query)}&limit=8`) as Promise<any>)
       .then((body) => (Array.isArray(body?.actors) ? body.actors : []).map((actor: any) => ({ ...authorOf(actor), description: typeof actor?.description === 'string' ? actor.description.slice(0, 300) : undefined })).filter((author: BlueskyAuthor) => author.handle))
       .catch(() => null);

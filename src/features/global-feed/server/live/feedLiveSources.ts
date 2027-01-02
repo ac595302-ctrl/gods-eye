@@ -4,6 +4,8 @@ import { videoForResearch } from '../../shared/youtubeRetention';
 import type { UnifiedNewsArticle } from '../ingestion/unifiedNewsService';
 import { labelPostView, type BlueskyPost } from '../social/blueskyFeed';
 import type { XReading } from '../social/xReading';
+import { FAST_X_ACCOUNTS, OFFICIAL_X_ACCOUNTS } from '../social/xReportSources';
+export { FAST_X_ACCOUNTS, OFFICIAL_X_ACCOUNTS } from '../social/xReportSources';
 
 /** Global Feed's networks as live sources (owner, 26 Dec 2026): X, Bluesky, YouTube and the newest reports. Each one uses
  * the reader that its own page uses; nothing here signs in, posts or keeps. */
@@ -11,9 +13,6 @@ type FetchJson = (url: string, signal?: AbortSignal) => Promise<unknown>;
 
 /** Accounts on X that are quick with breaking news. Most of them pass on what others said, often with no source: a live
  * answer names them as such, and their posts are claims until a second source says the same. */
-export const FAST_X_ACCOUNTS = ['BNONews', 'spectatorindex', 'sentdefender', 'Faytuks', 'AuroraIntel', 'Osinttechnical', 'DefenceGeek', 'vcdgf555', 'DeItaone', 'FirstSquawk', 'Conflicts', 'clashreport', 'IntelCrab', 'WarMonitors', 'NetBlocks', 'GeoConfirmed', 'USNINews', 'TheStudyofWar', 'flightradar24'] as const;
-/** Official accounts: what a government or an agency says itself. */
-export const OFFICIAL_X_ACCOUNTS = ['WhiteHouse', 'StateDept', 'DeptofWar', 'CENTCOM', 'Southcom', 'NATO', 'UN', 'FAANews', 'USGS_Quakes', 'NWS', 'CISAgov'] as const;
 const kindOf = (handle: string) => { const name = handle.toLowerCase(); return FAST_X_ACCOUNTS.some(row => row.toLowerCase() === name) ? 'quick account, often without a source' : OFFICIAL_X_ACCOUNTS.some(row => row.toLowerCase() === name) ? 'official account' : ''; };
 
 const postText = (post: BlueskyPost) => [post.text, post.link ? `Shares: ${post.link.title}` : '', post.quote && 'text' in post.quote ? `Quotes: ${String((post.quote as { text?: string }).text || '')}` : ''].filter(Boolean).join('\n');

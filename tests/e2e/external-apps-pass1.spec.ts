@@ -25,6 +25,7 @@ async function screenshot(page: Page, info: TestInfo, name: string) {
 test.beforeEach(async ({ page }) => {
   // Any accidental real API call is a test failure, not a live account request.
   await page.route('**/api/**', (route) => { throw new Error(`Unexpected backend request: ${route.request().url()}`); });
+  await page.route('**/api/social/x', route => route.fulfill({ json: { on: false, people: [] } }));
   // The Inbox tab's count is read once from the hub; this fixture has no connected app in it.
   await page.route('**/api/hub/inbox', (route) => route.fulfill({ json: { rows: [], counts: { total: 0, mail: 0, messages: 0, mentions: 0 }, states: [], settings: { interrupt: { direct: true, people: true, mail: false, mentions: false }, people: [], mail: { newsletters: true, inbox: true, people: false } } } }));
   await page.route('**/api/connectors/approvals?*', (route) => route.fulfill({ json: { items: [], total: 0, nextCursor: null } }));
@@ -74,10 +75,11 @@ test('desktop v2 panes, explicit reads, kept places, keyboard tabs and independe
 
   await page.getByRole('tab', { name: /^Gmail/ }).focus();
   await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /^X / })).toBeFocused();
+  await page.getByRole('button', { name: 'Account tools', exact: true }).click();
   await expect(header.locator('summary').filter({ hasText: 'X read access' })).toBeVisible();
   await expect(header.locator('summary').filter({ hasText: 'Gmail read access' })).toHaveCount(0);
   await expect(page.locator('#external-apps-panel-x .external-workspace-toolbar')).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: /^X / })).toBeFocused();
   await page.getByRole('button', { name: 'Load home timeline', exact: true }).click();
   await expect(page.getByRole('complementary', { name: 'Selected X post details' }).getByText('Harbor Research', { exact: false }).first()).toBeVisible();
   const media = page.getByRole('complementary', { name: 'Selected X post details' }).getByRole('img', { name: 'Disposable port diagram for media layout QA' });
@@ -186,6 +188,7 @@ for (const width of [390, 1280]) {
     await expect(mailRow(page)).toBeFocused();
     expect(await calls(page)).toEqual(loaded);
     await page.getByRole('tab', { name: /^X / }).click();
+    await page.getByRole('button', { name: 'Account tools', exact: true }).click();
     await page.getByRole('button', { name: 'Load home timeline', exact: true }).click();
     // Desktop default selection must not hide the compact list automatically.
     await expect(page.getByRole('complementary', { name: 'Selected X post details' })).toBeHidden();
@@ -237,10 +240,53 @@ test('X empty and API-tier denied reads remain empty and recover only on explici
   for (const state of ['empty', 'denied']) {
     await page.goto(`${fixture}?state=${state}`);
     await page.getByRole('tab', { name: /^X / }).click();
+    await page.getByRole('button', { name: 'Account tools', exact: true }).click();
     await page.getByRole('button', { name: 'Load home timeline', exact: true }).click();
     await expect(page.getByText(state === 'empty' ? 'No timeline posts' : 'X does not allow this for your account', { exact: true })).toBeVisible();
     expect(await page.locator('#external-apps-panel-x .external-list-row').count()).toBe(0);
     expect((await calls(page)).filter((item) => item === 'x.timeline')).toHaveLength(1);
     await noOverflow(page);
   }
+});
+
+test('X shares public sources with no follows and keeps account reads optional', async ({ page }, info) => {
+  await page.route('**/api/social/x', route => route.fulfill({ json: { on: true, revision: 3, people: [], sources: [{ name: 'Port Gazette', handle: 'portfixture' }] } }));
+  await page.route('**/api/social/bluesky?*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get('networks')).toBe('x');
+    expect(params.get('view')).toBe('newest');
+    return route.fulfill({ json: { x: { state: 'ready', answered: 1, total: 1 }, posts: [{ id: 'x:101', platform: 'x', handle: 'portfixture', publisher: 'Port Gazette',
+      text: 'The coastal ferry service resumes at noon.', createdAt: '2026-11-02T15:30:00Z', url: 'https://x.com/portfixture/status/101' }] } });
+  });
+  await page.route('**/api/social/bluesky/seen', route => route.fulfill({ json: { accepted: 1 } }));
+  await page.setViewportSize({ width: 1180, height: 750 });
+  await page.goto(fixture + '?state=disconnected');
+  await page.getByRole('tab', { name: /^X / }).click();
+  const post = page.getByText('The coastal ferry service resumes at noon.');
+  await expect(post).toBeVisible();
+  await noOverflow(page);
+  await expect(page.locator('.external-x-heading').getByRole('button', { name: 'Account tools', exact: true })).toBeVisible();
+  await expect.poll(async () => page.locator('.external-x-actions button').evaluateAll(nodes => new Set(nodes.map(node => Math.round(node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2))).size)).toBe(1);
+  await screenshot(page, info, 'x-public');
+  const local = page.getByRole('searchbox', { name: 'Filter loaded X posts' });
+  await local.fill('nothing here');
+  await expect(post).toBeHidden();
+  await local.fill('ferry');
+  await page.getByText(/Edit public X sources/).click();
+  await expect(page.getByRole('checkbox', { name: /Port Gazette/ })).toBeChecked();
+  await page.getByText(/Edit public X sources/).click();
+  await page.setViewportSize({width: 390, height: 812});
+  const collapse = page.getByTitle('Collapse Sidebar', { exact: true });
+  if (await collapse.isVisible()) await collapse.click();
+  await expect(post).toBeInViewport();
+  await expect(page.getByText('Local follows · 0 · Topics · 0')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account tools', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('switch', { name: 'X read access' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Refresh public posts' })).toBeEnabled();
+  await post.click({ trial: true });
+  await noOverflow(page);
+  await expect(page.locator('.external-x-heading').getByRole('button', { name: 'Account tools', exact: true })).toBeVisible();
+  await expect.poll(async () => page.locator('.external-x-actions button').evaluateAll(nodes => new Set(nodes.map(node => Math.round(node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2))).size)).toBe(1);
+  await screenshot(page, info, 'x-public-narrow');
+  expect((await calls(page)).some(item => /x\.(timeline|mentions|search)/.test(item))).toBe(false);
 });

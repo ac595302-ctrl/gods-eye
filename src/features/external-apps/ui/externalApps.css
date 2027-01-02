@@ -148,3 +148,27 @@ html body .external-provider-strip .ge-tab svg { width: 17px; height: 17px; }
 .connections-launcher-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; }
 .connections-launcher-message { max-width: 340px; color: var(--ge-ink-2); font-size: 12.5px; line-height: 1.5; }
 .connections-launcher-message[role="alert"] { color: #ffc0ca; }
+
+/* Keep source settings within the Public X header at any host width. */
+.external-x-public { container: x-public / inline-size; }
+.external-x-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px 12px; }
+.external-x-heading > :nth-child(n+3) { grid-column: 1 / -1; }
+.external-x-actions { display: flex; gap: 6px; align-items: center; }
+.external-x-actions .ge-btn { white-space: nowrap; min-height: 32px; }
+@container x-public (max-width: 655px) {
+  .external-x-heading { grid-template-columns: minmax(0,1fr); }
+  .external-x-actions { display: grid; grid-template-columns: 1fr 1fr auto; }
+  .external-x-actions .ge-btn { white-space: normal; line-height: 1.22; padding-inline: 6px; }
+  .external-x-actions .x-account-control { min-width: 34px; }
+  .x-account-control span { display: none; }
+}
+
+.x-stream-heading { min-width: 0; padding-inline: 4px; }
+.x-stream-heading h4 { min-width: 0; overflow-wrap: anywhere; }
+.x-stream-refresh { flex: none; min-height: 32px; min-width: 32px; }
+.x-post-thumbnail { float: right; margin: 0 0 6px 12px; width: min(29%, 158px); aspect-ratio: 4/3; object-fit: cover; border-radius: 9px; }
+.x-post-detail-photo { max-height: min(45vh, 480px); width: 100%; object-fit: contain; border-radius: 10px; }
+@container x-public (max-width: 730px) {
+  .x-stream-refresh span { display: none; }
+  .x-post-thumbnail { width: min(30%, 116px); }
+}

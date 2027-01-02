@@ -5,7 +5,7 @@ import path from 'node:path';
 import { arrange, discussedStories } from '../src/features/global-feed/server/social/blueskyViews';
 import type { BlueskyFeed, BlueskyPost } from '../src/features/global-feed/server/social/blueskyFeed';
 import { joinNetworks, networksOf } from '../src/features/global-feed/server/social/socialNetworks';
-import { postFromStatus, readXAccount, readXMoreReplies, readXThread, X_PUBLISHERS, xProblem } from '../src/features/global-feed/server/social/xFeed';
+import { postFromStatus, readXAccount, readXMoreReplies, readXThread, X_PUBLISHERS, X_DEFAULT_SOURCES, xProblem } from '../src/features/global-feed/server/social/xFeed';
 import { createXReading, xHandleFrom } from '../src/features/global-feed/server/social/xReading';
 import { blueskyPostDescription, blueskyPostLabel } from '../src/features/global-feed/server/social/blueskyMemory';
 import { socialPostPlaceKey } from '../src/features/world-map/runtime/geographic-data/mediaPlaces';
@@ -74,16 +74,17 @@ assert.equal(new Set(turns).size, 2); assert.ok(turns.includes('big') || turns.i
 assert.deepEqual(['@nasa', 'NASA', 'https://x.com/nasa', 'x.com/nasa/status/123', 'https://twitter.com/nasa?x=1', 'https://example.com/nasa', 'x.com/home', 'two words'].map(xHandleFrom), ['nasa', 'NASA', 'nasa', 'nasa', 'nasa', null, null, null]);
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ge-x-')), file = path.join(folder, 'x.json'), done = () => new Promise((resolve) => setTimeout(resolve, 60));
 let clock = T, calls: string[] = [], down = new Set<string>();
-const answer = async (url: string) => { calls.push(url); const name = handleIn(url); if (down.has('*') || down.has(name)) throw Object.assign(Error(''), { status: 404 }); return /statuses|media/.test(url) ? { results: [status(String(200 + X_PUBLISHERS.findIndex((entry) => entry.handle === name)), name, `Own words of ${name}`), status('13', 'esa', 'Passed on', { reposted_by: { name, screen_name: name } })] } : { user: author('NASA') }; };
+const answer = async (url: string) => { calls.push(url); const name = handleIn(url); if (down.has('*') || down.has(name)) throw Object.assign(Error(''), { status: 404 }); return /statuses|media/.test(url) ? { results: [status(String(200 + X_DEFAULT_SOURCES.findIndex((entry) => entry.handle === name)), name, `Own words of ${name}`), status('13', 'esa', 'Passed on', { reposted_by: { name, screen_name: name } })] } : { user: author('NASA') }; };
 const make = () => createXReading({ file, now: () => clock, waitMs: 0, fetchJson: answer }), x = make();
 assert.deepEqual([x.status().on, x.shelf().state], [false, 'off']);
 await assert.rejects(x.follow('@nasa'), /is off/); assert.equal(calls.length, 0, 'nothing is asked while it is off');
 down.add('AP'); x.turn(true); assert.equal(x.shelf().state, 'reading'); await done();
-const first = x.shelf(); assert.equal(first.state, 'ready'); assert.equal(first.value!.pool!.length, X_PUBLISHERS.length - 1, 'what a publisher passed on is left out');
+const first = x.shelf(); assert.equal(first.state, 'ready'); assert.equal(first.value!.pool!.length, X_DEFAULT_SOURCES.length - 1, 'what a publisher passed on is left out');
 assert.match(first.value!.accounts.find((row) => row.publisher === 'Associated Press')!.error!, /does not answer/, 'one that is silent is named');
 let reads = calls.length; clock += 60_000; x.shelf(); await done(); assert.equal(calls.length, reads, 'a fresh shelf is not read again');
 // Later the whole service is silent: the posts at hand stay, and after a restart too.
-down = new Set(['*']); clock += 11 * 60_000; x.shelf(); await done(); assert.equal(x.shelf().value!.pool!.length, X_PUBLISHERS.length - 1);
+down = new Set(['*']); clock += 11 * 60_000; x.shelf(); await done(); assert.equal(x.shelf().value!.pool!.length, X_DEFAULT_SOURCES.length - 1);
+assert.equal(x.shelf().cached, true, 'previously collected posts carry the cache status');
 const again = make(); assert.equal(again.shelf().state, 'ready'); await done(); reads = calls.length; clock += 60_000; again.shelf(); await done(); assert.equal(calls.length, reads, 'a silent service is left alone for three minutes');
 down = new Set(); await x.follow('https://x.com/nasa'); await x.follow('@NASA');
 assert.deepEqual(x.status().people.map((person) => [person.handle, person.name]), [['NASA', 'NASA name']], 'one person once, under X’s own spelling');
@@ -117,6 +118,54 @@ assert.throws(() => local.followLocal(['newone', 'bad name']), /valid public X a
 assert.equal(local.status().people.length, suggestions.length + 1, 'invalid group does not partially save');
 assert.deepEqual(make().status().people.slice(1).map(person => person.handle), suggestions);
 local.turn(false);
+
+// The shared first-report catalogue exposes already collected activity without
+// reading or adding inactive alert accounts to the public source stream.
+let reportReads = 0;
+const reports = createXReading({ file: path.join(folder, 'reports.json'), now: () => T, waitMs: 0, fetchJson: async url => {
+  reportReads++; return { results: [status('301', handleIn(url), 'Reported by this public account')] };
+}});
+assert.equal(reports.status().suggested.filter(source => source.category === 'quick').length, 19);
+assert.equal(reports.status().suggested.filter(source => source.category === 'official').length, 11);
+assert.ok(!reports.status().sources.some(source => source.handle === 'BNONews'));
+assert.equal(reportReads, 0);
+reports.turn(true);
+reports.setSources([]);
+await reports.watch(['BNONews'], 120_000);
+assert.equal(reports.status().suggested.find(source => source.handle === 'BNONews')?.recentCount, 1);
+assert.equal(reports.shelf(false, false).value?.pool?.length, 0, 'unselected alert sources stay out of public shelf');
+const beforeSelection = reportReads;
+reports.setSources(['BNONews']);
+assert.deepEqual(reports.shelf().value?.pool?.map(post => post.id), ['x:301']);
+assert.equal(reportReads, beforeSelection, 'selecting a recently collected account reuses its existing posts');
+reports.setSources([]);
+assert.equal(reports.shelf(false, false).value?.pool?.length, 0, 'removed source is retired again');
+reports.turn(false);
+assert.equal(reports.status().suggested.find(source => source.handle === 'BNONews')?.recentCount, undefined);
+
+// One answered source is visible while the rest of the configured scope waits.
+clock = T;
+const selected = createXReading({ file: path.join(folder, 'selected.json'), now: () => clock, waitMs: 0, fetchJson: async (url, signal) => {
+  const name = handleIn(url);
+  if (name === 'MarioNawfal') return { results: [status('901', name, 'Public update from Mario')] };
+  await new Promise<void>((resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason), { once: true }));
+  return null;
+}});
+selected.setSources(['MarioNawfal', 'Reuters']);
+assert.deepEqual(selected.status().sources.map(source => source.handle), ['MarioNawfal', 'Reuters']);
+assert.equal(selected.status().sources[0].bias, 'not rated');
+assert.equal(selected.status().on, false);
+selected.turn(true);
+assert.equal(selected.shelf().state, 'reading');
+await new Promise(resolve => setImmediate(resolve));
+const partial = selected.shelf(false, false);
+assert.deepEqual([partial.state, partial.pending, partial.answered, partial.total, partial.value?.pool?.[0]?.id], ['ready', true, 1, 2, 'x:901']);
+assert.deepEqual(arrange(partial.value!.pool!, 'talked', clock).map(post => post.id), ['x:901']);
+assert.deepEqual(arrange(partial.value!.pool!, 'newest', clock).map(post => post.id), ['x:901']);
+selected.setSources(['Reuters']);
+assert.equal(selected.shelf(false, false).value?.pool?.length, 0, 'removed source immediately retires its posts');
+selected.turn(false);
+assert.deepEqual(createXReading({ file: path.join(folder, 'selected.json'), fetchJson: async () => null }).status().sources.map(source => source.handle), ['Reuters']);
 fs.rmSync(folder, { recursive: true });
 
 // In Memory: a record of its own, with the network’s name and how it came here.

@@ -66,13 +66,13 @@ export function situationPostFromMemory(object: WorldMemoryObject): SituationSoc
   const url = publicSituationUrl(m.url), createdAt = text(m.publishedAt, 48);
   if (!id || object.canonicalKey !== socialPostPlaceKey({ id }) || object.id !== canonicalObjectId(object.canonicalKey) || !url || !Number.isFinite(Date.parse(createdAt))) return null;
   const author = m.author as BlueskyPost['author'], rating = m.publisherRating as { lean?: BlueskyPost['lean']; bias?: string } | undefined;
-  const stats = m.stats as { likes?: number; reposts?: number; replies?: number } | undefined;
+  const stats = m.stats as { likes?: number; reposts?: number; replies?: number; source?: string } | undefined;
   const link = m.link as BlueskyPost['link'];
   const body = postText(object);
   if (!body.trim() && !link?.title) return null;
   const publisher = text(m.publisher, 120) || text(author?.displayName, 120) || text(author?.handle, 120) || (id.startsWith('x:') ? 'X' : 'Bluesky');
   return {
-    id, url, publisher, text: body, createdAt, ...(id.startsWith('x:') ? { platform: 'x' } : {}),
+    id, url, publisher, text: body, createdAt, ...(id.startsWith('x:') ? { platform: 'x', ...(stats?.source === 'X public API · recent search' ? { readVia: 'x-api' } : {}) } : {}),
     handle: text(author?.handle, 120), lean: rating?.lean || 'center', bias: rating?.bias || 'not rated',
     likes: stats?.likes || 0, reposts: stats?.reposts || 0, replies: stats?.replies || 0,
     image: publicSituationUrl((m.images as { thumb?: string }[] | undefined)?.[0]?.thumb || m.image),

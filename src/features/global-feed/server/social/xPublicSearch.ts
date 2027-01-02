@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { postFromStatus, X_PUBLISHERS } from './xFeed';
+import { publicXQuery } from '../../shared/xPublicQuery';
+import { postFromStatus, X_DEFAULT_SOURCES } from './xFeed';
 import type { BlueskyPost } from './blueskyFeed';
 import { requestXReadJson } from '../../../external-apps/server/connectors/xReadRuntime';
 import type { DurableXReadCooldownOwner } from '../../../external-apps/server/connectors/xReadCooldown';
@@ -18,13 +19,15 @@ const page = z.object({
 
 /** Only an explicit, single operator read with the app bearer. Never use the
  * operator's account timeline or private watch terms as a public source. */
-export async function searchPublicPublishers(token: () => string | undefined, access: Pick<DurableXReadCooldownOwner, 'assertEnabled'|'assertReady'|'recordRateLimit'>, transport: XReadTransport) {
+export async function searchPublicPublishers(token: () => string | undefined, access: Pick<DurableXReadCooldownOwner, 'assertEnabled'|'assertReady'|'recordRateLimit'>, transport: XReadTransport, selected: readonly string[] = X_DEFAULT_SOURCES.map(source => source.handle)) {
   access.assertEnabled('x.read');
   const key = token();
   if (!key) throw Error('X bearer token required');
-  const handles = new Set(X_PUBLISHERS.map(p => p.handle.toLowerCase()));
+  const { included, query } = publicXQuery(selected);
+  if (!query) return [];
+  const handles = new Set(included.map(handle => handle.toLowerCase()));
   const params = new URLSearchParams({
-    query: '(' + [...handles].map(handle => 'from:' + handle).join(' OR ') + ') -is:retweet -is:reply',
+    query,
     max_results: '30', sort_order: 'recency', expansions: 'author_id',
     'tweet.fields': 'author_id,created_at,public_metrics,entities', 'user.fields': 'username,name,protected,profile_image_url',
   });

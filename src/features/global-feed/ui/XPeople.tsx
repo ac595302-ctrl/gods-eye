@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { ProviderGlyph } from '../../external-apps/ui/WorkspacePrimitives';
 import { Avatar } from './GlobalFeedBluesky';
-import { followOnX, turnXReading, unfollowOnX, type XPerson } from './xReading';
+import { followOnX, turnXReading, unfollowOnX, setXPublicSources, refreshXReading, type XPerson, type XReading } from './xReading';
 
 /** The first press that turns X on (owner, 23 Dec 2026). It says who hands the posts over and what that service sees,
  * because it is not X and not this app. */
@@ -16,6 +16,48 @@ export function XTurnOn({ onAccount, accountBusy }: { onAccount?(): void; accoun
 }
 
 export { useXPosts } from './useXPosts';
+
+/** Local source selection shared by public X, the API enrichment and live research. */
+export function XSourceList({ reading }: { reading: XReading | null }) {
+  const [text, setText] = useState(''), [query, setQuery] = useState(''), [group, setGroup] = useState<'all' | 'quick' | 'official' | 'selected'>('all');
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const selected = reading?.sources || [], suggested = reading?.suggested || [];
+  const options = [...new Map([...suggested, ...selected].map(source => [source.handle.toLowerCase(), source])).values()];
+  const handles = selected.map(source => source.handle), keys = new Set(handles.map(handle => handle.toLowerCase()));
+  const shown = options.filter(source => (group === 'all' || group === 'selected' && keys.has(source.handle.toLowerCase()) || source.category === group) &&
+    (!query.trim() || `${source.name} @${source.handle}`.toLowerCase().includes(query.trim().toLowerCase())));
+  const save = (next: string[] | null, done?: () => void) => {
+    setBusy(true); setError('');
+    void setXPublicSources(next).then(() => done?.(), reason => setError(reason instanceof Error ? reason.message : 'The source list could not be saved.')).finally(() => setBusy(false));
+  };
+  const checkLoaded = () => {
+    setBusy(true); setError('');
+    void refreshXReading().catch(reason => setError(reason instanceof Error ? reason.message : 'The source status could not be read.')).finally(() => setBusy(false));
+  };
+  return <section className="social-x-source-list" aria-label="Public X sources">
+    <p className="social-note">{selected.length} of 40 active sources. Quick reports and official accounts use the same public catalogue as Alerts. Select accounts to include their public posts in this shelf. Adding a source may read its public account when public reading is enabled. Accounts without a catalogue rating are shown as Not rated.</p>
+    <form className="social-x-add" onSubmit={event => { event.preventDefault(); if (text.trim()) save([...handles, text.trim()], () => setText('')); }}>
+      <ProviderGlyph provider="x" /><input aria-label="Add a public X source" placeholder="@handle or X profile URL" maxLength={300} value={text} disabled={busy || !reading || handles.length >= 40} onChange={event => setText(event.target.value)} />
+      <button type="submit" className="ge-btn ge-btn-icon" aria-label="Add source" disabled={busy || !text.trim() || !reading || handles.length >= 40}><Plus size={16} /></button>
+    </form>
+    {error && <p role="alert" className="social-note">{error}</p>}
+    <div className="social-x-source-tools">
+      <button type="button" className="ge-btn ge-btn-small" onClick={() => save(null)} disabled={busy || !reading}>Restore default sources</button>
+      <button type="button" className="ge-btn ge-btn-small" title="Check posts already collected on this device, without contacting X" onClick={checkLoaded} disabled={busy || !reading}>Check loaded counts</button>
+    </div>
+    <div className="social-x-source-tools" role="group" aria-label="Source groups">
+      {([['all', 'All sources'], ['quick', 'Quick reports'], ['official', 'Official accounts'], ['selected', 'Selected']] as const).map(([value, label]) => <button type="button" className="ge-btn ge-btn-small" aria-pressed={group === value} key={value} onClick={() => setGroup(value)}>{label}</button>)}
+    </div>
+    <div className="social-x-add"><input value={query} aria-label="Find a public X source" placeholder="Find a name or @handle" onChange={event => setQuery(event.target.value)}/>{query && <button className="ge-btn ge-btn-icon" type="button" aria-label="Clear source search" onClick={() => setQuery('')}><X size={14}/></button>}</div>
+    <div className="social-x-source-rows">{shown.map(source => {
+      const enabled = keys.has(source.handle.toLowerCase());
+      return <label key={source.handle.toLowerCase()}><input type="checkbox" checked={enabled} disabled={busy || (!enabled && handles.length >= 40)} onChange={() => save(enabled ? handles.filter(handle => handle.toLowerCase() !== source.handle.toLowerCase()) : [...handles, source.handle])} />
+        <span><strong>{source.name}</strong>{source.name !== `@${source.handle}` && <small>@{source.handle}</small>}
+          {source.category === 'quick' || source.category === 'official' ? <small>{source.category === 'quick' ? 'Quick reports' : 'Official account'}{source.recentCount !== undefined && ` · ${source.recentCount} posts in past 3h held`}</small> : null}</span></label>;
+    })}</div>
+    {!shown.length && <p className="social-note">No sources match this selection.</p>}
+  </section>;
+}
 
 /** The people followed on X: press one to see only its posts, the cross takes it off, and the field adds a person. */
 export function XPeople({ people, only, onOnly }: { people: XPerson[]; only: string | null; onOnly(handle: string | null): void }) {

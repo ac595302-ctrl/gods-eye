@@ -6,9 +6,9 @@ import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body><div id="root"></div></body>', { url: 'http://localhost:3000/', pretendToBeVisual: true });
 // The menu's listeners end with an abort signal; jsdom takes only its own kind.
-const keys = ['window', 'document', 'HTMLElement', 'AbortController', 'IS_REACT_ACT_ENVIRONMENT'] as const;
+const keys = ['window', 'document', 'HTMLElement', 'Event', 'AbortController', 'IS_REACT_ACT_ENVIRONMENT'] as const;
 const previous = new Map(keys.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
-for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, AbortController: dom.window.AbortController, IS_REACT_ACT_ENVIRONMENT: true })) {
+for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, Event: dom.window.Event, AbortController: dom.window.AbortController, IS_REACT_ACT_ENVIRONMENT: true })) {
   Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
 }
 
@@ -234,6 +234,38 @@ try {
   pending[2].finish(timeline());
   await settle();
   assert.equal(container.querySelectorAll('article').length, 0, 'late provider completion cannot repopulate an unmounted view');
+  const enhancementRoot = createRoot(container);
+  let publicSearches=0, revision=11;
+  const sources=Array.from({length:40},(_,i)=>({handle:'dispatch_'+String(i).padStart(6,'0')}));
+  const { refreshXReading } = await import('../src/features/global-feed/ui/xReading');
+  try {
+    globalThis.fetch=async (input,init)=>{
+      const url=String(input);
+      if (url==='/api/social/x') return json({on:true,revision,sources,people:[]});
+      if (url==='/api/social/x/enhance') {
+        publicSearches++;
+        assert.deepEqual(JSON.parse(String(init?.body)),{confirmBilledRead:true,revision,handles:sources.slice(0,20).map(s=>s.handle)});
+        return json({added:1,checked:2});
+      }
+      return json({posts:[],accounts:[],pages:1});
+    };
+    await act(async()=>{ await refreshXReading(); enhancementRoot.render(<GlobalFeedSocial client={client} onOpenExternalApps={()=>{}} />); });
+    await choose('Enrich public X posts');
+    assert.match(container.textContent||'',/covers 20 of 40 selected public accounts/);
+    assert.match(container.textContent||'',/@dispatch_000039/);
+    const confirm=()=>[...container.querySelectorAll('button')].find(row=>row.textContent==='Confirm billed search');
+    assert.ok(confirm());
+    await act(async()=>{ revision++; await refreshXReading(); });
+    assert.equal(confirm(),undefined,'a changed source revision withdraws the outstanding confirmation');
+    assert.equal(publicSearches,0);
+    await choose('Enrich public X posts');
+    await act(async()=>{confirm()!.click();confirm()?.click();});
+    assert.equal(publicSearches,1);
+    assert.match(container.textContent||'',/2 checked/);
+  } finally {
+    await act(async()=>enhancementRoot.unmount());
+    globalThis.fetch=nativeFetch;
+  }
   console.log('Social Feed preserves manual, bounded X reads and gated private/provider lanes.');
 } finally {
   if (container.hasChildNodes()) await act(async () => { root.unmount(); });

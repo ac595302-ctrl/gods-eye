@@ -1,3 +1,5 @@
+import { registerHooks } from 'node:module';
+registerHooks({ load(url, context, next) { return url.endsWith('.css') ? { format: 'module', source: '', shortCircuit: true } : next(url, context); } });
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import React, { act } from 'react';
@@ -156,6 +158,7 @@ try {
 
   statusKey = a;
   await act(async () => root.render(<XWorkspace active gatewayMounted client={client} />));
+  await click('Account tools');
   assert.equal(button('Load home timeline'), undefined);
   assert.match(container.textContent!, /could not be verified/);
   settingsKey = a;

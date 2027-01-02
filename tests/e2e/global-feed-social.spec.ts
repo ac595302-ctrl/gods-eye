@@ -249,6 +249,91 @@ test('Public X posts join the page after one press, with replies, people to foll
   expect(account, 'the X account is never read').toBe(0);
 });
 
+test('An existing public X opt-in shows partial attributed posts, supports independent retry, Newest and X-only search', async ({ page }) => {
+  const blue = { id: 'at://fixture/one', url: 'https://bsky.app/profile/bluedesk.test/post/1', handle: 'bluedesk.test', publisher: 'Blue Desk', text: 'Synthetic harbor document from Bluesky', createdAt: new Date(Date.now() - 60_000).toISOString(), lean: 'left', bias: 'lean-left', likes: 1, reposts: 0, replies: 0 };
+  const x = { ...blue, id: 'x:101', url: 'https://x.com/MarioNawfal/status/101', handle: 'MarioNawfal', publisher: 'Mario Nawfal', text: 'Synthetic harbor report from X', createdAt: new Date().toISOString(), platform: 'x', lean: 'center', bias: 'not rated' };
+  let mixed = 0, paid = 0, revision = 1;
+  let sources = [{ handle: 'MarioNawfal', name: 'Mario Nawfal', lean: 'center', bias: 'not rated' }, { handle: 'Reuters', name: 'Reuters', lean: 'center', bias: 'center' }];
+  const requested: string[] = [];
+  await page.route('**/api/connectors/**', route => { paid++; return route.fulfill({ status: 503, json: { error: 'Unexpected account read' } }); });
+  const status = () => ({ on: true, people: [], sources, suggested: sources, revision });
+  await page.route('**/api/social/x', route => route.fulfill({ json: status() }));
+  await page.route('**/api/social/x/sources', route => {
+    const handles: string[] = route.request().postDataJSON().handles;
+    sources = sources.filter(source => handles.includes(source.handle)); revision++;
+    return route.fulfill({ json: status() });
+  });
+  await page.route('**/api/social/bluesky?**', route => {
+    const url = new URL(route.request().url()), networks = url.searchParams.get('networks') || 'bluesky', hasX = networks.includes('x'), hasBlue = networks.includes('bluesky');
+    if (hasX) mixed++;
+    if (url.searchParams.has('refresh')) requested.push(url.searchParams.get('refresh')!);
+    const posts = [...(hasX && mixed > 1 && sources.some(source => source.handle === x.handle) ? [x] : []), ...(hasBlue ? [blue] : [])];
+    return route.fulfill({ json: { posts, accounts: [], balance: { left: Number(hasBlue), center: 0, right: 0 }, page: 0, pages: 1, total: posts.length,
+      ...(hasX ? { x: { state: mixed <= 1 ? 'reading' : 'ready', pending: mixed <= 2, answered: mixed <= 1 ? 0 : 1, total: sources.length, postCount: Number(posts.includes(x)) } } : {}) } });
+  });
+  await page.route('**/api/social/bluesky/search/loaded?**', route => {
+    const hasX = new URL(route.request().url()).searchParams.get('networks')?.includes('x');
+    return route.fulfill({ json: { scope: 'collected', posts: hasX ? [x] : [blue] } });
+  });
+  await page.setViewportSize({ width: 1320, height: 880 });
+  await page.goto('/dashboard/global-feed');
+  await page.getByRole('button', { name: 'Social Feed', exact: true }).click();
+  const region = page.getByRole('region', { name: 'Social Feed' }), stream = region.getByRole('region', { name: 'Social posts' });
+  await expect(region.getByRole('button', { name: 'X', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(region.getByRole('button', { name: 'Newest' })).toHaveAttribute('aria-current', 'page');
+  await expect(stream.getByRole('article', { name: /^Blue Desk/ })).toBeVisible();
+  await expect(stream.getByRole('article', { name: /^Mario Nawfal/ })).toBeInViewport();
+  await expect(region.getByLabel('Public X status')).toContainText('1/2 sources answered');
+  await page.screenshot({ path: test.info().outputPath('public-x-partial.png') });
+  await region.getByRole('button', { name: 'Retry public X' }).click();
+  await expect.poll(() => requested).toContain('x');
+  expect(requested).not.toContain('1');
+  await region.getByRole('button', { name: 'Newest' }).click();
+  await expect(stream.getByRole('article').first()).toContainText('Mario Nawfal');
+  await region.getByRole('button', { name: 'Bluesky', exact: true }).click();
+  await expect(stream.getByRole('article', { name: /^Blue Desk/ })).toHaveCount(0);
+  await expect(stream.getByRole('article', { name: /^Mario Nawfal/ })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('public-x-only.png') });
+  await region.getByRole('textbox', { name: 'Search posts, people and topics' }).fill('harbor');
+  await expect(region.getByRole('article', { name: /^Mario Nawfal/ })).toBeVisible();
+  await region.getByRole('button', { name: 'Clear the search' }).click();
+  await region.getByRole('button', { name: 'Sources', exact: true }).click();
+  const list = region.getByRole('region', { name: 'Public X sources' }).first();
+  await expect(list.getByRole('checkbox', { name: /Mario Nawfal/ })).toBeChecked();
+  await list.getByRole('checkbox', { name: /Mario Nawfal/ }).click();
+  await expect(stream.getByRole('article', { name: /^Mario Nawfal/ })).toHaveCount(0);
+  expect(paid).toBe(0);
+});
+
+test('Compact discussed stories show every post once across the lead and stream, with X attribution', async ({ page }) => {
+  const now = new Date().toISOString();
+  const left = { id: 'left', url: 'https://bsky.app/profile/left.test/post/1', handle: 'left.test', publisher: 'Left Desk', text: 'Synthetic bridge report left', createdAt: now, lean: 'left', bias: 'lean-left', likes: 1, reposts: 0, replies: 0 };
+  const center = { ...left, id: 'x:102', platform: 'x', url: 'https://x.com/centerdesk/status/102', handle: 'centerdesk', publisher: 'Center Desk', text: 'Synthetic bridge report center', lean: 'center', bias: 'center' };
+  const right = { ...left, id: 'right', publisher: 'Right Desk', handle: 'right.test', text: 'Synthetic bridge report right', lean: 'right', bias: 'lean-right' };
+  const posts = [left, center, right];
+  await page.route('**/api/social/x', route => route.fulfill({ json: { on: true, people: [], sources: [], suggested: [], revision: 1 } }));
+  await page.route('**/api/social/bluesky?**', route => {
+    const url = new URL(route.request().url()), x = url.searchParams.get('networks')?.includes('x');
+    return route.fulfill({ json: { posts: x ? posts : [left,right], accounts: [], balance: { left: 1, center: 1, right: 1 }, page: 0, pages: 1, total: 3,
+      ...(x ? { x: { state: 'ready', postCount: 1 } } : {}), stories: [{ id: 'bridge', title: 'Synthetic bridge', publishers: 3, replies: 0, sides: ['left','center','right'], posts: x ? posts : [left,right] }] } });
+  });
+  await page.setViewportSize({ width: 780, height: 850 });
+  await page.goto('/dashboard/global-feed');
+  const social = page.getByRole('button', { name: 'Social Feed', exact: true });
+  if (await social.isVisible()) await social.click();
+  else { await page.getByRole('button', { name: 'More sections' }).click(); await page.getByRole('menu', { name: 'More sections' }).getByText('Social Feed', { exact: true }).click(); }
+  const region = page.getByRole('region', { name: 'Social Feed' });
+  await expect(region.getByRole('button', { name: 'Newest' })).toHaveAttribute('aria-current', 'page');
+  await region.getByRole('button', { name: 'Everyone talks about' }).click();
+  const lead = region.getByRole('region', { name: 'Most discussed story' });
+  const xPost = region.getByRole('article', { name: /^Center Desk/ });
+  await expect(xPost).toHaveCount(1);
+  await expect(xPost.locator('.social-platform[data-platform=x]')).toHaveCount(1);
+  await lead.getByRole('button', { name: /Show 1 more post/ }).click();
+  await expect(lead.getByRole('article', { name: /^Center Desk/ }).locator('.social-platform[data-platform=x]')).toHaveCount(1);
+  await expect(xPost).toHaveCount(1);
+});
+
 for (const action of ['Show more posts', 'Read Bluesky again'] as const) {
   test(`a missed Bluesky reconnect retires the open post on ${action}`, async ({ page }) => {
     const continuation = action === 'Show more posts';

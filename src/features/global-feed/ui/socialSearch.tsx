@@ -15,27 +15,30 @@ export type SocialSearch = { query: string; asked: string; loaded: Answer | null
 
 const json = async <T,>(response: Response, otherwise: string): Promise<T> => { const body = await response.json().catch(noJson); if (!response.ok) throw Error(body.error || otherwise); return body as T; };
 /** `query` is the text in the field; `asked` the text of the last Enter. `turn` grows with each Enter. */
-export function useSocialSearch(query: string, asked: string, turn: number, networks = 'bluesky'): SocialSearch {
+export function useSocialSearch(query: string, asked: string, turn: number, networks = 'bluesky', loadedRevision = '', sourceRevision?: number): SocialSearch {
   const typed = query.trim().length >= 2 ? query.trim() : '';
-  const [loaded, setLoaded] = useState<Answer | null>(null), [found, setFound] = useState<Answer | null>(null), [memory, setMemory] = useState<Post[] | null>(null), [state, setState] = useState<SocialSearch['state']>('idle'), [error, setError] = useState('');
+  const localScope = `${networks}:${sourceRevision ?? ''}:${typed}`, askedScope = `${networks}:${sourceRevision ?? ''}:${asked}:${turn}`;
+  const [collected, setCollected] = useState<{ scope: string; value: Answer } | null>(null);
+  const [finished, setFinished] = useState<{ scope: string; value: Answer } | null>(null), [remembered, setRemembered] = useState<{ scope: string; value: Post[] } | null>(null), [state, setState] = useState<SocialSearch['state']>('idle'), [error, setError] = useState('');
   useEffect(() => {
-    if (!typed) { setLoaded(null); return; }
+    if (!typed) { setCollected(null); return; }
     const owner = new AbortController(), timer = setTimeout(() => {
-      fetch(`/api/social/bluesky/search/loaded?q=${encodeURIComponent(typed)}${networks === 'bluesky' ? '' : `&networks=${networks}`}`, { credentials: 'same-origin', signal: owner.signal }).then((response) => json<Answer>(response, 'The posts did not answer.')).then(setLoaded).catch(() => { if (!owner.signal.aborted) setLoaded({ scope: 'collected', posts: [] }); });
+      fetch(`/api/social/bluesky/search/loaded?q=${encodeURIComponent(typed)}${networks === 'bluesky' ? '' : `&networks=${networks}`}`, { credentials: 'same-origin', signal: owner.signal }).then((response) => json<Answer>(response, 'The posts did not answer.')).then(value => { if (!owner.signal.aborted) setCollected({ scope: localScope, value }); }).catch(() => { if (!owner.signal.aborted) setCollected({ scope: localScope, value: { scope: 'collected', posts: [] } }); });
     }, 140);
     return () => { clearTimeout(timer); owner.abort(); };
-  }, [typed, networks]);
+  }, [localScope, loadedRevision]);
   useEffect(() => {
-    setFound(null); setMemory(null); setError('');
+    setFinished(null); setRemembered(null); setError('');
     if (!asked) { setState('idle'); return; }
     const owner = new AbortController(), init = { credentials: 'same-origin' as const, signal: owner.signal }; setState('loading');
-    fetch(`/api/social/bluesky/search?q=${encodeURIComponent(asked)}${networks === 'bluesky' ? '' : `&networks=${networks}`}`, init).then((response) => json<Answer>(response, 'Bluesky search did not answer.')).then((value) => { if (owner.signal.aborted) return; setFound(value); setState('ready'); })
+    fetch(`/api/social/bluesky/search?q=${encodeURIComponent(asked)}${networks === 'bluesky' ? '' : `&networks=${networks}`}`, init).then((response) => json<Answer>(response, 'Public post search did not answer.')).then((value) => { if (owner.signal.aborted) return; setFinished({ scope: askedScope, value }); setState('ready'); })
       .catch((reason) => { if (!owner.signal.aborted) { setError(reason instanceof Error ? reason.message : 'Bluesky search did not answer.'); setState('failed'); } });
-    fetch(`/api/global-feed/search?q=${encodeURIComponent(asked)}`, init).then((response) => json<{ posts?: RetainedCard[] }>(response, '')).then((value) => setMemory((value.posts || []).flatMap((card) => postFromCard(card) || [])))
-      .catch(() => { if (!owner.signal.aborted) setMemory([]); });
+    fetch(`/api/global-feed/search?q=${encodeURIComponent(asked)}`, init).then((response) => json<{ posts?: RetainedCard[] }>(response, '')).then((value) => { if (!owner.signal.aborted) setRemembered({ scope: askedScope, value: (value.posts || []).flatMap((card) => postFromCard(card) || []).filter(post => networks.split(',').includes(post.platform || 'bluesky')) }); })
+      .catch(() => { if (!owner.signal.aborted) setRemembered({ scope: askedScope, value: [] }); });
     return () => owner.abort();
-  }, [asked, turn, networks]);
-  return { query: typed, asked, loaded, found, memory, state, error };
+  }, [askedScope]);
+  const loaded = collected?.scope === localScope ? collected.value : null, found = finished?.scope === askedScope ? finished.value : null;
+  return { query: typed, asked, loaded, found, memory: remembered?.scope === askedScope ? remembered.value : null, state, error };
 }
 
 export function SocialSearchResults({ search, side, columns, selected, onOpen, onTopic, onSubmit, further, children, container }: {
@@ -45,13 +48,15 @@ export function SocialSearchResults({ search, side, columns, selected, onOpen, o
 }) {
   const answered = search.asked && search.asked === search.query, found = answered ? search.found : null;
   const ofSide = (posts: Post[] = []) => side ? posts.filter((post) => post.lean === side && post.bias !== 'not rated') : posts;
-  const wide = found?.scope === 'bluesky', here = ofSide(wide ? found?.loaded : found?.posts || search.loaded?.posts), everywhere = wide ? ofSide(found?.posts) : [];
+  const wide = found?.scope === 'bluesky', local = search.loaded?.posts ?? (wide ? found?.loaded : found?.posts);
+  const everywhere = wide ? ofSide(found?.posts) : [], elsewhere = new Set(everywhere.map(post => post.id));
+  const here = ofSide(local).filter(post => !elsewhere.has(post.id));
   const listed = new Set([...here, ...everywhere].map((post) => post.id)), kept = answered ? ofSide(search.memory || []).filter((post) => !listed.has(post.id)) : [];
   const topics = (found?.topics || search.loaded?.topics || []).filter((topic) => topic.tag.toLowerCase() !== search.query.replace(/^#/, '').toLowerCase());
   const busy = Boolean(answered && search.state === 'loading'), nothing = !here.length && !everywhere.length && !kept.length;
   const grid = (posts: Post[]) => <Columns items={posts} columns={columns}>{(post) => <PostCard key={post.id} post={post} onOpen={onOpen} selected={selected === post.id} platformMark />}</Columns>;
   return <section className="social-results" aria-label="Search results" ref={container as React.RefObject<HTMLElement>}>
-    <div className="social-further">{!answered && <button type="button" className="ge-btn ge-btn-small ge-btn-primary" onClick={onSubmit}>Search Bluesky and your Memory</button>}{further}</div>
+    <div className="social-further">{!answered && <button type="button" className="ge-btn ge-btn-small ge-btn-primary" onClick={onSubmit}>Search public posts and your Memory</button>}{further}</div>
     {answered && found?.accounts && found.accounts.length > 0 && <section aria-label="People"><SectionHead title="People" /><ul className="social-found-people">{found.accounts.map((person) => <li key={person.did || person.handle}>
       <a href={`https://bsky.app/profile/${person.handle}`} target="_blank" rel="noopener noreferrer"><Avatar author={person} size={34} /><span><strong>{person.displayName || person.handle}</strong><small>@{person.handle}</small></span></a></li>)}</ul></section>}
     {topics.length > 0 && <section aria-label="Topics"><SectionHead title="Topics" /><div className="social-topics">{topics.map((topic) => <button key={topic.tag} type="button" className="ge-btn ge-btn-small" onClick={() => onTopic(topic.tag)}>#{topic.tag}<small>{topic.count}</small></button>)}</div></section>}
@@ -59,9 +64,9 @@ export function SocialSearchResults({ search, side, columns, selected, onOpen, o
     {here.length > 0 && <section aria-label="Posts from the publishers here"><SectionHead title="Posts from the publishers here" note={counted(here.length, 'post')} />{grid(here)}</section>}
     {kept.length > 0 && <section aria-label="Posts in your Memory"><SectionHead title="Posts in your Memory" note={counted(kept.length, 'post')} />{grid(kept)}</section>}
     {children}
-    {busy && <LoadingSkeleton label="Searching Bluesky" shape="cards" count={columns} />}
+    {busy && <LoadingSkeleton label="Searching social posts" shape="cards" count={columns} />}
     {answered && search.state === 'failed' && <p className="social-note" role="alert">{search.error}</p>}
-    {nothing && !busy && (search.loaded || answered) && <p className="social-empty">{answered ? `No post has “${search.query}”${side ? ' on this side' : ''}.` : `No post on this page has “${search.query}”. Press Enter to search Bluesky and your Memory.`}</p>}
+    {nothing && !busy && (search.loaded || answered) && <p className="social-empty">{answered ? `No post has “${search.query}”${side ? ' on this side' : ''}.` : `No collected post has “${search.query}”. Press Enter to search public posts and your Memory.`}</p>}
     {answered && found?.note && <p className="social-note">{found.note}</p>}
   </section>;
 }

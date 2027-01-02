@@ -51,9 +51,9 @@ export function discussedStories(pool: BlueskyPost[], now: number, limit = 4): S
     for (const post of posts) { const held = best.get(post.publisher); if (!held || order(held, post) > 0) best.set(post.publisher, post); }
     if (best.size < 2) return [];
     const ranked = [...best.values()].sort(order);
-    const sides = (['left', 'center', 'right'] as const).filter((lean) => ranked.some((post) => post.lean === lean));
+    const sides = (['left', 'center', 'right'] as const).filter((lean) => ranked.some((post) => post.bias !== 'not rated' && post.lean === lean));
     // One post of each side first, so the two sides of a story stand next to each other.
-    const first = sides.map((lean) => ranked.find((post) => post.lean === lean)!);
+    const first = sides.map((lean) => ranked.find((post) => post.bias !== 'not rated' && post.lean === lean)!);
     const ordered = [...first, ...ranked.filter((post) => !first.includes(post))];
     const withLink = ranked.filter((post) => post.link?.url);
     return [{ id: ranked[0].id, title: storyTitle(withLink.length ? [...withLink, ...ranked] : ranked), ...(withLink[0] ? { url: withLink[0].link!.url } : {}),
@@ -65,9 +65,28 @@ export function discussedStories(pool: BlueskyPost[], now: number, limit = 4): S
  * each side then still gives the same number of posts. */
 export function arrange(pool: BlueskyPost[], view: SocialView, now: number, without: ReadonlySet<string> = new Set()) {
   const kept = without.size ? pool.filter((post) => !without.has(post.publisher)) : pool;
+  const hasX = kept.some(post => post.platform === 'x');
+  if (hasX && view === 'newest') return [...kept].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if (view === 'talked') {
     const recent = kept.filter((post) => now - Date.parse(post.createdAt) <= TALK_HOURS * HOUR);
-    return balance(recent.length >= 30 ? recent : kept, PER_SIDE, answeredInTurn(kept, now));
+    const candidates = recent.length >= 30 ? recent : kept, order = answeredInTurn(candidates, now);
+    const rated = candidates.filter(post => post.bias !== 'not rated'), unrated = candidates.filter(post => post.bias === 'not rated').sort(order);
+    const balanced = balance(rated, PER_SIDE, order);
+    if (!hasX) return balanced;
+    // Incomplete provider coverage must remain readable. An unrated account is not a center account.
+    const selected = balanced.length ? [...balanced] : [...rated].sort(order);
+    for (const [index, post] of unrated.entries()) selected.splice(Math.min(selected.length, index * 4 + 3), 0, post);
+    for (const network of ['x', 'bluesky'] as const) {
+      const isNetwork = (post: BlueskyPost) => (post.platform || 'bluesky') === network;
+      if (selected.slice(0, 18).some(isNetwork)) continue;
+      const best = candidates.filter(isNetwork).sort(order)[0];
+      if (best) {
+        const existing = selected.indexOf(best);
+        if (existing >= 0) selected.splice(existing, 1);
+        selected.splice(Math.min(3, selected.length), 0, best);
+      }
+    }
+    return selected;
   }
   const shelf = balance(kept, PER_SIDE);
   return view === 'newest' ? shelf.sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : shelf;

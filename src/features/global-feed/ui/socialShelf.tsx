@@ -2,7 +2,7 @@ import { noJson } from '../../../shared/noJson';
 import React, { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { keep, readKept } from '../../../platform/keptState';
 import { contentWidth } from '../../../platform/windows/useBoxWidth';
-import { Avatar, counted, PostPicture, PostText, PostTime, SideLabel, useOpenStory, type Lean, type Post } from './GlobalFeedBluesky';
+import { Avatar, counted, PlatformMark, PostPicture, PostText, PostTime, SideLabel, useOpenStory, type Lean, type Post } from './GlobalFeedBluesky';
 
 /** The publishers' shelf as its views show it (Global Feed › Social and External Apps › Bluesky › Balanced news): the
  * posts read so far, the balance bar, one side's publishers, the stories that several publishers post about, and the
@@ -11,9 +11,10 @@ export type ShelfView = 'balanced' | 'talked' | 'newest';
 export type SocialStory = { id: string; title: string; url?: string; image?: string; publishers: number; sides: Lean[]; replies: number; posts: Post[] };
 export type Publisher = { handle: string; publisher: string; lean: Lean; bias: string; count: number; avatar?: string; error?: string };
 /** How the X part of the shelf stands: `reading` while its first read runs, `failed` when the service does not answer. */
-export type XShelfState = { state: 'off' | 'reading' | 'ready' | 'failed'; error?: string };
-type ShelfPage = { x?: XShelfState; posts: Post[]; stories?: SocialStory[]; accounts: Publisher[]; balance: Record<Lean, number>; page: number; pages: number; total: number; read?: number };
-export type ShelfFilter = { view: ShelfView; side: Lean | null; handle: string | null; links: boolean; /** Without it: Bluesky alone. */ networks?: Array<'bluesky' | 'x'> };
+export type XShelfState = { state: 'off' | 'reading' | 'ready' | 'failed'; error?: string; pending?: boolean; answered?: number; total?: number; postCount?: number; cached?: boolean; retryAfter?: string; retrievedAt?: string };
+type BlueShelfState = { state: 'reading' | 'ready' | 'failed'; pending?: boolean };
+type ShelfPage = { x?: XShelfState; bluesky?: BlueShelfState; posts: Post[]; stories?: SocialStory[]; accounts: Publisher[]; balance: Record<Lean, number>; page: number; pages: number; total: number; read?: number };
+export type ShelfFilter = { view: ShelfView; side: Lean | null; handle: string | null; links: boolean; /** Without it: Bluesky alone. */ networks?: Array<'bluesky' | 'x'>; xRevision?: number };
 export const SIDE_NAMES: Record<Lean, string> = { left: 'Left', center: 'Center', right: 'Right' };
 const SIDES: Lean[] = ['left', 'center', 'right'];
 
@@ -32,44 +33,56 @@ const readPage = async (response: Response) => {
   if (!response.ok || !Array.isArray(body.posts)) throw Error(body.error || 'Bluesky did not answer.');
   return { accounts: [], balance: { left: 0, center: 0, right: 0 }, page: 0, pages: 1, total: body.posts.length, ...body } as ShelfPage;
 };
-/** The posts of one view, with more pages added at the end. A new choice keeps the last posts on the screen until its own
- * arrive, so the page never blinks to empty; a late answer of an older choice is dropped. */
+/** Posts and provider status belong to the exact selected scope. Same-scope refreshes
+ * keep the last page visible while new results arrive. */
 export function useShelf(filter: ShelfFilter, active = true) {
   const [off] = usePublishersOff();
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading'), [error, setError] = useState(''), [more, setMore] = useState(false), [turn, setTurn] = useState(0);
-  const owner = useRef<AbortController | null>(null), fresh = useRef(false);
+  const owner = useRef<AbortController | null>(null), fresh = useRef<'1' | 'x' | 'bluesky' | ''>('');
   const networks = filter.networks?.join(',') || 'bluesky';
   const query = useMemo(() => new URLSearchParams({ view: filter.view, ...(networks === 'bluesky' ? {} : { networks }), ...(filter.side ? { side: filter.side } : {}), ...(filter.handle ? { handle: filter.handle } : {}), ...(filter.links ? { links: '1' } : {}), ...(off.length ? { without: off.join(',') } : {}) }).toString(), [filter.view, filter.side, filter.handle, filter.links, off, networks]);
   // The posts of the last visit are in the first frame: the page came back empty, and the search field then got narrower.
-  const [pages, setPages] = useState<ShelfPage[]>(() => { const held = active ? readKept<ShelfPage>(`social:${query}`) : undefined; return held ? [held] : []; });
-  const read = useCallback((page: number, signal: AbortSignal, again = false) => fetch(`/api/social/bluesky?${query}&page=${page}${again ? '&refresh=1' : ''}`, { signal, credentials: 'same-origin' }).then(readPage), [query]);
+  const cacheKey = `social:${query}:${filter.xRevision ?? ''}`;
+  const initial = () => { const held = active ? readKept<ShelfPage>(cacheKey) : undefined; return held ? [held] : []; };
+  const [result, setResult] = useState(() => ({ key: cacheKey, pages: initial() }));
+  const pages = result.key === cacheKey ? result.pages : [];
+  if (result.key !== cacheKey) { setResult({ key: cacheKey, pages: initial() }); setState('loading'); setError(''); }
+  const read = useCallback((page: number, signal: AbortSignal, again = '') => fetch(`/api/social/bluesky?${query}&page=${page}${again ? `&refresh=${again}` : ''}`, { signal, credentials: 'same-origin' }).then(readPage), [query]);
+  const asks = useRef(0), [expired, setExpired] = useState(false);
+  useEffect(() => { asks.current = 0; setExpired(false); }, [cacheKey, active]);
   useEffect(() => {
     if (!active) return;
-    const controller = new AbortController(); owner.current = controller; setState('loading'); setMore(false);
-    const again = fresh.current; fresh.current = false;
-    read(0, controller.signal, again).then((value) => { keep(`social:${query}`, value); setPages([value]); setError(''); setState('ready'); })
+    const controller = new AbortController(); owner.current = controller; setMore(false);
+    const again = fresh.current; fresh.current = '';
+    if (!pages.length || again) setState('loading');
+    read(0, controller.signal, again).then((value) => { if (controller.signal.aborted) return; keep(cacheKey, value); setResult({ key: cacheKey, pages: [value] }); setError(''); setState('ready'); })
       .catch((reason) => { if (!controller.signal.aborted) { setError(reason instanceof Error ? reason.message : 'Bluesky did not answer.'); setState('failed'); } });
     return () => controller.abort();
-  }, [read, active, turn]);
-  // The first read of X runs behind the answer: the page asks again until those posts are there.
-  const x = pages[0]?.x, asks = useRef(0);
+  }, [read, cacheKey, active, turn]);
+  // Poll the local snapshot, without reissuing forced provider reads. Both lanes publish independently.
+  const x = pages[0]?.x, blue = pages[0]?.bluesky;
+  const pending = Boolean(x?.pending || x?.state === 'reading' || blue?.pending || blue?.state === 'reading');
   useEffect(() => {
-    if (x?.state !== 'reading') { asks.current = 0; return; }
-    if (!active || state !== 'ready' || asks.current >= 12) return;
-    const timer = setTimeout(() => { asks.current += 1; setTurn((value) => value + 1); }, 1500);
+    if (!pending) { asks.current = 0; return; }
+    if (!active || state !== 'ready' || expired) return;
+    if (asks.current >= 28) { setExpired(true); return; }
+    const timer = setTimeout(() => { asks.current += 1; setTurn((value) => value + 1); }, 2000);
     return () => clearTimeout(timer);
-  }, [x, state, active]);
+  }, [pending, state, active, turn, expired, pages.length]);
   const next = () => {
     const held = pages.at(-1), signal = owner.current?.signal;
-    if (!held || !signal || more || held.page + 1 >= held.pages) return;
+    if (!held || !signal || more || pending && !expired || held.page + 1 >= held.pages) return;
     setMore(true);
-    read(held.page + 1, signal).then((value) => { setPages((current) => current.at(-1) === held ? [...current, value] : current); setError(''); })
+    read(held.page + 1, signal).then((value) => { if (signal.aborted) return; setResult((current) => current.key === cacheKey && current.pages.at(-1) === held ? { key: cacheKey, pages: [...current.pages, value] } : current); setError(''); })
       .catch((reason) => { if (!signal.aborted) setError(reason instanceof Error ? reason.message : 'Bluesky did not answer.'); }).finally(() => { if (!signal.aborted) setMore(false); });
   };
   const posts = useMemo(() => { const seen = new Set<string>(); return pages.flatMap((page) => page.posts.filter((post) => !seen.has(post.id) && seen.add(post.id))); }, [pages]);
   const last = pages.at(-1), first = pages[0];
-  return { x, posts, stories: first?.stories || [], accounts: first?.accounts || [], balance: first?.balance, total: first?.total || 0, state, error, loadingMore: more,
-    hasMore: Boolean(last && last.page + 1 < last.pages), next, again: () => { fresh.current = true; setTurn((value) => value + 1); } };
+  const shownX: XShelfState | undefined = expired && x?.state === 'reading' ? { ...x, state: 'failed', pending: false, error: 'X did not return posts within the wait limit.' } : expired && x ? { ...x, pending: false } : x;
+  const shownBlue: BlueShelfState | undefined = expired && blue?.state === 'reading' ? { state: 'failed' } : expired && blue ? { ...blue, pending: false } : blue;
+  const retry = (network?: 'x' | 'bluesky') => { fresh.current = network || '1'; asks.current = 0; setExpired(false); setTurn((value) => value + 1); };
+  return { x: shownX, bluesky: shownBlue, posts, stories: first?.stories || [], accounts: first?.accounts || [], balance: first?.balance, total: first?.total || 0, state, error, loadingMore: more, settling: pending && !expired,
+    hasMore: Boolean(last && last.page + 1 < last.pages), next, again: () => retry(), retry, reconcile: () => setTurn(value => value + 1) };
 }
 
 /** The three sides with their number of posts; pressing one narrows the page to that side. Plain words beside the search
@@ -112,12 +125,19 @@ export function Columns<T>({ items, columns, children }: { items: T[]; columns: 
   </div>;
 }
 
-/** The story most publishers post about: its picture with the headline, and what each side says. */
-export function StoryLead({ story, room, selected, onOpen }: { story: SocialStory; /** Posts beside each other: one of each side where the page is wide enough. */ room: 2 | 3; selected?: string; onOpen(post: Post): void }) {
-  const [failed, setFailed] = useState(false), [all, setAll] = useState(false), openStory = useOpenStory();
+/** Both the lead and the surrounding stream use the same visible IDs. A compact
+ * lead cannot remove an item that it has not displayed. */
+export function storyLeadPosts(story: SocialStory, room: 2 | 3, expanded = false) {
   const order: Lean[] = room === 3 ? SIDES : ['left', 'right', 'center'];
-  // One post of each side first, in the order of the bar above.
-  const lead = order.flatMap((lean) => story.posts.find((post) => post.lean === lean) || []), posts = [...lead, ...story.posts.filter((post) => !lead.includes(post))], shown = all ? posts : posts.slice(0, room), rest = posts.length - shown.length;
+  const lead = order.flatMap(lean => story.posts.find(post => post.bias !== 'not rated' && post.lean === lean) || []);
+  const posts = [...lead, ...story.posts.filter(post => !lead.includes(post))];
+  return expanded ? posts : posts.slice(0, room);
+}
+
+/** The story most publishers post about: its picture with the headline, and what each side says. */
+export function StoryLead({ story, room, selected, expanded, onExpand, onOpen }: { story: SocialStory; /** Posts beside each other: one of each side where the page is wide enough. */ room: 2 | 3; selected?: string; expanded: boolean; onExpand(): void; onOpen(post: Post): void }) {
+  const [failed, setFailed] = useState(false), openStory = useOpenStory();
+  const shown = storyLeadPosts(story, room, expanded), rest = story.posts.length - shown.length;
   const source = story.posts.find((post) => post.link?.url === story.url);
   return <section className="social-story ge-card" aria-label="Most discussed story">
     <div className="social-story-top" data-picture={story.image && !failed ? '' : undefined}>
@@ -127,8 +147,8 @@ export function StoryLead({ story, room, selected, onOpen }: { story: SocialStor
     </div>
     <div className="social-story-sides" data-columns={Math.min(room, shown.length)}>{shown.map((post) => <article key={post.id} data-post-id={post.id} tabIndex={0} aria-label={`${post.publisher}: ${post.text.slice(0, 80)}`} aria-current={selected === post.id || undefined} onClick={() => onOpen(post)} onKeyDown={(event) => { if (event.key === 'Enter' && event.target === event.currentTarget) onOpen(post); }}>
       <header className="social-by"><Avatar author={post.author || { did: '', handle: post.handle, displayName: post.publisher }} size={28} lean={post.lean} /><strong>{post.publisher}</strong><PostTime iso={post.createdAt} /></header>
-      <PostText post={post} /><SideLabel post={post} /></article>)}</div>
-    {(rest > 0 || all) && posts.length > room && <button type="button" className="social-story-more" onClick={() => setAll((value) => !value)} aria-expanded={all}>{all ? 'Show fewer posts' : `Show ${counted(rest, 'more post', 'more posts')} about it`}</button>}
+      <PostText post={post} /><div className="social-story-attribution"><SideLabel post={post} /><PlatformMark platform={post.platform || 'bluesky'} /></div></article>)}</div>
+    {story.posts.length > room && <button type="button" className="social-story-more" onClick={onExpand} aria-expanded={expanded}>{expanded ? 'Show fewer posts' : `Show ${counted(rest, 'more post', 'more posts')} about it`}</button>}
   </section>;
 }
 /** A page with no posts to show: one picture, what is the matter in a sentence, and the way on. */

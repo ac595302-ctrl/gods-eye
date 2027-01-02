@@ -89,6 +89,7 @@ test('a sign-in that X does not take any more: the page says it, and one press o
   await services(page, []);
   await page.setViewportSize({ width: 1111, height: 722 });
   await page.goto('/dashboard/flash-wire'); await page.getByRole('tab', { name: /^X\b/ }).click();
+  await page.getByRole('button', { name: 'Account tools', exact: true }).click();
   await page.getByRole('button', { name: 'Load home timeline', exact: true }).click({ timeout: 30_000 });
   await expect(page.getByText('The service refused the sign-in. Connect the account again on the Connections page.')).toBeVisible();
   await page.screenshot({ path: info.outputPath('x-refused.png') });

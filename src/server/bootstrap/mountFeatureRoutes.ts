@@ -269,7 +269,7 @@ export function mountFeatureRoutes(app: express.Express,runtime:ApplicationRunti
   const onPublic = publicReportIntake(retainSocial, submitPublicSocialAlerts, Date.now, publicSocialPostMatchesRule);
   const xReading = createXReading({
     file: godsEyeDataPath('global-feed-x.json'), fetchJson: readSocialJson, onPublic,
-    searchPublic: () => searchPublicPublishers(() => getEnv('X_BEARER_TOKEN'), xReadAccess, xReadTransport),
+    searchPublic: (handles) => searchPublicPublishers(() => getEnv('X_BEARER_TOKEN'), xReadAccess, xReadTransport, handles),
   });
   // The same readers answer every AI surface (platform/live-sources, 26 Dec 2026).
   for (const source of [xLiveSource(xReading), blueskyLiveSource({ fetchJson: readSocialJson }), newsLiveSource(query => findNewReports(query))]) liveSources.register(source);

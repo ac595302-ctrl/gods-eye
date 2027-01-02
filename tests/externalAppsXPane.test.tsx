@@ -1,9 +1,11 @@
+import { registerHooks } from 'node:module';
+registerHooks({ load(url, context, next) { return url.endsWith('.css') ? { format: 'module', source: '', shortCircuit: true } : next(url, context); } });
 import assert from 'node:assert/strict';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import {notifyConnectorChange} from '../src/platform/connectorChanges';
-import XWorkspace from '../src/features/external-apps/ui/XWorkspace';
+const {default: XWorkspace} = await import('../src/features/external-apps/ui/XWorkspace');
 import type { ExternalAppsClient, XPost } from '../src/features/external-apps/ui/client';
 
 const dom = new JSDOM('<!doctype html><body><div id="root"></div></body>', { url: 'http://localhost:3000/', pretendToBeVisual: true });
@@ -56,6 +58,10 @@ const settle = async () => act(async () => { await new Promise((resolve) => setT
 try {
   await act(async () => { root.render(<XWorkspace client={client} active gatewayMounted />); });
   await settle();
+  const tools = container.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
+  assert.equal(tools?.textContent, 'Account tools');
+  assert.doesNotMatch(container.textContent || '', /Load home timeline/);
+  await act(async () => { tools!.click(); });
   assert.equal(timelineReads, 0, 'mounting and status checks never load provider posts');
   assert.ok(container.querySelector('.external-workspace > h2.sr-only'), 'X keeps an always-accessible screen-reader heading without adding a visible repeated title');
   const initialAccessDetails = container.querySelector<HTMLDetailsElement>('details[aria-label="X read access settings"]');

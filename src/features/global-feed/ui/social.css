@@ -209,6 +209,8 @@ html body .social-story-top h2 > button:hover { text-decoration: underline; text
 .social-story-sides > article::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--ge-hair); }
 .social-story-sides[data-columns="1"] > article::before, .social-story-sides[data-columns="2"] > article:nth-child(odd)::before, .social-story-sides[data-columns="3"] > article:nth-child(3n + 1)::before { display: none; }
 .social-story-sides .social-lean { display: block; margin-top: 9px; }
+.social-story-attribution { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+.social-story-sides .social-story-attribution .social-lean { margin-top: 0; }
 html body .social-story-more { display: block; width: 100%; min-height: 42px; border: 0; border-top: 1px solid var(--ge-hair); background: none; color: var(--ge-ink-2); font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; }
 html body .social-story-more:hover { background: rgba(255, 255, 255, 0.035); color: var(--ge-ink); }
 html body .social-story-card { display: block; width: 100%; min-height: 0; padding: 0; overflow: hidden; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 160ms ease; }
@@ -235,6 +237,9 @@ html.theme-dark .social-notice > img { filter: grayscale(1) contrast(1.04); }
 .social-notice p { margin: 8px 0 0; color: var(--ge-ink-2); font-size: 15px; line-height: 1.5; }
 .social-notice .ge-btn { margin-top: 18px; }
 .social-note { margin: 12px 6px 0; color: var(--ge-ink-3); font-size: 13.5px; line-height: 1.5; }
+.social-provider-status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--ge-ink-3); font-size: 12px; }
+.social-provider-status > span { display: flex; align-items: center; gap: 7px; flex: 1 1 180px; }
+.social-provider-status .external-provider-glyph { flex: none; width: 15px; height: 15px; }
 .social-foot { margin: 18px 12px 0; color: var(--ge-ink-3); font-size: 13px; line-height: 1.5; }
 html body .social-more { display: flex; margin: 16px auto 0; }
 .social-results > * + * { margin-top: 12px; }
@@ -303,6 +308,16 @@ video.social-embed { max-height: 70vh; background: #000; }
 .social-skeleton-list { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
 .social-source-panel .social-sheet-scroll { padding: 14px 16px 20px; }
 .social-source-panel .social-sheet-scroll > section { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.social-x-source-list { display: flex; flex-direction: column; gap: 12px; }
+.social-x-source-list .social-note { margin: 0; }
+.social-x-source-list > button { align-self: start; }
+.social-x-source-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.social-x-source-tools [aria-pressed=true] { border-color: var(--ge-sidebar-focus); color: var(--ge-ink); }
+.social-x-source-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.social-x-source-rows label { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--ge-hair); border-radius: 10px; color: var(--ge-ink); cursor: pointer; }
+.social-x-source-rows label input { flex: none; accent-color: var(--ge-ink); }
+.social-x-source-rows label span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.social-x-source-rows label small { color: var(--ge-ink-3); font-size: 12px; }
 /* The panel's bar already names the source; its own heading is not repeated under it. */
 .social-source-panel .social-sheet-scroll > section > div:first-child > div:first-child > h3, .social-source-panel .stock-panel-toolbar h4 { display: none; }
 

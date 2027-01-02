@@ -24,7 +24,7 @@ export type GeoMediaItem = {
 export type GeoFlyItem = GeoMediaItem | { kind: 'story'; title: string; source: string; place: GeoMediaPlace; url?: string; image?: string };
 export type GeoMediaState = { kind: GeoMediaKind | null; status: 'idle' | 'loading' | 'ready' | 'failed'; items: GeoMediaItem[]; error?: string; locating?: boolean };
 
-export type GeoSocialPost = { sourceArea?: MediaSourceArea; id: string; platform?: 'x'; url: string; publisher: string; text: string; createdAt: string; image?: string; link?: { title?: string; description?: string; thumb?: string }; objectId?: string; articlePlace?: ArticlePlaceResult };
+export type GeoSocialPost = { sourceArea?: MediaSourceArea; id: string; platform?: 'x'; readVia?: 'x-api'; url: string; publisher: string; text: string; createdAt: string; image?: string; link?: { title?: string; description?: string; thumb?: string }; objectId?: string; articlePlace?: ArticlePlaceResult };
 const VIDEO_CATEGORIES: readonly VideoCategory[] = ['WORLD', 'TECHNOLOGY', 'FINANCE', 'SPORTS', 'CYBERSECURITY'];
 /** Bounds what a tab shows and places: one page of each source. */
 const MEDIA_PAGE = 40;
@@ -60,7 +60,7 @@ export function socialMediaRows(posts: GeoSocialPost[], focused: boolean, retain
   return posts.map(post => ({
     key: socialPostPlaceKey(post), kind: 'social', title: post.text || post.link?.title || (focused ? 'Post' : post.publisher),
     reportText: [post.text, post.link?.title || '', post.link?.description || ''],
-    source: post.platform === 'x' ? post.publisher + ' · X' : post.publisher, at: post.createdAt,
+    source: [post.publisher, post.platform === 'x' ? 'X' : 'Bluesky', retained ? 'Retained in Memory' : 'Public feed', ...(post.readVia === 'x-api' ? ['Public API'] : [])].join(' · '), at: post.createdAt,
     image: post.image || post.link?.thumb || undefined, url: post.url, objectId: post.objectId,
     seenId: retained ? undefined : post.id,
     place: retained && isCurrentArticlePlace(post.articlePlace) ? wordsPlace(post.articlePlace)
