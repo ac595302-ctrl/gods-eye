@@ -68,12 +68,12 @@ export function FrontlineTimeline({selection, select, events, close}: ArchiveCon
     <input type="range" min={0} max={last} step={1} value={index} aria-label={scope?"Conflict history month":"Territorial control edition"} aria-valuetext={frame.date} onChange={e=>seek(Number(e.target.value))}/>
     <div className="frontline-dates"><span>{editions[0].date}</span><span>{index + 1} of {editions.length} {scope?'months':'editions'}</span><span>{editions[last].date}</span></div>
     {info && <p role="status">{info}</p>}
-    {selection.scope ? <>
+    {!("areas" in frame) ? <>
       <p>Events from January through {frame.date} UTC in the loaded map sample{scope?.area?' inside the watched area':''}. Reported locations may be approximate. No territorial control is inferred.</p>
       <a href="https://ucdp.uu.se/downloads/" target="_blank" rel="noreferrer">UCDP GED 26.1 · CC BY 4.0 ↗</a>
     </> : <>
       <p>Reported settlement areas through {frame.date} UTC. Gaps are unclassified. Events show dated records from this year through the selected day.</p>
-      <a href={selection.editions[index].url} target="_blank" rel="noreferrer">{selection.editions[index].source} · {selection.editions[index].license} ↗</a>
+      <a href={frame.url} target="_blank" rel="noreferrer">{frame.source} · {frame.license} ↗</a>
     </>}
   </div>;
 }

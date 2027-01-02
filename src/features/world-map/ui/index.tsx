@@ -1688,12 +1688,13 @@ export function MapCore({ buildingTicket, tacticalLayout = 'full', initialFocus,
     }
   };
 
+  const replayFrame = replay?.editions[replay.index];
   return (
     <div ref={mapRootRef} className="world-map-root flex flex-col h-full w-full text-(--ge-ink-2) overflow-hidden font-sans relative">
 
       <NoticeContext.Provider value={{ ...notices, toggle:toggleLayer, locate:showActivityPlace }}>
       <main className="flex-1 min-h-0 relative w-full">
-        <GlobeView historyArea={replay?.scope?.area} frontlineEdition={replay && !replay.scope ? replay.editions[replay.index] : undefined} noticeLines={notices.lines} situationPosts={!inArchive && display.showPosts ? display.social.items : undefined} hideSituationPosts={display.togglePosts} watchZone={inArchive?undefined:display.zone} activityLayer={inArchive?null:activityLayer} situationPlace={selectedPlace} situationArea={situationArea} onSituationLayers={receiveObservations} capturePoseRef={capturePose} cameraSlot={cameraSlot}
+        <GlobeView historyArea={replay?.scope?.area} frontlineEdition={replayFrame && "areas" in replayFrame ? replayFrame : undefined} noticeLines={notices.lines} situationPosts={!inArchive && display.showPosts ? display.social.items : undefined} hideSituationPosts={display.togglePosts} watchZone={inArchive?undefined:display.zone} activityLayer={inArchive?null:activityLayer} situationPlace={selectedPlace} situationArea={situationArea} onSituationLayers={receiveObservations} capturePoseRef={capturePose} cameraSlot={cameraSlot}
           satelliteStore={satelliteStore}
           gmailPins={inArchive?undefined:gmailMap.pins}
           onGmailSelect={selectGlobeGmailPin}
