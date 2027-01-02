@@ -1,3 +1,4 @@
+import { acknowledgeKeyFields } from '../platform/keyDrafts';
 import LauncherUpdate from './LauncherUpdate';
 import WaitButton from '../shared/ui/WaitButton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -41,6 +42,7 @@ export default function Launcher() {
   const [tab, setTab] = useState<TabId>('checklist');
   const [keys, setKeys] = useState<KeyStatus[]>([]);
   const [keysStatus, setKeysStatus] = useState('');
+  const [savingKeys, setSavingKeys] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [filter, setFilter] = useState('');
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(new Set(['models']));
@@ -119,19 +121,22 @@ export default function Launcher() {
 
   const submitKeys = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (savingKeys) return;
+    const submittedForm = event.currentTarget;
     const updates: Record<string, string> = {};
     new FormData(event.currentTarget).forEach((value, name) => { if (typeof value === 'string' && value.trim()) updates[name] = value; });
     if (!Object.keys(updates).length) return;
-    setDirty(false);
+    setSavingKeys(true);
     setKeysStatus('Saving…');
     try {
       const result = await saveKeys(updates);
-      form.current?.reset();
+      if (form.current === submittedForm) setDirty(acknowledgeKeyFields(submittedForm, updates));
       setKeys(result.keys);
       setKeysStatus(`Saved ${result.saved} ${result.saved === 1 ? 'key' : 'keys'}.`);
     } catch {
-      setDirty(true);
       setKeysStatus('Those keys were not saved. Nothing you had before was changed.');
+    } finally {
+      setSavingKeys(false);
     }
   };
 
@@ -275,7 +280,7 @@ export default function Launcher() {
                   </div>
                   <div className="pane-actions">
                     <p id="keys-status" role="status">{keysStatus}</p>
-                    <button id="keys-save" type="submit" className="pane-button" disabled={!dirty}>Save keys</button>
+                    <button id="keys-save" type="submit" className="pane-button" disabled={!dirty || savingKeys}>Save keys</button>
                   </div>
                 </form>
               </section>

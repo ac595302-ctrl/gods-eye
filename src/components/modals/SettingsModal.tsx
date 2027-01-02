@@ -6,6 +6,7 @@ import MemoryRecovery from '../../features/unified-memory/ui/MemoryRecovery';
 import ChatStorage from '../../features/ask-ai/ui/research/ChatStorage';
 import SavedRecordsByApp from '../../features/recycle-bin/ui/SavedRecordsByApp';
 import React, { useState, useEffect, useRef, useSyncExternalStore, Suspense } from 'react';
+import { pendingKeyEdits } from '../../platform/keyDrafts';
 import { lazy } from '../../platform/lazyView';
 import WindowBase from '../ui/WindowBase';
 import ApiModelPicker from '../../features/settings/ui/ApiModelPicker';
@@ -208,6 +209,7 @@ export default function SettingsModal({ windowId }: { windowId: string }) {
   };
 
   const handleSaveKeys = async () => {
+    if (isSavingKeys) return;
     const updates = Object.fromEntries(
       Object.entries(keyUpdates).filter(([, value]) => value.trim().length > 0)
     );
@@ -242,7 +244,7 @@ export default function SettingsModal({ windowId }: { windowId: string }) {
         ...item,
         configured: item.configured || Boolean(updates[item.key]),
       })));
-      setKeyUpdates({});
+      setKeyUpdates(current => pendingKeyEdits(current, updates));
       setKeyManagerStatus(`Saved on this computer: ${(data.updated || Object.keys(updates)).map((key: string) => configKeys.find((item) => item.key === key)?.label || key).join(', ')}.`);
     } catch (error) {
       setKeyManagerStatus(error instanceof Error ? error.message : 'Failed to save local keys.');
@@ -408,7 +410,10 @@ export default function SettingsModal({ windowId }: { windowId: string }) {
                             name={item.key}
                             type="password"
                             value={keyUpdates[item.key] || ''}
-                            onChange={(event) => setKeyUpdates({ ...keyUpdates, [item.key]: event.target.value })}
+                            onChange={(event) => {
+                              const value = event.target.value;
+                              setKeyUpdates(current => ({ ...current, [item.key]: value }));
+                            }}
                             placeholder={item.configured ? 'Leave empty to keep the key' : 'Paste the key'}
                             className="w-full bg-(--ge-field) border border-(--ge-hair) rounded px-3 py-2 text-xs text-(--ge-ink-2) focus:outline-none"
                           />

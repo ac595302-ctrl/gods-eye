@@ -117,7 +117,7 @@ function SideChat({ client, engine, name, chat, active, model, onError }: Props)
   const send = async (text: string) => {
     if (!text.trim() || !model || sending || running) return;
     setSending(true);
-    try { let target = id; if (!target) { const made = await client.create(engine, { sideOf: chat.id }), opened = begin(made.id); setId(target = made.id); await opened; } await client.send(engine, target, { text: text.trim(), ...model, mode: 'default' }); setDraft(''); } catch (error) { onError(words(error, 'The message was not sent.')); } finally { setSending(false); }
+    try { let target = id; if (!target) { const made = await client.create(engine, { sideOf: chat.id }), opened = begin(made.id); setId(target = made.id); await opened; } await client.send(engine, target, { text: text.trim(), ...model, mode: 'default' }); setDraft(current => current === text ? '' : current); } catch (error) { onError(words(error, 'The message was not sent.')); } finally { setSending(false); }
   };
   const actions: ChatActions = { name, busy: true, onReply: (item, answer) => void reply(item, answer), onDecide: () => undefined, onAskChange: () => undefined, onContinue: () => void send('Continue.') };
   return <div className="agent-side"><AgentTranscript transcript={transcript} actions={actions} label="Side chat" empty={<p className="agent-quiet agent-diff-none">Ask about the files while the main chat goes on. It can only look and answer.</p>} />

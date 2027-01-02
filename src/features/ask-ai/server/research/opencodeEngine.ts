@@ -32,9 +32,10 @@ const MCP_SERVER_NAME = "godseye";
 const AGENT_NAME = "external-research";
 /** Tools that can change something outside the app; each is reviewed by its own gateway before it acts. */
 const WRITE_TOOLS: ReadonlySet<string> = new Set(["research_plugin", "research_gmail_action"]);
-/** The status server holds about 200 MB. It was started for one status read and never stopped (owner, 19 Dec 2026:
- * "I see open code. I don't have open code open"), so it goes this long after its last use. */
-const CONTROL_IDLE_MS = 20_000;
+/** Discovery caches healthy answers for 30 seconds. Keep the status process
+ * briefly for follow-up controls, then release its catalog memory. Pending
+ * sign-ins extend this lease and active runs own separate processes. */
+const CONTROL_IDLE_MS = 5_000;
 const DEFAULT_STARTUP_TIMEOUT_MS = 12_000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 12_000;
 const DEFAULT_RUN_TIMEOUT_MS = 5 * 60_000;

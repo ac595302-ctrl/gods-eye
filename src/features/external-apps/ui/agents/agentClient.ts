@@ -42,7 +42,7 @@ export interface AgentClient {
   file(engine: AgentEngineId, sessionId: string, path: string, signal?: AbortSignal): Promise<AgentFileView>;
   /** The person's own command line in the copy. `close` ends it. */
   terminal(engine: AgentEngineId, sessionId: string, onText: (text: string) => void, onEnd: () => void): Promise<{ run(line: string): Promise<void>; close(): void }>;
-  upload(file: File): Promise<ResearchAttachment>;
+  upload(file: File, signal?: AbortSignal): Promise<ResearchAttachment>;
   removeUpload(id: string): void;
   subscribe(engine: AgentEngineId, sessionId: string, onEvents: Events, onState: (state: AgentStreamState) => void): () => void;
 }
@@ -91,7 +91,7 @@ export const httpAgentClient: AgentClient = {
     source.onerror = () => { source.close(); onEnd(); };
     return { run: async line => { await write('POST', url, 'The command did not start', { line }); }, close: () => source.close() };
   },
-  upload: file => researchClient.uploadAttachment!(file),
+  upload: (file, signal) => researchClient.uploadAttachment!(file, signal),
   removeUpload: id => { void researchClient.removeAttachment?.(id).catch(() => undefined); },
   subscribe(engine, id, onEvents, onState) {
     let source: EventSource | null = null, closed = false, retry: ReturnType<typeof setTimeout> | undefined, attempt = 0;
