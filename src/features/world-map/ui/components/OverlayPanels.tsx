@@ -22,7 +22,8 @@ import { NEWS_CATEGORY_LAYER_IDS, NEWS_CATEGORY_META, NEWS_REGION_LABELS, NEWS_R
 import type { NewsMapLayer } from '../../../../store/useNewsMapLayerStore';
 import { useAppStore } from '../../../../store/useAppStore';
 import type { GeoMediaItem, GeoFlyItem } from './useGeoFeedMedia';
-import MapCaptureButton, { type MapCaptureTarget } from './MapCaptureButton';
+import type { MapCaptureTarget } from './MapCaptureButton';
+import MapCaptureLauncher from './MapCaptureLauncher';
 import { createQuotaSafeStorage } from '../../../../store/safeStorage';
 const NearbyStories = lazy(() => import('./NearbyStories'));
 // A card's content loads when the first card opens (World Map's route budget is tight).
@@ -907,7 +908,7 @@ export function OverlayPanels({
                 </button>)}
               </div>}
             </div>
-            {captureView && <MapCaptureButton {...captureView} reportScene={watched} reportStories={situationRows} />}
+            {captureView && <MapCaptureLauncher {...captureView} reportScene={watched} reportStories={situationRows} />}
             <button type="button" onClick={measureFromCurrentPlace} className="world-bar-button" data-on={measureStart ? true : undefined} title="Measure distance between two selected points" aria-label="Measure distance"><Ruler aria-hidden="true"/><span>Measure</span></button>
             <button type="button" onClick={handleRightPanelToggle} className="world-bar-button world-bar-feed" data-on={rightRailVisible || undefined}
               title={rightRailVisible ? 'Hide Live Geo Feed' : 'Show Live Geo Feed'} aria-label={rightRailVisible ? 'Hide Live Geo Feed' : 'Show Live Geo Feed'}><PanelRight aria-hidden="true"/><span>Live Geo Feed</span></button>

@@ -6,7 +6,9 @@ import type { RetainedOriginal } from '../../../platform/workspace/shared/origin
 import { canonicalParentPinSchema, type CanonicalParentPin } from '../../../shared/canonicalParentPins';
 import { MAP_CAPTURE_FEATURE, mapPngSize } from '../contracts/mapCapture';
 import { containsCaptureRect, snapRect, type MapFrameRect, type MapFrameSelection, type MapSnapFrame } from './mapCaptureGeometry';
+import { mapCaptureBridge } from './mapCaptureAvailability';
 export { snapRect, SNAP_FRAMES, type MapSnapFrame } from './mapCaptureGeometry';
+export { mapCaptureAvailable } from './mapCaptureAvailability';
 
 export { MAP_CAPTURE_FEATURE };
 export const MAP_CAPTURE_ATTRIBUTION = 'Base map imagery by Google. The map attribution is part of the picture.';
@@ -23,17 +25,13 @@ export type MapCaptureView = {
   /** The title or the visible feed can disclose the operator’s retained situation. */
   situationParent?: CanonicalParentPin;
 };
-type CaptureBridge = { capture(rect: { x: number; y: number; width: number; height: number }): Promise<{ png: Uint8Array }> };
 type Capture = { id?: string; blob: Blob; width: number; height: number; capturedAt?: number };
-
-const bridge = (host: Window | undefined) => (host as { desktopCapture?: CaptureBridge } | undefined)?.desktopCapture;
-export const mapCaptureAvailable = (host: Window | undefined = typeof window === 'undefined' ? undefined : window) => Boolean(bridge(host)?.capture);
 
 /** Copy pixels only from the target's own desktop window. A pop-out without a
  * capture bridge must never fall through to the main window's pixels. */
 export async function captureMapArea(element: HTMLElement, frame: MapSnapFrame | MapFrameRect = 'map'): Promise<Capture> {
   const host = element.ownerDocument?.defaultView;
-  const desktop = bridge(host);
+  const desktop = mapCaptureBridge(host);
   if (!host || !desktop?.capture) throw Error('Map pictures need the desktop app. Open World Map in its main window.');
   const bounds = element.getBoundingClientRect();
   const box = typeof frame === 'string' ? snapRect(bounds, frame) : frame;

@@ -9,7 +9,7 @@ import {
   captureMapArea, confirmMapCapture, mapCaptureAvailable, saveMapCapture,
   type MapCaptureSave, type MapCaptureView,
 } from '../mapCapture';
-import { cameraMatchesRequest, readWaitingPictureRequests, settlePictureRequest, waitForCamera, type WaitingPictureRequest } from '../mapPictureRequests';
+import { cameraMatchesRequest, settlePictureRequest, waitForCamera, type WaitingPictureRequest } from '../mapPictureRequests';
 import { confirmedSituationSource, mapPictureReport, openWorldMapReport, reportFromSnapshot, snapshotSituation } from '../situationReport';
 import { inWatchArea } from '../../contracts/situationPlace';
 import type { WatchedScene } from './Situation';
@@ -19,6 +19,7 @@ import { prepareMapFrame } from './mapFrame';
 import { captureRect, MIN_CAPTURE_WITH_PANELS, SNAP_FRAMES, type MapFrameSelection } from '../mapCaptureGeometry';
 import type { MapCaptureOptions } from './MapCaptureEditor';
 import { GRAPH_FRAME_RESTRICTION, BUILDING_FRAME_RESTRICTION } from '../mapCapturePrivacy';
+import { interruptedMapCaptures as interrupted } from './mapCaptureSession';
 import './mapCapture.css';
 
 const MapCaptureEditor = lazy(() => import('./MapCaptureEditor'));
@@ -34,9 +35,7 @@ type Preview = Selection & { kind: 'preview' };
 type Status = Retry | Preview | { kind: 'idle' | 'copying' } | { kind: 'working' | 'error'; text: string }
   | (Selection & { kind: 'pending'; receipt: Extract<MapCaptureSave, { pending: string }> }) | Saved;
 
-// One recoverable delivery per window. Only the existing Memory journal
-// persists a pending write. Do not put map pixels or story text in localStorage.
-const interrupted = new WeakMap<Window, Extract<Status, { kind: 'pending' | 'retry' }>>();
+export type InterruptedMapCapture = Extract<Status, { kind: 'pending' | 'retry' }>;
 const sameWatch = (a?: WatchedScene, b?: WatchedScene | null) =>
   !!a && !!b && a.id === b.id && a.name === b.name && JSON.stringify(a.watch) === JSON.stringify(b.watch);
 
@@ -90,7 +89,9 @@ function PicturePreview({ capture }: { capture: Selection['capture'] }) {
 
 const message = (error: unknown) => error instanceof Error ? error.message : 'Could not save the map picture. Try again.';
 
-export default function MapCaptureButton({ target, getView, flyTo, temporaryGraph, temporaryBuilding, removeGraph, reportScene, reportStories = [] }: MapCaptureTarget) {
+export type MapCapturePanelProps = MapCaptureTarget & { openOnMount: boolean; focusOnMount: boolean; waitingRequests: WaitingPictureRequest[] };
+
+export default function MapCaptureButton({ target, getView, flyTo, temporaryGraph, temporaryBuilding, removeGraph, reportScene, reportStories = [], openOnMount, focusOnMount, waitingRequests }: MapCapturePanelProps) {
   const host = useOwnerWindow(), theme = useMapTheme();
   const [status, setStatus] = useState<Status>(() => interrupted.get(host) ?? { kind: 'idle' });
   const [titleFor, setTitleFor] = useState<{ scene: WatchedScene; cinematic: boolean }>();
@@ -98,7 +99,7 @@ export default function MapCaptureButton({ target, getView, flyTo, temporaryGrap
   const useTitle = sameWatch(titleFor?.scene, reportScene);
   const [snap, setSnap] = useState(readSnap), [editing, setEditing] = useState<HTMLElement | null>(null);
   const open = !!editing;
-  const [requests, setRequests] = useState<WaitingPictureRequest[]>([]);
+  const [requests, setRequests] = useState(waitingRequests);
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null);
   const owner = useRef<AbortController | null>(null);
   // An overlay may arrive and disappear inside the desktop capture await.
@@ -109,7 +110,6 @@ export default function MapCaptureButton({ target, getView, flyTo, temporaryGrap
   useLayoutEffect(() => { live.current = { getView, theme, reportScene, reportStories }; });
   useLayoutEffect(() => () => owner.current?.abort(), []);
   const desktop = mapCaptureAvailable(host);
-  const acceptsRequests = desktop && !!flyTo;
   const busy = status.kind === 'working' || status.kind === 'copying' || (status.kind === 'saved' && !!status.working);
   const unfinished = status.kind === 'retry' || status.kind === 'pending';
   const choose = (next: MapCaptureOptions) => {
@@ -117,14 +117,7 @@ export default function MapCaptureButton({ target, getView, flyTo, temporaryGrap
     try { localStorage.setItem(SNAP_KEY, JSON.stringify(next)); } catch { /* This opening only. */ }
   };
 
-  useEffect(() => {
-    if (!acceptsRequests) return;
-    const controller = new AbortController();
-    void readWaitingPictureRequests(AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)])).then(rows => {
-      if (!controller.signal.aborted) setRequests(rows);
-    }).catch(() => undefined);
-    return () => controller.abort();
-  }, [acceptsRequests]);
+  useEffect(() => setRequests(waitingRequests), [waitingRequests]);
 
   const cancelEditor = () => {
     setEditing(null);
@@ -143,6 +136,13 @@ export default function MapCaptureButton({ target, getView, flyTo, temporaryGrap
     if (main) setEditing(main);
     else setStatus({ kind: 'error', text: 'The map is not ready. Wait for it to open and try again.' });
   };
+  const initiallyOpened = useRef(false);
+  useLayoutEffect(() => {
+    if (initiallyOpened.current) return;
+    initiallyOpened.current = true;
+    if (openOnMount || focusOnMount) trigger.current?.focus({ preventScroll: true });
+    if (openOnMount && !unfinished) openEditor();
+  }, [openOnMount, focusOnMount]);
 
   // A popover must fit its map, including a short docked view. Reposition only
   // while it is open, never on camera movement.

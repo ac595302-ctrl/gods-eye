@@ -326,7 +326,10 @@ test('capture opens a movable frame without reading pixels and reflows in a narr
   await open(page);
   const toolbar = page.getByRole('toolbar', { name: 'Map tools' });
   const trigger = toolbar.getByRole('button', { name: 'Capture', exact: true });
-  await trigger.click();
+  // The first opening exercises the lightweight toolbar trigger before the
+  // optional picture workspace has loaded.
+  await trigger.focus();
+  await trigger.press('ArrowDown');
   const editor = page.getByRole('dialog', { name: 'Picture options' });
   await expect(editor).toBeVisible();
   await editor.getByRole('button', { name: 'Selection', exact: true }).click();
