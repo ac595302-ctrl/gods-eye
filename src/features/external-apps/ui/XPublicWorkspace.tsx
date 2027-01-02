@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, Plus, X } from 'lucide-react';
 import type { Post } from '../../global-feed/ui/GlobalFeedBluesky';
+import { useSeenRecords } from '../../global-feed/ui/useSeenRecords';
 import { useXPosts } from '../../global-feed/ui/useXPosts';
 import { followLocalOnX, turnXReading, unfollowOnX, useXReading } from '../../global-feed/ui/xReading';
 import { useAppStore } from '../../../store/useAppStore';
@@ -27,7 +28,8 @@ export default function XPublicWorkspace({ active, onAccount }: { active: boolea
   const [topic, setTopic] = useState('');
   const [topics, setTopics] = useState(topicsFromStorage);
   const [scope, setScope] = useState<{ kind: 'account' | 'topic'; value: string } | null>(null);
-  const [selected, setSelected] = useState<Post | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const stream = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -39,9 +41,15 @@ export default function XPublicWorkspace({ active, onAccount }: { active: boolea
     const known = new Set((reading?.people || []).map(person => person.handle.toLowerCase()));
     return results.posts.filter(post => known.has(((post as Post & { via?: string }).via || post.handle).toLowerCase()));
   }, [reading, results.posts]);
-  const visible = current.filter(post => !scope || (scope.kind === 'account'
+  const visible = useMemo(() => current.filter(post => !scope || (scope.kind === 'account'
     ? ((post as Post & { via?: string }).via || post.handle).toLowerCase() === scope.value.toLowerCase()
-    : post.text.toLowerCase().includes(scope.value.toLowerCase())));
+    : post.text.toLowerCase().includes(scope.value.toLowerCase()))), [current, scope]);
+  const selected = visible.find(post => post.id === selectedId);
+  useEffect(() => {
+    if (selectedId && (!active || !enabled || !selected)) setSelectedId(null);
+  }, [active, enabled, selected, selectedId]);
+  const seenItems = useMemo(() => selected ? [selected] : visible, [selected, visible]);
+  useSeenRecords(stream, active && enabled ? seenItems : undefined, { endpoint: '/api/social/bluesky/seen', attribute: 'data-post-id' });
   const trends = useMemo(() => {
     const counts = new Map<string, number>();
     for (const post of current) {
@@ -55,7 +63,7 @@ export default function XPublicWorkspace({ active, onAccount }: { active: boolea
     setBusy(true); setError('');
     void work().then(() => done?.(), reason => setError(reason instanceof Error ? reason.message : 'The preference could not be saved.')).finally(() => setBusy(false));
   };
-  const choose = (next: typeof scope) => { setScope(next); setSelected(null); };
+  const choose = (next: typeof scope) => { setScope(next); setSelectedId(null); };
   const saveTopics = (next: string[]) => {
     try { localStorage.setItem(TOPICS_KEY, JSON.stringify(next)); setTopics(next); setError(''); }
     catch { setError('The local topics could not be saved.'); }
@@ -119,22 +127,22 @@ export default function XPublicWorkspace({ active, onAccount }: { active: boolea
         <div className="flex flex-wrap gap-2">{trends.map(([tag, count]) => <button key={tag} className="ge-btn ge-btn-small" onClick={() => choose({ kind: 'topic', value: tag })}>{tag} · {count}</button>)}</div>
         {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
       </aside>
-      <section className="flex min-w-0 flex-col gap-2">
+      <section ref={stream} className="flex min-w-0 flex-col gap-2">
         <header className="ge-card p-3 flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-semibold">{scope ? scope.value : 'Following · latest posts'}</h4>
           <button className="ge-btn ge-btn-small" disabled={!reading.people.length || results.state === 'loading'} onClick={() => loaded ? results.again() : setLoaded(true)}><RefreshCw size={14} />{results.state === 'loading' ? 'Reading…' : loaded ? 'Refresh public posts' : 'Load public posts'}</button>
         </header>
         {results.error && <p role="alert" className="ge-card p-3 text-xs">{results.error}</p>}
         {!!results.silent.length && <p role="status" className="ge-card p-3 text-xs">No posts returned for {results.silent.join(', ')}. Coverage may be incomplete.</p>}
         {!visible.length && <p className="ge-card p-3 text-xs text-(--ge-ink-3)">{!loaded ? 'Choose accounts and load their public posts.' : results.state === 'loading' ? 'Reading public posts…' : 'No matching posts in this loaded feed.'}</p>}
-        {selected && visible.some(post => post.id === selected.id) ? <article className="ge-card p-4 flex flex-col gap-3">
-          <button className="ge-btn ge-btn-small self-start" onClick={() => setSelected(null)}>Back to posts</button>
+        {selected ? <article className="ge-card p-4 flex flex-col gap-3" data-post-id={selected.id}>
+          <button className="ge-btn ge-btn-small self-start" onClick={() => setSelectedId(null)}>Back to posts</button>
           <header className="text-sm font-semibold">{selected.author?.displayName || selected.publisher} · @{selected.handle}</header>
           <p className="text-sm whitespace-pre-wrap break-words">{selected.text}</p>
           <time className="text-xs text-(--ge-ink-3)" dateTime={selected.createdAt}>{new Date(selected.createdAt).toLocaleString()}</time>
           {selected.objectId && <button className="ge-btn ge-btn-small self-start" onClick={() => openWindow('files', 'Unified Files', { objectId: selected.objectId })}>Open retained record</button>}
           {postUrl(selected.url) && <a href={postUrl(selected.url)} target="_blank" rel="noopener noreferrer" className="text-xs text-(--ge-accent)">Open source on X</a>}
-        </article> : visible.map(post => <article className="ge-card p-3 flex flex-col gap-2" key={post.id}>
-          <button className="text-left w-full" onClick={() => setSelected(post)}>
+        </article> : visible.map(post => <article className="ge-card p-3 flex flex-col gap-2" key={post.id} data-post-id={post.id}>
+          <button className="text-left w-full" onClick={() => setSelectedId(post.id)}>
             <header className="text-xs flex flex-wrap gap-2"><strong>{post.author?.displayName || post.publisher} · @{post.handle}</strong><time className="text-(--ge-ink-3)" dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleString()}</time></header>
             <p className="text-sm leading-5 whitespace-pre-wrap break-words mt-2">{post.text}</p>
           </button>
