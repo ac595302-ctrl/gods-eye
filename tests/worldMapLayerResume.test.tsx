@@ -23,6 +23,22 @@ function Layer({scope,enabled}:{scope:string,enabled:boolean}) {
 const show=(shown:boolean,scope='first',enabled=true)=>act(async()=>{
   root.render(<ScreenShownContext.Provider value={shown}><Layer scope={scope} enabled={enabled}/></ScreenShownContext.Provider>);
 });
+let receiptCalls=0;
+const receiptHealth:string[]=[], receiptJournal:string[]=[], receiptRestored:string[]=[];
+function ReceiptLayer({paused}:{paused:boolean}) {
+  const rows=useMapLayerRequest({
+    id:'receipt-example',enabled:true,paused,refreshMs:240_000,retryBaseMs:30_000,
+    load:async()=>{if (++receiptCalls>1) throw Error('provider offline');return {at:Date.now(),row:'kept'};},
+    count:()=>1,receiptOf:value=>({updatedAt:value.at}),
+    onHealth:(_id,health)=>receiptHealth.push(health.state),
+    onData:(value,_receipt,origin)=>receiptJournal.push(value.row+'/'+origin),
+    onRestore:(_value,receipt)=>receiptRestored.push(receipt.state),
+  });
+  return <output>{rows?.row}</output>;
+}
+const showReceipt=(shown:boolean,paused=false)=>act(async()=>{
+  root.render(<ScreenShownContext.Provider value={shown}><ReceiptLayer paused={paused}/></ScreenShownContext.Provider>);
+});
 try {
   await show(true);
   for (let i=0;i<4;i++) { await show(false); await show(true); }
@@ -38,6 +54,23 @@ try {
   assert.equal(calls,3,'an explicit re-enable can retry a partial source now');
   await show(true,'first');
   assert.equal(projected.at(-1),'first/cache','switching scopes projects the corresponding cached answer');
+
+  await showReceipt(true);
+  assert.deepEqual(receiptJournal,['kept/request']);
+  // A provider can fail during a resume/online-triggered read even though the
+  // last successful provider receipt is still inside its normal refresh pace.
+  await act(async()=>document.dispatchEvent(new dom.window.Event('visibilitychange')));
+  assert.equal(receiptCalls,2);
+  assert.equal(receiptHealth.at(-1),'error');
+  await showReceipt(false);
+  await showReceipt(true,true);
+  assert.equal(document.querySelector('output')?.textContent,'','a paused authorization check exposes no rows');
+  await showReceipt(true);
+  assert.equal(receiptHealth.at(-1),'error','a cached receipt cannot overwrite the failed refresh while retry is pending');
+  assert.equal(receiptCalls,2,'authorization restoration keeps the retry deadline');
+  assert.deepEqual(receiptRestored,['error'],'the adapter can restore its state with the original failure');
+  assert.deepEqual(receiptJournal,['kept/request'],'resuming must not record the same receipt again');
+  assert.equal(document.querySelector('output')?.textContent,'kept');
 } finally {
   await act(async()=>root.unmount());
   clearMapLayerSnapshots();

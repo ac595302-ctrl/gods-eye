@@ -30,8 +30,10 @@ const snapshotTime = (at: number) => new Date(at).toDateString() === new Date().
 
 /** One cancellable owner per mounted layer. A disabled layer never fetches and
  * obsolete results cannot publish. Keep permitted last-good data on failure. */
-export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240_000, timeoutMs = 30_000, retryBaseMs = 30_000, load, onHealth, onData, count, reconcile, incomplete, receiptOf, deferFirstRead = false, deferredStartDelayMs = 0 }: {
+export function useMapLayerRequest<T>({ id, enabled, paused = false, scope = '', refreshMs = 240_000, timeoutMs = 30_000, retryBaseMs = 30_000, load, onHealth, onData, onRestore, count, reconcile, incomplete, receiptOf, deferFirstRead = false, deferredStartDelayMs = 0 }: {
   id: string; enabled: boolean; scope?: string; refreshMs?: number; timeoutMs?: number; load(signal: AbortSignal): Promise<T>;
+  /** Temporarily revalidate a still-enabled scope without discarding its retry state. */
+  paused?: boolean;
   /** Hold the initially enabled scope at opening. Explicit layer or scope changes read as usual. */
   deferFirstRead?: boolean;
   /** Spread the first eligible reads across a short interval after their opening hold ends. */
@@ -39,6 +41,8 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
   onHealth?(id: string, health: MapLayerHealth): void;
   /** Keep the original receipt time and request state when projecting a retained response. */
   onData?(value: T, receipt: MapLayerHealth & { updatedAt: number }, origin: 'cache' | 'request'): void;
+  /** Restore adapter UI state from an already projected receipt, without a second observation. */
+  onRestore?(value: T, receipt: MapLayerHealth & { updatedAt: number }): void;
   count(value: T): number;
   /** Proxy-backed layers keep their provider receipt across cache hits and reopens. */
   receiptOf?(value: T): Pick<MapLayerHealth, 'aircraftSample' | 'message'> & {updatedAt: number; state?: 'partial'};
@@ -61,19 +65,20 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
   // Pausing releases the timer but does not reset a provider's retry pace.
   // Scope changes and explicit off/on changes start a new acquisition.
   const retry = useRef<{ key: string; at: number; count: number } | null>(null);
+  const lastHealth = useRef<{ key: string; value: MapLayerHealth } | null>(null);
   const restingKey = useRef<string | null>(null);
   const initialKey = useRef(enabled ? key : null);
   if (!enabled || key !== initialKey.current) initialKey.current = null;
   const firstReadHeld = deferFirstRead && initialKey.current === key;
   const pendingStart = useRef<(() => void) | null>(null);
-  const options = useRef({ load, onHealth, onData, count, reconcile, incomplete, receiptOf, firstReadHeld, deferredStartDelayMs });
-  options.current = { load, onHealth, onData, count, reconcile, incomplete, receiptOf, firstReadHeld, deferredStartDelayMs };
+  const options = useRef({ load, onHealth, onData, onRestore, count, reconcile, incomplete, receiptOf, firstReadHeld, deferredStartDelayMs });
+  options.current = { load, onHealth, onData, onRestore, count, reconcile, incomplete, receiptOf, firstReadHeld, deferredStartDelayMs };
   useEffect(() => {
     const isHidden = () => document.visibilityState === 'hidden';
     if (!enabled || retry.current?.key !== key) retry.current = null;
-    if (!enabled) { restingKey.current = null; options.current.onHealth?.(id, { state: 'idle' }); return; }
+    if (!enabled) { restingKey.current = null; lastHealth.current = null; options.current.onHealth?.(id, { state: 'idle' }); return; }
     // The map rests out of sight: its layers keep what they show and ask nothing until it is back.
-    if (!shown) { restingKey.current = key; return; }
+    if (!shown || paused) { restingKey.current = key; return; }
     const resuming = restingKey.current === key;
     restingKey.current = null;
     let disposed = false;
@@ -82,6 +87,10 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
     let updatedAt: number | undefined;
     let resumeNeeded = false;
     let fromSnapshot = false, failedOnce = false;
+    const report = (health: MapLayerHealth) => {
+      lastHealth.current = { key, value: health };
+      options.current.onHealth?.(id, health);
+    };
     // A failed or incomplete read (one slow moment, such as the server's first checkpoint after an install, can time
     // out every provider at once) is retried after 30 s, 60 s and 120 s before the usual refresh takes over; never
     // while the view is hidden (read() returns at once then).
@@ -111,7 +120,7 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
         snapshot.current = null;
         lastCount = 0; updatedAt = undefined;
         setData(null);
-        options.current.onHealth?.(id, { state: 'error', message: 'Snapshot expired. Waiting for an updated position.' });
+        report({ state: 'error', message: 'Snapshot expired. Waiting for an updated position.' });
       }, Math.max(0, updatedAt + keptMs - Date.now()));
     };
     const retaining = (status: MapLayerHealth): MapLayerHealth => {
@@ -134,8 +143,15 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
       // answer. Resuming does not make a new observation. Restore a fresh
       // receipt on a real reopen, a scope change or a new provider sample.
       const awaitingRetry = retry.current && retry.current.at > Date.now();
-      if (!sameSnapshot || options.current.receiptOf || (due <= 0 && !awaitingRetry)) {
-        if (due > 0 || options.current.receiptOf) options.current.onHealth?.(id, receipt);
+      if (sameSnapshot && options.current.receiptOf) {
+        // Keep a failed or partial acquisition visible through the scheduled
+        // retry. The cached receipt cannot clear that status or become a new observation.
+        const previous = lastHealth.current?.key === key ? lastHealth.current.value : undefined;
+        const restored = previous && (retry.current || due > 0) ? { ...previous, updatedAt } : receipt;
+        report(restored);
+        options.current.onRestore?.(value, restored);
+      } else if (!sameSnapshot || (due <= 0 && !awaitingRetry)) {
+        if (due > 0 || options.current.receiptOf) report(receipt);
         options.current.onData?.(value, receipt, 'cache');
       }
       expire();
@@ -155,7 +171,7 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
           ? { state: 'error', count: lastCount, updatedAt, message: `Refresh failed · showing last successful snapshot from ${snapshotTime(stored.updatedAt)}.` }
           : { state: 'loading', count: lastCount, updatedAt, message: `Showing snapshot from ${snapshotTime(stored.updatedAt)} · ${options.current.firstReadHeld ? 'waiting for the map' : 'refreshing'}` };
         const retained = { ...retaining(receipt), updatedAt };
-        options.current.onHealth?.(id, retained);
+        report(retained);
         options.current.onData?.(stored.value, retained, 'cache');
       });
     }
@@ -167,14 +183,14 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
       const current = controller;
       const requestedAt = options.current.receiptOf ? performance.timeOrigin + performance.now() : undefined;
       const timeout = window.setTimeout(() => current.abort(new Error('Layer request timed out.')), timeoutMs);
-      if (!updatedAt || !options.current.receiptOf) options.current.onHealth?.(id, { state: 'loading', count: lastCount, updatedAt, ...(fromSnapshot && updatedAt ? { message: `Showing snapshot from ${snapshotTime(updatedAt)} · refreshing` } : {}) });
+      if (!updatedAt || !options.current.receiptOf) report({ state: 'loading', count: lastCount, updatedAt, ...(fromSnapshot && updatedAt ? { message: `Showing snapshot from ${snapshotTime(updatedAt)} · refreshing` } : {}) });
       try {
         const incoming = await options.current.load(current.signal);
         if (disposed || current.signal.aborted) return;
         const value = options.current.reconcile ? options.current.reconcile(incoming, snapshot.current) : incoming;
         const source = options.current.receiptOf?.(value);
         if (source && updatedAt && snapshot.current && source.updatedAt < updatedAt) {
-          options.current.onHealth?.(id, retaining({ state: 'partial', updatedAt, count: lastCount,
+          report(retaining({ state: 'partial', updatedAt, count: lastCount,
             message: 'An older reply arrived. Kept the more recent snapshot.' }));
           return;
         }
@@ -198,7 +214,7 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
             expire();
             setData(latest);
             const receipt = { ...retaining({state:'partial', count:lastCount, message:'Showing a more recent snapshot from another view.'}), updatedAt };
-            options.current.onHealth?.(id, receipt);
+            report(receipt);
             options.current.onData?.(latest, receipt, 'cache');
             return;
           }
@@ -210,13 +226,13 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
         rememberMapLayerSnapshot(key, value, lastCount, updatedAt, requestedAt);
         setData(value);
         const receipt: MapLayerHealth & { updatedAt: number } = { state: lastCount ? 'ready' : 'empty', count: lastCount, updatedAt, ...source };
-        options.current.onHealth?.(id, receipt);
+        report(receipt);
         options.current.onData?.(value, receipt, 'request');
         if (options.current.incomplete?.(value)) retrySoon();
         else { retry.current = null; quickRetries = 0; }
       } catch (error) {
         if (!disposed && !(current.signal.aborted && isHidden())) { failedOnce = true; retrySoon(); }
-        if (!disposed && !(current.signal.aborted && isHidden())) options.current.onHealth?.(id, retaining({ state: error instanceof MapLayerRequestError ? error.state : 'error', count: lastCount, updatedAt, message: updatedAt ? `Refresh failed · showing last successful snapshot from ${snapshotTime(updatedAt)}.` : error instanceof Error ? error.message : 'Layer unavailable.' }));
+        if (!disposed && !(current.signal.aborted && isHidden())) report(retaining({ state: error instanceof MapLayerRequestError ? error.state : 'error', count: lastCount, updatedAt, message: updatedAt ? `Refresh failed · showing last successful snapshot from ${snapshotTime(updatedAt)}.` : error instanceof Error ? error.message : 'Layer unavailable.' }));
       } finally {
         window.clearTimeout(timeout);
         if (controller === current) controller = null;
@@ -231,7 +247,7 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
         pendingStart.current = () => {
           if (!disposed) retryTimer = window.setTimeout(begin, options.current.deferredStartDelayMs);
         };
-        options.current.onHealth?.(id, retaining({ state: 'loading', count: lastCount, updatedAt,
+        report(retaining({ state: 'loading', count: lastCount, updatedAt,
           message: updatedAt ? `Showing snapshot from ${snapshotTime(updatedAt)} · waiting for the map` : 'Waiting for the map to open.' }));
         return;
       }
@@ -260,7 +276,7 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
       controller?.abort();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [id, enabled, scope, refreshMs, timeoutMs, retryBaseMs, shown]);
+  }, [id, enabled, paused, scope, refreshMs, timeoutMs, retryBaseMs, shown]);
   // Release just this request. Its owner also cancels the stagger timer when the scope retires.
   useEffect(() => {
     if (firstReadHeld) return;
@@ -271,6 +287,6 @@ export function useMapLayerRequest<T>({ id, enabled, scope = '', refreshMs = 240
   // Timer callbacks may be throttled in a hidden window. Fail closed in the
   // very first frame, before effects run, when re-entering the same layer.
   const clock = data && receiptOf ? receiptOf(data).updatedAt : undefined;
-  if (!enabled || ownerKey !== key || (clock !== undefined && (!Number.isFinite(clock) || Date.now() - clock >= keptMs))) return null;
+  if (!enabled || paused || ownerKey !== key || (clock !== undefined && (!Number.isFinite(clock) || Date.now() - clock >= keptMs))) return null;
   return data;
 }
