@@ -14,6 +14,7 @@ export const stopsIt = (flow: Pick<Flow, 'steps' | 'when'>): string | null => wh
 export function useFlowEdit(start: Flow, startsSaved: boolean, onKept?: (flow: FlowListItem) => void) {
   // An untouched draft gets the name of this screen, which also says what starts it.
   const [flow, setFlow] = useState(() => start.name === flowName(start) ? { ...start, name: autoName(start) } : start), [state, setState] = useState<SaveState>(startsSaved ? 'saved' : 'new'), [problem, setProblem] = useState('');
+  const acknowledged = useRef<Flow | null>(startsSaved && !(start as FlowListItem).old ? start : null);
   const latest = useRef(flow), dirty = useRef(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined), here = useRef(true), stored = useRef(startsSaved), tell = useRef(onKept);
   tell.current = onKept;
   // The name follows the subject until the person writes one. A step more or less does not change a name that the person
@@ -30,7 +31,8 @@ export function useFlowEdit(start: Flow, startsSaved: boolean, onKept?: (flow: F
     if (!dirty.current) return last.current;
     dirty.current = false;
     if (here.current) { setState('saving'); setProblem(''); }
-    const mine: Promise<boolean> = saveFlow(latest.current).then(saved => {
+    const mine: Promise<boolean> = saveFlow(latest.current, acknowledged).then(saved => {
+      acknowledged.current = saved;
       stored.current = true;
       if (here.current && last.current === mine) { if (!dirty.current) setState('saved'); tell.current?.(saved); }
       return true;
@@ -60,5 +62,5 @@ export function useFlowEdit(start: Flow, startsSaved: boolean, onKept?: (flow: F
     here.current = true;
     return () => { here.current = false; if (dirty.current) void save(); };
   }, [save]);
-  return { flow, change, save, state, problem, latest };
+  return { flow, change, save, state, problem, latest, acknowledged };
 }

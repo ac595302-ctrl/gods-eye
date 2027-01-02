@@ -5,6 +5,7 @@ import { lazy } from '../../../platform/lazyView';
 import { useModelChoice } from '../../ask-ai/ui/research/useModelChoice';
 import { FLOW_LIMITS, continueRun, deleteFlow, describeAccess, describeMoment, duplicateFlow, flowBlanks, makeStep, missingNeeds, needsModelAnswer, runFlow, stepKind, stepsThatFit, stepsWithoutInput, stopRun, tryAgain, undoDelete, useFlowRun, useFlows, useRunningFlows, usesModel, whenProblem, stepSentence, type Flow, type FlowListItem, type FlowRun, type FlowStep, type FlowValue, type StepKind, type StepNeedState } from '../runtime/flowClient';
 import { addSentence } from './addSentence';
+import { deleteEditedFlow } from './flowDeletion';
 import { orderProblem } from './flowWords';
 import { openRepair } from './openResult';
 import { AskStage, EarlierRun, Head, LastMade, NeedStage, OfferStage, PreviewStage, RunStage, mainStep, worthiest } from './Stage';
@@ -30,13 +31,14 @@ export function Editor({ opened, slot, onAll, onOpen, onKeep, offer }: {
   offer(text: string, action?: { label: string; run(): void }): void;
 }) {
   const { flows } = useFlows(), listed = flows.find(item => item.id === opened.flow.id);
-  const { flow, change, save, state, problem, latest } = useFlowEdit(opened.flow, opened.saved, onKeep);
+  const { flow, change, save, state, problem, latest, acknowledged } = useFlowEdit(opened.flow, opened.saved, onKeep);
   // The field or the row that opened this is gone: the keyboard goes on from here, not from the top of the window.
   const left = useRef<HTMLDivElement>(null);
   useEffect(() => { const page = left.current?.ownerDocument; if (page && page.activeElement === page.body) left.current!.focus({ preventScroll: true }); }, []);
   const running = useRunningFlows().find(run => run.flowId === flow.id);
   const [runId, setRunId] = useState<string | null>(opened.runId || null), run = useFlowRun(runId);
   const [selected, setSelected] = useState<string>(() => opened.asking || whenProblem(opened.flow.when) ? 'when' : flowBlanks(opened.flow)[0]?.stepId || (opened.runId && worthiest(opened.flow.steps)?.id) || (opened.flow.when.kind !== 'hand' && !opened.saved ? 'when' : opened.flow.steps[0]?.id || 'when'));
+  const [deleting, setDeleting] = useState(false);
   const [follow, setFollow] = useState(Boolean(opened.runId)), [others, setOthers] = useState(false), [ask, setAsk] = useState<string | null>(null), [busy, setBusy] = useState(false), [note, setNote] = useState('');
   const [failedSteps, setFailedSteps] = useState<string>(''), [needs, setNeeds] = useState<StepNeedState[]>([]), [stopped, setStopped] = useState<StepNeedState | null>(null);
   const [asking, setAsking] = useState(Boolean(opened.asking)), [unused, setUnused] = useState(opened.unused || '');
@@ -128,11 +130,10 @@ export function Editor({ opened, slot, onAll, onOpen, onKeep, offer }: {
     void guard(async () => { change({ on }); if (!(await save())) change({ on: !on }); });
   };
   const answer = (alone: boolean) => { setAsking(false); void guard(async () => { const was = latest.current.on; change({ on: true, allowModelAlone: alone, model: withModel(latest.current).model }); if (!(await save())) change({ on: was }); }); };
-  const drop = () => void guard(async () => {
-    const gone = latest.current;
-    await save(); await deleteFlow(listed || gone); onAll();
+  const drop = () => { setDeleting(true); void guard(async () => {
+    const gone = await deleteEditedFlow(latest, save, deleteFlow, () => acknowledged.current || opened.flow); onAll();
     offer(`“${gone.name}” is in the Recycle Bin.`, { label: 'Undo', run: () => void undoDelete(gone.id).catch(() => offer('It could not be put back. It is in the Recycle Bin.')) });
-  });
+  }).finally(() => setDeleting(false)); };
   const copy = () => void guard(async () => { await save(); const twin = await duplicateFlow(latest.current); onOpen({ flow: twin, saved: true }); });
 
   const showRun = (id: string) => { setRunId(id); setFollow(true); };
@@ -170,7 +171,7 @@ export function Editor({ opened, slot, onAll, onOpen, onKeep, offer }: {
   const starts = flow.when.kind === 'story' || flow.when.kind === 'alert', firstOffer = (kind: StepKind) => starts && kind.id === 'tell-me' ? 0 : 1;
   const best = [...fits.best, ...fits.more.filter(kind => !firstOffer(kind))].filter(kind => !flow.steps.some(item => item.kind === kind.id && kind.group === 'give')).sort((a, b) => firstOffer(a) - firstOffer(b)), few = flow.steps.length ? 3 : 6;
   return (
-    <div className="flow-edit" ref={frame} data-narrow={narrow || undefined}>
+    <div className="flow-edit" ref={frame} data-narrow={narrow || undefined} inert={deleting || undefined} aria-busy={deleting || undefined}>
       {slot && createPortal(actions, slot)}
       <div className="flow-left" ref={left} tabIndex={-1}>
         <div className="flow-name">

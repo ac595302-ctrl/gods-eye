@@ -94,18 +94,20 @@ export function useFlows(): { flows: FlowListItem[]; state: 'loading' | 'ready' 
 /** One write of a workflow at a time, always of its newest state (22 Dec 2026). A change that comes while a write is on its
  * way waits for it, and takes the place of one that waits already: both get the same answer. Every write also has a
  * number, so the server leaves out one that was held up on its way and comes after a newer one. */
-type Write = { flow: Flow; sent: boolean; answer: Promise<FlowListItem> };
+type Write = { flow: Flow; precondition?: {current: Flow | null}; sent: boolean; answer: Promise<FlowListItem> };
 const writing = new Map<string, Write>(), thisWindow = globalThis.crypto.randomUUID();
 let count = 0;
-export async function saveFlow(flow: Flow): Promise<FlowListItem> {
+export async function saveFlow(flow: Flow, precondition?: {current: Flow | null}): Promise<FlowListItem> {
   const clean = cleanFlow(flow), last = writing.get(clean.id);
-  if (last && !last.sent) { last.flow = clean; return last.answer; }
-  const mine = { flow: clean, sent: false } as Write;
+  if (last && !last.sent && last.precondition === precondition) { last.flow = clean; return last.answer; }
+  const mine = { flow: clean, precondition, sent: false } as Write;
   mine.answer = (async () => {
     await last?.answer.catch(() => undefined);
     mine.sent = true; writes += 1; count += 1;
     try {
-      const { flow: kept } = await flowRequest<{ flow: FlowListItem }>(`/api/tools/flows/${encodeURIComponent(clean.id)}`, { method: 'PUT', json: { ...mine.flow, change: { by: thisWindow, count } } });
+      const expected = mine.precondition?.current;
+      const { flow: kept } = await flowRequest<{ flow: FlowListItem }>(`/api/tools/flows/${encodeURIComponent(clean.id)}`, { method: 'PUT', json: { ...mine.flow, ...(mine.precondition ? expected ? {expected} : {createOnly:true} : {}), change: { by: thisWindow, count } } });
+      if (mine.precondition) mine.precondition.current = kept;
       keepListItem(kept);
       return kept;
     } finally { writes += 1; if (writing.get(clean.id) === mine) writing.delete(clean.id); }
@@ -113,24 +115,54 @@ export async function saveFlow(flow: Flow): Promise<FlowListItem> {
   writing.set(clean.id, mine);
   return mine.answer;
 }
+/** Restore only into an unused identity. The server checks and writes in one operation. */
+export async function restoreSavedFlow(flow: Flow): Promise<FlowListItem> {
+  while (writing.has(flow.id)) await writing.get(flow.id)!.answer.catch(() => undefined);
+  writes += 1; count += 1;
+  try {
+    const { flow: kept } = await flowRequest<{ flow: FlowListItem }>(`/api/tools/flows/${encodeURIComponent(flow.id)}`, { method: 'PUT', json: { ...cleanFlow(flow), createOnly: true, change: { by: thisWindow, count } } });
+    keepListItem(kept); return kept;
+  } finally { writes += 1; }
+}
 /** Switches an automation on or off. When `needsModelAnswer(flow)` is true, the switch asks first and gives the answer as
  * `alone`: true for "Do it by itself each time", false for "Ask me first". An old item is kept as a flow first, so its old
  * record stays as it was. */
-export async function setFlowOn(flow: Flow, on: boolean, alone?: boolean): Promise<FlowListItem> { return saveFlow({ ...flow, on, ...(alone === undefined ? {} : { allowModelAlone: alone }) }); }
+export async function setFlowOn(flow: Flow, on: boolean, alone?: boolean): Promise<FlowListItem> {
+  const acknowledged = { current: (flow as FlowListItem).old ? null : flow };
+  return saveFlow({ ...flow, on, ...(alone === undefined ? {} : { allowModelAlone: alone }) }, acknowledged);
+}
 export async function duplicateFlow(flow: Flow): Promise<FlowListItem> {
   const now = Date.now();
   return saveFlow({ ...makeFlow({ ...flow, id: newFlowId(), name: `${flow.name} (copy)`, on: false, origin: { kind: 'made' } }, now), steps: flow.steps.map(step => cleanStep({ ...step, id: newFlowId('step') })), createdAt: now, updatedAt: now });
 }
 /** Moves a workflow to the Recycle Bin, with its switch off. Its reports, records and files stay where they are. */
 export async function deleteFlow(flow: Flow): Promise<void> {
-  const { moveToLocalTrash, withLocalTrashLock } = await import('../../recycle-bin/runtime/localTrash');
-  // A change that is still on its way would bring the workflow back.
+  const { moveToLocalTrash, listLocalTrash, takeFromLocalTrash, withLocalTrashLock } = await import('../../recycle-bin/runtime/localTrash');
   while (writing.has(flow.id)) await writing.get(flow.id)!.answer.catch(() => undefined);
   await withLocalTrashLock(async () => {
-    const old = oldRecordOf(flow, useAppStore.getState().storage);
-    const detail = `${flow.when.kind === 'hand' ? 'Workflow' : 'Automation'} with ${flow.steps.length} step${flow.steps.length === 1 ? '' : 's'}`;
-    if (!moveToLocalTrash([{ id: flow.id, kind: 'flow', title: flow.name, detail, payload: { flow: { ...flow, on: false }, ...(old ? { old } : {}) } }])) throw new Error('The Recycle Bin is full, so this was not deleted. Empty it and try again.');
-    if (saved.value.some(item => item.id === flow.id) || !old) await flowRequest(`/api/tools/flows/${encodeURIComponent(flow.id)}`, { method: 'DELETE' });
+    // Read the server, never the possibly stale list cached by a window. Compare contents apart from save timestamps.
+    const { flows } = await flowRequest<{flows: FlowListItem[]}>('/api/tools/flows');
+    const current = flows.find(item => item.id === flow.id), old = oldRecordOf(flow, useAppStore.getState().storage);
+    const same = (a: Flow, b: Flow) => JSON.stringify(cleanFlow(a, 0)) === JSON.stringify(cleanFlow(b, 0));
+    if (current && !same(current, flow)) throw new Error('This workflow changed in another window. Refresh and try again.');
+    if (!current && !old) throw new Error('This workflow is no longer available. Refresh and try again.');
+    const exact = current || flow;
+    const detail = `${exact.when.kind === 'hand' ? 'Workflow' : 'Automation'} with ${exact.steps.length} step${exact.steps.length === 1 ? '' : 's'}`;
+    const before = new Set(listLocalTrash().map(item => item.id));
+    if (!moveToLocalTrash([{ id: flow.id, kind: 'flow', title: exact.name, detail, payload: { flow: { ...exact, on: false }, ...(old ? { old } : {}) } }])) throw new Error('The Recycle Bin is full, so this was not deleted. Empty it and try again.');
+    const added = listLocalTrash().find(item => !before.has(item.id));
+    try {
+      if (current) await flowRequest(`/api/tools/flows/${encodeURIComponent(flow.id)}`, { method: 'DELETE', json: { expected: current } });
+    } catch (error) {
+      // A definite refusal did not delete. A transport/server failure may have happened after deletion: keep recovery.
+      const status = (error as {status?: number}).status;
+      if (added && status && [400, 401, 403, 404, 409, 422].includes(status)) takeFromLocalTrash([added.id]);
+      throw error;
+    }
+    if (old) for (const { collection, item } of [old, ...(old.copies || [])]) {
+      const present = (useAppStore.getState().storage[collection] || []).find(value => value.id === item.id);
+      if (!present || JSON.stringify(present) !== JSON.stringify(item)) throw new Error('The older workflow changed during deletion. Its recovery copy remains in the Recycle Bin.');
+    }
     if (old) for (const { collection, item } of [old, ...(old.copies || [])]) useAppStore.getState().removeAppData(collection, item.id);
     writes += 1;
     saved = { ...saved, value: saved.value.filter(item => item.id !== flow.id) };

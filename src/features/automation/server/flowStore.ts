@@ -182,8 +182,10 @@ export function createFlowStore(db: Database.Database, now: () => number = Date.
     get(id: string): FlowListItem | null { const row = sql.flow.get(id) as FlowRow | undefined; return row ? listItem(row) : null; },
     /** `change`: the number that the window gave this change. One that was held up on its way and comes after a newer one
      * of the same window is left out: the answer is what is kept. */
-    save(input: Flow, change?: FlowChange): FlowListItem {
+    save(input: Flow, change?: FlowChange, createOnly = false, expected?: Flow): FlowListItem {
       const flow = clean(input), before = sql.flow.get(flow.id) as FlowRow | undefined, was = before ? flowOf(before) : null, newest = changes.get(flow.id);
+      if (expected && (!was || JSON.stringify(was) !== JSON.stringify(cleanFlow(expected, expected.updatedAt)))) throw new FlowError('This workflow changed in another window. Refresh before saving.', 409);
+      if (createOnly && before) throw new FlowError('A workflow with this identity already exists. It was not replaced.', 409);
       if (change && newest?.by === change.by && change.count < newest.count) {
         if (before) return listItem(before)!;
         throw new FlowError('This workflow was deleted.', 409);
@@ -202,8 +204,13 @@ export function createFlowStore(db: Database.Database, now: () => number = Date.
       emit({ type: 'flows' });
       return store.get(flow.id)!;
     },
-    remove(id: string) {
+    remove(id: string, expected?: Flow) {
       db.transaction(() => {
+        if (expected) {
+          const row = sql.flow.get(id) as FlowRow | undefined;
+          const current = row && flowOf(row);
+          if (!current || JSON.stringify(current) !== JSON.stringify(cleanFlow(expected, expected.updatedAt))) throw new FlowError('This workflow changed or is no longer available. Refresh and try again.', 409);
+        }
         const open = openOf(id);
         if (open) close(open, 'stopped', { sentence: 'The workflow was deleted.' });
         sql.deleteFlow.run(id); sql.forgetAll.run(id);
