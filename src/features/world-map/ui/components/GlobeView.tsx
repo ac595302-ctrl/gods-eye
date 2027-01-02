@@ -52,7 +52,7 @@ import type { LayerGlyphRow } from '../../runtime/layerGlyphs';
 import { watchDashes } from '../situationOverlay';
 import NewsCardLayer, { type NewsCardEntry, type NewsPlaceEntry } from './NewsCardLayer';
 import {buildingCue,type BuildingOutline,type BuildingSurface} from '../../../unified-files/runtime/buildingOutline';
-import {TrackHistory,globeScreenPoint,newsPlaceKey,outagesAt,pickNewsCards,pickNewsPlaces,visibleAt} from '../../runtime/mapTimeline';
+import {TrackHistory,globeScreenPoint,newsPlaceKey,outagesAt,pickNewsCards,indexNewsPlaces,pickIndexedNewsPlaces,newsClusterCellDegrees,visibleAt} from '../../runtime/mapTimeline';
 import { fireTime, mapSensorPoints } from '../../runtime/mapResearchRows';
 import type { MapViewCamera } from '../../runtime/mapProjection';
 import { useMapPixelRatio } from '../mapPixelRatio';
@@ -799,16 +799,20 @@ export const GlobeView = memo(function GlobeView({ noticeLines, watchZone, situa
   const closeLevel = !hologram ? closeMapLevel(cameraRange) : null;
   const closeNews = Boolean(closeLevel && activeLayers.newsCards !== false);
   // Zoom out groups nearby headlines; a town or street must retain the original article locations.
-  const visibleNewsGeoPoints = useMemo(() => selectMapDetails(cameraRange <= 300_000 ? shownNewsPoints : clusterNewsGeoMarkersForGlobe(shownNewsPoints, { cellDegrees: Math.min(2.25, cameraRange / 5_500_000) }), performanceMode ? 420 : 720, detailFocus, selectRegionBalancedNewsPoints, point => point, point => point.id),
-    [shownNewsPoints, performanceMode, detailFocus, cameraRange]);
+  const clusterCells = cameraRange <= 300_000 ? 0 : newsClusterCellDegrees(cameraRange);
+  const clusteredNewsPoints = useMemo(() => clusterCells ? clusterNewsGeoMarkersForGlobe(shownNewsPoints, { cellDegrees: clusterCells }) : shownNewsPoints,
+    [shownNewsPoints, clusterCells]);
+  const visibleNewsGeoPoints = useMemo(() => selectMapDetails(clusteredNewsPoints, performanceMode ? 420 : 720, detailFocus, selectRegionBalancedNewsPoints, point => point, point => point.id),
+    [clusteredNewsPoints, performanceMode, detailFocus]);
   // Zoomed out, the places with the most reporting are named with a picture; the other stories are dots.
   const zoomedOut = activeLayers.newsCards !== false && cameraRange >= 2_500_000;
   // A named watch is already narrowed to its own coverage. Keep compact photos at the
   // regional scale too, using the same collision test and respecting the Cards switch.
   const reportingPlaces = zoomedOut || (!!situationPlace && activeLayers.newsCards !== false && cameraRange >= 30_000);
-  const newsPlaces = useMemo(() => !reportingPlaces || hologram ? [] : pickNewsPlaces(shownNewsPoints, { max: situationPlace ? 5 : 6, compact: !!situationPlace, hasImage: point => Boolean(geoFeedImage(point.image)),
+  const newsPlaceIndex = useMemo(() => !reportingPlaces || hologram ? [] : indexNewsPlaces(shownNewsPoints, point => Boolean(geoFeedImage(point.image))), [reportingPlaces, hologram, shownNewsPoints]);
+  const newsPlaces = useMemo(() => !reportingPlaces || hologram ? [] : pickIndexedNewsPlaces(newsPlaceIndex, { max: situationPlace ? 5 : 6, compact: !!situationPlace,
     view: { ...cameraView, range: cameraRange, top: 104, ...(screenFrame.width ? { viewportWidth: screenFrame.width, blocked: screenFrame.blocked } : {}) } }),
-  [reportingPlaces, situationPlace, hologram, cameraRange, cameraView, shownNewsPoints, screenFrame]);
+  [reportingPlaces, situationPlace, hologram, cameraRange, cameraView, newsPlaceIndex, screenFrame]);
   const placeKeys = useMemo(() => new Set(newsPlaces.map(place => place.key)), [newsPlaces]);
   const newsPlaceEntries = useMemo<NewsPlaceEntry[]>(() => newsPlaces.map(({ key, place, lead, stories }) => {
     // A place with more than one story opens them all beside the lead, as a group of nearby stories does.

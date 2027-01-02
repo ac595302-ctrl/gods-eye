@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readingPlace } from '../src/platform/readingList';
-import { clusterReading, inReadingList, newsReaderArticle, readable, storyCluster } from '../src/features/world-map/ui/newsReader';
+import { clusterReading, filterNearbyStories, inReadingList, newsReaderArticle, orderNearbyStories, readable, storyCluster } from '../src/features/world-map/ui/newsReader';
 
 // The stories of one place on the map, read one after the other (owner, 25 Dec 2026).
 const story = (id: string, extra: object = {}) => ({ id, title: `Story ${id}`, summary: '', source: 'Desk', url: `https://news.test/${id}`, timestamp: Date.parse('2026-12-24T10:00:00Z'), lat: 40, lng: -90, locationName: 'North America', region: 'north-america', priority: 'normal', sourceType: 'unified-news', ...extra }) as any;
@@ -29,4 +29,10 @@ assert.equal(readingPlace(opened.readingList, readingPlace(opened.readingList, p
 const alone = inReadingList(newsReaderArticle({ newsGeoPoint: members[0] })) as any;
 assert.equal(alone.readingList, undefined);
 assert.equal(readable([{ url: '' }, { url: 'x' }, { url: 'x' }]).length, 1);
+assert.equal(orderNearbyStories(members).length, 4, 'the board counts repeated source URLs only once');
+const varied = [story('x', { source: 'Busy Desk', image: photo }), story('y', { source: 'Busy Desk', image: photo }),
+  story('z', { source: 'Publisher Delta', summary: 'The bridge contract is public' })];
+assert.deepEqual(orderNearbyStories(varied).map(point => point.id), ['x','z','y'], 'different desks each get a turn');
+assert.deepEqual(filterNearbyStories(varied, 'Publisher "bridge contract"').map(point => point.id), ['z']);
+assert.deepEqual(filterNearbyStories(varied, 'STORY Y').map(point => point.id), ['y']);
 console.log('The reader goes through the stories of one place on the map.');

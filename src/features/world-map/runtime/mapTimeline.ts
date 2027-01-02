@@ -79,21 +79,26 @@ export const PLACE_CARD_SIZE={width:300,height:112},PLACE_CHIP_SIZE={width:158,h
 /** A located record without a place name has no shared place: its key is its own spot. */
 export const newsPlaceKey=(point:NewsGeoPoint)=>`${(point.locationName||'').trim().toLowerCase()}:${Math.round(point.lat)}:${Math.round(point.lng)}`;
 const PLACE_GAP=14;
-/** The places with the most located stories that face the camera, most first (then priority, then recency); each takes one
- * chip, and the first one the open card (owner, 18 Dec 2026: "declutter it", "a lot more visuals"). The lead is the place's
- * most important story with a picture. A place whose chip would cover another, or sit under a panel, waits for a nearer
- * view. `top` is the strip the map's bar covers. */
-export function pickNewsPlaces(points:readonly NewsGeoPoint[],options:{max?:number;compact?:boolean;view:GlobeView&{top?:number};hasImage?(point:NewsGeoPoint):boolean}):NewsPlace[]{
- const max=options.max??6,view=options.view,groups=new Map<string,NewsGeoPoint[]>();
+type NewsPlaceView={max?:number;compact?:boolean;view:GlobeView&{top?:number}};
+/** Group and rank a source revision once, independent of camera motion. Every
+ * original member retains its recorded coordinate and publication identity. */
+export function indexNewsPlaces(points:readonly NewsGeoPoint[],hasImage?:(point:NewsGeoPoint)=>boolean):NewsPlace[]{
+ const groups=new Map<string,NewsGeoPoint[]>();
  for(const point of points){
   if(!point.title||!point.locationName||!Number.isFinite(point.lat)||!Number.isFinite(point.lng))continue;
   const key=newsPlaceKey(point),group=groups.get(key);if(group)group.push(point);else groups.set(key,[point]);
  }
  const rank=(point:NewsGeoPoint)=>RANK[point.priority]||1;
- const places=[...groups].map(([key,stories])=>{
+ return [...groups].map(([key,stories])=>{
   const sorted=[...stories].sort((a,b)=>rank(b)-rank(a)||(b.sourceCount||1)-(a.sourceCount||1)||(b.timestamp||0)-(a.timestamp||0)||a.id.localeCompare(b.id));
-  return {key,place:sorted[0].locationName,lead:options.hasImage?sorted.find(options.hasImage)||sorted[0]:sorted[0],stories:sorted};
+  return {key,place:sorted[0].locationName,lead:hasImage?sorted.find(hasImage)||sorted[0]:sorted[0],stories:sorted};
  }).sort((a,b)=>b.stories.length-a.stories.length||rank(b.stories[0])-rank(a.stories[0])||(b.stories[0].timestamp||0)-(a.stories[0].timestamp||0)||a.key.localeCompare(b.key));
+}
+
+/** The places with the most located stories that face the camera. A place
+ * whose chip would cover another or sit under a panel waits for a nearer view. */
+export function pickIndexedNewsPlaces(places:readonly NewsPlace[],options:NewsPlaceView):NewsPlace[]{
+ const max=options.max??6,view=options.view;
  const chosen:NewsPlace[]=[],boxes:Array<{left:number;right:number;top:number;bottom:number}>=[],half=view.viewportWidth?view.viewportWidth/2:0,blocked=view.blocked||{left:0,right:0};
  for(const place of places){
   if(chosen.length>=max)break;
@@ -105,6 +110,15 @@ export function pickNewsPlaces(points:readonly NewsGeoPoint[],options:{max?:numb
   boxes.push(box);chosen.push(place);
  }
  return chosen;
+}
+export function pickNewsPlaces(points:readonly NewsGeoPoint[],options:NewsPlaceView&{hasImage?(point:NewsGeoPoint):boolean}):NewsPlace[]{
+ return pickIndexedNewsPlaces(indexNewsPlaces(points,options.hasImage),options);
+}
+
+/** Stable zoom bands avoid regrouping every marker for tiny camera range changes. */
+export function newsClusterCellDegrees(range:number){
+ const raw=Math.min(2.25,Math.max(.05,range/5_500_000));
+ return raw===2.25?raw:.05*1.35**Math.floor(Math.log(raw/.05)/Math.log(1.35));
 }
 /** Wrap a headline into at most `lines` lines of about `width` characters, cutting at a word. */
 /** Whole-word card lines; nothing is cut and no ellipsis is added (owner, 4 Dec 2026). */

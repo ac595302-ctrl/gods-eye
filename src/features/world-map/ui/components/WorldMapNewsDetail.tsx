@@ -11,11 +11,14 @@ import '../worldMapMaterial.css';
 import { geoFeedImage, newsMapHashtags, newsMapIsApproximate } from '../newsPresentation';
 import {newsPointDateIsAhead,newsPointRecordedDate} from '../../runtime/recordedNewsDate';
 import {researchVisualDateLabel} from '../../../../shared/researchVisual';
+import { useMemo } from 'react';
+import { orderNearbyStories } from '../newsReader';
 
 export default function WorldMapNewsDetail({ point, nearby, nearbyOpen = false, onNearby }: { point: NewsGeoPoint; nearby?: { members: NewsGeoPoint[] } | null; nearbyOpen?: boolean; onNearby?(): void }) {
   const title = point.clusterMembers ? point.title.replace(/^\d+ nearby stories · /, '') : point.title;
   const translation = useMapTranslation(point, title);
-  const faces = (nearby?.members || []).map(member => geoFeedImage(member.image)).filter((url): url is string => Boolean(url)).slice(0, 3);
+  const members = useMemo(() => orderNearbyStories(nearby?.members || []), [nearby?.members]);
+  const faces = useMemo(() => [...new Set(members.filter(member => member.id !== point.id && !member.privateSourceType && !member.synthetic && !member.modelGenerated).map(member => geoFeedImage(member.image)).filter((url): url is string => Boolean(url) && url !== point.image))].slice(0, 3), [members, point.id, point.image]);
   const {src:image,anchor,fail}=usePublisherPhoto<HTMLElement>(point);
   const photo = Boolean(image);
   const approximate = newsMapIsApproximate(point);
@@ -29,7 +32,7 @@ export default function WorldMapNewsDetail({ point, nearby, nearbyOpen = false, 
       <div className="map-news-hero-meta"><span>{earlier ? 'Earlier reporting' : recordDate && point.priority === 'breaking' ? 'Breaking' : 'News'}</span><time dateTime={recordDate||undefined}>{date}</time></div>
     </div>
     {/* The bar names the publisher; a story with more than one says how many. */}
-    {(point.sourceCount || 0) > 1 && <div className="map-news-byline"><span>{point.source}</span><span>{point.sourceCount} sources</span></div>}
+    {(point.source || (point.sourceCount || 0) > 1) && <div className="map-news-byline">{point.source && <span>{point.source}</span>}{(point.sourceCount || 0) > 1 && <span>{point.sourceCount} sources</span>}</div>}
     <h2>{translation?.title || title}</h2>
     {translation && <div className="map-news-translate">
       <button type="button" className="ge-btn ge-btn-small" disabled={translation.pending} onClick={translation.toggle}>
@@ -37,9 +40,9 @@ export default function WorldMapNewsDetail({ point, nearby, nearbyOpen = false, 
       </button>
       <small role="status">{translation.note}</small>
     </div>}
-    {nearby && nearby.members.length > 1 && onNearby && <button type="button" className="map-news-nearby" aria-expanded={nearbyOpen} onClick={onNearby}>
-      {faces.length > 0 && <i aria-hidden="true">{faces.map(url => <img key={url} src={url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = 'none'; }}/>)}</i>}
-      <span>{nearbyOpen ? 'Close nearby stories' : `${nearby.members.length} nearby stories`}</span>{nearbyOpen ? <ChevronLeft size={16}/> : <ChevronRight size={16}/>}</button>}
+    {nearby && members.length > 1 && onNearby && <button type="button" className="map-news-nearby" aria-expanded={nearbyOpen} onClick={onNearby}>
+      {!nearbyOpen && faces.length > 0 && <i aria-hidden="true">{faces.map(url => <img key={url} src={url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = 'none'; }}/>)}</i>}
+      <span>{nearbyOpen ? 'Close nearby stories' : `${members.length} nearby stories`}</span>{nearbyOpen ? <ChevronLeft size={16}/> : <ChevronRight size={16}/>}</button>}
     <div className="map-news-position"><MapPin size={13}/><span>{point.locationName}</span><span className="map-news-precision">{point.pinned ? 'Pinned' : approximate ? 'Approximate' : 'Located'}</span></div>
     {point.summary && point.summary !== point.title && <p className="map-news-summary">{translation?.summary || point.summary}</p>}
     {point.url&&/^https?:\/\//.test(point.url)&&<InvestigationPin context={{kind:'article',title:title.slice(0,500),url:point.url,timeRange:publicationContextRange(recordDate)}}/>}

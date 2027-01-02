@@ -20,11 +20,56 @@ export function storyCluster(info: any): StoryCluster | null {
 export function orderNearbyStories(members: readonly NewsGeoPoint[], failed: ReadonlySet<string> = new Set()) {
   const photo = (point: NewsGeoPoint) => Number(Boolean(geoFeedImage(point.image)) && !failed.has(point.id));
   const now = Date.now();
-  return members.map(point => {
+  const ids = new Set<string>(), publications = new Set<string>();
+  const unique = members.filter(point => {
+    // Only a repeated publication/revision or an identical source address is a
+    // duplicate. A shared headline/topic is never proof of identity.
+    const publication = point.canonicalRevisionId || point.canonicalArticleId || point.url?.trim();
+    if (ids.has(point.id) || publication && publications.has(publication)) return false;
+    ids.add(point.id);
+    if (publication) publications.add(publication);
+    return true;
+  });
+  const ranked = unique.map(point => {
     const date = Date.parse(newsPointRecordedDate(point, now) || '');
     const age = now - date;
     return { point, bucket: age < 86_400_000 ? 0 : age < 7 * 86_400_000 ? 1 : Number.isFinite(date) ? 2 : 3, photo: photo(point) };
-  }).sort((a, b) => a.bucket - b.bucket || b.photo - a.photo).map(row => row.point);
+  }).sort((a, b) => a.bucket - b.bucket || b.photo - a.photo);
+  const buckets = new Map<number, Map<string, NewsGeoPoint[]>>();
+  for (const row of ranked) {
+    const publishers = buckets.get(row.bucket) || new Map<string, NewsGeoPoint[]>();
+    const name = (row.point.source || '').trim().toLowerCase() || row.point.id;
+    const queue = publishers.get(name) || [];
+    queue.push(row.point); publishers.set(name, queue); buckets.set(row.bucket, publishers);
+  }
+  // Rotate publishers inside each date bucket before a single busy desk gets
+  // another card, retaining that desk's original ordering.
+  const out: NewsGeoPoint[] = [];
+  for (const publishers of buckets.values()) {
+    let queues = [...publishers.values()];
+    for (let index = 0; queues.length; index++) {
+      const remaining: NewsGeoPoint[][] = [];
+      for (const queue of queues) {
+        out.push(queue[index]);
+        if (queue.length > index + 1) remaining.push(queue);
+      }
+      queues = remaining;
+    }
+  }
+  return out;
+}
+
+const searchable = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+/** A text filter scoped to the cluster's actual source metadata, including quoted phrases. */
+export function filterNearbyStories(members: readonly NewsGeoPoint[], query: string) {
+  const phrase = searchable(query), terms = [...phrase.matchAll(/"([^"]+)"|([^\s"]+)/g)].map(match => match[1] || match[2]);
+  if (!terms.length) return [...members];
+  const rows = members.map(point => ({ point, fields: [point.title, point.summary, point.source, ...(point.sourceNames || []), point.locationName].filter(Boolean).map(searchable) }));
+  if (!phrase.includes('"') && terms.length > 1) {
+    const direct = rows.filter(row => row.fields.some(field => field.includes(phrase)));
+    if (direct.length) return direct.map(row => row.point);
+  }
+  return rows.filter(row => terms.every(term => row.fields.some(field => field.includes(term)))).map(row => row.point);
 }
 
 /** A Unified Memory match records its source on the object, so it opens in the same reader as a news pin. */

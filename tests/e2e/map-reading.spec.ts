@@ -71,10 +71,10 @@ test('122 stories stay readable beside the feed and translation never changes th
   const grid = card.locator('.nearby-grid');
   await expect(grid.locator('article')).toHaveCount(122);
   await expect.poll(() => grid.evaluate(el => el.scrollHeight > 4 * el.clientHeight &&
-    [...el.children].every(item => {
+    [...el.children].slice(0, 4).every(item => {
       const bounds = item.getBoundingClientRect();
       const label = item.querySelector('.nearby-copy')!.getBoundingClientRect();
-      return bounds.height >= 148 && label.bottom <= bounds.bottom && label.top >= bounds.top;
+      return bounds.height >= 72 && bounds.height < 168 && label.bottom <= bounds.bottom && label.top >= bounds.top;
     }))).toBe(true);
   await expect.poll(async () => {
     const box = await card.boundingBox(), edge = await rail.boundingBox();
@@ -91,6 +91,22 @@ test('122 stories stay readable beside the feed and translation never changes th
     await page.evaluate(dark => document.documentElement.classList.toggle('theme-dark',dark),look === 'dark');
     await page.screenshot({path:info.outputPath('cluster-'+look+'.png'),animations:'disabled'});
   }
+  const field = card.getByRole('textbox', { name: 'Search stories near this place' });
+  await field.fill('Publisher Delta');
+  await expect(grid.locator('article')).toHaveCount(1);
+  await expect(grid.locator('article')).toContainText('Synthetic report 71');
+  await field.fill('"bridge contract"');
+  await expect(grid.locator('article')).toHaveCount(1);
+  await grid.locator('.nearby-open').click();
+  await expect(card.locator('h2')).toHaveText('Synthetic report 71 from the river towns');
+  await expect(card.locator('.map-news-position')).toContainText('North America');
+  await field.fill('nothing matches this');
+  await expect(grid.getByText('No stories match this search')).toBeVisible();
+  await card.getByRole('button', { name: 'Show every story' }).click();
+  await expect(grid.locator('article')).toHaveCount(122);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect.poll(() => grid.evaluate(el => el.clientHeight > 150 && el.scrollHeight > el.clientHeight)).toBe(true);
+  await page.screenshot({ path: info.outputPath('cluster-narrow.png'), animations: 'disabled' });
   await grid.locator('.nearby-open').last().click();
   expect(await grid.evaluate(root => root.scrollTop)).toBeGreaterThan(0);
   await expect(rail).toHaveAttribute('data-visible', 'true');

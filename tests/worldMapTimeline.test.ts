@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {TrackHistory,cardLines,clampTimelineTime,eventTrackAt,globeScreenPoint,newsPlaceKey,pickNewsCards,pickNewsPlaces,visibleAt,weatherFrameAt} from '../src/features/world-map/runtime/mapTimeline';
+import {TrackHistory,cardLines,clampTimelineTime,eventTrackAt,globeScreenPoint,indexNewsPlaces,newsClusterCellDegrees,newsPlaceKey,pickNewsCards,pickNewsPlaces,pickIndexedNewsPlaces,visibleAt,weatherFrameAt} from '../src/features/world-map/runtime/mapTimeline';
 import {centroidFromCoordinates} from '../src/features/world-map/runtime/geographic-data/eonet';
 import {MAP_LAYER_DEFAULTS} from '../src/features/world-map/ui/layerRegistry';
 
@@ -106,6 +106,14 @@ assert.deepEqual(placed.map(item=>[item.place,item.stories.length]),[['Cairo',3]
 assert.equal(placed[0].lead.id,'c','the story with a picture speaks for its place');
 assert.equal(placed[0].stories[0].id,'b','the most important story leads the list');
 assert.equal(placed[0].key,newsPlaceKey(placed[0].lead));
+let imageReads=0;
+const indexed=indexNewsPlaces([story('a','Cairo',30,31),story('b','Cairo',30,31,'breaking'),story('c','Cairo',30,31,'high','https://example.test/c.jpg'),story('d','Lagos',6.5,3.4),story('e','Lagos',6.5,3.4)] as never,item=>{imageReads++;return Boolean(item.image);});
+const indexedReads=imageReads;
+assert.deepEqual(pickIndexedNewsPlaces(indexed,{view:placesView}),placed);
+pickIndexedNewsPlaces(indexed,{view:{...placesView,range:12_100_000}});
+assert.equal(imageReads,indexedReads,'a camera change reuses the source index without checking photos or ranking again');
+assert.equal(newsClusterCellDegrees(5_000_000),newsClusterCellDegrees(5_010_000),'small settled zoom differences reuse their cluster cells');
+assert.ok(newsClusterCellDegrees(500_000)<newsClusterCellDegrees(5_000_000));
 const bottomPanel=pickNewsPlaces([story('g','Cape Town',-33.9,18.4)] as never,{view:{...placesView,blocked:{left:0,right:0,bottom:400}}});
 assert.deepEqual(bottomPanel,[],'no chip under the open Ask Map panel');
 console.log('World Map timeline: time filters, weather frame at the map time, bounded aircraft replay, natural events at their reported position and track, spread news cards, word-boundary card text');

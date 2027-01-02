@@ -1623,9 +1623,10 @@ export function clusterNewsGeoMarkersForGlobe(
 
   return [...points.filter(point=>point.pinned), ...[...cells.values()].flatMap((group) => {
     if (group.length < minClusterSize) return group;
-    const leader = [...group].sort((left, right) => (
-      priorityRank(right) - priorityRank(left) || right.title.localeCompare(left.title)
-    ))[0];
+    const leader = group.reduce((best, candidate) => {
+      const better = priorityRank(candidate) - priorityRank(best) || candidate.title.localeCompare(best.title);
+      return better > 0 ? candidate : best;
+    });
 
     return [{
       ...leader,

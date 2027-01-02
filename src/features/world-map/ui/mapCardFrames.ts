@@ -35,8 +35,10 @@ export function frameBesidePanels(chosen: CardFrame, bounds: CardBounds, lane: C
 export function newsDetailFrame(bounds: CardBounds, leftRail: number, rightRail: number, nearby: number, stacked: boolean): CardFrame {
   const left = stacked ? CARD_MARGIN : leftRail + CARD_MARGIN;
   const right = bounds.width - (stacked ? 0 : rightRail) - CARD_MARGIN;
-  const width = Math.min(nearby ? (nearby <= 3 ? 716 : 862) : 374, Math.max(0, right - left));
-  const height = Math.min(nearby ? 630 : 550, Math.max(0, stacked ? bounds.height * .57 : bounds.height - CARD_MARGIN - 64));
+  const width = Math.min(nearby ? (nearby <= 3 ? 716 : 1080) : 374, Math.max(0, right - left));
+  const availableHeight = Math.max(0, bounds.height - CARD_MARGIN - 64);
+  const height = nearby ? Math.min(860, stacked ? bounds.height * .83 : availableHeight, availableHeight)
+    : Math.min(550, stacked ? bounds.height * .57 : availableHeight);
   return { x: right - width, y: stacked ? Math.max(CARD_MARGIN, bounds.height - CARD_MARGIN - 56 - height) : CARD_MARGIN, width, height };
 }
 
