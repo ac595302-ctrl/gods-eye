@@ -32,7 +32,7 @@ export type ReaderBundlePayload = {
 };
 
 export const READER_PREFETCH_DWELL_MS = 180;
-export const READER_BUNDLE_TIMEOUT_MS = 28_000;
+export const READER_BUNDLE_TIMEOUT_MS = 8_000;
 export const MAX_READER_BUNDLE_CACHE_ENTRIES = 12;
 export const MAX_READER_BUNDLE_CACHE_BYTES = 8 * 1024 * 1024;
 export const READER_BUNDLE_CACHE_TTL_MS = 120_000;

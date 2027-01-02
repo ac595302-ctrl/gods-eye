@@ -1,3 +1,4 @@
+import { abortable } from '../../../utils/abortable';
 import {protectArticles} from '../../global-feed/runtime/protectArticle';
 import {useReaderExpiry} from './useReaderExpiry';
 import ReaderReadOnly from './ReaderReadOnly';
@@ -471,7 +472,7 @@ const getModalArticleUrl = (modalData: any) =>
 
 const buildLocalFallbackArticle = (modalData: any, fallbackReason?: string): ParsedArticle => {
   const fallbackContent = getFallbackContent(modalData);
-  const content = fallbackContent || 'The full article text could not be extracted by the secure reader. Use the source button to open the publisher page.';
+  const content = fallbackContent || 'No preview text was supplied. Use the source button to open the publisher page.';
   // A Library handoff carries the text retained in Unified Memory, not a feed preview (F-100).
   const reason = fallbackContent && modalData?.snippetOrigin === 'unified-memory' ? RETAINED_TEXT_NOTE : fallbackReason;
   const note = reason
@@ -527,6 +528,7 @@ function ReaderArticle({ windowId,checkedData }: { windowId: string;checkedData?
   const [analysisAttemptedRoute,setAnalysisAttemptedRoute]=useState<string|null>(null);
   const [analysisThinking, setAnalysisThinking] = useState('');
   const [loading, setLoading] = useState(true);
+  const [checkingPublisher, setCheckingPublisher] = useState(true);
   const [readerRetry, setReaderRetry] = useState<{ data: unknown; attempt: number }>({ data: null, attempt: 0 });
   const [error, setError] = useStoryState<string | null>(story, null);
   const [savedExpiry,setSavedExpiry]=useStoryState<string|null>(story,null);
@@ -951,6 +953,7 @@ IMPORTANT: You MUST return ONLY a valid JSON object. All property names MUST be 
     const processArticle = async () => {
       try {
         setLoading(true);
+        setCheckingPublisher(true);
         setAnalysis(null);
         setAnalysisAttemptedRoute(null);
         setAnalysisLoading(true);
@@ -1110,9 +1113,10 @@ IMPORTANT: You MUST return ONLY a valid JSON object. All property names MUST be 
           const address = answer?.sourceUrl && /^https?:/.test(answer.sourceUrl) ? answer.sourceUrl : articleUrl;
           if (!publisherPage.current || !canShowPublisherPage() || !address) return first;
           setAnalysisStage('Opening the publisher’s page');
-          const page = await publisherPage.current.read(address, lifecycleController.signal);
-          if (!page || !isMounted) return first;
-          const second = await readerBundleFromPage({ ...modalData, contentSnippet: getFallbackContent(modalData) }, page, lifecycleController.signal);
+          const pageSignal = AbortSignal.any([lifecycleController.signal, AbortSignal.timeout(4_000)]);
+          const page = await abortable(publisherPage.current.read(address, pageSignal), pageSignal).catch(() => null);
+          if (!page || !isMounted || pageSignal.aborted) return first;
+          const second = await readerBundleFromPage({ ...modalData, contentSnippet: getFallbackContent(modalData) }, page, pageSignal);
           const secondAnswer = second?.parsed as ParsedArticle | undefined;
           if (second?.blocked && (secondAnswer?.diagnostics?.accessRestricted || secondAnswer?.diagnostics?.publisherUnavailable)) return second;
           if (words) return second?.parsed && !second.blocked && readerWordCount((second.parsed as ParsedArticle).content || '') > words * 1.4 ? second : first;
@@ -1196,6 +1200,7 @@ IMPORTANT: You MUST return ONLY a valid JSON object. All property names MUST be 
         }
 
         if (!isMounted) return;
+        setCheckingPublisher(false);
         setArticle(parsedData);
         setAnalysisStage(frameData ? 'Preparing source context' : 'Verifying publisher source');
 
@@ -1262,6 +1267,7 @@ IMPORTANT: You MUST return ONLY a valid JSON object. All property names MUST be 
       } finally {
         if (isMounted) {
           setLoading(false);
+          setCheckingPublisher(false);
           setAnalysisLoading(false);
         }
       }
@@ -1609,9 +1615,9 @@ IMPORTANT: You MUST return ONLY a valid JSON object. All property names MUST be 
                   </div>
                 </div>
                 {canRetryArticle && !showLivePage && <div className="reader-retry-row" role="status">
-                  <span>{loading || analysisLoading ? 'Checking publisher…' : accessStatus?.offlineCopy ? 'Saved text · the latest version could not be checked.' : readerRetry.data === modalData ? 'Still a preview: the publisher’s full text could not be read.' : article.htmlContent?.includes('class="reader-preview-note"') ? '' : 'This is a preview: the publisher’s full text could not be read.'}</span>
-                  {accessStatus?.publisherUnavailable && !accessStatus.offlineCopy && !loading && !analysisLoading && <span>The publisher could not be checked. Try again or open its website.</span>}
-                  <button type="button" disabled={loading || analysisLoading} onClick={() => setReaderRetry(previous => ({ data: modalData, attempt: previous.attempt + 1 }))}>
+                  <span>{checkingPublisher ? 'Checking publisher…' : accessStatus?.offlineCopy ? 'Saved text · the latest version could not be checked.' : readerRetry.data === modalData ? 'Still a preview: the publisher’s full text could not be read.' : article.htmlContent?.includes('class="reader-preview-note"') ? '' : 'This is a preview: the publisher’s full text could not be read.'}</span>
+                  {accessStatus?.publisherUnavailable && !accessStatus.offlineCopy && !checkingPublisher && <span>The publisher could not be checked. Try again or open its website.</span>}
+                  <button type="button" disabled={checkingPublisher} onClick={() => setReaderRetry(previous => ({ data: modalData, attempt: previous.attempt + 1 }))}>
                     <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" /> Retry article
                   </button>
                   <PublisherAccessLink source={modalData.source} addresses={[readerSourceUrl, modalArticleUrl, modalData.sourceUrl]} />
@@ -1621,7 +1627,7 @@ IMPORTANT: You MUST return ONLY a valid JSON object. All property names MUST be 
                   <div className="flex min-h-0 flex-1 flex-col gap-3">
                     {sourceFrameLoading ? <p className="reader-note" role="status">Loading the publisher’s page…</p>
                       : !iframeUsesSourceSnapshot && <p className="reader-note">The publisher’s page could not be copied. This is the article text.</p>}
-                    {modalData.sourceType !== 'email' && modalData.sourceType !== 'twitter' && Boolean(modalData.image || modalData.imageUrl || modalData.thumbnail) && !/<img\b/i.test(activeIframeHtml) && <React.Suspense fallback={null}><ReaderFeedImage key={getModalArticleUrl(modalData)} image={modalData.image || modalData.imageUrl || modalData.thumbnail} sourceUrl={getModalArticleUrl(modalData)} /></React.Suspense>}
+                    {modalData.sourceType !== 'email' && modalData.sourceType !== 'twitter' && Boolean(modalData.image || modalData.imageUrl || modalData.thumbnail) && !/<img\b/i.test(activeIframeHtml) && <details className="reader-page-preview"><summary>Feed preview image</summary><React.Suspense fallback={null}><ReaderFeedImage key={getModalArticleUrl(modalData)} image={modalData.image || modalData.imageUrl || modalData.thumbnail} sourceUrl={getModalArticleUrl(modalData)} /></React.Suspense></details>}
                     <SecureSourceIframe
                       html={activeIframeHtml}
                       title="Secure source iframe"
@@ -1656,7 +1662,7 @@ IMPORTANT: You MUST return ONLY a valid JSON object. All property names MUST be 
                         key={getModalArticleUrl(modalData) || displayArticle.title}
                         sourceUrl={getModalArticleUrl(modalData)}
                         className="prose"
-                        html={displayArticle.htmlContent}
+                        html={checkingPublisher && /fallback|feed-snippet|unresolved|blocked|app-shell/i.test(article.extractionMethod || '') ? `<p>${escapeReaderHtml(displayArticle.content || '')}</p>` : displayArticle.htmlContent}
                       />
                     )}
                     {readerPlace.place && <ReaderNext place={readerPlace.place} onOpen={readerPlace.open} articleRoot={articleRoot} />}
