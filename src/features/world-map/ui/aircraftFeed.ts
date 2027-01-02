@@ -1,4 +1,4 @@
-import { ADSB_ATTRIBUTION, sampleArea, type AircraftSample } from '../contracts/aircraftObservation';
+import { ADSB_ATTRIBUTION, regionalAccuracy, sampleArea, type AircraftSample } from '../contracts/aircraftObservation';
 import type { SituationArea } from '../contracts/situationFilter';
 import { fetchLayerJson, MAP_POINT_ADAPTERS, MapLayerRequestError, normalizeRegionalAircraft, validMapCoordinate } from './layerAdapters';
 
@@ -34,7 +34,8 @@ export async function loadAircraft(signal: AbortSignal, region?: string, openSky
       fetchedAt = Date.parse(headers.get('X-Feed-Fetched-At') || '');
       stale = headers.get('X-Feed-Cache') === 'stale';
     });
-    const rows = regional ? normalizeRegionalAircraft(data) : MAP_POINT_ADAPTERS[primary].normalize(data);
+    const civil = regional ? normalizeRegionalAircraft(data) : undefined;
+    const rows = civil ?? MAP_POINT_ADAPTERS[primary].normalize(data);
     signal.throwIfAborted();
     const receivedAt = Date.now();
     const dated = Number.isFinite(fetchedAt) && fetchedAt > 0 && fetchedAt <= receivedAt + 60_000;
@@ -43,7 +44,7 @@ export async function loadAircraft(signal: AbortSignal, region?: string, openSky
     if (Date.now() - fetchedAt > 30 * 60_000) throw new MapLayerRequestError('Aircraft snapshot expired.');
     const sample: AircraftSample = {
       provider: regional || primary === 'milAviation' ? 'ADSB.lol' : 'OpenSky',
-      ...(regional && region ? { region } : {}), earlier: stale, receivedAt, ...(dated && { fetchedAt }),
+      ...(civil && region ? { region, accuracy: regionalAccuracy(civil) } : {}), earlier: stale, receivedAt, ...(dated && { fetchedAt }),
     };
     // One metadata object per response, also retained by the bounded position history.
     return { rows, fetchedAt, regional, stale, sample };

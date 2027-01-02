@@ -328,3 +328,12 @@ html body :is(.map-layer-scopes, .map-geo-tabs) .ge-tab { height: 32px; padding:
 
 /* Narrow news inspection reserves the top for the open rail and the lower sheet for the story. */
 .world-map-rails[data-news-stacked] > :is(.map-layer-rail, .map-geo-rail, .map-sitrep) { height: max(100px, calc(43% - 72px)); }
+
+/* Five feed tabs stay available in the rail, including narrow windows. */
+html body .map-geo-panel .map-geo-tabs .ge-tab { padding-inline: 9px; }
+.map-geo-card[data-event-report] .map-geo-actions { opacity: 1; }
+@container geo-feed (min-width: 620px) {
+  .map-geo-panel[data-wide] .map-geo-scope[data-media=events] { align-items: center; }
+  .map-geo-panel[data-wide] .map-geo-scope[data-media=events] .map-geo-tabs { grid-column: 1; }
+  .map-geo-panel[data-wide] .map-geo-scope[data-media=events] .map-geo-search { grid-row: 1; }
+}

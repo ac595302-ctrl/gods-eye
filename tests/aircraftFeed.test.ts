@@ -1,3 +1,4 @@
+import {regionalAccuracy} from '../src/features/world-map/contracts/aircraftObservation';
 import { planesFrom } from '../src/features/world-map/server/live/mapLiveSources';
 import { TrackHistory } from '../src/features/world-map/runtime/mapTimeline';
 import { normalizeMilitary, normalizeOpenSky, normalizeRegionalAircraft } from '../src/features/world-map/ui/layerAdapters';
@@ -109,3 +110,7 @@ history.beginSample('22/-79');
 history.record([{ ...row, hex: 'second' }], v => v.hex, at+1);
 assert.equal(history.at(at).length, 0, 'retired scope stays out of regional replay');
 assert.equal(history.at(at+1)[0].hex, 'second', 'a full pool cannot starve a new scope');
+
+const qualityRows = normalizeRegionalAircraft({now:at, ac:[...[0,1,7,8,11,12,'8',null].map(nac_p=>({...flight,nac_p})),{...flight,nac_p:8,dbFlags:1}]});
+assert.deepEqual(regionalAccuracy(qualityRows), {higher:2,lower:2,unknown:4});
+assert.equal(regionalAccuracy([{}, {nacp:0}]), undefined);

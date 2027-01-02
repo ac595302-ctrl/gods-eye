@@ -76,6 +76,7 @@ function adsbRows(payload: any, military: boolean) {
       : Number.isFinite(aircraft.alt_geom) ? aircraft.alt_geom : null;
     const heading = [aircraft.track, aircraft.mag_heading, aircraft.true_heading].find(Number.isFinite);
     return [{
+      ...(!military && Number.isInteger(aircraft.nac_p) && aircraft.nac_p >= 1 && aircraft.nac_p <= 11 ? {nacp: Number(aircraft.nac_p)} : {}),
       positionAt: positionTime(payload.now, aircraft.seen_pos, at), icao24: aircraft.hex.trim(),
       callsign: typeof aircraft.flight === 'string' && aircraft.flight.trim() || 'UNKNOWN',
       type: typeof aircraft.t === 'string' && aircraft.t || (military ? 'MIL' : ''),

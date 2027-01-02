@@ -30,6 +30,7 @@ import '../worldMapMaterial.css';
 import { newsPointRecordedDate } from '../../runtime/recordedNewsDate';
 import { sentencesWithin } from '../../../../shared/wordLines';
 import { startVisibilityOwnedInterval } from '../../../../utils/visibilityScheduler';
+import { keyReportedEvents } from '../../runtime/keyReportedEvents';
 import { geoFeedActivity, REGION_LABELS } from '../../runtime/geoFeedActivity';
 
 const noPosts:GeoMediaItem[] = [];
@@ -136,6 +137,26 @@ const GeoStoryCard = memo(function GeoStoryCard({ point, front, full, actions }:
     </div>
   </article>;
 });
+const ReportedEventCard = memo(function ReportedEventCard({ point, actions }: { point: NewsGeoPoint; actions: CardActions }) {
+  const recorded = newsPointRecordedDate(point);
+  const date = recorded ? new Date(recorded) : null;
+  return <article className="map-geo-card" data-event-report data-priority={point.priority}>
+    <button type="button" className="map-geo-story" aria-label={`Show report details: ${point.title}`} onClick={() => actions.onSelect(point)}>
+      <span className="map-geo-story-copy">
+        <span className="map-geo-meta"><span className="map-geo-priority">{point.priority === 'breaking' ? 'Breaking report' : 'Developing report'}</span></span>
+        <strong className="map-geo-title">{point.title}</strong>
+        <span className="map-geo-meta"><span className="map-geo-location">Named place · {point.locationName}</span><span>{shownPublisher({ source: point.source, url: point.url })}</span>
+          {date ? <time dateTime={recorded!} title={recorded!}>{recorded!.includes('T') ? date.toLocaleString() : recorded}</time> : <span>Date not recorded</span>}
+        </span>
+      </span>
+    </button>
+    <div className="map-geo-actions">
+      <button type="button" title="Fly to named place" aria-label={`Fly to ${point.locationName}: ${point.title}`} onClick={() => actions.onFly(point)}><Target size={14}/></button>
+      <button type="button" disabled={!point.url || actions.readerBlocked} title="Open in Reader" aria-label={`Reader: ${point.title}`} onClick={() => actions.onReader(point)}><Newspaper size={14}/></button>
+    </div>
+  </article>;
+});
+
 /** A story in a chosen topic that names no place: listed as unplaced (no place is guessed) and opened in Reader. */
 function UnplacedStoryCard({ article, sourceArea, onFly, onOpen }: {
   article: Article; sourceArea?: MediaSourceArea; onFly?(item: GeoFlyItem): void; onOpen(article: Article): void;
@@ -156,7 +177,8 @@ function UnplacedStoryCard({ article, sourceArea, onFly, onOpen }: {
   </article>;
 }
 
-const MEDIA_TABS: ReadonlyArray<[GeoMediaKind | null, string]> = [[null, 'Stories'], ['watch', 'Watch'], ['radio', 'Radio'], ['social', 'Social']];
+type GeoFeedTab = GeoMediaKind | 'events' | null;
+const MEDIA_TABS: ReadonlyArray<[GeoFeedTab, string]> = [[null, 'Stories'], ['events', 'Events'], ['watch', 'Watch'], ['radio', 'Radio'], ['social', 'Social']];
 const MEDIA_WORD: Record<GeoMediaKind, string> = { watch: 'videos', radio: 'stations', social: 'posts' };
 const MEDIA_ICON: Record<GeoMediaKind, typeof Play> = { watch: Play, radio: Play, social: MessageSquare };
 /** One video, station or post: its picture, who and when, its words, and where it is on the map and on what basis. */
@@ -189,15 +211,15 @@ function GeoMediaCard({ item, pins, locating, onFly, onOpen }: { pins?: CardCont
 
 /** The topic, niche and keyword scope that was World Map's separate left Feed panel (owner, 17 Dec 2026: "if there's
  * any function from the left panel, then add it to live geo feed and remove the left one"). */
-function GeoFeedScopeBar({ open, scope, media, onMedia, filter, onFilter }: { /** The topics and the search are shown. */ open: boolean; scope: ReturnType<typeof useGeoFeedScope>; media: GeoMediaKind | null; onMedia(kind: GeoMediaKind | null): void; filter: string; onFilter(text: string): void }) {
+function GeoFeedScopeBar({ open, scope, media, onMedia, filter, onFilter }: { /** The topics and the search are shown. */ open: boolean; scope: ReturnType<typeof useGeoFeedScope>; media: GeoFeedTab; onMedia(kind: GeoFeedTab): void; filter: string; onFilter(text: string): void }) {
   const searchingStories = !media;
   const [draft, setDraft] = useState(searchingStories ? scope.search : filter);
   useEffect(() => { setDraft(searchingStories ? scope.search : filter); }, [media, scope.search]); // eslint-disable-line react-hooks/exhaustive-deps
   const submit = (text: string) => searchingStories ? scope.setSearch(text) : onFilter(text.trim().slice(0, 80));
-  const field = media ? `Search these ${MEDIA_WORD[media]}` : `Search ${scope.topic ? scope.niche?.label || scope.topic.label : 'every topic'}`;
+  const field = media === 'events' ? 'Search reported events' : media ? `Search these ${MEDIA_WORD[media]}` : `Search ${scope.topic ? scope.niche?.label || scope.topic.label : 'every topic'}`;
   return <div className="map-geo-scope" data-media={media || undefined}>
     <nav className="map-geo-tabs ge-tabs" aria-label="Geo Feed media">{MEDIA_TABS.map(([kind, label]) => <button key={label} type="button" className="ge-tab" aria-pressed={media === kind} onClick={() => onMedia(kind)}>{label}</button>)}</nav>
-    {open && media !== 'radio' && media !== 'social' && <nav className="map-geo-chips" aria-label="Geo Feed topics">
+    {open && media !== 'events' && media !== 'radio' && media !== 'social' && <nav className="map-geo-chips" aria-label="Geo Feed topics">
       <button type="button" aria-pressed={!scope.topic} onClick={() => scope.chooseTopic('')}>{media ? 'World' : 'Located now'}</button>
       {scope.topics.map(item => <button key={item.id} type="button" aria-pressed={item.id === scope.topic?.id} onClick={() => scope.chooseTopic(item.id)}>{item.label}</button>)}
     </nav>}
@@ -254,7 +276,11 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
   const [visibleCount, setVisibleCount] = useState(60);
   const [chosen, setChosen] = useState<GeoFeedWindow | null>(null), scroll = useRef<HTMLDivElement>(null);
   const scope = useGeoFeedScope(), openInReader = useOpenArticleInReader();
-  const [mediaKind, setMediaKind] = useState<GeoMediaKind | null>(null), [mediaFilter, setMediaFilter] = useState('');
+  const [tab, setTab] = useState<GeoFeedTab>(null), [mediaFilter, setMediaFilter] = useState('');
+  const eventsOpen = tab === 'events';
+  const mediaKind = tab === 'events' ? null : tab;
+  const eventRows = useMemo(() => eventsOpen ? keyReportedEvents(points, mediaFilter) : [], [eventsOpen, points, mediaFilter]);
+  const eventVisible = eventRows.slice(0, visibleCount);
   const controls = useRef<HTMLDivElement>(null);
   const navigation = useRef<HTMLDivElement>(null);
   const [activityOpen, setActivityOpen] = useState(false);
@@ -274,7 +300,7 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
   }, [situationId, showFeedRequest, railVisible]);
   useLayoutEffect(() => {
     if (!situationId) return;
-    setMediaKind(null);
+    setTab(null);
     setMediaFilter('');
     setSearchAsked(false);
     scope.chooseTopic('');
@@ -290,7 +316,7 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
     setVisibleCount(60);
     position.current = 0;
     scroll.current?.scrollTo({ top: 0 });
-  }, [situationId, situation?.focus, showFeedRequest, mediaKind]);
+  }, [situationId, situation?.focus, showFeedRequest, tab]);
   useLayoutEffect(() => {
     if (waiting) resumePosition.current = true;
     else if (resumePosition.current && scroll.current && scroll.current.scrollHeight > scroll.current.clientHeight) {
@@ -331,12 +357,12 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
     const inside = newest.filter(point => newsPointRecordedDate(point) && point.timestamp >= chosen.from && point.timestamp < chosen.to), held = new Set(inside);
     return { ordered: [...inside, ...newest.filter(point => !held.has(point))], front: inside.length };
   }, [points, chosen]);
-  useEffect(() => { scroll.current?.scrollTo({ top: 0 }); }, [chosen, scope.scoped, scope.feed.key, mediaKind]);
+  useEffect(() => { scroll.current?.scrollTo({ top: 0 }); }, [chosen, scope.scoped, scope.feed.key, tab]);
   // A first page bounds image decoding; every loaded record remains reachable.
   const visible = ordered.slice(0, Math.max(visibleCount, front));
   const isWide = wide && Boolean(onWideChange);
   // Topics and search open from the header; they stay while they narrow the list, and always where there is room for them.
-  const narrowed = scope.scoped || Boolean(mediaFilter), searchOpen = searchAsked || narrowed || isWide;
+  const narrowed = (!eventsOpen && scope.scoped) || Boolean(mediaFilter), searchOpen = searchAsked || narrowed || isWide;
   useLayoutEffect(() => {
     if (searchAsked && !isWide) navigation.current?.querySelector<HTMLInputElement>('.map-geo-search input')?.focus();
   }, [searchAsked, isWide]);
@@ -345,7 +371,9 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
   const matches = situation && !situation.unavailable ? loadedRows.filter(row => row.point && matchesSituationStory(row.point, situation.scene.watch)) : [];
   const scopedRows = waiting ? [] : situation?.focus ? matches : loadedRows;
   // The reader goes on through the rows as they stand here.
-  const readingFrom: MapReadingFrom = scope.scoped
+  const readingFrom: MapReadingFrom = eventsOpen
+    ? { label: 'Reported events', items: () => readable(eventVisible.map(point => newsReaderArticle({ newsGeoPoint: point }))) }
+    : scope.scoped
     ? { label: scope.label, items: () => readable(scopedRows.map(({ article, point }) => point ? newsReaderArticle({ newsGeoPoint: point }) : unplacedStory(article))) }
     : { label: 'Live Geo Feed', items: () => readable(visible.map(point => newsReaderArticle({ newsGeoPoint: point }))) };
   // A moving globe updates the host even when none of the stories changed.
@@ -366,43 +394,48 @@ export default function LiveGeoFeed({ points, focusedSocial, pins, layerPicks, o
     `${located} ${mediaKind === 'radio' ? 'with station coordinates' : 'with a place in the report'}`,
     `${areas} with a source country only`, `${mediaShown.length - located - areas} without a location`
   ].join(' · ') : undefined;
-  const busy = mediaKind ? media.status === 'loading' : scope.scoped ? !scope.current || scope.feed.status === 'loading' : refreshing;
-  const check = mediaKind ? `Refresh ${MEDIA_WORD[mediaKind]}` : scope.scoped ? 'Refresh these stories' : 'Refresh Flash Wire';
-  const count = mediaKind ? (mediaShown.length ? `${mediaShown.length} ${mediaShown.length === 1 ? MEDIA_WORD[mediaKind].slice(0, -1) : MEDIA_WORD[mediaKind]}` : '')
+  const busy = eventsOpen ? refreshing : mediaKind ? media.status === 'loading' : scope.scoped ? !scope.current || scope.feed.status === 'loading' : refreshing;
+  const check = eventsOpen ? 'Refresh reported events' : mediaKind ? `Refresh ${MEDIA_WORD[mediaKind]}` : scope.scoped ? 'Refresh these stories' : 'Refresh Flash Wire';
+  const count = eventsOpen ? `${eventRows.length} priority reports` : mediaKind ? (mediaShown.length ? `${mediaShown.length} ${mediaShown.length === 1 ? MEDIA_WORD[mediaKind].slice(0, -1) : MEDIA_WORD[mediaKind]}` : '')
     : scope.scoped ? (scope.current && scope.feed.status === 'ready' ? `${placed} of ${scopedRows.length} placed` : '') : !points.length ? '' : `${points.length.toLocaleString()} ${points.length === 1 ? 'story' : 'stories'}`;
   const summary = count ? [count, breakdown].filter(Boolean).join(' · ') : undefined;
   return <section className="world-map-glass map-geo-panel" aria-label="Live Geo Feed" aria-description={summary} data-wide={isWide || undefined}>
     <header className="map-panel-heading" data-compact>
       <div className="map-panel-title"><h3 title={summary}>Live Geo Feed</h3></div>
       <div className="map-panel-header-actions">
-      {situation && !mediaKind && !scope.scoped && points.length > 0 && <button type="button" aria-label="Hourly activity" title="Located stories in the last 24 hours" aria-expanded={activityOpen}
+      {situation && !eventsOpen && !mediaKind && !scope.scoped && points.length > 0 && <button type="button" aria-label="Hourly activity" title="Located stories in the last 24 hours" aria-expanded={activityOpen}
         onClick={() => { setActivityOpen(open => !open); setChosen(null); }}><ChartColumn size={15}/></button>}
       {!isWide && <button type="button" aria-expanded={searchOpen} disabled={narrowed} onClick={() => setSearchAsked(open => !open)} title={searchOpen ? 'Hide topics and search' : 'Topics and search'} aria-label="Topics and search"><Search size={14}/></button>}
-      <button type="button" onClick={mediaKind ? media.refresh : scope.scoped ? scope.refresh : onRefresh} disabled={busy} title={mediaKind ? check : 'Check for new stories now'} aria-label={check}><RefreshCw size={14} className={busy ? 'animate-spin' : ''}/></button>
+      <button type="button" onClick={eventsOpen ? onRefresh : mediaKind ? media.refresh : scope.scoped ? scope.refresh : onRefresh} disabled={busy} title={eventsOpen || mediaKind ? check : 'Check for new stories now'} aria-label={check}><RefreshCw size={14} className={busy ? 'animate-spin' : ''}/></button>
       {onWideChange && <button type="button" onClick={() => onWideChange(!isWide)} aria-pressed={isWide} title={isWide ? 'Return the Geo Feed to the side' : 'Expand the Geo Feed to the left'} aria-label={isWide ? 'Return the Geo Feed to the side' : 'Expand the Geo Feed to the left'}>{isWide ? <ChevronsRight size={15}/> : <ChevronsLeft size={15}/>}</button>}</div></header>
     <div ref={controls} className="map-geo-controls">
       {situation && <SituationBrief key={situationId} {...situation}
         widgets={pins && <WidgetShelf pins={pins} key={pins.sceneId} points={points} media={situation.context?.pinnedMedia}/>}
         onFocus={situation.onFocus}
         inArea={situation.inArea}/>}
-      {situation && !situation.unavailable && scope.scoped && !mediaKind && <p className="map-geo-division" role="status">
+      {situation && !situation.unavailable && scope.scoped && !mediaKind && !eventsOpen && <p className="map-geo-division" role="status">
         {scope.current && scope.feed.status === 'ready' && `${matches.length} matches in these results. `}
         The brief and report use all matching stories loaded on the map.
       </p>}
     </div>
     <div ref={navigation} className="map-geo-navigation">
-      <GeoFeedScopeBar open={searchOpen} scope={scope} media={mediaKind}
-        onMedia={kind => { setMediaKind(kind); setMediaFilter(''); }} filter={mediaFilter} onFilter={setMediaFilter}/>
-      {!mediaKind && !scope.scoped && (!situation || activityOpen) && <GeoFeedPulse points={points} chosen={chosen} onChoose={setChosen}/>}
+      <GeoFeedScopeBar open={searchOpen} scope={scope} media={tab}
+        onMedia={kind => { setTab(kind); setMediaFilter(''); }} filter={mediaFilter} onFilter={setMediaFilter}/>
+      {!eventsOpen && !mediaKind && !scope.scoped && (!situation || activityOpen) && <GeoFeedPulse points={points} chosen={chosen} onChoose={setChosen}/>}
     </div>
     <div ref={scroll} className="map-geo-scroll custom-scrollbar" onScroll={event => {
       if (!waiting && !resumePosition.current) position.current = event.currentTarget.scrollTop;
     }}>
-      {!waiting && !chosen && (!mediaKind || mediaKind === 'social') && !scope.scoped && !mediaFilter &&
+      {!eventsOpen && !waiting && !chosen && (!mediaKind || mediaKind === 'social') && !scope.scoped && !mediaFilter &&
         <GroundCoverage stories={mediaKind ? noStories : points}
           media={mediaKind ? mediaShown : situation?.focus && focusedSocial?.kind === 'social' ? focusedSocial.items : noPosts}
           onStory={actions.onReader} onLocate={actions.onFly} onPost={item=>onOpenMedia?.(item)} onLocatePost={item=>onFlyMedia?.(item)}/>}
-      {waiting ? null : mediaKind ? <>
+      {waiting ? null : eventsOpen ? <>
+        <p className="map-geo-division">Priority reports from the loaded map feed, newest first. Places are named in reports and event locations may differ.</p>
+        {!eventRows.length && (points.length ? <p className="map-geo-division" role="status">{mediaFilter ? 'No priority reports match your search.' : 'No priority reports are loaded.'}</p> : <NoStories wait={wait} situation={situation}/>)}
+        {eventVisible.map(point => <ReportedEventCard key={point.id} point={point} actions={actions}/>)}
+        {eventVisible.length < eventRows.length && <button className="map-geo-more" onClick={() => setVisibleCount(value => value + 60)}>Show more · {eventRows.length - eventVisible.length} remaining</button>}
+      </> : mediaKind ? <>
         {situation?.focus && <p className="map-geo-division" role="status">{situation.unavailable ? 'The saved situation is unavailable; media is hidden until it can be checked.' : mediaKind === 'radio' ? 'Stations listed in the watched area. A station’s location does not establish what it reports; watch words do not filter stations.' : 'Showing media with matching report text or a place named in the report.'}</p>}
         {countries.size > 0 && situationId && <div className="map-radio-directory" role="group" aria-label="Find local news stations">
           <small>Search Radio Browser by country code</small>

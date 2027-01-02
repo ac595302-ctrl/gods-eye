@@ -51,6 +51,7 @@ export default function AircraftDetails({aircraft}: {aircraft: AircraftReadout})
   const stamp = (at?: number | null) => typeof at === 'number' && at > 0 && at < 8.64e15
     ? new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }) : 'Unknown';
   const sample = aircraft.sample;
+  const quality = sample?.region && !aircraft.military ? sample.accuracy : undefined;
   return <section className="map-aircraft" aria-label="Aircraft details">
     {photo && !photoFailed && <figure>
       <img src={'/api/connectors/research/image?url=' + encodeURIComponent(photo.src)} alt={`Photo of aircraft ${registration || hex.toUpperCase()}`} referrerPolicy="no-referrer" onError={() => setPhotoFailed(true)}/>
@@ -79,6 +80,13 @@ export default function AircraftDetails({aircraft}: {aircraft: AircraftReadout})
       <div><dt>Position at</dt><dd>{stamp(aircraft.positionAt)}</dd></div>
       <div><dt>Feed read</dt><dd>{stamp(sample?.fetchedAt)}</dd></div>
     </dl>
+    {quality && <div className="map-aircraft-quality">
+      <strong>Regional position accuracy</strong>
+      <div aria-hidden="true">{[quality.higher, quality.lower, quality.unknown].map((count,i) =>
+        <span key={i} style={{flex:count}} />)}</div>
+      <small>{quality.higher} higher (NACp 8–11) · {quality.lower} lower (1–7) · {quality.unknown} unknown</small>
+      <p>Based on civil reports in this sample. Low accuracy alone cannot establish interference.</p>
+    </div>}
     <p className="map-aircraft-source">{aircraft.lat.toFixed(3)}°, {aircraft.lng.toFixed(3)}°. {sample?.region ? `Regional sample within ${sampleArea(sample.region)}. ` : ''}Coverage is partial.{found?.sources.length ? ` Registry and route checked separately with ${found.sources.join(' and ')}. They may differ from the observation.` : ''}</p>
   </section>;
 }

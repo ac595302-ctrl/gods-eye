@@ -9,7 +9,18 @@ export function isOpenSkyObservation(value: unknown): boolean {
     && (Boolean(observation.aircraft) || observation.layerId === 'aviation' || typeof observation.id === 'string' && observation.id.startsWith('aviation:'));
 }
 
+// Count received civil position reports only. Unknown or missing accuracy never implies interference.
+export function regionalAccuracy(rows: readonly {nacp?: number}[]) {
+  let higher = 0, lower = 0;
+  for (const {nacp} of rows) {
+    if (typeof nacp !== 'number' || !Number.isInteger(nacp) || nacp < 1 || nacp > 11) continue;
+    if (nacp >= 8) higher++; else lower++;
+  }
+  return higher + lower ? {higher, lower, unknown: rows.length - higher - lower} : undefined;
+}
+
 export interface AircraftSample {
+  accuracy?: ReturnType<typeof regionalAccuracy>;
   provider: 'OpenSky' | 'ADSB.lol';
   /** Only the rounded point submitted to the public feed, never a saved place or search. */
   region?: string;
